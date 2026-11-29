@@ -215,6 +215,23 @@ die Leitung kann.
 - **Ergebnis:** Mitglieder mit verknüpftem Telegram können auf der Karte
   antworten. Es werden keine persönlichen Nachrichten an alle verschickt.
 
+### L-68 Einen Termin, Ablaufplan oder eine Datei in die Gemeinde App senden
+
+- **Ich möchte** die Anwesenheitskarte, einen Ablaufplan oder eine Datei direkt
+  in einen Chat der verknüpften Gruppe der Gemeinde App schicken.
+- **Wo:** „Termine“ → Termin öffnen → Drei-Punkte-Menü; im Ablaufplan über
+  das Teilen-Symbol; in der Dateiablage über das Menü einer Datei. Der Eintrag
+  erscheint nur, wenn deine Organisation mit der Gemeinde App verknüpft ist
+  und du die Gruppe leitest.
+- **So geht's:**
+  1. Wähle „In die Gemeinde App senden“. Im Ablaufplan stehen
+     „Ablaufplan (PDF)“ und „Ablaufplan (Bild)“ zur Wahl.
+  2. Gibt es mehrere Chats (zum Beispiel „Alle“ und „Verantwortliche“),
+     wähle unter „In welchen Chat?“ den gewünschten.
+- **Ergebnis:** Die Nachricht erscheint in dem Chat, du bekommst „In die
+  Gemeinde App gesendet“. Der Termin muss in der Gemeinde App bereits
+  synchronisiert sein; Absender ist dein Konto (gleiche E-Mail-Adresse).
+
 ## Mitglieder
 
 ### L-14 Die Mitgliederliste durchsehen und filtern

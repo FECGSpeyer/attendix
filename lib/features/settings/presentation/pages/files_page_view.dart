@@ -444,6 +444,13 @@ extension _FilesPageView on _FilesPageState {
             icon: Icons.send_outlined,
             label: l10n.filesSendTelegram,
           ),
+        if (!entry.isFolder &&
+            canSendToGemeindeApp(ref.read(currentOrganisationProvider).valueOrNull, ref.read(effectiveRoleProvider)))
+          AppActionSheetAction(
+            value: () => _sendEntryToGemeindeApp(entry),
+            icon: Icons.forum_outlined,
+            label: l10n.gemeindeAppChatSendTo,
+          ),
         if (canEdit) ...[
           AppActionSheetAction(value: () => _renameEntry(entry), icon: Icons.edit_outlined, label: l10n.filesRename),
           AppActionSheetAction(

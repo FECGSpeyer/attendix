@@ -358,6 +358,12 @@ extension _RdEventPageWrites on _RdEventPageState {
             label: l10n.attendanceTelegramCard,
             enabled: !_isSendingTelegramCard,
           ),
+        if (canSendToGemeindeApp(ref.read(currentOrganisationProvider).valueOrNull, role))
+          AppActionSheetAction(
+            value: _MenuAction.gemeindeApp,
+            icon: Icons.forum_outlined,
+            label: l10n.gemeindeAppChatSendTo,
+          ),
         if (canArchive)
           AppActionSheetAction(
             value: _MenuAction.archive,
@@ -379,6 +385,13 @@ extension _RdEventPageWrites on _RdEventPageState {
         await _exportExcel(attendance, members);
       case _MenuAction.telegram:
         await _sendTelegramCard();
+      case _MenuAction.gemeindeApp:
+        final attendanceId = _id;
+        await sendToGemeindeApp(
+          context,
+          ref,
+          (service, tenantId, chatId) => service.sendCard(tenantId, chatId, attendanceId),
+        );
       case _MenuAction.archive:
         await _toggleArchived(attendance);
     }
@@ -387,6 +400,7 @@ extension _RdEventPageWrites on _RdEventPageState {
   bool _menuHasActions(Attendance attendance, List<RdMember> members) {
     if (members.isNotEmpty) return true;
     final role = ref.watch(effectiveRoleProvider);
+    if (canSendToGemeindeApp(ref.watch(currentOrganisationProvider).valueOrNull, role)) return true;
     if (canMutateAttendanceDetail(role)) return true;
     final type = ref.watch(attendanceTypeForAttendanceProvider(_id)).valueOrNull;
     return canArchiveAttendance(

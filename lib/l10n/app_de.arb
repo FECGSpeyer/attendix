@@ -7248,6 +7248,50 @@
   "@folderPickerTitle": {
     "description": "folderPicker.title"
   },
+  "gemeindeAppChatCard": "Anwesenheit (Karte)",
+  "@gemeindeAppChatCard": {
+    "description": "gemeindeAppChat.card"
+  },
+  "gemeindeAppChatChooseChat": "In welchen Chat?",
+  "@gemeindeAppChatChooseChat": {
+    "description": "gemeindeAppChat.chooseChat"
+  },
+  "gemeindeAppChatFailed": "Senden an die Gemeinde App fehlgeschlagen",
+  "@gemeindeAppChatFailed": {
+    "description": "gemeindeAppChat.failed"
+  },
+  "gemeindeAppChatImage": "Ablaufplan (Bild)",
+  "@gemeindeAppChatImage": {
+    "description": "gemeindeAppChat.image"
+  },
+  "gemeindeAppChatNoChats": "Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.",
+  "@gemeindeAppChatNoChats": {
+    "description": "gemeindeAppChat.noChats"
+  },
+  "gemeindeAppChatNotLinked": "Diese Gruppe ist in der Gemeinde App mit keiner Gruppe verknüpft.",
+  "@gemeindeAppChatNotLinked": {
+    "description": "gemeindeAppChat.notLinked"
+  },
+  "gemeindeAppChatPdf": "Ablaufplan (PDF)",
+  "@gemeindeAppChatPdf": {
+    "description": "gemeindeAppChat.pdf"
+  },
+  "gemeindeAppChatSendTo": "In die Gemeinde App senden",
+  "@gemeindeAppChatSendTo": {
+    "description": "gemeindeAppChat.sendTo"
+  },
+  "gemeindeAppChatSending": "Wird an die Gemeinde App gesendet …",
+  "@gemeindeAppChatSending": {
+    "description": "gemeindeAppChat.sending"
+  },
+  "gemeindeAppChatSent": "In die Gemeinde App gesendet",
+  "@gemeindeAppChatSent": {
+    "description": "gemeindeAppChat.sent"
+  },
+  "gemeindeAppChatWhat": "Was möchtest du senden?",
+  "@gemeindeAppChatWhat": {
+    "description": "gemeindeAppChat.what"
+  },
   "generalSettingsAbsenceReasons": "Abwesenheitsgründe",
   "@generalSettingsAbsenceReasons": {
     "description": "generalSettings.absenceReasons"
