@@ -5955,6 +5955,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get folderPickerTitle => 'Ordner wählen';
 
   @override
+  String get gemeindeAppChatCard => 'Anwesenheit (Karte)';
+
+  @override
+  String get gemeindeAppChatChooseChat => 'In welchen Chat?';
+
+  @override
+  String get gemeindeAppChatFailed =>
+      'Senden an die Gemeinde App fehlgeschlagen';
+
+  @override
+  String get gemeindeAppChatImage => 'Ablaufplan (Bild)';
+
+  @override
+  String get gemeindeAppChatNoChats =>
+      'Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.';
+
+  @override
+  String get gemeindeAppChatNotLinked =>
+      'Diese Gruppe ist in der Gemeinde App mit keiner Gruppe verknüpft.';
+
+  @override
+  String get gemeindeAppChatPdf => 'Ablaufplan (PDF)';
+
+  @override
+  String get gemeindeAppChatSendTo => 'In die Gemeinde App senden';
+
+  @override
+  String get gemeindeAppChatSending => 'Wird an die Gemeinde App gesendet …';
+
+  @override
+  String get gemeindeAppChatSent => 'In die Gemeinde App gesendet';
+
+  @override
+  String get gemeindeAppChatWhat => 'Was möchtest du senden?';
+
+  @override
   String get generalSettingsAbsenceReasons => 'Abwesenheitsgründe';
 
   @override

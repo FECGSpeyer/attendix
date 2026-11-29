@@ -5883,6 +5883,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderPickerTitle => 'Choose folder';
 
   @override
+  String get gemeindeAppChatCard => 'Attendance (card)';
+
+  @override
+  String get gemeindeAppChatChooseChat => 'Which chat?';
+
+  @override
+  String get gemeindeAppChatFailed => 'Sending to the Gemeinde App failed';
+
+  @override
+  String get gemeindeAppChatImage => 'Run sheet (image)';
+
+  @override
+  String get gemeindeAppChatNoChats =>
+      'You may not write in any chat of the linked group, or your email address does not belong to an account in the Gemeinde App.';
+
+  @override
+  String get gemeindeAppChatNotLinked =>
+      'This group is not linked to a group in the Gemeinde App.';
+
+  @override
+  String get gemeindeAppChatPdf => 'Run sheet (PDF)';
+
+  @override
+  String get gemeindeAppChatSendTo => 'Send to the Gemeinde App';
+
+  @override
+  String get gemeindeAppChatSending => 'Sending to the Gemeinde App …';
+
+  @override
+  String get gemeindeAppChatSent => 'Sent to the Gemeinde App';
+
+  @override
+  String get gemeindeAppChatWhat => 'What do you want to send?';
+
+  @override
   String get generalSettingsAbsenceReasons => 'Absence reasons';
 
   @override

@@ -9345,6 +9345,72 @@ abstract class AppLocalizations {
   /// **'Ordner wählen'**
   String get folderPickerTitle;
 
+  /// gemeindeAppChat.card
+  ///
+  /// In de, this message translates to:
+  /// **'Anwesenheit (Karte)'**
+  String get gemeindeAppChatCard;
+
+  /// gemeindeAppChat.chooseChat
+  ///
+  /// In de, this message translates to:
+  /// **'In welchen Chat?'**
+  String get gemeindeAppChatChooseChat;
+
+  /// gemeindeAppChat.failed
+  ///
+  /// In de, this message translates to:
+  /// **'Senden an die Gemeinde App fehlgeschlagen'**
+  String get gemeindeAppChatFailed;
+
+  /// gemeindeAppChat.image
+  ///
+  /// In de, this message translates to:
+  /// **'Ablaufplan (Bild)'**
+  String get gemeindeAppChatImage;
+
+  /// gemeindeAppChat.noChats
+  ///
+  /// In de, this message translates to:
+  /// **'Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.'**
+  String get gemeindeAppChatNoChats;
+
+  /// gemeindeAppChat.notLinked
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Gruppe ist in der Gemeinde App mit keiner Gruppe verknüpft.'**
+  String get gemeindeAppChatNotLinked;
+
+  /// gemeindeAppChat.pdf
+  ///
+  /// In de, this message translates to:
+  /// **'Ablaufplan (PDF)'**
+  String get gemeindeAppChatPdf;
+
+  /// gemeindeAppChat.sendTo
+  ///
+  /// In de, this message translates to:
+  /// **'In die Gemeinde App senden'**
+  String get gemeindeAppChatSendTo;
+
+  /// gemeindeAppChat.sending
+  ///
+  /// In de, this message translates to:
+  /// **'Wird an die Gemeinde App gesendet …'**
+  String get gemeindeAppChatSending;
+
+  /// gemeindeAppChat.sent
+  ///
+  /// In de, this message translates to:
+  /// **'In die Gemeinde App gesendet'**
+  String get gemeindeAppChatSent;
+
+  /// gemeindeAppChat.what
+  ///
+  /// In de, this message translates to:
+  /// **'Was möchtest du senden?'**
+  String get gemeindeAppChatWhat;
+
   /// generalSettings.absenceReasons
   ///
   /// In de, this message translates to:

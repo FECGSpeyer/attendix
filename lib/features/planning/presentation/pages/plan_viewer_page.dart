@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/branding_providers.dart' show resolvePdfBranding;
+import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
+import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
+import '../../../../core/providers/tenant_providers.dart' show currentTenantIdProvider;
+import '../../../../core/services/gemeinde_app_chat_service.dart';
 import '../../../../core/services/plan_export_service.dart';
+import '../../../../shared/widgets/gemeinde_app_send.dart';
 import '../../../../core/utils/live_plan.dart' show livePlanKey;
 import '../../../../data/models/attendance/attendance.dart' show AttendanceType;
 import '../../../../core/utils/plan_utils.dart';
 import '../../../../data/models/plan/plan.dart';
 import '../widgets/plan_export_actions.dart';
+import '../widgets/plan_field_dialogs.dart' show PlanSheetAction;
 import '../widgets/plan_view_list.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/theme/design_theme.dart';
@@ -162,10 +169,25 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       );
       return;
     }
+    // "In die Gemeinde App senden": only plans of this group (not org plans
+    // of another group) and only for group leaders of a linked organisation.
+    final tenantId = widget.attendance.tenantId;
+    final toGemeindeApp = canSendToGemeindeApp(
+          ref.read(currentOrganisationProvider).valueOrNull,
+          ref.read(effectiveRoleProvider),
+        ) &&
+        (tenantId == null || tenantId == ref.read(currentTenantIdProvider));
     // P10_SELF_PLAN: Ionic plan-viewer export sheet (no image entry).
     await showPlanExportSheet(
       context,
       ref,
+      trailingActions: [
+        if (toGemeindeApp) ...[
+          PlanSheetAction('gemeindeAppPdf', context.l10n.gemeindeAppChatPdf, icon: Icons.forum_outlined),
+          PlanSheetAction('gemeindeAppImage', context.l10n.gemeindeAppChatImage, icon: Icons.forum_outlined),
+        ],
+      ],
+      onExtraAction: (action) => _sendToGemeindeApp(type, asImage: action == 'gemeindeAppImage'),
       // ABL-30: Ionic plan-viewer export sheet – cancel with role destructive.
       cancelDestructive: true,
       pages: () => [_page(_index, type)],
@@ -174,6 +196,27 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       pdf2xLabel: context.l10n.planningExportPdfA5,
       withImage: false,
     );
+  }
+
+  Future<void> _sendToGemeindeApp(AttendanceType? type, {required bool asImage}) async {
+    final pages = [_page(_index, type)];
+    final name = _fileName(type);
+    final branding = await resolvePdfBranding(ref);
+    final service = ref.read(planExportServiceProvider);
+    if (!mounted) return;
+    await sendToGemeindeApp(context, ref, (chat, tenantId, chatId) async {
+      final bytes = asImage
+          ? await service.buildImage(pages, branding: branding)
+          : await service.buildPdf(pages, branding: branding);
+      await chat.sendBytes(
+        tenantId,
+        chatId,
+        bytes,
+        name: name,
+        extension: asImage ? '.png' : '.pdf',
+        contentType: asImage ? 'image/png' : 'application/pdf',
+      );
+    });
   }
 
   void _select(int i) => setState(() {

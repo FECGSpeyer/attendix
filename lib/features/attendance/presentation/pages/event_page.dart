@@ -13,6 +13,9 @@ import '../../../../core/providers/attendance_type_providers.dart' show attendan
 import '../../../../core/providers/church_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/group_providers.dart';
+import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
+import '../../../../core/services/gemeinde_app_chat_service.dart' show canSendToGemeindeApp;
+import '../../../../shared/widgets/gemeinde_app_send.dart' show sendToGemeindeApp;
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/role_permission_providers.dart';
 import '../../../../core/router/app_routes.dart';
@@ -96,7 +99,7 @@ class RdEventPage extends ConsumerStatefulWidget {
 }
 
 /// Entries of the ••• menu.
-enum _MenuAction { church, excel, telegram, archive }
+enum _MenuAction { church, excel, telegram, gemeindeApp, archive }
 
 /// Days of [attendance], with the type's default for all-day types (a
 /// Freizeit without own `duration_days` still runs on day 2).
