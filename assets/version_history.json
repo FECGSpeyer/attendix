@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.163.0",
+      "date": "29.11.2026",
+      "changes": [
+        "✨ Anwesenheit (Karte), Ablaufplan (PDF/Bild) und Dateien aus Attendix direkt in die verknüpfte Gruppe der Gemeinde App senden (Termin-Menü, Ablaufplan-Export, Dateiablage)"
+      ]
+    },
+    {
       "version": "0.162.1",
       "date": "28.11.2026",
       "changes": [
