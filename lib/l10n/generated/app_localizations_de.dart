@@ -20241,6 +20241,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignWorkCreateNoNumber =>
+      'Ohne Nummer steht das Werk am Ende der Liste, z. B. für Projektlieder.';
+
+  @override
   String get redesignWorkCreatePrefixHint =>
       'Präfix nur bei Bedarf, z. B. W für Weihnachten → W1.';
 

@@ -20070,6 +20070,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redesignWorkCreateNoNumber =>
+      'Without a number, the piece is listed at the end, e.g. for project songs.';
+
+  @override
   String get redesignWorkCreatePrefixHint =>
       'Prefix only if needed, e.g. C for Christmas → C1.';
 

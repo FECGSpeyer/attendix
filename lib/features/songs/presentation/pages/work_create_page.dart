@@ -76,7 +76,9 @@ class _RdWorkCreatePageState extends ConsumerState<RdWorkCreatePage> {
     final number = int.tryParse(_number.text.trim());
     final name = _name.text.trim();
     final prefix = _prefix.text.trim();
-    if (name.isEmpty || number == null || rdNumberTakenBy(songs, null, prefix, number) != null) return;
+    // An emptied number field creates the Werk without a number (it is
+    // listed at the end, e.g. project songs).
+    if (name.isEmpty || rdNumberTakenBy(songs, null, prefix, number) != null) return;
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     final created = await ref
@@ -137,7 +139,8 @@ class _RdWorkCreatePageState extends ConsumerState<RdWorkCreatePage> {
     }
     final number = _numberTouched ? int.tryParse(_number.text.trim()) : next;
     final taken = songs == null ? null : rdNumberTakenBy(songs, null, prefix, number);
-    final canCreate = songs != null && !_saving && _name.text.trim().isNotEmpty && number != null && taken == null;
+    final withoutNumber = _numberTouched && _number.text.trim().isEmpty;
+    final canCreate = songs != null && !_saving && _name.text.trim().isNotEmpty && taken == null;
     final textStyle = TextStyle(fontSize: 17, color: p.text);
 
     Widget hint(String text, {Color? color}) => Padding(
@@ -219,6 +222,8 @@ class _RdWorkCreatePageState extends ConsumerState<RdWorkCreatePage> {
                   ),
                   if (taken != null)
                     hint(l10n.rdTextNumberTaken(taken.fullNumber, taken.name), color: p.absent)
+                  else if (withoutNumber && songs != null)
+                    hint(l10n.redesignWorkCreateNoNumber)
                   else if (next != null)
                     hint('${l10n.redesignWorkCreateNextNumber('$prefix$next')} ${l10n.redesignWorkCreatePrefixHint}')
                   else if (songsAsync.hasError)
