@@ -12473,7 +12473,7 @@
   "@planningFlutterTelegramPdf2x": {
     "description": "planning.flutter.telegramPdf2x"
   },
-  "planningFlutterUnpublishedHint": "Noch nicht veröffentlicht. Nur hier im Editor sichtbar, bis der Plan in der Gemeinde App veröffentlicht wird.",
+  "planningFlutterUnpublishedHint": "Dieser Plan ist in der Gemeinde App unveröffentlicht und diskret. Attendix zeigt und ändert ihn nicht.",
   "@planningFlutterUnpublishedHint": {
     "description": "planning.flutter.unpublishedHint"
   },

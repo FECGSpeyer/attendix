@@ -10024,7 +10024,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planningFlutterUnpublishedHint =>
-      'Not published yet. Only visible here in the editor until the plan is published in the Gemeinde App.';
+      'This plan is unpublished in the Gemeinde App and kept private. Attendix neither shows nor changes it.';
 
   @override
   String get planningFlutterUnshareAction => 'Stop sharing';
