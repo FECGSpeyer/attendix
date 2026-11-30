@@ -19,12 +19,15 @@ extension _RdGroupEditSections on _RdGroupEditPageState {
     final category = categories.where((c) => c.id == _categoryId).firstOrNull;
     final textStyle = TextStyle(fontSize: 17, color: p.text);
 
-    final memberCount = isMain ? null : ref.watch(rdGroupMemberCountProvider(_groupId)).valueOrNull;
+    final members =
+        isMain
+            ? const <GroupMemberRef>[]
+            : ref.watch(rdGroupMembersProvider(_groupId)).valueOrNull ?? const <GroupMemberRef>[];
     final String? deleteBlocked =
         isMain
             ? l10n.redesignGroupEditDeleteMain
-            : (memberCount ?? 0) > 0
-            ? l10n.redesignGroupEditDeleteMembers(kind, memberCount!)
+            : members.isNotEmpty
+            ? l10n.redesignGroupEditDeleteMembers(kind, members.length)
             : null;
 
     return RdFormBody(
@@ -86,8 +89,51 @@ extension _RdGroupEditSections on _RdGroupEditPageState {
           ],
         ),
         if (deleteBlocked != null) _hint(deleteBlocked),
+        if (members.isNotEmpty) ..._membersSection(context, kind, members),
       ],
     );
+  }
+
+  /// Who keeps the group from being deleted (archived people and open
+  /// registrations too, which the group list does not count); each one
+  /// opens the person. Below, everyone can be moved to another group.
+  List<Widget> _membersSection(BuildContext context, String kind, List<GroupMemberRef> members) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final groups = ref.watch(groupsProvider).valueOrNull ?? const <Group>[];
+    final hasOtherGroup = groups.any((g) => g.id != null && g.id != _groupId);
+    return [
+      _hint(l10n.redesignGroupEditMembersHint),
+      const SizedBox(height: 20),
+      RdGroupLabel(l10n.redesignGroupEditMembersTitle(kind)),
+      RdGroupedList(
+        key: const Key('rd-group-edit-members'),
+        children: [
+          for (final m in members)
+            RdListRow(
+              key: Key('rd-group-edit-member-${m.id}'),
+              title: m.name,
+              value:
+                  m.pending
+                      ? l10n.redesignGroupEditMemberPending
+                      : m.archived
+                      ? l10n.redesignGroupEditMemberArchived
+                      : l10n.redesignGroupEditMemberActive,
+              onTap: () => context.push(RedesignRoutes.person(m.id)),
+            ),
+        ],
+      ),
+      if (hasOtherGroup) ...[
+        const SizedBox(height: 12),
+        RdOutlineButton(
+          key: const Key('rd-group-edit-move-all'),
+          label: l10n.redesignGroupEditMoveAll(kind),
+          icon: Icons.drive_file_move_outline,
+          color: p.text,
+          onPressed: _moving ? null : () => _moveMembers(members),
+        ),
+      ],
+    ];
   }
 
   Widget _hint(String text, {Color? color}) => Padding(

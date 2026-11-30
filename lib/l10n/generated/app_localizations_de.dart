@@ -16322,25 +16322,25 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Zu diesem Instrument gehören oder gehörten noch $count Personen (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.',
+          'Zu diesem Instrument gehören oder gehörten noch $count Personen. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.',
       one:
-          'Zu diesem Instrument gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.',
+          'Zu diesem Instrument gehört oder gehörte noch 1 Person. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Zu dieser Stimme gehören oder gehörten noch $count Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.',
+          'Zu dieser Stimme gehören oder gehörten noch $count Personen. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.',
       one:
-          'Zu dieser Stimme gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.',
+          'Zu dieser Stimme gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.',
     );
     String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Zu dieser Untergruppe gehören oder gehörten noch $count Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.',
+          'Zu dieser Untergruppe gehören oder gehörten noch $count Personen. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.',
       one:
-          'Zu dieser Untergruppe gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.',
+          'Zu dieser Untergruppe gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.',
     );
     String _temp3 = intl.Intl.selectLogic(kind, {
       'orchestra': '$_temp0',
@@ -16372,6 +16372,68 @@ class AppLocalizationsDe extends AppLocalizations {
     });
     return '$_temp0 verwalten';
   }
+
+  @override
+  String get redesignGroupEditMemberActive => 'Aktiv';
+
+  @override
+  String get redesignGroupEditMemberArchived => 'Archiviert';
+
+  @override
+  String get redesignGroupEditMemberPending => 'Anmeldung offen';
+
+  @override
+  String get redesignGroupEditMembersHint =>
+      'Archivierte Personen und offene Anmeldungen zählen mit. In der Übersicht stehen nur aktive Personen, deshalb kann dort eine kleinere Zahl stehen.';
+
+  @override
+  String redesignGroupEditMembersTitle(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'diesem Instrument',
+      'choir': 'dieser Stimme',
+      'other': 'dieser Untergruppe',
+    });
+    return 'Personen in $_temp0';
+  }
+
+  @override
+  String redesignGroupEditMoveAll(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'Alle zu einem anderen Instrument verschieben',
+      'choir': 'Alle in eine andere Stimme verschieben',
+      'other': 'Alle in eine andere Untergruppe verschieben',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignGroupEditMoveButton => 'Verschieben';
+
+  @override
+  String redesignGroupEditMoveConfirm(num count, Object target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '1 Person',
+    );
+    return '$_temp0 nach „$target“ verschieben? Archivierte Personen und offene Anmeldungen werden mit verschoben.';
+  }
+
+  @override
+  String redesignGroupEditMoveDone(num count, Object target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen nach „$target“ verschoben.',
+      one: '1 Person nach „$target“ verschoben.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignGroupEditMoveFailed =>
+      'Die Personen konnten nicht verschoben werden. Bitte versuche es noch einmal.';
 
   @override
   String get redesignGroupEditName => 'Name';

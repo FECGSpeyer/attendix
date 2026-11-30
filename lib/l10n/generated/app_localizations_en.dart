@@ -16185,25 +16185,25 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count people belong (or belonged) to this instrument, archived ones included. Move them to another instrument first.',
+          '$count people belong (or belonged) to this instrument. Move them to another instrument first, then you can delete it.',
       one:
-          '1 person belongs (or belonged) to this instrument, archived ones included. Move them to another instrument first.',
+          '1 person belongs (or belonged) to this instrument. Move them to another instrument first, then you can delete it.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count people belong (or belonged) to this voice, archived ones included. Move them to another voice first.',
+          '$count people belong (or belonged) to this voice. Move them to another voice first, then you can delete it.',
       one:
-          '1 person belongs (or belonged) to this voice, archived ones included. Move them to another voice first.',
+          '1 person belongs (or belonged) to this voice. Move them to another voice first, then you can delete it.',
     );
     String _temp2 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count people belong (or belonged) to this subgroup, archived ones included. Move them to another subgroup first.',
+          '$count people belong (or belonged) to this subgroup. Move them to another subgroup first, then you can delete it.',
       one:
-          '1 person belongs (or belonged) to this subgroup, archived ones included. Move them to another subgroup first.',
+          '1 person belongs (or belonged) to this subgroup. Move them to another subgroup first, then you can delete it.',
     );
     String _temp3 = intl.Intl.selectLogic(kind, {
       'orchestra': '$_temp0',
@@ -16235,6 +16235,68 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return 'Manage $_temp0';
   }
+
+  @override
+  String get redesignGroupEditMemberActive => 'Active';
+
+  @override
+  String get redesignGroupEditMemberArchived => 'Archived';
+
+  @override
+  String get redesignGroupEditMemberPending => 'Registration open';
+
+  @override
+  String get redesignGroupEditMembersHint =>
+      'Archived people and open registrations count too. The overview only shows active people, so it can show a smaller number.';
+
+  @override
+  String redesignGroupEditMembersTitle(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'this instrument',
+      'choir': 'this voice',
+      'other': 'this subgroup',
+    });
+    return 'People in $_temp0';
+  }
+
+  @override
+  String redesignGroupEditMoveAll(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'Move everyone to another instrument',
+      'choir': 'Move everyone to another voice',
+      'other': 'Move everyone to another subgroup',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignGroupEditMoveButton => 'Move';
+
+  @override
+  String redesignGroupEditMoveConfirm(num count, Object target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return 'Move $_temp0 to “$target”? Archived people and open registrations are moved too.';
+  }
+
+  @override
+  String redesignGroupEditMoveDone(num count, Object target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count people to “$target”.',
+      one: 'Moved 1 person to “$target”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignGroupEditMoveFailed =>
+      'The people could not be moved. Please try again.';
 
   @override
   String get redesignGroupEditName => 'Name';

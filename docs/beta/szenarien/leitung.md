@@ -647,8 +647,13 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
   4. ••• › „Reihenfolge ändern“ sortiert die Liste.
 - **Ergebnis:** Die Reihenfolge gilt für alle Listen und für die Noten.
 - **Gut zu wissen:** Über die Synonyme ordnet die App hochgeladene Noten
-  automatisch zu. Ein Instrument, zu dem noch Personen gehören, lässt sich
-  nicht löschen.
+  automatisch zu. Ein Instrument, zu dem noch Personen gehören oder gehörten,
+  lässt sich nicht löschen. Dabei zählen auch archivierte Personen und offene
+  Anmeldungen mit, die in der Übersicht nicht mitgezählt werden. Unten auf der
+  Seite des Instruments stehen dann alle diese Personen mit ihrem Stand
+  („Aktiv“, „Archiviert“ oder „Anmeldung offen“); ein Tippen öffnet die
+  Person. „Alle zu einem anderen Instrument verschieben“ verschiebt sie auf
+  einmal, danach lässt sich das Instrument löschen.
   Die Vorlagen umfassen Sinfonieorchester, Streichorchester, Blasorchester,
   Volksinstrumentenorchester (unter anderem Domra, Balalaika, Bajan,
   Akkordeon und Mandoline) sowie gemischten Chor. Alle Auswahlen sind anpassbar.

@@ -19719,7 +19719,7 @@
   "@redesignGroupEditDeleteMain": {
     "description": "redesign.groupEdit.deleteMain"
   },
-  "redesignGroupEditDeleteMembers": "{kind, select, orchestra{{count, plural, one {Zu diesem Instrument gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.} other {Zu diesem Instrument gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.}}} choir{{count, plural, one {Zu dieser Stimme gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.} other {Zu dieser Stimme gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.}}} other{{count, plural, one {Zu dieser Untergruppe gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.} other {Zu dieser Untergruppe gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.}}}}",
+  "redesignGroupEditDeleteMembers": "{kind, select, orchestra{{count, plural, one {Zu diesem Instrument gehört oder gehörte noch 1 Person. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.} other {Zu diesem Instrument gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.}}} choir{{count, plural, one {Zu dieser Stimme gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.} other {Zu dieser Stimme gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.}}} other{{count, plural, one {Zu dieser Untergruppe gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.} other {Zu dieser Untergruppe gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.}}}}",
   "@redesignGroupEditDeleteMembers": {
     "description": "redesign.groupEdit.deleteMembers",
     "placeholders": {
@@ -19751,6 +19751,64 @@
     "placeholders": {
       "kind": {}
     }
+  },
+  "redesignGroupEditMemberActive": "Aktiv",
+  "@redesignGroupEditMemberActive": {
+    "description": "redesign.groupEdit.memberActive"
+  },
+  "redesignGroupEditMemberArchived": "Archiviert",
+  "@redesignGroupEditMemberArchived": {
+    "description": "redesign.groupEdit.memberArchived"
+  },
+  "redesignGroupEditMemberPending": "Anmeldung offen",
+  "@redesignGroupEditMemberPending": {
+    "description": "redesign.groupEdit.memberPending"
+  },
+  "redesignGroupEditMembersHint": "Archivierte Personen und offene Anmeldungen zählen mit. In der Übersicht stehen nur aktive Personen, deshalb kann dort eine kleinere Zahl stehen.",
+  "@redesignGroupEditMembersHint": {
+    "description": "redesign.groupEdit.membersHint"
+  },
+  "redesignGroupEditMembersTitle": "Personen in {kind, select, orchestra{diesem Instrument} choir{dieser Stimme} other{dieser Untergruppe}}",
+  "@redesignGroupEditMembersTitle": {
+    "description": "redesign.groupEdit.membersTitle",
+    "placeholders": {
+      "kind": {}
+    }
+  },
+  "redesignGroupEditMoveAll": "{kind, select, orchestra{Alle zu einem anderen Instrument verschieben} choir{Alle in eine andere Stimme verschieben} other{Alle in eine andere Untergruppe verschieben}}",
+  "@redesignGroupEditMoveAll": {
+    "description": "redesign.groupEdit.moveAll",
+    "placeholders": {
+      "kind": {}
+    }
+  },
+  "redesignGroupEditMoveButton": "Verschieben",
+  "@redesignGroupEditMoveButton": {
+    "description": "redesign.groupEdit.moveButton"
+  },
+  "redesignGroupEditMoveConfirm": "{count, plural, one {1 Person} other {{count} Personen}} nach „{target}“ verschieben? Archivierte Personen und offene Anmeldungen werden mit verschoben.",
+  "@redesignGroupEditMoveConfirm": {
+    "description": "redesign.groupEdit.moveConfirm",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "target": {}
+    }
+  },
+  "redesignGroupEditMoveDone": "{count, plural, one {1 Person nach „{target}“ verschoben.} other {{count} Personen nach „{target}“ verschoben.}}",
+  "@redesignGroupEditMoveDone": {
+    "description": "redesign.groupEdit.moveDone",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "target": {}
+    }
+  },
+  "redesignGroupEditMoveFailed": "Die Personen konnten nicht verschoben werden. Bitte versuche es noch einmal.",
+  "@redesignGroupEditMoveFailed": {
+    "description": "redesign.groupEdit.moveFailed"
   },
   "redesignGroupEditName": "Name",
   "@redesignGroupEditName": {

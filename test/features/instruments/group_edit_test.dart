@@ -31,6 +31,16 @@ class _FakeGroupRepo extends GroupRepository {
   }
 
   final updates = <Map<String, dynamic>>[];
+  final moves = <(List<int>, int, int)>[];
+
+  @override
+  Future<void> movePeopleToGroup({
+    required List<int> personIds,
+    required int fromGroupId,
+    required int toGroupId,
+  }) async {
+    moves.add((personIds, fromGroupId, toGroupId));
+  }
 
   @override
   Future<Group> updateGroup(int id, Map<String, dynamic> updates) async {
@@ -47,11 +57,16 @@ const _violin = Group(
   clefs: ['g'],
 );
 const _main = Group(id: 6, name: 'Dirigenten', maingroup: true);
+const _viola = Group(id: 8, name: 'Bratsche');
+const _twoMembers = [
+  GroupMemberRef(id: 1, firstName: 'Anna', lastName: 'Alt', archived: true),
+  GroupMemberRef(id: 2, firstName: 'Ben', lastName: 'Neu', pending: true),
+];
 
 Widget _app(
   void Function(_FakeGroupRepo) onRepo, {
   int groupId = 5,
-  int members = 2,
+  List<GroupMemberRef> members = _twoMembers,
   Group instrument = _violin,
   Locale locale = const Locale('de'),
   double textScale = 1,
@@ -87,11 +102,11 @@ Widget _app(
         onRepo(repo);
         return repo;
       }),
-      groupsProvider.overrideWith((ref) async => [instrument, _main]),
+      groupsProvider.overrideWith((ref) async => [instrument, _main, _viola]),
       groupCategoriesProvider.overrideWith(
         (ref) async => const [GroupCategory(id: 10, name: 'Streicher')],
       ),
-      rdGroupMemberCountProvider(groupId).overrideWith((ref) async => members),
+      rdGroupMembersProvider(groupId).overrideWith((ref) async => members),
     ],
     child: MaterialApp.router(
       locale: locale,
@@ -168,17 +183,53 @@ void main() {
       await _settle(tester);
       expect(
         find.textContaining(
-          'Verschiebe sie zuerst zu einem anderen Instrument.',
+          'Verschiebe sie zuerst zu einem anderen Instrument',
         ),
         findsOneWidget,
       );
+      // Archived people and open registrations are listed by name.
+      await tester.ensureVisible(
+        find.byKey(const Key('rd-group-edit-move-all')),
+      );
+      await _settle(tester);
+      expect(find.text('Anna Alt'), findsOneWidget);
+      expect(find.text('Archiviert'), findsOneWidget);
+      expect(find.text('Ben Neu'), findsOneWidget);
+      expect(find.text('Anmeldung offen'), findsOneWidget);
+    });
+
+    testWidgets('moves everyone to another group', (tester) async {
+      _phone(tester);
+      late _FakeGroupRepo repo;
+      await tester.pumpWidget(_app((r) => repo = r));
+      await _settle(tester);
+      await tester.ensureVisible(
+        find.byKey(const Key('rd-group-edit-move-all')),
+      );
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('rd-group-edit-move-all')));
+      await _settle(tester);
+      // The main group may take people too, the group itself not.
+      expect(find.text('Dirigenten'), findsOneWidget);
+      await tester.tap(find.text('Bratsche'));
+      await _settle(tester);
+      expect(
+        find.textContaining('2 Personen nach „Bratsche“ verschieben?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Verschieben'));
+      await _settle(tester);
+      expect(repo.moves, hasLength(1));
+      expect(repo.moves.single.$1, [1, 2]);
+      expect(repo.moves.single.$2, 5);
+      expect(repo.moves.single.$3, 8);
     });
 
     testWidgets('the main group hides the music fields and cannot be deleted', (
       tester,
     ) async {
       _phone(tester);
-      await tester.pumpWidget(_app((_) {}, groupId: 6, members: 0));
+      await tester.pumpWidget(_app((_) {}, groupId: 6, members: const []));
       await _settle(tester);
       expect(find.textContaining('Das ist die Hauptgruppe'), findsOneWidget);
       expect(find.text('STIMMUNG'), findsNothing);

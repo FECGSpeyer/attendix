@@ -25209,7 +25209,7 @@ abstract class AppLocalizations {
   /// redesign.groupEdit.deleteMembers
   ///
   /// In de, this message translates to:
-  /// **'{kind, select, orchestra{{count, plural, one {Zu diesem Instrument gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.} other {Zu diesem Instrument gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst zu einem anderen Instrument.}}} choir{{count, plural, one {Zu dieser Stimme gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.} other {Zu dieser Stimme gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Stimme.}}} other{{count, plural, one {Zu dieser Untergruppe gehört oder gehörte noch 1 Person (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.} other {Zu dieser Untergruppe gehören oder gehörten noch {count} Personen (archivierte zählen mit). Verschiebe sie zuerst in eine andere Untergruppe.}}}}'**
+  /// **'{kind, select, orchestra{{count, plural, one {Zu diesem Instrument gehört oder gehörte noch 1 Person. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.} other {Zu diesem Instrument gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst zu einem anderen Instrument, dann kannst du es löschen.}}} choir{{count, plural, one {Zu dieser Stimme gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.} other {Zu dieser Stimme gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst in eine andere Stimme, dann kannst du sie löschen.}}} other{{count, plural, one {Zu dieser Untergruppe gehört oder gehörte noch 1 Person. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.} other {Zu dieser Untergruppe gehören oder gehörten noch {count} Personen. Verschiebe sie zuerst in eine andere Untergruppe, dann kannst du sie löschen.}}}}'**
   String redesignGroupEditDeleteMembers(String kind, num count);
 
   /// redesign.groupEdit.generate
@@ -25241,6 +25241,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{kind, select, orchestra{Register} choir{Kategorien} other{Kategorien}} verwalten'**
   String redesignGroupEditManageCategories(String kind);
+
+  /// redesign.groupEdit.memberActive
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get redesignGroupEditMemberActive;
+
+  /// redesign.groupEdit.memberArchived
+  ///
+  /// In de, this message translates to:
+  /// **'Archiviert'**
+  String get redesignGroupEditMemberArchived;
+
+  /// redesign.groupEdit.memberPending
+  ///
+  /// In de, this message translates to:
+  /// **'Anmeldung offen'**
+  String get redesignGroupEditMemberPending;
+
+  /// redesign.groupEdit.membersHint
+  ///
+  /// In de, this message translates to:
+  /// **'Archivierte Personen und offene Anmeldungen zählen mit. In der Übersicht stehen nur aktive Personen, deshalb kann dort eine kleinere Zahl stehen.'**
+  String get redesignGroupEditMembersHint;
+
+  /// redesign.groupEdit.membersTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Personen in {kind, select, orchestra{diesem Instrument} choir{dieser Stimme} other{dieser Untergruppe}}'**
+  String redesignGroupEditMembersTitle(String kind);
+
+  /// redesign.groupEdit.moveAll
+  ///
+  /// In de, this message translates to:
+  /// **'{kind, select, orchestra{Alle zu einem anderen Instrument verschieben} choir{Alle in eine andere Stimme verschieben} other{Alle in eine andere Untergruppe verschieben}}'**
+  String redesignGroupEditMoveAll(String kind);
+
+  /// redesign.groupEdit.moveButton
+  ///
+  /// In de, this message translates to:
+  /// **'Verschieben'**
+  String get redesignGroupEditMoveButton;
+
+  /// redesign.groupEdit.moveConfirm
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {1 Person} other {{count} Personen}} nach „{target}“ verschieben? Archivierte Personen und offene Anmeldungen werden mit verschoben.'**
+  String redesignGroupEditMoveConfirm(num count, Object target);
+
+  /// redesign.groupEdit.moveDone
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {1 Person nach „{target}“ verschoben.} other {{count} Personen nach „{target}“ verschoben.}}'**
+  String redesignGroupEditMoveDone(num count, Object target);
+
+  /// redesign.groupEdit.moveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Personen konnten nicht verschoben werden. Bitte versuche es noch einmal.'**
+  String get redesignGroupEditMoveFailed;
 
   /// redesign.groupEdit.name
   ///

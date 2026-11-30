@@ -245,6 +245,63 @@ class GroupRepository extends BaseRepository with TenantAwareRepository {
     }
   }
 
+  /// Every person whose row still points at [groupId]: active, archived
+  /// (left) and open registrations (pending). Each of them keeps the group
+  /// from being deleted, so the group page lists them all.
+  Future<List<GroupMemberRef>> getPeopleInGroup(int groupId) async {
+    try {
+      final response = await supabase
+          .from('player')
+          .select('id, firstName, lastName, left, pending')
+          .eq('tenantId', currentTenantId)
+          .eq('instrument', groupId)
+          .order('lastName', ascending: true)
+          .order('firstName', ascending: true);
+      return (response as List)
+          .map((e) => GroupMemberRef.fromRow(e as Map<String, dynamic>))
+          .toList();
+    } catch (e, stack) {
+      handleError(e, stack, 'getPeopleInGroup');
+      rethrow;
+    }
+  }
+
+  /// Moves the people [personIds] from [fromGroupId] to [toGroupId]
+  /// (archived people and open registrations too), so the old group can be
+  /// deleted. Only rows that are still in [fromGroupId] are changed.
+  Future<void> movePeopleToGroup({
+    required List<int> personIds,
+    required int fromGroupId,
+    required int toGroupId,
+  }) async {
+    ensureNotDemo('movePeopleToGroup'); // DEMO_GUARD
+    if (personIds.isEmpty || fromGroupId == toGroupId) return;
+    try {
+      // The target must be a group of this tenant.
+      final target = await supabase
+          .from('instruments')
+          .select('id')
+          .eq('id', toGroupId)
+          .eq('tenantId', currentTenantId)
+          .maybeSingle();
+      if (target == null) {
+        throw RepositoryException(
+          message: 'Target group not found',
+          operation: 'movePeopleToGroup',
+        );
+      }
+      await supabase
+          .from('player')
+          .update({'instrument': toGroupId})
+          .inFilter('id', personIds)
+          .eq('instrument', fromGroupId)
+          .eq('tenantId', currentTenantId);
+    } catch (e, stack) {
+      handleError(e, stack, 'movePeopleToGroup');
+      rethrow;
+    }
+  }
+
   /// Get player counts for all groups in a single query
   Future<Map<int, int>> getPlayerCountsForGroups() async {
     try {
@@ -276,9 +333,9 @@ class GroupRepository extends BaseRepository with TenantAwareRepository {
     ensureNotDemo('deleteGroup'); // DEMO_GUARD
     try {
       // BL-008: Check for assigned players before deletion
-      // LOGIC_SETTINGS: archived people block deletion too (Ionic parity)
-      final playerCount =
-          await getPlayerCountInGroup(id, includeArchived: true);
+      // LOGIC_SETTINGS: archived people and open registrations block
+      // deletion too (their rows still point at the group)
+      final playerCount = (await getPeopleInGroup(id)).length;
       if (playerCount > 0) {
         throw RepositoryException(
           message: l10nWithoutContext.coreFlutterRepoGroupHasPlayers(playerCount),
@@ -430,4 +487,36 @@ class GroupRepository extends BaseRepository with TenantAwareRepository {
       rethrow;
     }
   }
+}
+
+/// A person that is or was in a group, as listed on the group page when the
+/// group cannot be deleted.
+class GroupMemberRef {
+  const GroupMemberRef({
+    required this.id,
+    required this.firstName,
+    required this.lastName,
+    this.archived = false,
+    this.pending = false,
+  });
+
+  factory GroupMemberRef.fromRow(Map<String, dynamic> row) => GroupMemberRef(
+    id: row['id'] as int,
+    firstName: (row['firstName'] as String?) ?? '',
+    lastName: (row['lastName'] as String?) ?? '',
+    archived: row['left'] != null,
+    pending: row['pending'] == true,
+  );
+
+  final int id;
+  final String firstName;
+  final String lastName;
+
+  /// Left the group (archived person).
+  final bool archived;
+
+  /// Registration not approved yet.
+  final bool pending;
+
+  String get name => '$firstName $lastName'.trim();
 }
