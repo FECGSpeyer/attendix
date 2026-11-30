@@ -34,8 +34,9 @@ final personProvider =
 /// Provider for person attendance statistics (average over `include_in_average`
 /// types of the current season, late counts since the last "Gespräch geführt").
 final personAttendanceStatsProvider =
-    FutureProvider.family<Map<String, dynamic>, int>((ref, personId) async {
+    FutureProvider.autoDispose.family<Map<String, dynamic>, int>((ref, personId) async {
   ref.watch(currentAuthUserIdProvider);
+  ref.watch(attendanceRealtimeSubscriptionProvider);
   ref.watch(attendanceRefetchCounter);
   ref.watch(currentRoleProvider);
   final repo = ref.watch(playerRepositoryWithTenantProvider);
@@ -69,7 +70,9 @@ final personAttendanceStatsProvider =
 
 /// Provider for person history (attendance + player history combined).
 final personHistoryProvider =
-    FutureProvider.family<List<Map<String, dynamic>>, int>((ref, personId) async {
+    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, int>((ref, personId) async {
+  ref.watch(currentAuthUserIdProvider);
+  ref.watch(attendanceRealtimeSubscriptionProvider);
   ref.watch(attendanceRefetchCounter);
   final role = ref.watch(currentRoleProvider);
   final repo = ref.watch(playerRepositoryWithTenantProvider);
@@ -160,10 +163,15 @@ final personHistoryProvider =
 
 /// Provider for upcoming attendances (future dates) for a person.
 final upcomingAttendancesProvider =
-    FutureProvider.family<List<Map<String, dynamic>>, int>(
+    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, int>(
         (ref, personId) async {
+  ref.watch(currentAuthUserIdProvider);
+  ref.watch(attendanceRealtimeSubscriptionProvider);
+  ref.watch(attendanceRefetchCounter);
+  ref.watch(currentRoleProvider);
   final repo = ref.watch(playerRepositoryWithTenantProvider);
   final typeRepo = ref.watch(attendanceTypeRepositoryWithTenantProvider);
+  await ref.watch(attendanceTypesProvider.future);
 
   if (!repo.hasTenantId || !typeRepo.hasTenantId) return [];
 

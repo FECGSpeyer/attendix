@@ -558,5 +558,218 @@ void main() {
         );
       },
     );
+
+    test(
+      'upcoming attendances refresh when sign-outs change or an event is deleted',
+      () async {
+        final futureDay1 =
+            DateTime.now().add(const Duration(days: 3)).toIso8601String();
+        final futureDay2 =
+            DateTime.now().add(const Duration(days: 7)).toIso8601String();
+        final futureDay3 =
+            DateTime.now().add(const Duration(days: 10)).toIso8601String();
+        final data = fixture([
+          memberAttendanceRow(
+            id: 10,
+            date: futureDay1,
+            status: AttendanceStatus.present,
+          ),
+          memberAttendanceRow(
+            id: 11,
+            date: futureDay2,
+            status: AttendanceStatus.neutral,
+          ),
+          memberAttendanceRow(
+            id: 12,
+            date: futureDay3,
+            status: AttendanceStatus.neutral,
+          ),
+        ]);
+        final container = data.createContainer();
+        addTearDown(container.dispose);
+
+        final initial = await container.read(
+          upcomingAttendancesProvider(100).future,
+        );
+        expect(initial.map((e) => e['attendanceId']), [10, 11, 12]);
+        expect(initial.map((e) => e['status']), [1, 0, 0]);
+
+        // Person signs out of multiple upcoming Termine and one event is deleted.
+        data.rows = [
+          memberAttendanceRow(
+            id: 11,
+            date: futureDay2,
+            status: AttendanceStatus.excused,
+            notes: 'Urlaub',
+          ),
+          memberAttendanceRow(
+            id: 12,
+            date: futureDay3,
+            status: AttendanceStatus.excused,
+            notes: 'Krank',
+          ),
+        ];
+        container.read(attendanceRefetchCounter.notifier).state++;
+        await container.pump();
+
+        final updated = await container.read(
+          upcomingAttendancesProvider(100).future,
+        );
+        expect(updated.map((e) => e['attendanceId']), [11, 12]);
+        expect(updated.map((e) => e['status']), [2, 2]);
+        expect(updated.map((e) => e['notes']), ['Urlaub', 'Krank']);
+      },
+    );
+
+    test(
+      'role changes remove archived events from upcoming attendances',
+      () async {
+        final futureDay1 =
+            DateTime.now().add(const Duration(days: 3)).toIso8601String();
+        final futureDay2 =
+            DateTime.now().add(const Duration(days: 5)).toIso8601String();
+        final data = fixture([
+          memberAttendanceRow(
+            id: 10,
+            date: futureDay1,
+            status: AttendanceStatus.present,
+          ),
+          memberAttendanceRow(
+            id: 11,
+            date: futureDay2,
+            status: AttendanceStatus.excused,
+            archived: true,
+          ),
+        ], role: Role.admin);
+        final container = data.createContainer();
+        addTearDown(container.dispose);
+
+        expect(
+          await container.read(upcomingAttendancesProvider(100).future),
+          hasLength(2),
+        );
+
+        container.read(memberFixtureRoleProvider.notifier).state = Role.viewer;
+        await container.pump();
+
+        final upcoming = await container.read(
+          upcomingAttendancesProvider(100).future,
+        );
+        expect(upcoming, hasLength(1));
+        expect(upcoming.single['attendanceId'], 10);
+      },
+    );
+
+    test(
+      'person detail providers auto-dispose and reload fresh data on revisit',
+      () async {
+        final futureDay =
+            DateTime.now().add(const Duration(days: 3)).toIso8601String();
+        final data = fixture([
+          memberAttendanceRow(
+            id: 1,
+            date: '2026-01-10T12:00:00Z',
+            status: AttendanceStatus.absent,
+          ),
+          memberAttendanceRow(
+            id: 2,
+            date: futureDay,
+            status: AttendanceStatus.neutral,
+          ),
+        ]);
+        final container = data.createContainer();
+        addTearDown(container.dispose);
+
+        final statsSub = container.listen(
+          personAttendanceStatsProvider(100).future,
+          (_, __) {},
+        );
+        final historySub = container.listen(
+          personHistoryProvider(100).future,
+          (_, __) {},
+        );
+        final upcomingSub = container.listen(
+          upcomingAttendancesProvider(100).future,
+          (_, __) {},
+        );
+
+        expect((await statsSub.read())['percentage'], 0);
+        expect((await historySub.read()).single['status'], 4);
+        expect((await upcomingSub.read()).single['status'], 0);
+
+        // Leave person detail / history page.
+        statsSub.close();
+        historySub.close();
+        upcomingSub.close();
+        await container.pump();
+
+        // Data changes on the server before the page is opened again.
+        data.rows = [
+          memberAttendanceRow(
+            id: 1,
+            date: '2026-01-10T12:00:00Z',
+            status: AttendanceStatus.present,
+          ),
+          memberAttendanceRow(
+            id: 2,
+            date: futureDay,
+            status: AttendanceStatus.excused,
+            notes: 'Abgemeldet',
+          ),
+        ];
+
+        // Reopen without touching attendanceRefetchCounter.
+        expect(
+          (await container.read(
+            personAttendanceStatsProvider(100).future,
+          ))['percentage'],
+          100,
+        );
+        expect(
+          (await container.read(
+            personHistoryProvider(100).future,
+          )).single['status'],
+          1,
+        );
+        final upcoming = await container.read(
+          upcomingAttendancesProvider(100).future,
+        );
+        expect(upcoming.single['status'], 2);
+        expect(upcoming.single['notes'], 'Abgemeldet');
+      },
+    );
+
+    test(
+      'person detail providers keep the attendance realtime subscription active',
+      () async {
+        final data = fixture([
+          memberAttendanceRow(
+            id: 1,
+            date: '2026-01-10T12:00:00Z',
+            status: AttendanceStatus.present,
+          ),
+        ]);
+        var realtimeSubscriptions = 0;
+        final container = data.createContainer(
+          overrides: [
+            attendanceRealtimeSubscriptionProvider.overrideWith((ref) {
+              realtimeSubscriptions++;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await container.read(personAttendanceStatsProvider(100).future);
+        expect(realtimeSubscriptions, 1);
+        await container.pump();
+
+        await container.read(personHistoryProvider(100).future);
+        expect(realtimeSubscriptions, 2);
+        await container.pump();
+
+        await container.read(upcomingAttendancesProvider(100).future);
+        expect(realtimeSubscriptions, 3);
+      },
+    );
   });
 }

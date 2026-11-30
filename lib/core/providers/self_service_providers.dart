@@ -7,6 +7,7 @@ import '../../data/models/person/person.dart';
 import '../../data/repositories/sign_in_out_repository.dart';
 import 'duty_providers.dart';
 import 'player_providers.dart';
+import 'realtime_providers.dart' show attendanceRefetchCounter;
 import 'signout_providers.dart';
 import 'tenant_providers.dart';
 
@@ -170,6 +171,7 @@ class SignInOutNotifier extends Notifier<AsyncValue<void>> {
     ref.invalidate(upcomingDutyTermineProvider);
     ref.invalidate(dutyTermineByIdProvider);
     ref.invalidate(myDutyOverviewProvider);
+    ref.read(attendanceRefetchCounter.notifier).state++;
   }
 
   /// Sign in to an attendance

@@ -11,6 +11,7 @@ extension _RdEventEditWrites on _RdEventEditPageState {
       ..invalidate(attendanceDetailProvider(_id))
       ..invalidate(attendancesProvider)
       ..invalidate(realtimeAttendanceListProvider);
+    _container.read(attendanceRefetchCounter.notifier).state++;
   }
 
   /// Writes [updates]; reports a failure while the page is open.
@@ -88,8 +89,12 @@ extension _RdEventEditWrites on _RdEventEditPageState {
     _deleted = true; // text typed last is not saved any more
     _container
       ..invalidate(attendancesProvider)
+      ..invalidate(upcomingAttendancesProvider)
       ..invalidate(realtimeAttendanceListProvider)
-      ..invalidate(playerAttendancePercentagesProvider);
+      ..invalidate(playerAttendancePercentagesProvider)
+      ..invalidate(signoutDataProvider)
+      ..invalidate(allPersonAttendancesAcrossTenantsProvider);
+    _container.read(attendanceRefetchCounter.notifier).state++;
     if (mounted) ToastHelper.showSuccess(context, l10n.redesignEventDeleted);
     router.go(RedesignRoutes.events);
   }

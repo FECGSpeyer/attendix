@@ -6,6 +6,7 @@ import '../../../core/providers/attendance_detail_providers.dart';
 import '../../../core/providers/attendance_providers.dart';
 import '../../../core/providers/group_providers.dart';
 import '../../../core/providers/profile_providers.dart';
+import '../../../core/providers/realtime_providers.dart';
 import '../../../core/providers/shift_providers.dart';
 import '../../../core/utils/shift_utils.dart';
 import '../../../core/utils/toast_helper.dart';
@@ -98,6 +99,7 @@ Future<void> addPersonsToAttendance(
     }
     await repo.createPersonAttendances(records);
     ref.invalidate(personAttendancesForAttendanceProvider(attendanceId));
+    ref.read(attendanceRefetchCounter.notifier).state++;
     if (!context.mounted) return;
     ToastHelper.showSuccess(context, context.l10n.attendancePeopleAdded(records.length));
   } catch (_) {

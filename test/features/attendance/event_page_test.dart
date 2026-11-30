@@ -1121,9 +1121,14 @@ void main() {
 
       await tester.tap(find.text('Termin löschen'));
       await _settle(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(RdEventEditPage)),
+      );
+      final refetchBefore = container.read(attendanceRefetchCounter);
       await tester.tap(find.text('Löschen'));
       await _settle(tester);
       verify(() => h.repo.deleteAttendance(21)).called(1);
+      expect(container.read(attendanceRefetchCounter), greaterThan(refetchBefore));
       expect(find.text('page termine'), findsOneWidget);
     });
 

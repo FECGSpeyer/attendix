@@ -324,6 +324,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
       ref.invalidate(myDutyOverviewProvider);
     }
     ref.invalidate(realtimeAttendanceListProvider);
+    ref.read(attendanceRefetchCounter.notifier).state++;
   }
 
   /// Saves a confirmed status preview. Returns the number of rows written.

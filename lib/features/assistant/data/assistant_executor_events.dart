@@ -24,6 +24,7 @@ extension AssistantExecutorEvents on AssistantExecutor {
       ref.invalidate(attendanceDetailProvider(attendanceId));
       ref.invalidate(personAttendancesForAttendanceProvider(attendanceId));
     }
+    ref.read(attendanceRefetchCounter.notifier).state++;
   }
 
   Future<AssistantReply> _createPreview(CreateEventsCommand c) async {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/enums.dart';
 import '../../../core/providers/attendance_detail_providers.dart';
 import '../../../core/providers/attendance_providers.dart';
+import '../../../core/providers/person_detail_providers.dart' as person_detail;
 import '../../../core/providers/realtime_providers.dart';
 import '../../../core/services/offline_queue_service.dart';
 import '../../../data/repositories/attendance_repository.dart';
@@ -139,7 +140,12 @@ class PersonAttendanceWriter {
 
   /// [refreshAfterStatusWrite] without the widget.
   void refreshStatuses(int attendanceId) {
-    _container.invalidate(realtimeAttendanceListProvider);
+    _container
+      ..invalidate(realtimeAttendanceListProvider)
+      ..invalidate(playerAttendancePercentagesProvider)
+      ..invalidate(person_detail.personAttendanceStatsProvider)
+      ..invalidate(person_detail.personHistoryProvider)
+      ..invalidate(person_detail.upcomingAttendancesProvider);
     if (_container.read(attendanceTypeForAttendanceProvider(attendanceId)).valueOrNull?.dutyMode ?? false) {
       _container.invalidate(personAttendancesForAttendanceProvider(attendanceId));
     }
@@ -151,7 +157,12 @@ class PersonAttendanceWriter {
 /// Termine, the rows (status changes also change the assignment, synced in
 /// the repository).
 void refreshAfterStatusWrite(WidgetRef ref, int attendanceId) {
-  ref.invalidate(realtimeAttendanceListProvider);
+  ref
+    ..invalidate(realtimeAttendanceListProvider)
+    ..invalidate(playerAttendancePercentagesProvider)
+    ..invalidate(person_detail.personAttendanceStatsProvider)
+    ..invalidate(person_detail.personHistoryProvider)
+    ..invalidate(person_detail.upcomingAttendancesProvider);
   if (ref.read(attendanceTypeForAttendanceProvider(attendanceId)).valueOrNull?.dutyMode ?? false) {
     ref.invalidate(personAttendancesForAttendanceProvider(attendanceId));
   }

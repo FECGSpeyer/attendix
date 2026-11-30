@@ -10,6 +10,7 @@ import '../../../../core/providers/duty_providers.dart';
 import '../../../../core/providers/plan_providers.dart';
 import '../../../../core/providers/profile_providers.dart';
 import '../../../../core/providers/player_absence_providers.dart';
+import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/shift_providers.dart';
 import '../../../../core/providers/team_org_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
@@ -363,10 +364,12 @@ Future<int> createProtocolAttendance(
     ref.invalidate(attendancesProvider);
     ref.invalidate(upcomingAttendancesProvider);
     ref.invalidate(upcomingProtocolAttendancesProvider);
+    ref.read(attendanceRefetchCounter.notifier).state++;
     rethrow;
   }
   ref.invalidate(attendancesProvider);
   ref.invalidate(upcomingAttendancesProvider);
   ref.invalidate(upcomingProtocolAttendancesProvider);
+  ref.read(attendanceRefetchCounter.notifier).state++;
   return id;
 }

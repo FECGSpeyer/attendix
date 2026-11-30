@@ -307,7 +307,13 @@ final _attendanceRealtimeSubscriptionProvider = Provider.autoDispose<void>((ref)
           column: 'tenantId',
           value: tenant.id,
         ),
-        callback: onChanged,
+        callback: (payload) {
+          final newId = (payload.newRecord['id'] as num?)?.toInt();
+          if (newId != null) {
+            ref.read(loadedAttendanceIdsProvider).ids?.add(newId);
+          }
+          onChanged(payload);
+        },
       )
       // DELETE events are not filtered by Supabase (old record = id only):
       // listen unfiltered and only refetch when the deleted id is in the

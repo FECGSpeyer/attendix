@@ -9,6 +9,7 @@ import '../../data/repositories/sign_in_out_repository.dart';
 import '../utils/duty_utils.dart';
 import '../utils/event_list_utils.dart';
 import 'duty_providers.dart';
+import 'realtime_providers.dart' show attendanceRefetchCounter;
 import 'self_service_providers.dart';
 import 'tenant_providers.dart';
 import '../services/tracking/tracking_event.dart';
@@ -264,6 +265,7 @@ class SignoutNotifier extends Notifier<AsyncValue<void>> {
     ref.invalidate(upcomingDutyTermineProvider);
     ref.invalidate(dutyTermineByIdProvider);
     ref.invalidate(myDutyOverviewProvider);
+    ref.read(attendanceRefetchCounter.notifier).state++;
   }
 
   Future<bool> _run(Future<void> Function() action) async {

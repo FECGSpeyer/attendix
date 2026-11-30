@@ -12,6 +12,7 @@ import '../../../core/providers/duty_providers.dart';
 import '../../../core/providers/plan_providers.dart';
 import '../../../core/providers/player_absence_providers.dart';
 import '../../../core/providers/profile_providers.dart';
+import '../../../core/providers/realtime_providers.dart';
 import '../../../core/providers/shift_providers.dart';
 import '../../../core/providers/song_providers.dart';
 import '../../../core/providers/tenant_providers.dart';
@@ -189,6 +190,7 @@ class AttendanceCreateWriter {
   static void invalidateAfterCreate(WidgetRef ref, AttendanceCreateInput input) {
     ref.invalidate(attendancesProvider);
     ref.invalidate(upcomingAttendancesProvider);
+    ref.read(attendanceRefetchCounter.notifier).state++;
     if (input.songEntries.isEmpty) return;
     ref.invalidate(songHistoryProvider(null));
     for (final entry in input.songEntries) {

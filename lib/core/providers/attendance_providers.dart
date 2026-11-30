@@ -55,6 +55,7 @@ final attendanceByIdProvider = FutureProvider.family<Attendance?, int>((ref, id)
 
 /// Provider for person attendances by person ID
 final personAttendancesProvider = FutureProvider.family<List<PersonAttendance>, int>((ref, personId) async {
+  ref.watch(attendanceRefetchCounter);
   final repo = ref.watch(attendanceRepositoryWithTenantProvider);
   
   if (!repo.hasTenantId) return [];
@@ -415,6 +416,7 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
       state = const AsyncValue.data(null);
       ref.invalidate(attendancesProvider);
       ref.invalidate(upcomingAttendancesProvider);
+      ref.read(attendanceRefetchCounter.notifier).state++;
       return result;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -429,6 +431,7 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
       state = const AsyncValue.data(null);
       ref.invalidate(attendancesProvider);
       ref.invalidate(attendanceByIdProvider(id));
+      ref.read(attendanceRefetchCounter.notifier).state++;
       return result;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -442,7 +445,9 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
       await _repo.deleteAttendance(id);
       state = const AsyncValue.data(null);
       ref.invalidate(attendancesProvider);
+      ref.invalidate(upcomingAttendancesProvider);
       ref.invalidate(playerAttendancePercentagesProvider);
+      ref.read(attendanceRefetchCounter.notifier).state++;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
     }
@@ -463,6 +468,7 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
         }
       }
       ref.invalidate(playerAttendancePercentagesProvider);
+      ref.read(attendanceRefetchCounter.notifier).state++;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
     }
@@ -481,6 +487,7 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
       ref.invalidate(attendanceByIdProvider(attendanceId));
       ref.invalidate(personAttendancesProvider(personId));
       ref.invalidate(playerAttendancePercentagesProvider);
+      ref.read(attendanceRefetchCounter.notifier).state++;
       return result;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -503,6 +510,7 @@ class AttendanceNotifier extends Notifier<AsyncValue<void>> {
       // the Ionic schema); the list computes it from the person rows.
       ref.invalidate(attendancesProvider);
       ref.invalidate(playerAttendancePercentagesProvider);
+      ref.read(attendanceRefetchCounter.notifier).state++;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
     }

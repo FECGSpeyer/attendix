@@ -9,6 +9,8 @@ import '../../../../core/providers/attendance_providers.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/role_permission_providers.dart';
+import '../../../../core/providers/self_service_providers.dart' show allPersonAttendancesAcrossTenantsProvider;
+import '../../../../core/providers/signout_providers.dart' show signoutDataProvider;
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/offline_queue_service.dart';

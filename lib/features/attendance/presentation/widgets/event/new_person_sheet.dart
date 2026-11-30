@@ -123,6 +123,7 @@ Future<void> createPersonForAttendance(BuildContext context, WidgetRef ref, {req
     container
       ..invalidate(allPersonsForAttendanceProvider)
       ..invalidate(personAttendancesForAttendanceProvider(attendanceId));
+    container.read(attendanceRefetchCounter.notifier).state++;
   }
 }
 
