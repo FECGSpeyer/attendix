@@ -5139,6 +5139,7 @@
   "redesignWorkCreateInstrumentationHint": "{kind, select, orchestra{The app knows which instruments play from the sheet music you upload next.} choir{The app knows which voices sing from the sheet music you upload next.} other{The app knows which subgroups take part from the sheet music you upload next.}}",
   "redesignWorkCreateLater": "Link, difficulty and custom fields later in “Edit”.",
   "redesignWorkCreateNextNumber": "{number} is the next free number.",
+  "redesignWorkCreateNoNumber": "Without a number, the piece is listed at the end, e.g. for project songs.",
   "redesignWorkCreatePrefixHint": "Prefix only if needed, e.g. C for Christmas → C1.",
   "redesignWorkCreateTitle": "New work",
   "redesignWorkDifficulty": "Difficulty",

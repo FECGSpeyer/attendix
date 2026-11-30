@@ -429,7 +429,9 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Ergebnis:** Das Werk öffnet sich, und du kannst gleich die Noten
   hochladen.
 - **Gut zu wissen:** Welche Instrumente mitspielen, erkennt die App an den
-  Noten.
+  Noten. Lässt du die „Nummer“ leer, steht das Werk am Ende der Liste, etwa
+  für Projektlieder. Werke mit Präfix (P1, P2 …) stehen gesammelt hinter
+  den Werken ohne Präfix.
 
 ### L-30 Noten zu einem Werk hochladen
 

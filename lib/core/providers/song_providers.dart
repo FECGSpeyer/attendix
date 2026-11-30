@@ -12,6 +12,7 @@ import '../config/supabase_config.dart';
 import '../utils/choir_file_utils.dart';
 import 'group_providers.dart';
 import 'locale_provider.dart';
+import 'song_filter_providers.dart' show compareSongsByNumber;
 import 'tenant_providers.dart';
 import '../../l10n/l10n.dart';
 
@@ -159,7 +160,9 @@ final songsProvider = FutureProvider<List<Song>>((ref) async {
   } catch (_) {
     history = const [];
   }
-  return enrichSongsWithHistory(songs, history);
+  // Pickers and lists show them in number order: without prefix first,
+  // then per prefix (P1, P2 … at the end), Werke without number last.
+  return enrichSongsWithHistory(songs, history)..sort(compareSongsByNumber);
 });
 
 /// Provider for single song by ID (loaded from the song source tenant).

@@ -24296,6 +24296,10 @@
       "number": {}
     }
   },
+  "redesignWorkCreateNoNumber": "Ohne Nummer steht das Werk am Ende der Liste, z. B. für Projektlieder.",
+  "@redesignWorkCreateNoNumber": {
+    "description": "redesign.workCreate.noNumber"
+  },
   "redesignWorkCreatePrefixHint": "Präfix nur bei Bedarf, z. B. W für Weihnachten → W1.",
   "@redesignWorkCreatePrefixHint": {
     "description": "redesign.workCreate.prefixHint"

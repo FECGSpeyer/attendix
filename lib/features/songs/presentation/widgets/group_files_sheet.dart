@@ -4,6 +4,7 @@ import 'package:attendix/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/providers/song_filter_providers.dart' show compareSongsByNumber;
 import '../../../../core/providers/song_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -36,11 +37,7 @@ class _GroupFilesSheetState extends ConsumerState<GroupFilesSheet> {
 
   Future<void> _printFolder() async {
     final files = [..._files]
-      ..sort((a, b) {
-        final p = (a.song.prefix ?? '').compareTo(b.song.prefix ?? '');
-        if (p != 0) return p;
-        return (a.song.number ?? 0).compareTo(b.song.number ?? 0);
-      });
+      ..sort((a, b) => compareSongsByNumber(a.song, b.song));
     if (files.isEmpty) {
       ToastHelper.showWarning(context, context.l10n.songsNoScoresGroup);
       return;

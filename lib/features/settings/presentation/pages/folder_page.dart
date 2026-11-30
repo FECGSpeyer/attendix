@@ -7,6 +7,7 @@ import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/self_service_providers.dart';
+import '../../../../core/providers/song_filter_providers.dart' show compareSongsByNumber;
 import '../../../../core/providers/song_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/design_theme.dart';
@@ -166,8 +167,7 @@ class _RdFolderPageState extends ConsumerState<RdFolderPage> {
         final o = (collectionOrder[a.song.collectionId] ?? 0).compareTo(collectionOrder[b.song.collectionId] ?? 0);
         if (o != 0) return o;
       }
-      final c = (a.song.prefix ?? '').compareTo(b.song.prefix ?? '');
-      return c != 0 ? c : (a.song.number ?? 0).compareTo(b.song.number ?? 0);
+      return compareSongsByNumber(a.song, b.song);
     });
     final allSongs = {for (final e in allEntries) e.song};
     final nextEntries = [

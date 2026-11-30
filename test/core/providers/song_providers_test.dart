@@ -100,6 +100,21 @@ void main() {
       expect(sortSongs(songs, SongSortOption.nameDesc).map((s) => s.id), [3, 1, 2]);
     });
 
+    test('number order groups prefixes after plain numbers, no number last', () {
+      final mixed = [
+        const Song(id: 1, name: 'Zwei', number: 2),
+        const Song(id: 2, name: 'Projekt B', number: 2, prefix: 'P'),
+        const Song(id: 3, name: 'Eins', number: 1, prefix: ''),
+        const Song(id: 4, name: 'Ohne B'),
+        const Song(id: 5, name: 'Projekt A', number: 1, prefix: 'p'),
+        const Song(id: 6, name: 'Ohne A', prefix: 'P'),
+        const Song(id: 7, name: 'Weihnacht', number: 1, prefix: 'W'),
+        const Song(id: 8, name: 'Zehn', number: 10),
+      ];
+      expect(sortSongs(mixed, SongSortOption.numberAsc).map((s) => s.id), [3, 1, 8, 5, 2, 7, 6, 4]);
+      expect(sortSongs(mixed, SongSortOption.numberDesc).map((s) => s.id), [7, 2, 5, 8, 1, 3, 6, 4]);
+    });
+
     test('last sung puts never sung songs last in both directions', () {
       expect(sortSongs(songs, SongSortOption.lastSungDesc).map((s) => s.id), [3, 1, 2]);
       expect(sortSongs(songs, SongSortOption.lastSungAsc).map((s) => s.id), [1, 3, 2]);

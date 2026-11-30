@@ -221,12 +221,39 @@ List<Song> applySongFilter(
   return sortSongs(filtered, filter.sortOption);
 }
 
+/// Number order of Werke: those without prefix first (1, 2, 3 …), then
+/// one block per prefix in alphabetical order (E1, E2 …, P1, P2 …) and the
+/// Werke without a number at the very end (by name). Prefixes are compared
+/// without case and spaces, like the "number taken" check.
+int compareSongsByNumber(Song a, Song b) {
+  final na = a.number;
+  final nb = b.number;
+  if ((na == null) != (nb == null)) return na == null ? 1 : -1;
+  if (na == null || nb == null) {
+    final c = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return c != 0 ? c : (a.id ?? 0).compareTo(b.id ?? 0);
+  }
+  final pa = (a.prefix ?? '').trim().toLowerCase();
+  final pb = (b.prefix ?? '').trim().toLowerCase();
+  if (pa != pb) {
+    if (pa.isEmpty) return -1;
+    if (pb.isEmpty) return 1;
+    return pa.compareTo(pb);
+  }
+  final c = na.compareTo(nb);
+  return c != 0 ? c : (a.id ?? 0).compareTo(b.id ?? 0);
+}
+
 /// Sort songs (ties are broken by id to keep the order stable)
 List<Song> sortSongs(List<Song> songs, SongSortOption option) {
   int byId(Song a, Song b) => (a.id ?? 0).compareTo(b.id ?? 0);
-  int byNumber(Song a, Song b) {
-    final c = (a.number ?? 0).compareTo(b.number ?? 0);
-    return c != 0 ? c : byId(a, b);
+  int byNumber(Song a, Song b) => compareSongsByNumber(a, b);
+
+  // Descending keeps the Werke without a number at the end too.
+  int byNumberDesc(Song a, Song b) {
+    if ((a.number == null) != (b.number == null)) return a.number == null ? 1 : -1;
+    if (a.number == null) return compareSongsByNumber(a, b);
+    return compareSongsByNumber(b, a);
   }
 
   int byName(Song a, Song b) {
@@ -250,7 +277,7 @@ List<Song> sortSongs(List<Song> songs, SongSortOption option) {
     case SongSortOption.numberAsc:
       result.sort(byNumber);
     case SongSortOption.numberDesc:
-      result.sort((a, b) => byNumber(b, a));
+      result.sort(byNumberDesc);
     case SongSortOption.nameAsc:
       result.sort(byName);
     case SongSortOption.nameDesc:

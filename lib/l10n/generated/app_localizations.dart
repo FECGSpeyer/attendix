@@ -30978,6 +30978,12 @@ abstract class AppLocalizations {
   /// **'{number} ist die nächste freie Nummer.'**
   String redesignWorkCreateNextNumber(Object number);
 
+  /// redesign.workCreate.noNumber
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Nummer steht das Werk am Ende der Liste, z. B. für Projektlieder.'**
+  String get redesignWorkCreateNoNumber;
+
   /// redesign.workCreate.prefixHint
   ///
   /// In de, this message translates to:
