@@ -16234,7 +16234,7 @@ abstract class AppLocalizations {
   /// planning.flutter.unpublishedHint
   ///
   /// In de, this message translates to:
-  /// **'Noch nicht veröffentlicht. Nur hier im Editor sichtbar, bis der Plan in der Gemeinde App veröffentlicht wird.'**
+  /// **'Dieser Plan ist in der Gemeinde App unveröffentlicht und diskret. Attendix zeigt und ändert ihn nicht.'**
   String get planningFlutterUnpublishedHint;
 
   /// planning.flutter.unshareAction

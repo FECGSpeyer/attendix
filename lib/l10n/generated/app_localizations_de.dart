@@ -10135,7 +10135,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get planningFlutterUnpublishedHint =>
-      'Noch nicht veröffentlicht. Nur hier im Editor sichtbar, bis der Plan in der Gemeinde App veröffentlicht wird.';
+      'Dieser Plan ist in der Gemeinde App unveröffentlicht und diskret. Attendix zeigt und ändert ihn nicht.';
 
   @override
   String get planningFlutterUnshareAction => 'Freigabe aufheben';

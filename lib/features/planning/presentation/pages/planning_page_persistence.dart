@@ -362,6 +362,8 @@ extension _PlanningPersistence on _PlanningPageState {
 
   Future<bool> _writeOpenPlan(int attId) async {
     if (!mounted || !_hasPendingChanges) return true;
+    // Unpublished plans are discreet and never written from here.
+    if (_planUnpublished) return true;
     // SOL_FIX29: read before the first await (tenant of this editor).
     final repo = ref.read(planRepositoryWithTenantProvider);
     // Built when the write starts: `_att` is the latest persisted row (it is
@@ -517,10 +519,12 @@ extension _PlanningPersistence on _PlanningPageState {
     }
   }
 
-  /// "Unveröffentlicht" (set in the Gemeinde App) for the open plan.
+  /// "Unveröffentlicht" (set in the Gemeinde App) for the open plan. Such a
+  /// plan is discreet: it is neither shown nor changed here, so it is never
+  /// overwritten from the editor.
   bool get _planUnpublished {
     final plans = PlanUtils.allPlans(_att);
-    return _isOrgPlan && _planIndex < plans.length && !isPlanPublished(plans[_planIndex]);
+    return _planIndex < plans.length && !isPlanPublished(plans[_planIndex]);
   }
 
   void _replaceAtt(PlanAttendance saved) {

@@ -10,9 +10,12 @@ import 'pages/plan_viewer_page.dart';
 
 /// True when [att] has an Ablaufplan with entries (Ionic hasPlan). Callers
 /// hide it from Beobachter themselves.
+///
+/// Unpublished plans (Gemeinde App) are discreet and never count: Attendix
+/// shows them nowhere.
 bool attendanceHasPlan(Attendance att) {
   final fields = att.plan?['fields'];
-  return fields is List && fields.isNotEmpty;
+  return fields is List && fields.isNotEmpty && isPlanPublished(att.plan);
 }
 
 /// Opens the Ablaufplan of [att] read-only; a Termin running today starts

@@ -119,13 +119,14 @@ extension _PlanningScaffold on _PlanningPageState {
                 selected: i == _planIndex,
                 onTap: () => _selectPlan(i),
               ),
-            RdChoiceChip(
-              key: const Key('rd-plan-add-plan'),
-              label: '+',
-              semanticLabel: l10n.redesignPlanAddAnother,
-              selected: false,
-              onTap: _addPlan,
-            ),
+            if (!_planUnpublished)
+              RdChoiceChip(
+                key: const Key('rd-plan-add-plan'),
+                label: '+',
+                semanticLabel: l10n.redesignPlanAddAnother,
+                selected: false,
+                onTap: _addPlan,
+              ),
           ],
         ),
       ],
@@ -137,60 +138,64 @@ extension _PlanningScaffold on _PlanningPageState {
           icon: Icons.visibility_off_outlined,
         ),
       ],
-      const SizedBox(height: 16),
-      _rdSummary(att, start, total),
-      const SizedBox(height: 12),
-      if (_fields.isEmpty) ..._rdEmpty(att) else _rdTimeline(start, showBeamer: showBeamer),
-      const SizedBox(height: 12),
-      RdPrimaryButton(
-        key: const Key('rd-plan-add'),
-        icon: Icons.add,
-        label: l10n.redesignPlanAdd,
-        onPressed: () => _rdAdd(),
-      ),
-      if (_fields.isNotEmpty && _rdHintHidden == false) ...[
-        const SizedBox(height: 8),
-        RdCard(
-          key: const Key('rd-plan-hint'),
-          padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-          child: Row(
-            children: [
-              Expanded(child: Text(l10n.redesignPlanHint, style: RdType.meta(p, size: 13))),
-              TextButton(onPressed: _rdHideHint, child: Text(l10n.redesignPlanHintDismiss)),
-            ],
+      // Unpublished plans are discreet (Gemeinde App): nothing of the plan is
+      // shown or changed here, only the note above.
+      if (!_planUnpublished) ...[
+        const SizedBox(height: 16),
+        _rdSummary(att, start, total),
+        const SizedBox(height: 12),
+        if (_fields.isEmpty) ..._rdEmpty(att) else _rdTimeline(start, showBeamer: showBeamer),
+        const SizedBox(height: 12),
+        RdPrimaryButton(
+          key: const Key('rd-plan-add'),
+          icon: Icons.add,
+          label: l10n.redesignPlanAdd,
+          onPressed: () => _rdAdd(),
+        ),
+        if (_fields.isNotEmpty && _rdHintHidden == false) ...[
+          const SizedBox(height: 8),
+          RdCard(
+            key: const Key('rd-plan-hint'),
+            padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+            child: Row(
+              children: [
+                Expanded(child: Text(l10n.redesignPlanHint, style: RdType.meta(p, size: 13))),
+                TextButton(onPressed: _rdHideHint, child: Text(l10n.redesignPlanHintDismiss)),
+              ],
+            ),
           ),
+        ],
+        const SizedBox(height: 24),
+        RdGroupLabel(l10n.redesignPlanSettings),
+        RdGroupedList(
+          children: [
+            RdListRow(
+              leading: const RdRowIcon(Icons.visibility_outlined),
+              title: l10n.redesignEventPlanShare,
+              subtitle: l10n.redesignPlanShareHint,
+              showChevron: false,
+              onTap: () => _rdSetShare(!_sharePlan),
+              trailing: Switch.adaptive(value: _sharePlan, onChanged: _rdSetShare),
+            ),
+            if (org != null)
+              RdListRow(
+                leading: const RdRowIcon(Icons.hub_outlined),
+                title: l10n.planningOrgPlan,
+                subtitle: l10n.rdOrgPlanToggleHint(org.name),
+                showChevron: false,
+                onTap: () => _rdSetOrgPlan(!_isOrgPlan),
+                trailing: Switch.adaptive(value: _isOrgPlan, onChanged: _rdSetOrgPlan),
+              ),
+            if ((att.notes ?? '').isNotEmpty)
+              RdListRow(
+                leading: const RdRowIcon(Icons.notes_outlined),
+                title: l10n.redesignPlanNotes,
+                subtitle: att.notes,
+                showChevron: false,
+              ),
+          ],
         ),
       ],
-      const SizedBox(height: 24),
-      RdGroupLabel(l10n.redesignPlanSettings),
-      RdGroupedList(
-        children: [
-          RdListRow(
-            leading: const RdRowIcon(Icons.visibility_outlined),
-            title: l10n.redesignEventPlanShare,
-            subtitle: l10n.redesignPlanShareHint,
-            showChevron: false,
-            onTap: () => _rdSetShare(!_sharePlan),
-            trailing: Switch.adaptive(value: _sharePlan, onChanged: _rdSetShare),
-          ),
-          if (org != null)
-            RdListRow(
-              leading: const RdRowIcon(Icons.hub_outlined),
-              title: l10n.planningOrgPlan,
-              subtitle: l10n.rdOrgPlanToggleHint(org.name),
-              showChevron: false,
-              onTap: () => _rdSetOrgPlan(!_isOrgPlan),
-              trailing: Switch.adaptive(value: _isOrgPlan, onChanged: _rdSetOrgPlan),
-            ),
-          if ((att.notes ?? '').isNotEmpty)
-            RdListRow(
-              leading: const RdRowIcon(Icons.notes_outlined),
-              title: l10n.redesignPlanNotes,
-              subtitle: att.notes,
-              showChevron: false,
-            ),
-        ],
-      ),
     ];
   }
 
