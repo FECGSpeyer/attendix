@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.165.0",
+      "date": "30.11.2026",
+      "changes": [
+        "🔒 Ablaufpläne, die in der Gemeinde App noch nicht veröffentlicht sind, sind diskret: Attendix zeigt sie nirgends mehr an, auch nicht Admins und Verantwortlichen (Termin, Terminliste, Ablaufplan-Editor). Im Editor ist ein solcher Plan gesperrt und wird nicht überschrieben."
+      ]
+    },
+    {
       "version": "0.164.1",
       "date": "30.11.2026",
       "changes": [
