@@ -308,6 +308,8 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
     if (_moving || members.isEmpty) return;
     final l10n = context.l10n;
     final kind = ref.read(rdGroupKindProvider);
+    // Read before any await, so the move goes to this page's tenant.
+    final repo = ref.read(groupRepositoryWithTenantProvider);
     final others = [
       for (final g in ref.read(groupsProvider).valueOrNull ?? const <Group>[])
         if (g.id != null && g.id != _groupId) g,
@@ -332,13 +334,11 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
     if (!confirmed || !mounted) return;
     setState(() => _moving = true);
     try {
-      await ref
-          .read(groupRepositoryWithTenantProvider)
-          .movePeopleToGroup(
-            personIds: [for (final m in members) m.id],
-            fromGroupId: _groupId,
-            toGroupId: targetId,
-          );
+      await repo.movePeopleToGroup(
+        personIds: [for (final m in members) m.id],
+        fromGroupId: _groupId,
+        toGroupId: targetId,
+      );
       if (!mounted) return;
       ToastHelper.showSuccess(
         context,
