@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/group_providers.dart';
+import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/ai_service.dart';
@@ -26,16 +27,14 @@ import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 
 part 'group_edit_sections.dart';
 
-/// Persons that are or were in a group (archived ones count, pending
-/// registrations not), like the delete check of the old group page.
-final rdGroupMemberCountProvider = FutureProvider.autoDispose.family<int, int>((
-  ref,
-  groupId,
-) async {
-  final repo = ref.watch(groupRepositoryWithTenantProvider);
-  if (!repo.hasTenantId) return 0;
-  return repo.getPlayerCountInGroup(groupId, includeArchived: true);
-});
+/// Persons that are or were in a group (archived ones and open
+/// registrations too): each of them keeps the group from being deleted.
+final rdGroupMembersProvider = FutureProvider.autoDispose
+    .family<List<GroupMemberRef>, int>((ref, groupId) async {
+      final repo = ref.watch(groupRepositoryWithTenantProvider);
+      if (!repo.hasTenantId) return const [];
+      return repo.getPeopleInGroup(groupId);
+    });
 
 /// REDESIGN: "Gruppe bearbeiten" (template of "Werk bearbeiten"): every field
 /// of the old group page (Name, Kategorie, Stimmung, Tonumfang,
@@ -76,6 +75,7 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
 
   bool _deleted = false;
   bool _deleting = false;
+  bool _moving = false;
   bool _generating = false;
 
   /// Writes run one after another, so the last change always wins.
@@ -302,6 +302,63 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
     }
   }
 
+  /// Moves everyone still in this group (archived people and open
+  /// registrations too) to another group, so it can be deleted afterwards.
+  Future<void> _moveMembers(List<GroupMemberRef> members) async {
+    if (_moving || members.isEmpty) return;
+    final l10n = context.l10n;
+    final kind = ref.read(rdGroupKindProvider);
+    final others = [
+      for (final g in ref.read(groupsProvider).valueOrNull ?? const <Group>[])
+        if (g.id != null && g.id != _groupId) g,
+    ];
+    if (others.isEmpty) return;
+    final targetId = await showAppActionSheet<int>(
+      context,
+      title: l10n.redesignGroupEditMoveAll(kind),
+      actions: [
+        for (final g in others)
+          AppActionSheetAction(value: g.id!, label: g.name),
+      ],
+    );
+    if (targetId == null || !mounted) return;
+    final target = others.firstWhere((g) => g.id == targetId);
+    final confirmed = await DialogHelper.showConfirmation(
+      context,
+      title: l10n.redesignGroupEditMoveAll(kind),
+      message: l10n.redesignGroupEditMoveConfirm(members.length, target.name),
+      confirmText: l10n.redesignGroupEditMoveButton,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _moving = true);
+    try {
+      await ref
+          .read(groupRepositoryWithTenantProvider)
+          .movePeopleToGroup(
+            personIds: [for (final m in members) m.id],
+            fromGroupId: _groupId,
+            toGroupId: targetId,
+          );
+      if (!mounted) return;
+      ToastHelper.showSuccess(
+        context,
+        l10n.redesignGroupEditMoveDone(members.length, target.name),
+      );
+    } catch (_) {
+      if (mounted) {
+        ToastHelper.showError(context, l10n.redesignGroupEditMoveFailed);
+      }
+    } finally {
+      if (mounted) {
+        ref
+          ..invalidate(rdGroupMembersProvider(_groupId))
+          ..invalidate(playerCountsForGroupsProvider)
+          ..invalidate(playersProvider);
+        setState(() => _moving = false);
+      }
+    }
+  }
+
   /// Old page: checks right away whether anyone is or was in the group
   /// (then it says why it cannot), otherwise asks and deletes.
   Future<void> _delete(Group group) async {
@@ -312,9 +369,10 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
     try {
       int count;
       try {
-        count = await ref
-            .read(groupRepositoryWithTenantProvider)
-            .getPlayerCountInGroup(_groupId, includeArchived: true);
+        count = (await ref
+                .read(groupRepositoryWithTenantProvider)
+                .getPeopleInGroup(_groupId))
+            .length;
       } catch (_) {
         // Unknown member count: never delete a group that may still have people.
         if (mounted) {
@@ -327,7 +385,7 @@ class _RdGroupEditPageState extends ConsumerState<RdGroupEditPage> {
       }
       if (!mounted) return;
       if (count > 0) {
-        ref.invalidate(rdGroupMemberCountProvider(_groupId));
+        ref.invalidate(rdGroupMembersProvider(_groupId));
         ToastHelper.showError(
           context,
           l10n.redesignGroupEditDeleteMembers(kind, count),

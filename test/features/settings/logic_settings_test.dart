@@ -153,10 +153,16 @@ void main() {
   });
 
   group('group deletion', () {
-    test('deleteGroup counts archived people too', () {
+    test('deleteGroup counts archived people and registrations too', () {
       final src =
           readDartLibrary('lib/data/repositories/group_repository.dart');
-      expect(src, contains('getPlayerCountInGroup(id, includeArchived: true)'));
+      expect(src, contains('(await getPeopleInGroup(id)).length'));
+      final section = src.substring(
+        src.indexOf('Future<List<GroupMemberRef>> getPeopleInGroup'),
+        src.indexOf('Future<void> movePeopleToGroup'),
+      );
+      expect(section, isNot(contains('.isFilter(')));
+      expect(section, isNot(contains(".eq('pending'")));
     });
   });
 
