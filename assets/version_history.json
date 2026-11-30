@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "0.164.0",
+      "date": "30.11.2026",
+      "changes": [
+        "✨ Gruppe löschen: Wer das Löschen noch verhindert (auch archivierte Personen und offene Anmeldungen), steht jetzt mit Namen auf der Seite; mit „Alle verschieben“ lassen sich alle auf einmal in eine andere Gruppe verschieben",
+        "🔢 Werke lassen sich ohne Nummer anlegen (z. B. Projektlieder) und stehen dann am Ende der Liste",
+        "↕️ Sortierung nach Nummer: Werke mit Präfix (P1, P2 …) gesammelt hinter den Werken ohne Präfix, auch in Auswahllisten und beim Drucken der Mappe"
+      ]
+    },
+    {
       "version": "0.163.0",
       "date": "29.11.2026",
       "changes": [
