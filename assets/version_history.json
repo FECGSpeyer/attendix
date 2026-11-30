@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.164.1",
+      "date": "30.11.2026",
+      "changes": [
+        "🐛 Personendetail & Verlauf: Abmeldungen und gelöschte Termine werden jetzt sofort aktualisiert"
+      ]
+    },
+    {
       "version": "0.164.0",
       "date": "30.11.2026",
       "changes": [

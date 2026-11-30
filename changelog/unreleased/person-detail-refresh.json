@@ -1,6 +1,0 @@
-{
-  "bump": "patch",
-  "changes": [
-    "🐛 Personendetail & Verlauf: Abmeldungen und gelöschte Termine werden jetzt sofort aktualisiert"
-  ]
-}
