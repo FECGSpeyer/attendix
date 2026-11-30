@@ -176,9 +176,9 @@ Mehr Details: `test/README.md`
 
 ## Vor dem Commit/Push
 
-**WICHTIG:** PRs erhöhen die Version **nicht** selbst (kein Ändern von `version:` in `pubspec.yaml`, `AppConstants.appVersion` oder `assets/version_history.json`). Sonst kollidiert jeder parallele PR nach jedem Merge.
+**WICHTIG:** PRs und direkte Feature-/Fix-Commits erhöhen die Version **nicht** selbst (kein Ändern von `version:` in `pubspec.yaml`, `AppConstants.appVersion` oder `assets/version_history.json`). Sonst kollidiert jeder parallele PR nach jedem Merge.
 
-Stattdessen legt jeder PR **eine** Changelog-Datei an:
+Stattdessen legt **jeder PR und jeder direkte Feature-/Fix-Commit auf `master`** **eine** Changelog-Datei an, damit automatisch eine neue Version gebaut wird (reine Doku-, Test- oder CI-Commits ohne App-Änderung brauchen keine):
 
 ```json
 // changelog/unreleased/<kurzer-name>.json
@@ -186,7 +186,8 @@ Stattdessen legt jeder PR **eine** Changelog-Datei an:
 ```
 
 - `bump`: `minor` für Features, `patch` für Fixes (Standard).
-- Nach dem Merge auf master macht der Deploy-Workflow daraus automatisch eine Version (`tool/release/release_version.py`): `pubspec.yaml` (inkl. Build-Nummer), `appVersion` und `version_history.json` werden erhöht, die Fragmente gelöscht.
+- Nach dem Merge bzw. Push auf `master` macht der Deploy-Workflow daraus automatisch eine Version (`tool/release/release_version.py`): `pubspec.yaml` (inkl. Build-Nummer), `appVersion` und `version_history.json` werden erhöht, die Fragmente gelöscht.
+- **Xcode Cloud (`iOS TestFlight` & `macOS TestFlight`)** reagiert auf genau diese Änderung an `pubspec.yaml` auf `master` und baut erst dann eine neue TestFlight-Version – ohne Changelog-Fragment erscheint ein Feature/Fix also nicht in TestFlight.
 - In PR-Titel und -Beschreibung keine Versionsnummer nennen.
 - PRs bauen keine Cloudflare-Vorschau mehr. Wer eine braucht: Label `preview` an den PR hängen (oder „Run workflow“ auf dem Branch); die URL steht dann im Deploy-Run.
 - Ein master-Merge in den PR-Branch ohne Konflikt im eigenen Code braucht kein neues Review, nur grüne CI. Ohne Konflikt muss master vor dem Merge gar nicht reingeholt werden.
