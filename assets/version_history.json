@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.166.0",
+      "date": "1.12.2026",
+      "changes": [
+        "✨ Sibelius-Plugin legt jetzt auch die Partitur als PDF ab, Attendix ersetzt damit die bisherige Partitur"
+      ]
+    },
+    {
       "version": "0.165.0",
       "date": "30.11.2026",
       "changes": [
