@@ -15710,9 +15710,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignFilesDownload => 'Download';
 
   @override
-  String get redesignFilesDownloadAll => 'All as ZIP';
-
-  @override
   String get redesignFilesDownloadZip => 'Download as ZIP';
 
   @override
@@ -15728,9 +15725,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignFilesKeepBoth => 'Keep both';
-
-  @override
-  String get redesignFilesMore => 'More actions';
 
   @override
   String get redesignFilesOpen => 'Open';
@@ -15802,12 +15796,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignFilesSelectHint => 'Click files to select them';
-
-  @override
-  String get redesignFilesSelectMany => 'Select multiple';
-
-  @override
-  String get redesignFilesSelectOne => 'Select';
 
   @override
   String redesignFilesSelected(Object count) {
@@ -15998,9 +15986,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String redesignFilesWordUploadedLater(Object name) {
     return 'Back online: “$name” from Word is now saved in Attendix';
   }
-
-  @override
-  String get redesignFilesZipPreparing => 'Creating ZIP …';
 
   @override
   String redesignFolderAll(Object count) {

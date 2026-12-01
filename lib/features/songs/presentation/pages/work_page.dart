@@ -38,6 +38,7 @@ import '../widgets/work/work_files.dart';
 import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow;
 import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../widgets/works/collections_ui.dart';
+import '../../../people/presentation/widgets/members/member_bulk.dart' show RdBulkActionBar;
 
 part 'work_page_actions.dart';
 part 'work_page_cards.dart';
@@ -145,6 +146,13 @@ class RdWorkPage extends ConsumerWidget {
     // Choirs: the practice recording of the voice ("Sopran.mp3").
     final practice = lead == RdWorkLead.part ? part.where(rdIsAudioFile).firstOrNull : null;
     final workspace = canEdit && width >= rdWorkFilesMinWidth;
+    // Several files picked after a long press (phone list); files deleted
+    // elsewhere drop out.
+    final selection = workspace ? null : ref.watch(rdWorkFileSelectionProvider(songId));
+    final picked = [
+      for (final f in files)
+        if (selection?.contains(f.url) ?? false) f,
+    ];
     final missing =
         canEdit && data.isOrchestra
             ? rdWorkMissingGroups(song, groups, ref.watch(missingGroupsPlayerCountsProvider))
@@ -227,6 +235,8 @@ class RdWorkPage extends ConsumerWidget {
 
     final page = RdPage(
       maxWidth: workspace ? 1000 : 720,
+      // Room for the selection bar.
+      padding: selection != null ? const EdgeInsets.fromLTRB(20, 12, 20, 160) : const EdgeInsets.fromLTRB(20, 12, 20, 32),
       onRefresh: () async {
         ref.invalidate(songDetailDataProvider(params));
         ref.invalidate(songByIdProvider(songId));
@@ -319,7 +329,21 @@ class RdWorkPage extends ConsumerWidget {
           RdSibeliusPluginHintRow(files: files),
           RdWorkFiles(data: data, groups: groups),
         ] else
-          ..._fileSection(context, ref, data, song, files, groups, recording, groupId, missing, filesState, more, pick),
+          ..._fileSection(
+            context,
+            ref,
+            data,
+            song,
+            files,
+            groups,
+            recording,
+            groupId,
+            missing,
+            filesState,
+            more,
+            pick,
+            selection == null ? null : picked,
+          ),
         const SizedBox(height: 24),
         RdSectionHeader(l10n.redesignWorkAbout),
         RdGroupedList(
@@ -338,15 +362,70 @@ class RdWorkPage extends ConsumerWidget {
         ),
       ],
     );
-    if (!canEdit) return page;
+    final selectionBar =
+        picked.isEmpty
+            ? null
+            : Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12 + MediaQuery.of(context).padding.bottom,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: RdBulkActionBar(
+                    key: const Key('rd-work-files-bar'),
+                    label: l10n.redesignFilesSelected(picked.length),
+                    busy: false,
+                    actions: [
+                      (
+                        Icons.download_outlined,
+                        l10n.redesignFilesDownload,
+                        () => rdDownloadWorkFiles(context, ref, song, picked),
+                        false,
+                      ),
+                      if (canEdit)
+                        (
+                          Icons.delete_outline,
+                          l10n.redesignFilesDelete,
+                          () {
+                            ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null;
+                            ref
+                                .read(rdWorkFilesProvider(songId).notifier)
+                                .delete(
+                                  picked,
+                                  mainGroupId: data.mainGroupId,
+                                  notice:
+                                      picked.length == 1
+                                          ? l10n.redesignFilesDeletedOne(picked.single.fileName)
+                                          : l10n.redesignFilesDeletedMany(picked.length),
+                                );
+                          },
+                          true,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+    // Back ends the selection first. Always the same Stack, so the page
+    // keeps its scroll position when the bar comes and goes.
+    Widget selectable(Widget child) => PopScope(
+      canPop: selection == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null;
+      },
+      child: child,
+    );
+    if (!canEdit) return selectable(Stack(children: [page, if (selectionBar != null) selectionBar]));
 
     final controller = ref.read(rdWorkFilesProvider(songId).notifier);
     final notice = filesState?.notice;
     return RdWorkDropArea(
       data: data,
-      child: Stack(
+      child: selectable(Stack(
         children: [
           page,
+          if (selectionBar != null) selectionBar,
           if (notice != null)
             Positioned(
               left: 16,
@@ -369,7 +448,7 @@ class RdWorkPage extends ConsumerWidget {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 
@@ -389,16 +468,36 @@ class RdWorkPage extends ConsumerWidget {
     RdWorkFilesState? filesState,
     void Function(BuildContext button, SongFile file) more,
     Future<void> Function() pick,
+    List<SongFile>? picked,
   ) {
     final l10n = context.l10n;
     final canEdit = filesState != null;
     final member = canEdit ? null : rdMemberFiles(files, groupId, recording);
     final rows = canEdit ? files : member!.shown;
+    final selecting = picked != null;
+    final selection = ref.read(rdWorkFileSelectionProvider(songId).notifier);
+    // A long press starts selecting; the last file unticked ends it.
+    void toggle(SongFile file) {
+      final next = {...?selection.state};
+      if (!next.remove(file.url)) next.add(file.url);
+      selection.state = next.isEmpty ? null : next;
+    }
+
     return [
       RdSectionHeader(
         files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}',
-        // Without files the card below is the one way to add them.
-        action: canEdit && files.isNotEmpty ? _AddLink(label: l10n.redesignWorkAdd, onTap: pick) : null,
+        // Without files the card below is the one way to add them. While
+        // selecting the bar below counts; "Fertig" ends it.
+        action:
+            selecting
+                ? RdTextLink(
+                  key: const Key('rd-work-files-select-done'),
+                  label: l10n.redesignCommonDone,
+                  onTap: () => selection.state = null,
+                )
+                : canEdit && files.isNotEmpty
+                ? _AddLink(label: l10n.redesignWorkAdd, onTap: pick)
+                : null,
       ),
       if (filesState != null && filesState.uploads.isNotEmpty) ...[
         RdUploadQueue(
@@ -416,16 +515,18 @@ class RdWorkPage extends ConsumerWidget {
       else
         RdGroupedList(
           children: [
-            if (missing.isNotEmpty) _MissingRow(missing: missing, onUpload: pick),
+            if (missing.isNotEmpty && !selecting) _MissingRow(missing: missing, onUpload: pick),
             for (final f in rows)
               _FileRow(
                 file: f,
                 label: SongUtils.fileLabel(f, groups),
                 detail: _fileDetail(context, f, rows, groups, canEdit: canEdit, groupId: groupId),
-                onOpen: () => rdOpenWorkFile(context, ref, song, f),
+                checked: selecting ? picked.contains(f) : null,
+                onOpen: selecting ? () => toggle(f) : () => rdOpenWorkFile(context, ref, song, f),
+                onLongPress: () => toggle(f),
                 onMore: (button) => more(button, f),
               ),
-            if (member != null && member.others.isNotEmpty)
+            if (member != null && member.others.isNotEmpty && !selecting)
               RdListRow(
                 leading: RdRowIcon(
                   Icons.library_music_outlined,

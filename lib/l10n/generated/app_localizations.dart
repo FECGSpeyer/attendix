@@ -24606,12 +24606,6 @@ abstract class AppLocalizations {
   /// **'Herunterladen'**
   String get redesignFilesDownload;
 
-  /// redesign.files.downloadAll
-  ///
-  /// In de, this message translates to:
-  /// **'Alle als ZIP'**
-  String get redesignFilesDownloadAll;
-
   /// redesign.files.downloadZip
   ///
   /// In de, this message translates to:
@@ -24641,12 +24635,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Beide behalten'**
   String get redesignFilesKeepBoth;
-
-  /// redesign.files.more
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Aktionen'**
-  String get redesignFilesMore;
 
   /// redesign.files.open
   ///
@@ -24749,18 +24737,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Dateien zum Auswählen anklicken'**
   String get redesignFilesSelectHint;
-
-  /// redesign.files.selectMany
-  ///
-  /// In de, this message translates to:
-  /// **'Mehrere auswählen'**
-  String get redesignFilesSelectMany;
-
-  /// redesign.files.selectOne
-  ///
-  /// In de, this message translates to:
-  /// **'Auswählen'**
-  String get redesignFilesSelectOne;
 
   /// redesign.files.selected
   ///
@@ -25031,12 +25007,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wieder online: „{name}“ aus Word ist jetzt in Attendix gespeichert'**
   String redesignFilesWordUploadedLater(Object name);
-
-  /// redesign.files.zipPreparing
-  ///
-  /// In de, this message translates to:
-  /// **'ZIP wird erstellt …'**
-  String get redesignFilesZipPreparing;
 
   /// redesign.folder.all
   ///

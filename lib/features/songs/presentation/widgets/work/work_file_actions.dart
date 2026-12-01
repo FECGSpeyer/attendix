@@ -146,13 +146,7 @@ Future<void> rdShowWorkFileActions(
     case _FileAction.share:
       await rdShareSongFile(button, ref, file, subject: '${song.name} · $label', copiedMessage: l10n.songsLinkCopied);
     case _FileAction.download:
-      // Ionic 4.17.23: iOS app on a Mac → the browser downloads the file.
-      if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return;
-      await run(() async {
-        final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
-        if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
-        await file_saver.saveZipFile(bytes, file.fileName);
-      });
+      await rdDownloadWorkFiles(button, ref, song, [file]);
     case _FileAction.print:
       final base = (file.fileName.isNotEmpty ? file.fileName : song.name).replaceAll(RegExp(r'\.[^.]+$'), '');
       await run(() async {
@@ -309,6 +303,8 @@ Future<void> rdShowWorkMenu(
   final action = await showAppActionSheet<_WorkAction>(
     button,
     title: song.name,
+    // On wide screens a small menu at the button, like the Dateiablage.
+    anchor: button,
     actions: [
       if (files.length > 1)
         AppActionSheetAction(
@@ -331,7 +327,7 @@ Future<void> rdShowWorkMenu(
   if (action == null || !button.mounted) return;
   switch (action) {
     case _WorkAction.zip:
-      await _downloadAll(button, ref, song, files);
+      await rdDownloadWorkFiles(button, ref, song, files);
     case _WorkAction.copy:
       await showModalBottomSheet<void>(
         context: button,
@@ -351,9 +347,13 @@ Future<void> rdShowWorkMenu(
   }
 }
 
-/// "Alle Dateien herunterladen": a small window with "3 von 19" appears
-/// right away while the files load, then the share sheet (web: download).
-Future<void> _downloadAll(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+/// Downloads [files] of [song]: one file as it is, several as one ZIP
+/// ("Alle Dateien herunterladen" and the selection). For a ZIP a small
+/// window with "3 von 19" appears right away while the files load, then the
+/// share sheet (web: download).
+Future<void> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+  if (files.isEmpty) return;
+  if (files.length == 1) return _downloadOne(context, ref, files.single);
   final l10n = context.l10n;
   final progress = ValueNotifier<String>(l10n.redesignWorkZipLoading(0, files.length));
   // Close exactly the overlay's route (see printGroupPdfs).
@@ -398,5 +398,17 @@ Future<void> _downloadAll(BuildContext context, WidgetRef ref, Song song, List<S
   } finally {
     closeOverlay();
     progress.dispose();
+  }
+}
+
+Future<void> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) async {
+  // Ionic 4.17.23: iOS app on a Mac → the browser downloads the file.
+  if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return;
+  try {
+    final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
+    if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
+    await file_saver.saveZipFile(bytes, file.fileName);
+  } catch (e) {
+    if (context.mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
   }
 }

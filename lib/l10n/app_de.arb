@@ -19189,10 +19189,6 @@
   "@redesignFilesDownload": {
     "description": "redesign.files.download"
   },
-  "redesignFilesDownloadAll": "Alle als ZIP",
-  "@redesignFilesDownloadAll": {
-    "description": "redesign.files.downloadAll"
-  },
   "redesignFilesDownloadZip": "Als ZIP laden",
   "@redesignFilesDownloadZip": {
     "description": "redesign.files.downloadZip"
@@ -19215,10 +19211,6 @@
   "redesignFilesKeepBoth": "Beide behalten",
   "@redesignFilesKeepBoth": {
     "description": "redesign.files.keepBoth"
-  },
-  "redesignFilesMore": "Weitere Aktionen",
-  "@redesignFilesMore": {
-    "description": "redesign.files.more"
   },
   "redesignFilesOpen": "Öffnen",
   "@redesignFilesOpen": {
@@ -19312,14 +19304,6 @@
   "redesignFilesSelectHint": "Dateien zum Auswählen anklicken",
   "@redesignFilesSelectHint": {
     "description": "redesign.files.selectHint"
-  },
-  "redesignFilesSelectMany": "Mehrere auswählen",
-  "@redesignFilesSelectMany": {
-    "description": "redesign.files.selectMany"
-  },
-  "redesignFilesSelectOne": "Auswählen",
-  "@redesignFilesSelectOne": {
-    "description": "redesign.files.selectOne"
   },
   "redesignFilesSelected": "{count} ausgewählt",
   "@redesignFilesSelected": {
@@ -19556,10 +19540,6 @@
     "placeholders": {
       "name": {}
     }
-  },
-  "redesignFilesZipPreparing": "ZIP wird erstellt …",
-  "@redesignFilesZipPreparing": {
-    "description": "redesign.files.zipPreparing"
   },
   "redesignFolderAll": "Alle Werke · {count}",
   "@redesignFolderAll": {

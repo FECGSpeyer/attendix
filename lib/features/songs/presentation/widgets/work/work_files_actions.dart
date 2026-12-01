@@ -62,27 +62,9 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     }
   }
 
-  Future<void> _download(List<SongFile> files) async {
-    if (files.isEmpty) return;
-    final l10n = context.l10n;
-    if (files.length == 1) {
-      final file = files.single;
-      return _run(() async {
-        final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
-        if (bytes == null) throw Exception(l10n.songsFlutterDownloadFileFailed);
-        await file_saver.saveZipFile(bytes, file.fileName);
-      });
-    }
-    ref.read(rdWorkFilesProvider(_songId).notifier).showNotice(l10n.redesignFilesZipPreparing);
-    return _run(
-      () => ref
-          .read(zipServiceProvider)
-          .downloadSongFilesAsZip(
-            files: files,
-            songName: widget.data.song.name.isEmpty ? 'songs' : widget.data.song.name,
-          ),
-    );
-  }
+  /// One file as it is, several as one ZIP (same as "••• › Alle Dateien
+  /// herunterladen" at the top of the Werk).
+  Future<void> _download(List<SongFile> files) => rdDownloadWorkFiles(context, ref, widget.data.song, files);
 
   void _delete(List<SongFile> files) {
     if (files.isEmpty) return;
@@ -205,18 +187,6 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
         _anchor = file.url;
       }
       _cursor = file.url;
-    });
-    _focus.requestFocus();
-  }
-
-  void _startSelecting([SongFile? file]) {
-    _update(() {
-      _selecting = true;
-      if (file != null) {
-        _selected = {..._selected, file.url};
-        _anchor = file.url;
-        _cursor = file.url;
-      }
     });
     _focus.requestFocus();
   }
