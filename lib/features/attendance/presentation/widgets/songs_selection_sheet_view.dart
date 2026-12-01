@@ -188,7 +188,19 @@ class _RdSongMultiPicker extends ConsumerStatefulWidget {
 
 class _RdSongMultiPickerState extends ConsumerState<_RdSongMultiPicker> {
   late final Set<int> _selected = {...widget.initialSelection};
+  final _searchController = TextEditingController();
   String _search = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _search = '';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -256,16 +268,33 @@ class _RdSongMultiPickerState extends ConsumerState<_RdSongMultiPicker> {
           ),
         ],
         const SizedBox(height: 16),
-        RdCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: TextField(
-            key: const Key('rd-songs-picker-search'),
-            style: TextStyle(fontSize: 17, color: p.text),
-            decoration: rdInputDecoration(
-              p,
-              l10n.attListSearchSong,
-            ).copyWith(prefixIcon: Icon(Icons.search, color: p.text2)),
-            onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+        // Same search field as on the Werke page.
+        TextField(
+          key: const Key('rd-songs-picker-search'),
+          controller: _searchController,
+          onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.attListSearchSong,
+            prefixIcon: Icon(Icons.search, color: p.text2),
+            suffixIcon:
+                _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                      icon: Icon(Icons.close, color: p.text2),
+                      tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                      onPressed: () => setState(_clearSearch),
+                    ),
+            filled: true,
+            fillColor: p.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(p.buttonRadius),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(p.buttonRadius),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -298,7 +327,10 @@ class _RdSongMultiPickerState extends ConsumerState<_RdSongMultiPicker> {
                       song.id == null
                           ? null
                           : () => setState(() {
-                            if (!_selected.remove(song.id)) _selected.add(song.id!);
+                            if (_selected.remove(song.id)) return;
+                            _selected.add(song.id!);
+                            // Picked from the results: empty the search for the next Werk.
+                            _clearSearch();
                           }),
                 ),
             ],
