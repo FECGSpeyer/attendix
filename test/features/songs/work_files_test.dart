@@ -523,11 +523,12 @@ void main() {
       await tester.longPress(find.text('klar.pdf'));
       await _settle(tester);
       expect(find.text('1 ausgewählt'), findsOneWidget);
-      expect(find.text('Herunterladen'), findsOneWidget);
+      // The app shares the picked files (the browser downloads them).
+      expect(find.text('Teilen'), findsOneWidget);
       expect(find.text('Löschen'), findsOneWidget);
       await tester.tap(find.text('Fertig'));
       await _settle(tester);
-      expect(find.text('Herunterladen'), findsNothing);
+      expect(find.text('Löschen'), findsNothing);
       expect(find.textContaining('Noten & Dateien'), findsOneWidget);
     });
 

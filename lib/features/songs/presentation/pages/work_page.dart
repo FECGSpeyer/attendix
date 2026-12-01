@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -377,12 +378,16 @@ class RdWorkPage extends ConsumerWidget {
                     label: l10n.redesignFilesSelected(picked.length),
                     busy: false,
                     actions: [
-                      (
-                        Icons.download_outlined,
-                        l10n.redesignFilesDownload,
-                        () => rdDownloadWorkFiles(context, ref, song, picked),
-                        false,
-                      ),
+                      // In the app the files go into the share sheet one
+                      // by one (send PDFs right away); the browser downloads.
+                      kIsWeb
+                          ? (
+                            Icons.download_outlined,
+                            l10n.redesignFilesDownload,
+                            () => rdDownloadWorkFiles(context, ref, song, picked),
+                            false,
+                          )
+                          : (Icons.ios_share, l10n.redesignWorkShare, () => rdShareWorkFiles(context, ref, song, picked), false),
                       if (canEdit)
                         (
                           Icons.delete_outline,

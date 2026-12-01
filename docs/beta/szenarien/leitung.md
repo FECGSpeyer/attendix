@@ -461,8 +461,10 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   wenn alle ausgewählten Dateien geladen wurden.
 - **Mehrere Dateien auf einmal:** Halte eine Datei gedrückt, dann tippst du
   weitere an. Am Computer klickst du auf das Häkchen, das beim Darüberfahren
-  vor der Datei erscheint. Unten bzw. oben stehen dann „Herunterladen“ und
-  „Löschen“. Alle Dateien als ZIP gibt es oben im ••• des Werks.
+  vor der Datei erscheint. In der App teilst du die ausgewählten Dateien
+  unten mit „Teilen“ einzeln, etwa als PDFs (im Browser „Herunterladen“),
+  daneben steht „Löschen“. Alle Dateien als ZIP gibt es oben im ••• des
+  Werks.
 
 ### L-32 Sehen, für welche Stimmen noch Noten fehlen
 

@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../../core/providers/song_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
@@ -16,6 +17,7 @@ import '../../../../../core/services/zip_service_stub.dart'
     as file_saver;
 import '../../../../../core/utils/choir_file_utils.dart';
 import '../../../../../core/utils/error_message.dart';
+import '../../../../../core/utils/share_origin.dart';
 import '../../../../../core/utils/toast_helper.dart';
 import '../../../../../data/models/instrument/instrument.dart';
 import '../../../../../data/models/song/song.dart';
@@ -355,7 +357,79 @@ Future<void> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song,
   if (files.isEmpty) return;
   if (files.length == 1) return _downloadOne(context, ref, files.single);
   final l10n = context.l10n;
-  final progress = ValueNotifier<String>(l10n.redesignWorkZipLoading(0, files.length));
+  await _withLoadingOverlay(
+    context,
+    l10n.redesignWorkZipLoading(0, files.length),
+    (progress, close) => ref
+        .read(zipServiceProvider)
+        .downloadSongFilesAsZip(
+          files: files,
+          songName: song.name.isEmpty ? 'songs' : song.name,
+          onProgress:
+              (done, total) =>
+                  progress.value =
+                      done < total ? l10n.redesignWorkZipLoading(done, total) : l10n.redesignWorkZipPacking,
+          onPacked: close,
+        ),
+  );
+}
+
+/// "Teilen" for files picked on the phone (app only, the browser
+/// downloads): they go into the share sheet as single files (WhatsApp,
+/// Mail, AirDrop …), not as a ZIP. While they load "3 von 19" shows; if one
+/// cannot load nothing is shared and the toast names it.
+Future<void> rdShareWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+  if (files.isEmpty) return;
+  final l10n = context.l10n;
+  if (files.length == 1) {
+    return rdShareSongFile(
+      context,
+      ref,
+      files.single,
+      subject: song.name,
+      copiedMessage: l10n.songsLinkCopied,
+    );
+  }
+  await _withLoadingOverlay(context, l10n.redesignWorkZipLoading(0, files.length), (progress, close) async {
+    final bodies = await ref
+        .read(zipServiceProvider)
+        .loadAll(files, onProgress: (done, total) => progress.value = l10n.redesignWorkZipLoading(done, total));
+    close();
+    final failed = [
+      for (var i = 0; i < files.length; i++)
+        if (bodies[i] == null) files[i].fileName,
+    ];
+    if (failed.isNotEmpty) throw _FilesFailed(l10n.songsFlutterFileDownloadFailed(failed.join(', ')));
+    if (!context.mounted) return;
+    final used = <String>{};
+    final names = [
+      for (final f in files) ZipService.uniqueArchiveName(f.fileName.isEmpty ? 'datei' : f.fileName, used),
+    ];
+    await Share.shareXFiles(
+      [for (var i = 0; i < files.length; i++) XFile.fromData(bodies[i]!, name: names[i])],
+      subject: song.name,
+      fileNameOverrides: names,
+      sharePositionOrigin: shareOriginFor(context),
+    );
+  });
+}
+
+class _FilesFailed implements Exception {
+  _FilesFailed(this.message);
+
+  final String message;
+}
+
+/// Runs [task] under a small window with [message] (updated through the
+/// notifier); `close` takes the window away early (e.g. before the share
+/// sheet). Errors become a toast.
+Future<void> _withLoadingOverlay(
+  BuildContext context,
+  String message,
+  Future<void> Function(ValueNotifier<String> progress, VoidCallback close) task,
+) async {
+  final l10n = context.l10n;
+  final progress = ValueNotifier<String>(message);
   // Close exactly the overlay's route (see printGroupPdfs).
   Route<dynamic>? overlayRoute;
   var overlay = true;
@@ -379,21 +453,18 @@ Future<void> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song,
     },
   );
   try {
-    await ref
-        .read(zipServiceProvider)
-        .downloadSongFilesAsZip(
-          files: files,
-          songName: song.name.isEmpty ? 'songs' : song.name,
-          onProgress:
-              (done, total) =>
-                  progress.value =
-                      done < total ? l10n.redesignWorkZipLoading(done, total) : l10n.redesignWorkZipPacking,
-          onPacked: closeOverlay,
-        );
+    await task(progress, closeOverlay);
   } catch (e) {
     closeOverlay();
     if (context.mounted) {
-      ToastHelper.showError(context, e is ZipDownloadException ? e.message(l10n) : friendlyErrorMessage(e));
+      ToastHelper.showError(
+        context,
+        switch (e) {
+          ZipDownloadException() => e.message(l10n),
+          _FilesFailed() => e.message,
+          _ => friendlyErrorMessage(e),
+        },
+      );
     }
   } finally {
     closeOverlay();
