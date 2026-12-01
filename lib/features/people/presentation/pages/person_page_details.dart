@@ -192,7 +192,8 @@ class _InfoList extends ConsumerWidget {
     final long = DateFormat.yMMMd(locale);
     final rows = <Widget>[];
 
-    // A placeholder birthday (correctBirthday false) is not shown.
+    // A placeholder birthday (correctBirthday false) is not shown. With the
+    // year, like "Dabei seit" (only the leads open this page).
     final birthday = person.correctBirthday ? DateTime.tryParse(person.birthday ?? '') : null;
     if (birthday != null) {
       final days = rdDaysToBirthday(person.birthday);
@@ -204,7 +205,7 @@ class _InfoList extends ConsumerWidget {
       };
       rows.add(RdListRow(
         title: l10n.redesignPersonBirthday,
-        value: '${DateFormat.MMMd(locale).format(birthday)}$when',
+        value: '${long.format(birthday)}$when',
         showChevron: false,
       ));
     }
