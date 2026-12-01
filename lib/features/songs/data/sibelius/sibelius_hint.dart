@@ -35,7 +35,7 @@ final rdSibeliusPluginInstalledProvider = FutureProvider.autoDispose<bool>((ref)
   }
 });
 
-/// Whether the Werk page shows the hint "Stimmen direkt aus Sibelius" (Mac
+/// Whether the Werk page shows the hint "Partitur und Stimmen direkt aus Sibelius" (Mac
 /// app): while the plug-in is not installed, unless the hint was closed
 /// (then never again).
 class RdSibeliusPluginHint extends AutoDisposeAsyncNotifier<bool> {

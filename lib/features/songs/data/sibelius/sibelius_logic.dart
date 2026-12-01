@@ -7,13 +7,18 @@ import '../../../../data/models/song/song.dart';
 /// is copied into a work folder (Downloads › Attendix › Gruppe › Werk) and
 /// opened in Sibelius; every save there replaces the file in Attendix. The
 /// Attendix plug-in for Sibelius ([rdSibeliusPluginSource]) saves the score
-/// and exports all parts as PDFs into the folder [rdSibeliusPartsFolder]
-/// next to it; Attendix then offers them as the new Stimmen of the Werk.
+/// and exports the full score and all parts as PDFs into the folder
+/// [rdSibeliusPartsFolder] next to it; Attendix then offers them as the new
+/// Partitur and Stimmen of the Werk.
 ///
 /// Pure helpers (no I/O) of that flow.
 
 /// Folder next to the score the plug-in exports the parts into.
 const String rdSibeliusPartsFolder = 'Stimmen';
+
+/// File name of the full score the plug-in exports next to the parts
+/// (Attendix reads it as "Partitur" and replaces the score PDF with it).
+const String rdSibeliusScorePdf = 'Partitur.pdf';
 
 /// Folder (in Downloads) that holds the work folders.
 const String rdSibeliusRootFolder = 'Attendix Noten';
@@ -311,11 +316,15 @@ String rdSibeliusPluginFor(String appPath) => rdSibeliusPluginSource.replaceFirs
 
 const String _appPlaceholder = '{{ATTENDIX_APP}}';
 
-/// The Sibelius plug-in (ManuScript): saves the active score, exports all
-/// its parts (not the full score) as separate PDFs named after the part
-/// into the folder [rdSibeliusPartsFolder] next to the score and brings
-/// Attendix to the front, which then offers them (a Sibelius message box
-/// cannot show the Attendix logo). Without the app it says so itself.
+/// The Sibelius plug-in (ManuScript): saves the active score, exports the
+/// full score as [rdSibeliusScorePdf] and all its parts as separate PDFs
+/// named after the part into the folder [rdSibeliusPartsFolder] next to the
+/// score and brings Attendix to the front, which then offers them (a
+/// Sibelius message box cannot show the Attendix logo). Without the app it
+/// says so itself. A score without parts exports the full score only.
+///
+/// `ExportScoreAsPDF(filename)` and `ExportPartsAsPDF(filename, single file,
+/// part IDs, include score)` as in Sibelius' "ManuScript Language" guide.
 ///
 /// Inside a method body strings use single quotes (the body itself is a
 /// double-quoted string), as in the plug-ins shipped with Sibelius.
@@ -340,11 +349,6 @@ for each part in score.DynamicParts
 {
 	count = count + 1;
 }
-if (count < 1)
-{
-	Sibelius.MessageBox(_msgNoParts);
-	return False;
-}
 score.Save(score.FileName);
 file = Sibelius.GetFile(score.FileName);
 folder = file.Path;
@@ -362,7 +366,11 @@ if (Sibelius.FolderExists(folder) = False)
 		return False;
 	}
 }
-score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False);
+score.ExportScoreAsPDF(folder & Sibelius.PathSeparator & _ScoreFile);
+if (count > 0)
+{
+	score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False);
+}
 if (Sibelius.FolderExists(_App))
 {
 	Sibelius.LaunchApplication(_App);
@@ -372,13 +380,13 @@ Sibelius.MessageBox(_msgDone1 & count & _msgDone2);
 return True; }"
 	_MenuName "Stimmen für Attendix exportieren"
 	_Subfolder "Stimmen"
+	_ScoreFile "Partitur.pdf"
 	_App "{{ATTENDIX_APP}}"
 	_msgNoScore "Bitte öffne zuerst eine Partitur."
 	_msgNotSaved "Bitte speichere die Partitur zuerst einmal (Datei › Speichern unter)."
-	_msgNoParts "Diese Partitur hat keine Stimmen."
 	_msgNoFolder "Der Ordner für die Stimmen konnte nicht angelegt werden: "
-	_msgDone1 "Gespeichert und "
-	_msgDone2 " Stimmen als PDF in den Ordner „Stimmen“ gelegt. Öffne Attendix, um sie zu übernehmen."
+	_msgDone1 "Gespeichert. Die Partitur und "
+	_msgDone2 " Stimmen liegen als PDF im Ordner „Stimmen“. Öffne Attendix, um sie zu übernehmen."
 }
 ''';
 

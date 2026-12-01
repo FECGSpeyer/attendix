@@ -15972,17 +15972,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignFilesSibeliusHint =>
-      'Mit dem Attendix-Plugin für Sibelius legst du alle Stimmen als PDF ab, Attendix ersetzt sie dann hier.';
+      'Mit dem Attendix-Plugin für Sibelius legst du die Partitur und alle Stimmen als PDF ab, Attendix ersetzt sie dann hier.';
 
   @override
   String get redesignFilesSibeliusHintInstall => 'Plugin installieren';
 
   @override
-  String get redesignFilesSibeliusHintTitle => 'Stimmen direkt aus Sibelius';
+  String get redesignFilesSibeliusHintTitle =>
+      'Partitur und Stimmen direkt aus Sibelius';
 
   @override
   String redesignFilesSibeliusIntro(Object name) {
-    return 'Attendix legt „$name“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur und legt alle Stimmen als PDF ab. Attendix zeigt dir dann, welche Stimmen es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.';
+    return 'Attendix legt „$name“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur und legt sie und alle Stimmen als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.';
   }
 
   @override
@@ -16015,8 +16016,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Stimmen übernehmen',
-      one: '1 Stimme übernehmen',
+      other: '$count Dateien übernehmen',
+      one: '1 Datei übernehmen',
       zero: 'Übernehmen',
     );
     return '$_temp0';
@@ -16027,14 +16028,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Stimmen aus Sibelius für „$work“:',
-      one: '1 Stimme aus Sibelius für „$work“:',
+      other: '$count PDFs aus Sibelius für „$work“:',
+      one: '1 PDF aus Sibelius für „$work“:',
     );
     return '$_temp0';
   }
 
   @override
-  String get redesignFilesSibeliusPartsTitle => 'Neue Stimmen aus Sibelius';
+  String get redesignFilesSibeliusPartsTitle => 'Neue Noten aus Sibelius';
 
   @override
   String get redesignFilesSibeliusPlugin => 'Sibelius-Plugin installieren';
