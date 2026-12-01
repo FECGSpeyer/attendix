@@ -16006,7 +16006,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get redesignFilesSibeliusPartNew => 'Nichts, neu dazu';
+  String get redesignFilesSibeliusPartNew => 'Neu';
 
   @override
   String get redesignFilesSibeliusPartNone => 'Ohne Zuordnung';

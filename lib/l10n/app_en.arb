@@ -4119,7 +4119,7 @@
   "redesignFilesSibeliusNotOpened": "The file could not be opened. Is Sibelius installed? It is in “Downloads › Attendix Noten”.",
   "redesignFilesSibeliusOpen": "Open in Sibelius",
   "redesignFilesSibeliusOpened": "“{name}” is opening in Sibelius. Every save there uploads it here.",
-  "redesignFilesSibeliusPartNew": "Nothing, add as new",
+  "redesignFilesSibeliusPartNew": "New",
   "redesignFilesSibeliusPartNone": "Not assigned",
   "redesignFilesSibeliusPartsApplyCount": "{count, plural, =0 {Apply} one {Apply 1 file} other {Apply {count} files}}",
   "redesignFilesSibeliusPartsMessage": "{count, plural, one {1 PDF from Sibelius for “{work}”:} other {{count} PDFs from Sibelius for “{work}”:}}",
