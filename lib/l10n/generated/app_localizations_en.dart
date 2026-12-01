@@ -15836,17 +15836,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignFilesSibeliusHint =>
-      'With the Attendix plug-in for Sibelius you export all parts as PDF, and Attendix replaces them here.';
+      'With the Attendix plug-in for Sibelius you export the score and all parts as PDF, and Attendix replaces them here.';
 
   @override
   String get redesignFilesSibeliusHintInstall => 'Install plug-in';
 
   @override
-  String get redesignFilesSibeliusHintTitle => 'Parts straight from Sibelius';
+  String get redesignFilesSibeliusHintTitle =>
+      'Score and parts straight from Sibelius';
 
   @override
   String redesignFilesSibeliusIntro(Object name) {
-    return 'Attendix puts “$name” into “Downloads › Attendix Noten” and opens it in Sibelius. Every save in Sibelius uploads it here automatically.\n\nNew parts: in Sibelius choose “Plug-ins › Attendix › Stimmen für Attendix exportieren”. It saves the score and exports all parts as PDF. Attendix then shows you which parts it replaces. Install the plug-in once per Mac.\n\nTip: in Sibelius under Settings (⌘,) › “Keyboard Shortcuts” you can give the plug-in a shortcut, e.g. ⌘⇧S: choose “Plug-ins” under “Tab or category”, “Stimmen für Attendix exportieren” under “Feature”, then “Add”. Sibelius asks whether to take it from “Save As”.';
+    return 'Attendix puts “$name” into “Downloads › Attendix Noten” and opens it in Sibelius. Every save in Sibelius uploads it here automatically.\n\nNew parts: in Sibelius choose “Plug-ins › Attendix › Stimmen für Attendix exportieren”. It saves the score and exports it and all parts as PDF. Attendix then shows you which files it replaces. Install the plug-in once per Mac.\n\nTip: in Sibelius under Settings (⌘,) › “Keyboard Shortcuts” you can give the plug-in a shortcut, e.g. ⌘⇧S: choose “Plug-ins” under “Tab or category”, “Stimmen für Attendix exportieren” under “Feature”, then “Add”. Sibelius asks whether to take it from “Save As”.';
   }
 
   @override
@@ -15879,8 +15880,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Apply $count parts',
-      one: 'Apply 1 part',
+      other: 'Apply $count files',
+      one: 'Apply 1 file',
       zero: 'Apply',
     );
     return '$_temp0';
@@ -15891,14 +15892,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count parts from Sibelius for “$work”:',
-      one: '1 part from Sibelius for “$work”:',
+      other: '$count PDFs from Sibelius for “$work”:',
+      one: '1 PDF from Sibelius for “$work”:',
     );
     return '$_temp0';
   }
 
   @override
-  String get redesignFilesSibeliusPartsTitle => 'New parts from Sibelius';
+  String get redesignFilesSibeliusPartsTitle => 'New sheet music from Sibelius';
 
   @override
   String get redesignFilesSibeliusPlugin => 'Install Sibelius plug-in';

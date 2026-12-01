@@ -24807,7 +24807,7 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusHint
   ///
   /// In de, this message translates to:
-  /// **'Mit dem Attendix-Plugin für Sibelius legst du alle Stimmen als PDF ab, Attendix ersetzt sie dann hier.'**
+  /// **'Mit dem Attendix-Plugin für Sibelius legst du die Partitur und alle Stimmen als PDF ab, Attendix ersetzt sie dann hier.'**
   String get redesignFilesSibeliusHint;
 
   /// redesign.files.sibeliusHintInstall
@@ -24819,13 +24819,13 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusHintTitle
   ///
   /// In de, this message translates to:
-  /// **'Stimmen direkt aus Sibelius'**
+  /// **'Partitur und Stimmen direkt aus Sibelius'**
   String get redesignFilesSibeliusHintTitle;
 
   /// redesign.files.sibeliusIntro
   ///
   /// In de, this message translates to:
-  /// **'Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur und legt alle Stimmen als PDF ab. Attendix zeigt dir dann, welche Stimmen es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.'**
+  /// **'Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur und legt sie und alle Stimmen als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.'**
   String redesignFilesSibeliusIntro(Object name);
 
   /// redesign.files.sibeliusIntroTitle
@@ -24873,19 +24873,19 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusPartsApplyCount
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =0 {Übernehmen} one {1 Stimme übernehmen} other {{count} Stimmen übernehmen}}'**
+  /// **'{count, plural, =0 {Übernehmen} one {1 Datei übernehmen} other {{count} Dateien übernehmen}}'**
   String redesignFilesSibeliusPartsApplyCount(num count);
 
   /// redesign.files.sibeliusPartsMessage
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, one {1 Stimme aus Sibelius für „{work}“:} other {{count} Stimmen aus Sibelius für „{work}“:}}'**
+  /// **'{count, plural, one {1 PDF aus Sibelius für „{work}“:} other {{count} PDFs aus Sibelius für „{work}“:}}'**
   String redesignFilesSibeliusPartsMessage(num count, Object work);
 
   /// redesign.files.sibeliusPartsTitle
   ///
   /// In de, this message translates to:
-  /// **'Neue Stimmen aus Sibelius'**
+  /// **'Neue Noten aus Sibelius'**
   String get redesignFilesSibeliusPartsTitle;
 
   /// redesign.files.sibeliusPlugin

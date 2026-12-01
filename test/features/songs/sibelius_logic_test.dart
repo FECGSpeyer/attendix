@@ -1,5 +1,6 @@
 import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/features/songs/data/work_files_logic.dart';
+import 'package:attendix/features/songs/data/work_upload_logic.dart';
 import 'package:attendix/features/songs/data/sibelius/sibelius_logic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,7 +74,7 @@ void main() {
     expect(checkout.matches(42, 7, _file('Lied.sib', storageName: 'Lied_9.sib', url: 'https://new')), isTrue);
   });
 
-  test('the plug-in is stored as UTF-16 BE and exports the parts separately', () {
+  test('the plug-in is stored as UTF-16 BE and exports the score and the parts separately', () {
     final source = rdSibeliusPluginFor(rdAttendixAppPath('/Applications/Attendix.app/Contents/MacOS/Attendix'));
     final bytes = rdSibeliusPluginBytes(source);
     expect(bytes.sublist(0, 2), [0xFE, 0xFF]);
@@ -83,8 +84,13 @@ void main() {
     expect(source, contains('_App "/Applications/Attendix.app"'));
     expect(rdAttendixAppPath('/Users/a/Te"st/Attendix.app/Contents/MacOS/Attendix'), rdAttendixAppDefaultPath);
     expect(rdAttendixAppPath('/usr/bin/dart'), rdAttendixAppDefaultPath);
-    // Parts only, one PDF per part, into the folder Attendix watches.
-    expect(rdSibeliusPluginSource, contains("ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False)"));
+    // The full score as "Partitur.pdf" and one PDF per part, into the folder Attendix watches.
+    expect(rdSibeliusPluginSource, contains('ExportScoreAsPDF(folder & Sibelius.PathSeparator & _ScoreFile)'));
+    expect(rdSibeliusPluginSource, contains('_ScoreFile "$rdSibeliusScorePdf"'));
+    expect(
+      rdSibeliusPluginSource,
+      contains("ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False)"),
+    );
     expect(rdSibeliusPluginSource, contains('_Subfolder "$rdSibeliusPartsFolder"'));
     // Method bodies are double-quoted strings: no plain double quote inside.
     final run = RegExp(r'Run "\(\) \{(.*?)\}"\n', dotAll: true).firstMatch(rdSibeliusPluginSource)!.group(1)!;
@@ -121,6 +127,14 @@ void main() {
     );
     // Own part first in the list of what it may replace.
     expect(rdPartReplaceOptions((name: 'Flöte.pdf', instrumentId: 8, note: null), existing).first, fl);
+    // The exported full score is read as "Partitur" and replaces the score PDF.
+    final score = SongFile(fileName: '05 Generalpartitur.pdf', fileType: 'application/pdf', url: 's', note: 'Partitur');
+    final read = rdUploadRead(rdSibeliusScorePdf, instruments: const [], isChoir: false, workName: 'Werk');
+    expect((read.file.guess.instrumentId, read.file.guess.note), (null, 'Partitur'));
+    expect(
+      rdPartReplacements([(name: rdSibeliusScorePdf, instrumentId: null, note: 'Partitur')], [...existing, score]),
+      [score],
+    );
   });
 
   test('replacing a file keeps the tenant filter on every query', () {

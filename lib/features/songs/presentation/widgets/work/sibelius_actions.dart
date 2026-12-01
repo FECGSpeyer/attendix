@@ -234,8 +234,8 @@ bool rdEditsInWord(SongFile file) => rdSibeliusSupported && rdIsWordFile(file);
 /// build.
 int? rdSongTenantId(WidgetRef ref) => ref.watch(songFileServiceProvider).tenantId;
 
-/// "Stimmen direkt aus Sibelius" above the files of a Werk with a Sibelius
-/// score (Mac app), until the plug-in is installed or the hint is closed:
+/// "Partitur und Stimmen direkt aus Sibelius" above the files of a Werk with a
+/// Sibelius score (Mac app), until the plug-in is installed or the hint is closed:
 /// the plug-in is easy to miss otherwise.
 class RdSibeliusPluginHintRow extends ConsumerWidget {
   const RdSibeliusPluginHintRow({super.key, required this.files});
