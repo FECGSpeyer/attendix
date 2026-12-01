@@ -13,9 +13,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/providers/song_providers.dart';
+import '../../../../core/services/song_file_removed.dart';
 import '../../../../core/services/song_file_service.dart';
 import '../../../../data/models/song/song.dart';
 import '../../../../l10n/l10n.dart';
+import '../removed_files.dart';
 import 'sibelius_logic.dart';
 
 part 'sibelius_models.dart';
@@ -409,6 +411,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         earlierNames: checkout.attempts.toSet(),
         newStorageName: attempt,
         bytes: bytes,
+        reason: RemovedFileReason.sibelius,
       );
       if (replaced != null) {
         _replace(
@@ -473,6 +476,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   void _refresh(int songId) {
     ref.invalidate(songDetailDataProvider);
+    if (ref.exists(rdRemovedFilesProvider(songId))) ref.invalidate(rdRemovedFilesProvider(songId));
     if (ref.exists(songByIdProvider(songId))) ref.invalidate(songByIdProvider(songId));
     if (ref.exists(songsProvider)) ref.invalidate(songsProvider);
   }

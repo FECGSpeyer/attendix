@@ -454,11 +454,29 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
      „Löschen“.
 - **Ergebnis:** Die Änderung gilt sofort für alle.
 - **Gut zu wissen:** Dasselbe Menü hat „Teilen“, „Herunterladen“ und
-  „Drucken“. Beim Ersetzen bleiben Name und Stimme, die alte Fassung wird
-  gelöscht. Schlägt das Speichern einer Löschung fehl, bleibt die Datei
+  „Drucken“. Beim Ersetzen bleiben Name und Stimme. Die alte Fassung und
+  gelöschte Dateien lassen sich 30 Tage lang zurückholen, siehe
+  [L-69](#l-69-eine-ersetzte-oder-gelöschte-datei-zurückholen). Schlägt das Speichern einer Löschung fehl, bleibt die Datei
   verfügbar; du kannst die Löschung erneut versuchen. Beim ZIP-Download
   meldet die App fehlgeschlagene Dateien und erstellt erst dann ein Archiv,
   wenn alle ausgewählten Dateien geladen wurden.
+
+### L-69 Eine ersetzte oder gelöschte Datei zurückholen
+
+- **Wo:** Werke › ein Werk › ••• oben › „Dateien wiederherstellen“
+- **Schritte:**
+  1. Tippe oben auf •••. „Dateien wiederherstellen“ steht dort nur, wenn es
+     an diesem Werk etwas zum Zurückholen gibt.
+  2. Wähle unter „Ersetzt oder gelöscht“ die Datei. Jede Zeile sagt, ob sie
+     ersetzt (auch aus Sibelius) oder gelöscht wurde, und wann.
+  3. Wähle „Ansehen“ oder „Wiederherstellen“.
+- **Ergebnis:** Eine ersetzte Datei ist wieder die aktuelle, die Fassung, die
+  sie ersetzt hatte, steht dafür in der Liste. Eine gelöschte Datei ist
+  wieder unter „Noten & Dateien“.
+- **Gut zu wissen:** Dateien bleiben 30 Tage in der Liste, danach sind sie
+  endgültig weg. Speicherst du in Sibelius mehrmals kurz hintereinander, wird
+  nur der Stand vor dieser Sitzung aufgehoben. Mitglieder sehen die Liste
+  nicht.
 
 ### L-32 Sehen, für welche Stimmen noch Noten fehlen
 

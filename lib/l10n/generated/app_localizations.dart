@@ -24705,7 +24705,7 @@ abstract class AppLocalizations {
   /// redesign.files.replaceMessage
   ///
   /// In de, this message translates to:
-  /// **'„{old}“ wird durch „{picked}“ ersetzt. Name und Stimme bleiben, die bisherige Fassung wird gelöscht.'**
+  /// **'„{old}“ wird durch „{picked}“ ersetzt. Name und Stimme bleiben, die bisherige Fassung lässt sich 30 Tage lang wiederherstellen.'**
   String redesignFilesReplaceMessage(Object old, Object picked);
 
   /// redesign.files.replaceTitle
@@ -31487,6 +31487,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aufnahme vom {date}'**
   String redesignWorkRecordingFrom(Object date);
+
+  /// redesign.work.removedAtDeleted
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}'**
+  String redesignWorkRemovedAtDeleted(Object when, num days);
+
+  /// redesign.work.removedAtReplaced
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzt am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}'**
+  String redesignWorkRemovedAtReplaced(Object when, num days);
+
+  /// redesign.work.removedAtSibelius
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzt aus Sibelius am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}'**
+  String redesignWorkRemovedAtSibelius(Object when, num days);
+
+  /// redesign.work.removedDeleted
+  ///
+  /// In de, this message translates to:
+  /// **'gelöscht · {when}'**
+  String redesignWorkRemovedDeleted(Object when);
+
+  /// redesign.work.removedReplaced
+  ///
+  /// In de, this message translates to:
+  /// **'ersetzt · {when}'**
+  String redesignWorkRemovedReplaced(Object when);
+
+  /// redesign.work.removedRestore
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen'**
+  String get redesignWorkRemovedRestore;
+
+  /// redesign.work.removedSibelius
+  ///
+  /// In de, this message translates to:
+  /// **'ersetzt aus Sibelius · {when}'**
+  String redesignWorkRemovedSibelius(Object when);
+
+  /// redesign.work.removedToday
+  ///
+  /// In de, this message translates to:
+  /// **'heute, {time}'**
+  String redesignWorkRemovedToday(Object time);
+
+  /// redesign.work.removedView
+  ///
+  /// In de, this message translates to:
+  /// **'Ansehen'**
+  String get redesignWorkRemovedView;
+
+  /// redesign.work.removedYesterday
+  ///
+  /// In de, this message translates to:
+  /// **'gestern, {time}'**
+  String redesignWorkRemovedYesterday(Object time);
+
+  /// redesign.work.restore
+  ///
+  /// In de, this message translates to:
+  /// **'Dateien wiederherstellen'**
+  String get redesignWorkRestore;
+
+  /// redesign.work.restoreGone
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ lässt sich nicht mehr wiederherstellen.'**
+  String redesignWorkRestoreGone(Object name);
+
+  /// redesign.work.restoreHint
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {1 ersetzt oder gelöscht} other {{count} ersetzt oder gelöscht}}'**
+  String redesignWorkRestoreHint(num count);
+
+  /// redesign.work.restoreIntro
+  ///
+  /// In de, this message translates to:
+  /// **'Bleiben 30 Tage hier, dann sind sie endgültig weg.'**
+  String get redesignWorkRestoreIntro;
+
+  /// redesign.work.restoreTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzt oder gelöscht'**
+  String get redesignWorkRestoreTitle;
+
+  /// redesign.work.restored
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ wiederhergestellt'**
+  String redesignWorkRestored(Object name);
 
   /// redesign.work.score
   ///

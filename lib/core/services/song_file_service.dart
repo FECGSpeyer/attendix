@@ -14,7 +14,9 @@ import '../../l10n/l10n.dart';
 import '../utils/file_mime.dart';
 import '../../data/models/song/song.dart';
 import 'error_reporter.dart';
+import 'song_file_removed.dart';
 
+part 'song_file_removed_ops.dart';
 part 'song_file_sibelius.dart';
 part 'song_file_upload.dart';
 
@@ -70,6 +72,82 @@ abstract class _SongFileServiceCore {
     return result;
   }
 
+  /// Whether `songs.removed_files` exists ("Dateien wiederherstellen"). Until
+  /// the column is added, replaced and deleted files are removed at once as
+  /// before.
+  static bool _removedColumn = true;
+
+  static bool _isMissingRemovedColumn(Object e) =>
+      e is PostgrestException && e.message.contains('removed_files');
+
+  /// The song row with [columns] (and `removed_files` while that column
+  /// exists), or null when the song is gone.
+  Future<Map<String, dynamic>?> _selectSong(int tenantId, int songId, String columns) async {
+    if (_removedColumn) {
+      try {
+        return await _supabase
+            .from('songs')
+            .select('$columns, removed_files')
+            .eq('id', songId)
+            .eq('tenantId', tenantId)
+            .maybeSingle();
+      } catch (e) {
+        if (!_isMissingRemovedColumn(e)) rethrow;
+        _removedColumn = false;
+      }
+    }
+    return _supabase
+        .from('songs')
+        .select(columns)
+        .eq('id', songId)
+        .eq('tenantId', tenantId)
+        .maybeSingle();
+  }
+
+  /// Writes [values] of the song and, while the column exists, [removed].
+  /// Returns the ids of the rows written (empty: song gone) and whether
+  /// [removed] was stored (else its files must be removed at once).
+  Future<({List<dynamic> rows, bool removedStored})> _updateSong(
+    int tenantId,
+    int songId,
+    Map<String, dynamic> values, {
+    RemovedFilesChange? removed,
+  }) async {
+    if (removed != null && _removedColumn) {
+      try {
+        final rows = await _supabase
+            .from('songs')
+            .update({...values, 'removed_files': removed.toJson()})
+            .eq('id', songId)
+            .eq('tenantId', tenantId)
+            .select('id');
+        return (rows: rows as List<dynamic>, removedStored: true);
+      } catch (e) {
+        if (!_isMissingRemovedColumn(e)) rethrow;
+        _removedColumn = false;
+      }
+    }
+    final rows = await _supabase
+        .from('songs')
+        .update(values)
+        .eq('id', songId)
+        .eq('tenantId', tenantId)
+        .select('id');
+    return (rows: rows as List<dynamic>, removedStored: false);
+  }
+
+  /// Removes storage objects of the song, best effort (an unused object is
+  /// harmless).
+  Future<void> _removeObjects(int tenantId, int songId, Iterable<String> objects) async {
+    final paths = [for (final o in objects) 'songs/$tenantId/$songId/$o'];
+    if (paths.isEmpty) return;
+    try {
+      await _supabase.storage.from(_bucketName).remove(paths);
+    } catch (e, st) {
+      ErrorReporter.report(e, st, where: 'SongFileService.removeObjects');
+    }
+  }
+
   /// A fresh storage name that no file of the song uses yet. Old files without
   /// storageName are stored under their fileName, so those count as taken too.
   /// Only the existing Drive importer needs [legacyNumericName].
@@ -79,15 +157,12 @@ abstract class _SongFileServiceCore {
     String fileName, {
     bool legacyNumericName = false,
   }) async {
-    final song = await _supabase
-        .from('songs')
-        .select('files')
-        .eq('id', songId)
-        .eq('tenantId', tenantId)
-        .maybeSingle();
+    final song = await _selectSong(tenantId, songId, 'files');
     final taken = <Object?>{
       for (final f in (song?['files'] as List?) ?? const [])
         if (f is Map) ...[f['storageName'], f['fileName']],
+      // Replaced and deleted files keep their objects for a while.
+      for (final e in readRemovedFiles(song?['removed_files'])) e.storageObject,
     };
     return legacyNumericName
         ? SongFileService.freeStorageName(fileName, taken)
@@ -112,10 +187,14 @@ abstract class _SongFileServiceCore {
 
 /// Service for managing song file uploads to Supabase Storage.
 class SongFileService extends _SongFileServiceCore
-    with _SongFileUploadMixin, _SongFileSibeliusMixin {
+    with _SongFileUploadMixin, _SongFileSibeliusMixin, _SongFileRemovedMixin {
   SongFileService(super.supabase, super.tenantId);
 
   static final _random = Random();
+
+  /// Tests: check again whether `songs.removed_files` exists.
+  @visibleForTesting
+  static void resetRemovedColumnCheck() => _SongFileServiceCore._removedColumn = true;
 
   /// Generate a safe filename (`name_<suffix>.ext`).
   @visibleForTesting

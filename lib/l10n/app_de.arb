@@ -19268,7 +19268,7 @@
       "name": {}
     }
   },
-  "redesignFilesReplaceMessage": "„{old}“ wird durch „{picked}“ ersetzt. Name und Stimme bleiben, die bisherige Fassung wird gelöscht.",
+  "redesignFilesReplaceMessage": "„{old}“ wird durch „{picked}“ ersetzt. Name und Stimme bleiben, die bisherige Fassung lässt sich 30 Tage lang wiederherstellen.",
   "@redesignFilesReplaceMessage": {
     "description": "redesign.files.replaceMessage",
     "placeholders": {
@@ -24714,6 +24714,114 @@
     "description": "redesign.work.recordingFrom",
     "placeholders": {
       "date": {}
+    }
+  },
+  "redesignWorkRemovedAtDeleted": "Gelöscht am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}",
+  "@redesignWorkRemovedAtDeleted": {
+    "description": "redesign.work.removedAtDeleted",
+    "placeholders": {
+      "when": {},
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "redesignWorkRemovedAtReplaced": "Ersetzt am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}",
+  "@redesignWorkRemovedAtReplaced": {
+    "description": "redesign.work.removedAtReplaced",
+    "placeholders": {
+      "when": {},
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "redesignWorkRemovedAtSibelius": "Ersetzt aus Sibelius am {when} · {days, plural, one {noch 1 Tag} other {noch {days} Tage}}",
+  "@redesignWorkRemovedAtSibelius": {
+    "description": "redesign.work.removedAtSibelius",
+    "placeholders": {
+      "when": {},
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "redesignWorkRemovedDeleted": "gelöscht · {when}",
+  "@redesignWorkRemovedDeleted": {
+    "description": "redesign.work.removedDeleted",
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "redesignWorkRemovedReplaced": "ersetzt · {when}",
+  "@redesignWorkRemovedReplaced": {
+    "description": "redesign.work.removedReplaced",
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "redesignWorkRemovedRestore": "Wiederherstellen",
+  "@redesignWorkRemovedRestore": {
+    "description": "redesign.work.removedRestore"
+  },
+  "redesignWorkRemovedSibelius": "ersetzt aus Sibelius · {when}",
+  "@redesignWorkRemovedSibelius": {
+    "description": "redesign.work.removedSibelius",
+    "placeholders": {
+      "when": {}
+    }
+  },
+  "redesignWorkRemovedToday": "heute, {time}",
+  "@redesignWorkRemovedToday": {
+    "description": "redesign.work.removedToday",
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "redesignWorkRemovedView": "Ansehen",
+  "@redesignWorkRemovedView": {
+    "description": "redesign.work.removedView"
+  },
+  "redesignWorkRemovedYesterday": "gestern, {time}",
+  "@redesignWorkRemovedYesterday": {
+    "description": "redesign.work.removedYesterday",
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "redesignWorkRestore": "Dateien wiederherstellen",
+  "@redesignWorkRestore": {
+    "description": "redesign.work.restore"
+  },
+  "redesignWorkRestoreGone": "„{name}“ lässt sich nicht mehr wiederherstellen.",
+  "@redesignWorkRestoreGone": {
+    "description": "redesign.work.restoreGone",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignWorkRestoreHint": "{count, plural, one {1 ersetzt oder gelöscht} other {{count} ersetzt oder gelöscht}}",
+  "@redesignWorkRestoreHint": {
+    "description": "redesign.work.restoreHint",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "redesignWorkRestoreIntro": "Bleiben 30 Tage hier, dann sind sie endgültig weg.",
+  "@redesignWorkRestoreIntro": {
+    "description": "redesign.work.restoreIntro"
+  },
+  "redesignWorkRestoreTitle": "Ersetzt oder gelöscht",
+  "@redesignWorkRestoreTitle": {
+    "description": "redesign.work.restoreTitle"
+  },
+  "redesignWorkRestored": "„{name}“ wiederhergestellt",
+  "@redesignWorkRestored": {
+    "description": "redesign.work.restored",
+    "placeholders": {
+      "name": {}
     }
   },
   "redesignWorkScore": "Partitur",

@@ -523,6 +523,7 @@ const Map<String, Set<String>> kDbColumns = {
     'name',
     'number',
     'prefix',
+    'removed_files',
     'tenantId',
     'withChoir',
     'withOrchestra',

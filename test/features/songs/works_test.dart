@@ -46,6 +46,10 @@ import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:attendix/core/services/song_file_removed.dart';
+import 'package:attendix/features/songs/data/removed_files.dart';
+import 'package:attendix/features/songs/presentation/widgets/work/removed_files_sheet.dart';
+
 import '../../factories/test_factories.dart';
 import '../../helpers/source_reader.dart';
 
@@ -1204,6 +1208,31 @@ void main() {
       await _settle(tester);
       expect(find.text('Druckoptionen'), findsOneWidget);
       expect(find.text('Wie viele Ausdrucke pro Gruppe?'), findsOneWidget);
+    });
+
+    testWidgets('admin: "Dateien wiederherstellen" only while something can be brought back', (tester) async {
+      _phone(tester);
+      final removed = RemovedSongFile(
+        file: {'fileName': 'horn.pdf', 'fileType': 'application/pdf', 'url': 'u/horn', 'instrumentId': 11},
+        removedAt: DateTime.now().toUtc().subtract(const Duration(days: 4)),
+        reason: RemovedFileReason.deleted,
+      );
+      await tester.pumpWidget(_workApp(
+        Role.admin,
+        song: _ouverture,
+        overrides: [rdRemovedFilesProvider(5).overrideWith((ref) async => [removed])],
+      ));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Mehr zum Werk'));
+      await _settle(tester);
+      expect(find.text('1 ersetzt oder gelöscht'), findsOneWidget);
+      await tester.tap(find.text('Dateien wiederherstellen'));
+      await _settle(tester);
+      expect(find.text('Ersetzt oder gelöscht'), findsOneWidget);
+      await tester.tap(find.text('horn.pdf'));
+      await _settle(tester);
+      expect(find.text('Gelöscht am ${rdRemovedWhen(l10nWithoutContext, removed.removedAt, DateTime.now())} · noch 26 Tage'), findsOneWidget);
+      expect(find.text('Wiederherstellen'), findsOneWidget);
     });
 
     testWidgets('admin on the phone: delete a file with Rückgängig', (tester) async {
