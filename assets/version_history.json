@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.171.4",
+      "date": "2.12.2026",
+      "changes": [
+        "🐛 Werke: Zeilenhöhe und Textposition der Dateien bleiben beim Auswählen mehrerer Dateien jetzt stabil"
+      ]
+    },
+    {
       "version": "0.171.3",
       "date": "2.12.2026",
       "changes": [

@@ -1,6 +1,0 @@
-{
-  "bump": "patch",
-  "changes": [
-    "🐛 Werke: Zeilenhöhe und Textposition der Dateien bleiben beim Auswählen mehrerer Dateien jetzt stabil"
-  ]
-}
