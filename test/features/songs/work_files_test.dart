@@ -24,6 +24,7 @@ import 'package:attendix/features/songs/presentation/pages/work_page.dart';
 import 'package:attendix/features/songs/presentation/widgets/work/work_files.dart' show rdVisionBudget;
 import 'package:attendix/l10n/l10n.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -272,11 +273,9 @@ Widget _app(
   );
 }
 
-/// "••• › Mehrere auswählen" in the files toolbar.
+/// A long press on "klar.pdf" starts selecting with that file.
 Future<void> _startSelecting(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Weitere Aktionen'));
-  await _settle(tester);
-  await tester.tap(find.text('Mehrere auswählen'));
+  await tester.longPress(find.text('klar.pdf'));
   await _settle(tester);
 }
 
@@ -486,17 +485,20 @@ void main() {
       expect(find.text('klar.pdf'), findsOneWidget);
       expect(find.text('Flöte'), findsWidgets);
       expect(find.text('Alle Stimmen'), findsNothing);
-      // A click opens a file: no checkboxes until "••• › Mehrere auswählen".
+      // A click opens a file: no checkboxes and no "•••" next to
+      // "Hochladen"; the mouse over a row shows its checkbox.
       expect(find.byType(Checkbox), findsNothing);
-      await tester.tap(find.byTooltip('Weitere Aktionen'));
+      expect(find.byTooltip('Weitere Aktionen'), findsNothing);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('klar.pdf')));
       await _settle(tester);
-      expect(find.text('Alle als ZIP'), findsOneWidget);
-      await tester.tap(find.text('Mehrere auswählen'));
-      await _settle(tester);
-      expect(find.text('Dateien zum Auswählen anklicken'), findsOneWidget);
-      await tester.tap(find.text('klar.pdf'));
+      expect(find.byType(Checkbox), findsOneWidget);
+      await tester.tap(find.byType(Checkbox));
       await _settle(tester);
       expect(find.text('1 ausgewählt'), findsOneWidget);
+      await mouse.moveTo(Offset.zero);
       await tester.tap(find.byTooltip('Abbrechen'));
       await _settle(tester);
       expect(find.byType(Checkbox), findsNothing);
@@ -515,9 +517,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
       await _settle(tester);
-      expect(find.text('Alle als ZIP'), findsNothing);
       expect(find.text('Hinzufügen'), findsOneWidget);
       expect(find.text('klar.pdf'), findsOneWidget);
+      // A long press starts selecting: count, bar, "Fertig" ends it.
+      await tester.longPress(find.text('klar.pdf'));
+      await _settle(tester);
+      expect(find.text('1 ausgewählt'), findsOneWidget);
+      // The app shares the picked files (the browser downloads them).
+      expect(find.text('Teilen'), findsOneWidget);
+      expect(find.text('Löschen'), findsOneWidget);
+      await tester.tap(find.text('Fertig'));
+      await _settle(tester);
+      expect(find.text('Löschen'), findsNothing);
+      expect(find.textContaining('Noten & Dateien'), findsOneWidget);
     });
 
     testWidgets('Umschalt- and Strg-click select without "Mehrere auswählen"', (tester) async {
@@ -543,8 +555,6 @@ void main() {
       await _settle(tester);
 
       await _startSelecting(tester);
-      await tester.tap(find.text('klar.pdf'));
-      await _settle(tester);
       await _withCtrl(tester, LogicalKeyboardKey.keyA);
       expect(find.text('3 ausgewählt'), findsOneWidget);
       expect(find.text('Als ZIP laden'), findsOneWidget);
@@ -578,8 +588,6 @@ void main() {
       await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
       await _settle(tester);
       await _startSelecting(tester);
-      await tester.tap(find.text('klar.pdf'));
-      await _settle(tester);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.delete);
       await tester.sendKeyRepeatEvent(LogicalKeyboardKey.delete);
       await tester.sendKeyRepeatEvent(LogicalKeyboardKey.delete);
@@ -756,8 +764,6 @@ void main() {
       expect(find.byIcon(Icons.keyboard_outlined), findsNothing);
 
       await _startSelecting(tester);
-      await tester.tap(find.text('klar.pdf'));
-      await _settle(tester);
       // "?" is typed with Umschalt (no own key in the test key maps): the
       // page reacts to the typed character, so send it on the slash key.
       await tester.sendKeyEvent(LogicalKeyboardKey.slash, character: '?');

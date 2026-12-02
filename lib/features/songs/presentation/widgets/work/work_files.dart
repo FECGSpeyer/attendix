@@ -10,10 +10,6 @@ import '../../../../../core/services/audio_player/audio_player_service.dart';
 import '../../../../../core/services/part_vision_service.dart';
 import '../../../../../core/services/song_file_service.dart';
 import '../../../../../core/services/zip_service.dart';
-import '../../../../../core/services/zip_service_stub.dart'
-    if (dart.library.io) '../../../../../core/services/zip_service_io.dart'
-    if (dart.library.js_interop) '../../../../../core/services/zip_service_web.dart'
-    as file_saver;
 import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/design_theme.dart';
 import '../../../../../core/utils/error_message.dart';
@@ -42,7 +38,7 @@ import '../../../../../shared/widgets/components/actions.dart';
 import '../import/import_widgets.dart' show rdImportCategoryLabel, rdImportCategoryOptions;
 import 'file_category_sheet.dart';
 import 'sibelius_actions.dart';
-import 'work_file_actions.dart' show rdReplaceWorkFile, rdIsAudioFile;
+import 'work_file_actions.dart' show rdDownloadWorkFiles, rdReplaceWorkFile, rdIsAudioFile;
 import '../../../../../shared/widgets/components/components.dart';
 
 /// File workspace of a Werk (shown on wide screens to people who may edit
@@ -140,8 +136,9 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
   /// Selected files (by URL).
   Set<String> _selected = {};
 
-  /// Selection mode ("••• › Mehrere auswählen"): a click toggles a row
-  /// instead of opening it. Without it a click opens the file.
+  /// Selection mode (the checkbox that shows on hovering a row, a long
+  /// press, ⌘/Strg- or Umschalt-click): a click toggles a row instead of
+  /// opening it. Without it a click opens the file.
   bool _selecting = false;
 
   /// Keyboard row (by URL) and start of a Umschalt range.
@@ -255,33 +252,6 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
             height: 40,
             onPressed: _pickAndUpload,
           ),
-          if (files.isNotEmpty) ...[
-            const SizedBox(width: 4),
-            PopupMenuButton<_ListAction>(
-              tooltip: l10n.redesignFilesMore,
-              icon: Icon(Icons.more_horiz, color: p.text2),
-              position: PopupMenuPosition.under,
-              onSelected: (action) {
-                switch (action) {
-                  case _ListAction.select:
-                    _startSelecting();
-                  case _ListAction.downloadAll:
-                    _download(files);
-                }
-              },
-              itemBuilder:
-                  (_) => [
-                    _menuItem(_ListAction.select, Icons.check_circle_outline, l10n.redesignFilesSelectMany),
-                    if (files.length > 1)
-                      _menuItem(
-                        _ListAction.downloadAll,
-                        Icons.folder_zip_outlined,
-                        l10n.redesignFilesDownloadAll,
-                        enabled: !_busy,
-                      ),
-                  ],
-            ),
-          ],
         ],
       ],
     );
@@ -357,8 +327,6 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                           onRenameDone: (save) => _endRename(save: save),
                           onAction: (action, row) {
                             switch (action) {
-                              case _RowAction.select:
-                                _startSelecting(file);
                               case _RowAction.share:
                                 rdShareSongFile(
                                   row,

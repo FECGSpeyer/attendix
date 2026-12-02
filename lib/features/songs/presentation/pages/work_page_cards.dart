@@ -8,6 +8,8 @@ class _FileRow extends StatelessWidget {
     required this.detail,
     required this.onOpen,
     required this.onMore,
+    this.checked,
+    this.onLongPress,
   });
 
   final SongFile file;
@@ -16,29 +18,54 @@ class _FileRow extends StatelessWidget {
   final VoidCallback onOpen;
   final void Function(BuildContext button) onMore;
 
+  /// Selecting several files (after a long press): whether this one is
+  /// picked; null outside selection mode. A circle takes the place of the
+  /// icon and "•••", as in "Mitglieder".
+  final bool? checked;
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final audio = rdIsAudioFile(file);
-    return RdListRow(
-      leading: RdRowIcon(
-        audio
-            ? Icons.graphic_eq
-            : (SongUtils.isPdf(file) ? Icons.description_outlined : Icons.insert_drive_file_outlined),
-        color: audio ? p.text2 : p.softText,
-        background: audio ? p.track : p.soft,
-      ),
-      title: label,
-      subtitle: detail,
-      showChevron: false,
-      onTap: onOpen,
-      trailing: Builder(
-        builder:
-            (button) => IconButton(
-              tooltip: context.l10n.redesignWorkFileMore(label),
-              icon: Icon(Icons.more_horiz, color: p.link),
-              onPressed: () => onMore(button),
-            ),
+    final isChecked = checked;
+    return Semantics(
+      checked: isChecked,
+      child: RdListRow(
+        leading:
+            isChecked != null
+                ? SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: Icon(
+                    isChecked ? Icons.check_circle : Icons.radio_button_unchecked,
+                    color: isChecked ? p.primary : p.text2,
+                  ),
+                )
+                : RdRowIcon(
+                  audio
+                      ? Icons.graphic_eq
+                      : (SongUtils.isPdf(file) ? Icons.description_outlined : Icons.insert_drive_file_outlined),
+                  color: audio ? p.text2 : p.softText,
+                  background: audio ? p.track : p.soft,
+                ),
+        title: label,
+        subtitle: detail,
+        showChevron: false,
+        selected: isChecked == true,
+        onTap: onOpen,
+        onLongPress: onLongPress,
+        trailing:
+            isChecked != null
+                ? null
+                : Builder(
+                  builder:
+                      (button) => IconButton(
+                        tooltip: context.l10n.redesignWorkFileMore(label),
+                        icon: Icon(Icons.more_horiz, color: p.link),
+                        onPressed: () => onMore(button),
+                      ),
+                ),
       ),
     );
   }

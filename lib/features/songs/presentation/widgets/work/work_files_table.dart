@@ -115,9 +115,7 @@ class _HeaderRow extends StatelessWidget {
   }
 }
 
-enum _RowAction { select, sibelius, sibeliusPlugin, word, share, download, replace, rename, delete }
-
-enum _ListAction { select, downloadAll }
+enum _RowAction { sibelius, sibeliusPlugin, word, share, download, replace, rename, delete }
 
 PopupMenuItem<T> _menuItem<T>(T value, IconData icon, String label, {Color? color, bool enabled = true}) =>
     PopupMenuItem(
@@ -132,7 +130,7 @@ PopupMenuItem<T> _menuItem<T>(T value, IconData icon, String label, {Color? colo
       ),
     );
 
-class _FileRow extends StatelessWidget {
+class _FileRow extends StatefulWidget {
   const _FileRow({
     super.key,
     required this.compact,
@@ -186,9 +184,38 @@ class _FileRow extends StatelessWidget {
   final void Function(_RowAction action, BuildContext row) onAction;
 
   @override
+  State<_FileRow> createState() => _FileRowState();
+}
+
+/// Outside selection mode a checkbox takes the place of the file icon
+/// while the mouse is over the row (like Gmail or Google Drive); a click on
+/// it, or a long press on the row, starts the selection.
+class _FileRowState extends State<_FileRow> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
+    final _FileRow(
+      :file,
+      :groups,
+      :instruments,
+      :onlyOnMac,
+      :offerPlugin,
+      :selected,
+      :cursor,
+      :compact,
+      :selecting,
+      :renaming,
+      :renameController,
+      :renameFocus,
+      :onTap,
+      :onToggle,
+      :onCategory,
+      :onRenameDone,
+      :onAction,
+    ) = widget;
     final isAudio = SongUtils.isAudio(file);
     final icon =
         isAudio
@@ -220,8 +247,12 @@ class _FileRow extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected ? p.soft : (cursor ? p.track.withValues(alpha: 0.5) : Colors.transparent),
-        child: InkWell(
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: InkWell(
           onTap: onTap,
+          onLongPress: renaming ? null : () => onToggle(!selected),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Row(
@@ -238,7 +269,19 @@ class _FileRow extends StatelessWidget {
                             onChanged: onToggle,
                           ),
                 ),
-                SizedBox(width: 36, child: Icon(icon, size: 22, color: p.text2)),
+                SizedBox(
+                  width: 36,
+                  child:
+                      !selecting && _hover && !renaming
+                          ? Checkbox(
+                            key: ValueKey('rd-file-check-${file.url}'),
+                            value: false,
+                            activeColor: p.primary,
+                            semanticLabel: file.fileName,
+                            onChanged: onToggle,
+                          )
+                          : Icon(icon, size: 22, color: p.text2),
+                ),
                 Expanded(child: name),
                 if (onlyOnMac && !renaming)
                   Tooltip(
@@ -268,8 +311,6 @@ class _FileRow extends StatelessWidget {
                     onSelected: (action) => onAction(action, context),
                     itemBuilder:
                         (_) => [
-                          if (!selecting)
-                            _menuItem(_RowAction.select, Icons.check_circle_outline, l10n.redesignFilesSelectOne),
                           if (rdOpensInSibelius(file)) ...[
                             _menuItem(_RowAction.sibelius, Icons.edit_note, l10n.redesignFilesSibeliusEdit),
                             if (offerPlugin)
@@ -293,6 +334,7 @@ class _FileRow extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
