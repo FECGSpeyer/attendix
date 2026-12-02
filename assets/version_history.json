@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.171.1",
+      "date": "2.12.2026",
+      "changes": [
+        "🔗 Werk teilen: Nachricht zeigt „🎼 Werk · Komponist“ und darunter den Link; Vorschau auf attendix.de mit Werk und Gruppe"
+      ]
+    },
+    {
       "version": "0.171.0",
       "date": "2.12.2026",
       "changes": [
