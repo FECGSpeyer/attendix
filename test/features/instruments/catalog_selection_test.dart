@@ -103,7 +103,7 @@ void main() {
     });
 
     test(
-      'SATB drafts create four voices without categories or music metadata',
+      'SATB drafts create four voices without categories, read in C',
       () {
         final drafts =
             _preset('mixed_choir_satb').entries
@@ -117,8 +117,13 @@ void main() {
           'Bass',
         ]);
         expect(drafts.map((draft) => draft.categoryName), everyElement(isNull));
-        expect(drafts.map((draft) => draft.tuning), everyElement(isNull));
-        expect(drafts.map((draft) => draft.clefs), everyElement(isNull));
+        expect(drafts.map((draft) => draft.tuning), everyElement('C'));
+        expect(drafts.map((draft) => draft.clefs), [
+          ['g'],
+          ['g'],
+          ['g'],
+          ['f'],
+        ]);
       },
     );
 

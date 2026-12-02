@@ -12,6 +12,7 @@ class CatalogGroupDraft {
     required this.name,
     this.categoryName,
     this.synonyms = const [],
+    this.shortNames = const [],
     this.tuning,
     this.clefs,
   });
@@ -21,8 +22,15 @@ class CatalogGroupDraft {
   final String name;
   final String? categoryName;
   final List<String> synonyms;
+
+  /// Abbreviations saved with [synonyms]; they never identify the draft.
+  final List<String> shortNames;
   final String? tuning;
   final List<String>? clefs;
+
+  /// Everything saved as the group's synonyms.
+  List<String> get savedSynonyms =>
+      _preciseSynonyms(name, [...synonyms, ...shortNames]);
 
   /// A deliberately renamed part must not retain aliases for the old part.
   CatalogGroupDraft copyWith({String? name}) {
@@ -36,6 +44,7 @@ class CatalogGroupDraft {
       name: trimmedName,
       categoryName: categoryName,
       synonyms: unchanged ? synonyms : const [],
+      shortNames: unchanged ? shortNames : const [],
       tuning: tuning,
       clefs: clefs,
     );
@@ -61,6 +70,7 @@ CatalogGroupDraft draftFromInstrument(
       instrument.nameEn,
       ...instrument.aliases,
     ]),
+    shortNames: instrument.shortNames,
     tuning: instrument.tuning,
     clefs: instrument.clefs,
   );
@@ -75,6 +85,7 @@ CatalogGroupDraft draftFromPresetEntry(
     (instrument) => instrument.id == entry.instrumentId,
   );
   final outputName = entry.label(languageCode);
+  final whole = entry.key == entry.instrumentId;
   return CatalogGroupDraft(
     key: entry.key,
     instrumentId: entry.instrumentId,
@@ -83,12 +94,19 @@ CatalogGroupDraft draftFromPresetEntry(
         instrument.family == InstrumentFamily.voices
             ? null
             : instrument.family.label(languageCode),
-    // A preset has its own part-specific aliases, especially Violin I / II.
+    // A preset has its own part-specific aliases, especially Violin I / II;
+    // an unnumbered entry also gets the instrument's names.
     synonyms: _preciseSynonyms(outputName, [
       entry.nameDe,
       entry.nameEn,
       ...entry.synonyms,
+      if (whole) ...[
+        instrument.nameDe,
+        instrument.nameEn,
+        ...instrument.aliases,
+      ],
     ]),
+    shortNames: whole ? instrument.shortNames : const [],
     tuning: instrument.tuning,
     clefs: instrument.clefs,
   );

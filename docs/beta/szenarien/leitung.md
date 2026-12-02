@@ -671,7 +671,11 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
   4. ••• › „Reihenfolge ändern“ sortiert die Liste.
 - **Ergebnis:** Die Reihenfolge gilt für alle Listen und für die Noten.
 - **Gut zu wissen:** Über die Synonyme ordnet die App hochgeladene Noten
-  automatisch zu. Ein Instrument, zu dem noch Personen gehören oder gehörten,
+  automatisch zu. Instrumente aus der Sammlung bringen Stimmung,
+  Notenschlüssel und die üblichen Namen und Abkürzungen auf Deutsch, Englisch
+  und Russisch schon mit; die Suche in der Sammlung findet auch Abkürzungen
+  wie „Pos.“ oder „Trp. 2“. Eigene Synonyme braucht es nur für besondere
+  Namen. Ein Instrument, zu dem noch Personen gehören oder gehörten,
   lässt sich nicht löschen. Dabei zählen auch archivierte Personen und offene
   Anmeldungen mit, die in der Übersicht nicht mitgezählt werden. Unten auf der
   Seite des Instruments stehen dann alle diese Personen mit ihrem Stand

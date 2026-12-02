@@ -133,7 +133,10 @@ Future<CatalogImportResult> importCatalogGroups(
             draft.categoryName == null
                 ? null
                 : byFamily[_familyKey(draft.categoryName!)],
-        'synonyms': draft.synonyms.isEmpty ? null : draft.synonyms.join(', '),
+        'synonyms':
+            draft.savedSynonyms.isEmpty
+                ? null
+                : draft.savedSynonyms.join(', '),
         'tuning': draft.tuning,
         'clefs': draft.clefs ?? <String>[],
         'sort_order': alphabetical ? null : ++sortOrder,

@@ -1,7 +1,7 @@
 import '../../../l10n/l10n.dart';
 
 /// Tuning options for instruments.
-const groupTuningOptions = ['C', 'Es', 'B', 'F'];
+const groupTuningOptions = ['C', 'B', 'Es', 'F', 'A', 'G'];
 
 /// Clef options.
 const groupClefOptions = ['G', 'F', 'C'];
