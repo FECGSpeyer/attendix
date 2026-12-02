@@ -15835,7 +15835,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String redesignFilesSibeliusIntro(Object name) {
-    return 'Attendix puts “$name” into “Downloads › Attendix Noten” and opens it in Sibelius. Every save in Sibelius uploads it here automatically.\n\nNew parts: in Sibelius choose “Plug-ins › Attendix › Stimmen für Attendix exportieren”. It saves the score and exports it and all parts as PDF. Attendix then shows you which files it replaces. Install the plug-in once per Mac.\n\nTip: in Sibelius under Settings (⌘,) › “Keyboard Shortcuts” you can give the plug-in a shortcut, e.g. ⌘⇧S: choose “Plug-ins” under “Tab or category”, “Stimmen für Attendix exportieren” under “Feature”, then “Add”. Sibelius asks whether to take it from “Save As”.';
+    return 'Attendix puts “$name” into “Downloads › Attendix Noten” and opens it in Sibelius. Every save in Sibelius uploads it here automatically.\n\nNew parts: in Sibelius choose “Plug-ins › Attendix › Stimmen für Attendix exportieren”. It saves the score, asks whether all parts or only some should go to Attendix, and exports them as PDF. Attendix then shows you which files it replaces. Install the plug-in once per Mac.\n\nTip: in Sibelius under Settings (⌘,) › “Keyboard Shortcuts” you can give the plug-in a shortcut, e.g. ⌘⇧S: choose “Plug-ins” under “Tab or category”, “Stimmen für Attendix exportieren” under “Feature”, then “Add”. Sibelius asks whether to take it from “Save As”.';
   }
 
   @override

@@ -98,9 +98,26 @@ void main() {
     final mark = rdSibeliusPluginSource.indexOf('CreateTextFile(folder & Sibelius.PathSeparator & _DoneFile)');
     expect(mark, greaterThan(rdSibeliusPluginSource.indexOf('ExportPartsAsPDF(')));
     expect(mark, lessThan(rdSibeliusPluginSource.indexOf('LaunchApplication(_App)')));
+    // Asks first which parts (and whether the score) go to Attendix: check
+    // boxes for up to 48 parts, a list beyond. Only the chosen ones are exported.
+    expect(
+      rdSibeliusPluginSource.indexOf('ShowChoice() = False'),
+      lessThan(rdSibeliusPluginSource.indexOf('score.Save(')),
+    );
+    for (final dialog in ['Check4 "Dialog"', 'Check48 "Dialog"', 'Value "c47"', 'ChooseDialog "Dialog"']) {
+      expect(rdSibeliusPluginSource, contains(dialog));
+    }
+    expect(
+      rdSibeliusPluginSource,
+      contains("ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, chosen, False)"),
+    );
+    expect(rdSibeliusPluginSource, contains('if (withScore)\n{\n\tscore.ExportScoreAsPDF'));
     // Method bodies are double-quoted strings: no plain double quote inside.
-    final run = RegExp(r'Run "\(\) \{(.*?)\}"\n', dotAll: true).firstMatch(rdSibeliusPluginSource)!.group(1)!;
-    expect(run.contains('"'), isFalse);
+    final bodies = RegExp(r'\t\w+ "\([^)]*\) \{(.*?)\}"\n', dotAll: true).allMatches(rdSibeliusPluginSource);
+    expect(bodies.length, greaterThanOrEqualTo(8));
+    for (final body in bodies) {
+      expect(body.group(1)!.contains('"'), isFalse);
+    }
   });
 
   test('each exported part replaces only its own PDF', () {

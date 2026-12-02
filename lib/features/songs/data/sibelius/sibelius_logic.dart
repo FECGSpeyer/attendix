@@ -320,21 +320,37 @@ String rdSibeliusPluginFor(String appPath) => rdSibeliusPluginSource.replaceFirs
 
 const String _appPlaceholder = '{{ATTENDIX_APP}}';
 
-/// The Sibelius plug-in (ManuScript): saves the active score, exports the
-/// full score as [rdSibeliusScorePdf] and all its parts as separate PDFs
-/// named after the part into the folder [rdSibeliusPartsFolder] next to the
-/// score, marks the end with [rdSibeliusExportDone] and starts Attendix. The
+/// The Sibelius plug-in (ManuScript): asks which parts (and whether the full
+/// score) go to Attendix, saves the active score, exports the full score as
+/// [rdSibeliusScorePdf] and the chosen parts as separate PDFs named after the
+/// part into the folder [rdSibeliusPartsFolder] next to the score, marks the end with [rdSibeliusExportDone] and starts Attendix. The
 /// running app sees the mark, comes to the front itself and offers the parts
 /// (Sibelius' `LaunchApplication` does not activate an app that already
 /// runs; a Sibelius message box cannot show the Attendix logo). Without the
 /// app it says so itself. A score without parts exports the full score only.
 ///
+/// The choice: a window with a check box per part and one for the full
+/// score, all on at first (Return exports everything as before), with
+/// "Alle" / "Keine". Sibelius cannot build a window at run time, so the
+/// plug-in brings windows for up to 4, 8, … 48 parts ([_choiceSizes]) and
+/// fills the names in. A score with more parts gets a list of "[X] Name" /
+/// "[ ] Name" entries instead ("An/Aus" flips the selected one), as Sibelius'
+/// own plug-ins (Rehearsal Recordings) do it.
+/// Attendix offers only the PDFs that are new, so parts left out stay as they
+/// are in the Werk.
+///
 /// `ExportScoreAsPDF(filename)` and `ExportPartsAsPDF(filename, single file,
-/// part IDs, include score)` as in Sibelius' "ManuScript Language" guide.
+/// part IDs, include score)` (a sparse array of the parts, 0 for all) as in
+/// Sibelius' "ManuScript Language" guide.
 ///
 /// Inside a method body strings use single quotes (the body itself is a
 /// double-quoted string), as in the plug-ins shipped with Sibelius.
-const String rdSibeliusPluginSource = r'''
+final String rdSibeliusPluginSource = _pluginTemplate
+    .replaceFirst('{{CHOICE_METHODS}}', _choiceMethods())
+    .replaceFirst('{{CHOICE_DIALOGS}}', _choiceDialogs())
+    .replaceFirst('{{CHOICE_DATA}}', _choiceData());
+
+const String _pluginTemplate = r'''
 {
 	Initialize "() {
 AddToPluginsMenu(_MenuName,'Run'); }"
@@ -350,10 +366,55 @@ if (score.FileName = '')
 	Sibelius.MessageBox(_msgNotSaved);
 	return False;
 }
-count = -1;
+names = CreateArray();
+count = 0;
+shown = score.CurrentDynamicPart;
+i = 0;
 for each part in score.DynamicParts
 {
-	count = count + 1;
+	if (i > 0)
+	{
+		score.CurrentDynamicPart = part;
+		names[count] = '' & score.PartName;
+		count = count + 1;
+	}
+	i = i + 1;
+}
+score.CurrentDynamicPart = shown;
+dlgScore = True;
+withScore = True;
+picked = 0;
+if (count > 0)
+{
+	dlgCount = count;
+	FillChoice(names);
+	ask = True;
+	while (ask)
+	{
+		if (ShowChoice() = False)
+		{
+			return False;
+		}
+		picked = 0;
+		for j = 0 to count
+		{
+			if (PartOn(j))
+			{
+				picked = picked + 1;
+			}
+		}
+		withScore = False;
+		if (dlgScore)
+		{
+			withScore = True;
+		}
+		ask = False;
+		if ((picked = 0) and (withScore = False))
+		{
+			Sibelius.MessageBox(_msgNothing);
+			ask = True;
+		}
+	}
 }
 score.Save(score.FileName);
 file = Sibelius.GetFile(score.FileName);
@@ -372,10 +433,36 @@ if (Sibelius.FolderExists(folder) = False)
 		return False;
 	}
 }
-score.ExportScoreAsPDF(folder & Sibelius.PathSeparator & _ScoreFile);
-if (count > 0)
+if (withScore)
 {
-	score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False);
+	score.ExportScoreAsPDF(folder & Sibelius.PathSeparator & _ScoreFile);
+}
+if (picked = count)
+{
+	if (count > 0)
+	{
+		score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False);
+	}
+}
+else
+{
+	if (picked > 0)
+	{
+		chosen = CreateSparseArray();
+		i = 0;
+		for each part in score.DynamicParts
+		{
+			if (i > 0)
+			{
+				if (PartOn(i - 1))
+				{
+					chosen.Push(part);
+				}
+			}
+			i = i + 1;
+		}
+		score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, chosen, False);
+	}
 }
 Sibelius.CreateTextFile(folder & Sibelius.PathSeparator & _DoneFile);
 if (Sibelius.FolderExists(_App))
@@ -383,8 +470,158 @@ if (Sibelius.FolderExists(_App))
 	Sibelius.LaunchApplication(_App);
 	return True;
 }
-Sibelius.MessageBox(_msgDone1 & count & _msgDone2);
+Sibelius.MessageBox(_msgDone1 & picked & _msgDone2);
 return True; }"
+	IsOn "(entry) {
+entry = '' & entry;
+return (Substring(entry, 0, Length(_On)) = _On); }"
+	Toggle "() {
+for j = 0 to dlgParts.NumChildren
+{
+	entry = '' & dlgParts[j];
+	if (entry = dlgPart)
+	{
+		if (IsOn(entry))
+		{
+			entry = _Off & Substring(entry, Length(_On));
+		}
+		else
+		{
+			entry = _On & Substring(entry, Length(_Off));
+		}
+		dlgParts[j] = entry;
+		dlgPart = entry;
+		Sibelius.RefreshDialog();
+		return True;
+	}
+}
+return False; }"
+{{CHOICE_METHODS}}	ChooseDialog "Dialog"
+	{
+		Title "Stimmen für Attendix exportieren"
+		X "200"
+		Y "150"
+		Width "232"
+		Height "236"
+		Controls
+		{
+			Text
+			{
+				Title "Was soll nach Attendix? Stimme anklicken und „An/Aus“ drücken."
+				ID "IDC_INTRO"
+				X "10"
+				Y "8"
+				Width "212"
+				Height "22"
+				RightAlign "0"
+				Value
+				Method
+				SetFocus "0"
+			}
+			CheckBox
+			{
+				Title "Partitur"
+				ID "IDC_SCORE"
+				X "10"
+				Y "34"
+				Width "120"
+				Height "14"
+				Value "dlgScore"
+				Method
+				SetFocus "0"
+			}
+			ListBox
+			{
+				Title
+				ID "IDC_PARTS"
+				X "10"
+				Y "52"
+				Width "212"
+				Height "124"
+				ListVar "dlgParts"
+				Value "dlgPart"
+				Method
+				SetFocus "1"
+				AllowMultipleSelections "0"
+			}
+			Button
+			{
+				Title "An/Aus"
+				ID "IDC_TOGGLE"
+				X "10"
+				Y "180"
+				Width "50"
+				Height "14"
+				DefaultButton "0"
+				Value
+				Method "Toggle"
+				SetFocus "0"
+			}
+			Button
+			{
+				Title "Alle"
+				ID "IDC_ALL"
+				X "64"
+				Y "180"
+				Width "40"
+				Height "14"
+				DefaultButton "0"
+				Value
+				Method "AllOn"
+				SetFocus "0"
+			}
+			Button
+			{
+				Title "Keine"
+				ID "IDC_NONE"
+				X "108"
+				Y "180"
+				Width "40"
+				Height "14"
+				DefaultButton "0"
+				Value
+				Method "AllOff"
+				SetFocus "0"
+			}
+			Button
+			{
+				Title "Abbrechen"
+				ID "IDC_CANCEL"
+				X "112"
+				Y "212"
+				Width "52"
+				Height "14"
+				DefaultButton "0"
+				Value
+				Method
+				SetFocus "0"
+				EndDialog "0"
+			}
+			Button
+			{
+				Title "Exportieren"
+				ID "IDC_EXPORT"
+				X "170"
+				Y "212"
+				Width "52"
+				Height "14"
+				DefaultButton "1"
+				Value
+				Method
+				SetFocus "0"
+				EndDialog "1"
+			}
+		}
+	}
+{{CHOICE_DIALOGS}}	dlgScore "true"
+	dlgCount "0"
+{{CHOICE_DATA}}	dlgPart "[X] Stimme"
+	dlgParts
+	{
+		"[X] Stimme"
+	}
+	_On "[X] "
+	_Off "[ ] "
 	_MenuName "Stimmen für Attendix exportieren"
 	_Subfolder "Stimmen"
 	_ScoreFile "Partitur.pdf"
@@ -393,10 +630,177 @@ return True; }"
 	_msgNoScore "Bitte öffne zuerst eine Partitur."
 	_msgNotSaved "Bitte speichere die Partitur zuerst einmal (Datei › Speichern unter)."
 	_msgNoFolder "Der Ordner für die Stimmen konnte nicht angelegt werden: "
-	_msgDone1 "Gespeichert. Die Partitur und "
-	_msgDone2 " Stimmen liegen als PDF im Ordner „Stimmen“. Öffne Attendix, um sie zu übernehmen."
+	_msgNothing "Bitte wähle die Partitur oder mindestens eine Stimme."
+	_msgDone1 "Gespeichert. "
+	_msgDone2 " Stimmen (und die Partitur, falls gewählt) liegen als PDF im Ordner „Stimmen“. Öffne Attendix, um sie zu übernehmen."
 }
 ''';
+
+/// Sizes of the check-box windows the plug-in brings along (Sibelius builds
+/// no window at run time): the smallest that holds all parts is shown, up
+/// to 24 parts in two columns, then three. More parts than the last one get
+/// the "[X]" list (`ChooseDialog`).
+const List<int> _choiceSizes = [4, 8, 12, 16, 20, 24, 30, 36, 42, 48];
+
+int get _choiceMax => _choiceSizes.last;
+
+/// ManuScript methods of the choice: slot `k` is check box `c<k>` with the
+/// part name `n<k>` next to it.
+String _choiceMethods() {
+  final max = _choiceMax;
+  final b = StringBuffer();
+  b.writeln('\tFillChoice "(names) {');
+  b.writeln(
+    'if (dlgCount > $max)\n{\n\tlst = CreateArray();\n\tfor j = 0 to dlgCount\n\t{\n\t\tlst[j] = _On & names[j];\n\t}\n\tdlgParts = lst;\n\tdlgPart = \'\' & lst[0];\n\treturn True;\n}',
+  );
+  for (var k = 0; k < max; k++) {
+    b.writeln(
+      "if (dlgCount > $k)\n{\n\tn$k = '' & names[$k];\n\tc$k = True;\n}\nelse\n{\n\tn$k = '';\n\tc$k = False;\n}",
+    );
+  }
+  b.writeln('return True; }"');
+  b.writeln('\tPartOn "(j) {');
+  b.writeln('if (dlgCount > $max)\n{\n\treturn IsOn(dlgParts[j]);\n}');
+  for (var k = 0; k < max; k++) {
+    b.writeln('if (j = $k)\n{\n\tif (c$k)\n\t{\n\t\treturn True;\n\t}\n\treturn False;\n}');
+  }
+  b.writeln('return False; }"');
+  b.writeln('\tShowChoice "() {');
+  b.writeln('if (dlgCount > $max)\n{\n\treturn Sibelius.ShowDialog(ChooseDialog, Self);\n}');
+  for (final size in _choiceSizes) {
+    b.writeln('if (dlgCount <= $size)\n{\n\treturn Sibelius.ShowDialog(Check$size, Self);\n}');
+  }
+  b.writeln('return False; }"');
+  b.writeln('\tSetAll "(on) {');
+  b.writeln(
+    "if (dlgCount > $max)\n{\n\tfor j = 0 to dlgParts.NumChildren\n\t{\n\t\tentry = '' & dlgParts[j];\n\t\tif (IsOn(entry))\n\t\t{\n\t\t\tentry = Substring(entry, Length(_On));\n\t\t}\n\t\telse\n\t\t{\n\t\t\tentry = Substring(entry, Length(_Off));\n\t\t}\n\t\tif (on)\n\t\t{\n\t\t\tentry = _On & entry;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tentry = _Off & entry;\n\t\t}\n\t\tdlgParts[j] = entry;\n\t\tif (j = 0)\n\t\t{\n\t\t\tdlgPart = entry;\n\t\t}\n\t}\n\tSibelius.RefreshDialog();\n\treturn True;\n}",
+  );
+  for (var k = 0; k < max; k++) {
+    b.writeln('if (dlgCount > $k)\n{\n\tc$k = on;\n}');
+  }
+  b.writeln('Sibelius.RefreshDialog();\nreturn True; }"');
+  b.writeln('\tAllOn "() {\nreturn SetAll(True); }"');
+  b.writeln('\tAllOff "() {\nreturn SetAll(False); }"');
+  return b.toString();
+}
+
+/// One control of a plug-in dialog.
+String _control(String type, Map<String, String?> props) {
+  final b = StringBuffer('\t\t\t$type\n\t\t\t{\n');
+  for (final e in props.entries) {
+    b.write(e.value == null ? '\t\t\t\t${e.key}\n' : '\t\t\t\t${e.key} "${e.value}"\n');
+  }
+  return '$b\t\t\t}\n';
+}
+
+String _button(
+  String title,
+  String id,
+  int x,
+  int y,
+  int width, {
+  String? method,
+  String? end,
+  bool isDefault = false,
+}) => _control('Button', {
+  'Title': title,
+  'ID': id,
+  'X': '$x',
+  'Y': '$y',
+  'Width': '$width',
+  'Height': '14',
+  'DefaultButton': isDefault ? '1' : '0',
+  'Value': null,
+  'Method': method,
+  'SetFocus': '0',
+  if (end != null) 'EndDialog': end,
+});
+
+/// The check-box windows `Check<size>` (see [_choiceSizes]).
+String _choiceDialogs() {
+  const colWidth = 140;
+  const top = 46;
+  const rowHeight = 15;
+  final b = StringBuffer();
+  for (final size in _choiceSizes) {
+    final cols = size <= 24 ? 2 : 3;
+    final rows = size ~/ cols;
+    final width = 20 + cols * colWidth;
+    final buttons = top + rows * rowHeight + 6;
+    final footer = buttons + 24;
+    b.write(
+      '\tCheck$size "Dialog"\n\t{\n\t\tTitle "Stimmen für Attendix exportieren"\n'
+      '\t\tX "200"\n\t\tY "150"\n\t\tWidth "$width"\n\t\tHeight "${footer + 24}"\n\t\tControls\n\t\t{\n',
+    );
+    b.write(
+      _control('Text', {
+        'Title': 'Was soll nach Attendix?',
+        'ID': 'IDC_INTRO',
+        'X': '10',
+        'Y': '8',
+        'Width': '${width - 20}',
+        'Height': '12',
+        'RightAlign': '0',
+        'Value': null,
+        'Method': null,
+        'SetFocus': '0',
+      }),
+    );
+    b.write(
+      _control('CheckBox', {
+        'Title': 'Partitur',
+        'ID': 'IDC_SCORE',
+        'X': '10',
+        'Y': '24',
+        'Width': '120',
+        'Height': '14',
+        'Value': 'dlgScore',
+        'Method': null,
+        'SetFocus': '0',
+      }),
+    );
+    for (var k = 0; k < size; k++) {
+      final x = 10 + (k ~/ rows) * colWidth;
+      final y = top + (k % rows) * rowHeight;
+      b.write(
+        _control('CheckBox', {
+          'Title': null,
+          'ID': 'IDC_C$k',
+          'X': '$x',
+          'Y': '$y',
+          'Width': '12',
+          'Height': '14',
+          'Value': 'c$k',
+          'Method': null,
+          'SetFocus': '0',
+        }),
+      );
+      b.write(
+        _control('Text', {
+          'Title': null,
+          'ID': 'IDC_N$k',
+          'X': '${x + 14}',
+          'Y': '${y + 1}',
+          'Width': '${colWidth - 18}',
+          'Height': '12',
+          'RightAlign': '0',
+          'Value': 'n$k',
+          'Method': null,
+          'SetFocus': '0',
+        }),
+      );
+    }
+    b.write(_button('Alle', 'IDC_ALL', 10, buttons, 40, method: 'AllOn'));
+    b.write(_button('Keine', 'IDC_NONE', 54, buttons, 40, method: 'AllOff'));
+    b.write(_button('Abbrechen', 'IDC_CANCEL', width - 120, footer, 52, end: '0'));
+    b.write(_button('Exportieren', 'IDC_EXPORT', width - 62, footer, 52, end: '1', isDefault: true));
+    b.write('\t\t}\n\t}\n');
+  }
+  return b.toString();
+}
+
+/// Data of the check boxes (`c<k>`) and their part names (`n<k>`).
+String _choiceData() => [for (var k = 0; k < _choiceMax; k++) '\tc$k "false"\n\tn$k ""\n'].join();
 
 /// [source] (see [rdSibeliusPluginFor]) as Sibelius stores plug-ins: UTF-16
 /// big endian with BOM.
