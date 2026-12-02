@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.171.2",
+      "date": "2.12.2026",
+      "changes": [
+        "✨ Werke: Fehlende Stimmen werden jetzt dezent als „Keine Noten: …“-Chip unter „Noten & Dateien“ statt als großer Upload-Hinweis angezeigt"
+      ]
+    },
+    {
       "version": "0.171.1",
       "date": "2.12.2026",
       "changes": [
