@@ -44,7 +44,7 @@ class _MoreRow extends StatelessWidget {
 /// follows the phase of the Termin (Jetzt-Karte):
 /// * vorher: Rückmeldungen, who signed out and why, "Offene erinnern";
 /// * heute: the same with "Heute 19:30 · in 40 Min.", "Anwesenheit
-///   eintragen", Pultmodus and Ablauf;
+///   eintragen" and Ablauf (Pultmodus only in the Anwesenheit);
 /// * läuft: Anwesenheit, "Anwesenheit eintragen", "Jetzt im Ablauf";
 /// * danach: "35 von 38 · 92 %" and the Abschluss.
 /// Below: Programm (opens the Reiter), Vorbereitung, "Für Mitglieder",
@@ -68,7 +68,6 @@ class _Overview extends ConsumerWidget {
     required this.phase,
     this.sideBySide = false,
     required this.onRecord,
-    required this.onPult,
     required this.onOpenMember,
   });
 
@@ -83,7 +82,6 @@ class _Overview extends ConsumerWidget {
   final bool sideBySide;
   /// To the Anwesenheit, with the filter of a tapped count.
   final ValueChanged<RdRecordFilter> onRecord;
-  final VoidCallback onPult;
   final ValueChanged<RdMember> onOpenMember;
 
   @override
@@ -104,6 +102,8 @@ class _Overview extends ConsumerWidget {
     final notes = (attendance.notes ?? '').trim();
     final id = attendance.id;
     final hasPlan = attendanceHasPlan(attendance) && role != Role.viewer;
+    // "Anwesenheit eintragen" (not next to the Anwesenheit) and the Ablauf.
+    final nowActions = now && (!sideBySide || hasPlan);
     // Until the list is there (or when it failed) the open answers count:
     // the sheet then says what went wrong.
     final toRemind = canMutate && !ended && counts.open > 0 && id != null
@@ -214,36 +214,27 @@ class _Overview extends ConsumerWidget {
                 const SizedBox(height: 12),
                 _GapNote(gap: gap),
               ],
-              // From the Termin day on: record, Pultmodus, Ablauf.
-              if (now) ...[
+              // From the Termin day on: record and Ablauf. The Pultmodus is
+              // in the Anwesenheit (one primary action here).
+              if (nowActions) ...[
                 const SizedBox(height: 16),
-                if (!sideBySide) ...[
+                if (!sideBySide)
                   RdPrimaryButton(
                     label: l10n.redesignEventRecord,
                     icon: Icons.checklist_rounded,
                     onPressed: () => onRecord(RdRecordFilter.all),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    RdPillButton(
-                      key: const Key('rd-event-now-pult'),
-                      icon: Icons.grid_view_rounded,
-                      label: l10n.redesignPultOpen,
-                      onPressed: onPult,
+                if (!sideBySide && hasPlan) const SizedBox(height: 10),
+                if (hasPlan)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RdPillButton(
+                      key: const Key('rd-event-now-plan'),
+                      icon: Icons.view_timeline_outlined,
+                      label: phase == RdEventPhase.running ? l10n.redesignEventPlanLive : l10n.redesignEventPlanSection,
+                      onPressed: () => openAttendancePlanViewer(context, attendance),
                     ),
-                    if (hasPlan)
-                      RdPillButton(
-                        key: const Key('rd-event-now-plan'),
-                        icon: Icons.view_timeline_outlined,
-                        label: phase == RdEventPhase.running ? l10n.redesignEventPlanLive : l10n.redesignEventPlanSection,
-                        onPressed: () => openAttendancePlanViewer(context, attendance),
-                      ),
-                  ],
-                ),
+                  ),
               ],
               if (phase == RdEventPhase.running && hasPlan) ...[
                 const SizedBox(height: 14),
@@ -253,7 +244,7 @@ class _Overview extends ConsumerWidget {
               // The count is whom the sheet reminds (duty Termine skip
               // stand-ins, a Helfer only the own group).
               if (canMutate && !ended && toRemind > 0 && id != null) ...[
-                SizedBox(height: now ? 10 : 16),
+                SizedBox(height: nowActions ? 10 : 16),
                 RdOutlineButton(
                   key: const Key('rd-event-remind-open'),
                   label: '${l10n.redesignEventRemindOpen} ($toRemind)',
