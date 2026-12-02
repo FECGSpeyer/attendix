@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.171.3",
+      "date": "2.12.2026",
+      "changes": [
+        "✨ Werke: Auswahlleiste zum Teilen/Löschen ans helle Design angepasst, Auswahl wird nach dem Teilen zurückgesetzt und der „Keine Noten“-Hinweis bleibt beim Auswählen stabil und zeigt alle Stimmen direkt an"
+      ]
+    },
+    {
       "version": "0.171.2",
       "date": "2.12.2026",
       "changes": [

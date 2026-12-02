@@ -1,6 +1,0 @@
-{
-  "bump": "patch",
-  "changes": [
-    "✨ Werke: Auswahlleiste zum Teilen/Löschen ans helle Design angepasst, Auswahl wird nach dem Teilen zurückgesetzt und der „Keine Noten“-Hinweis bleibt beim Auswählen stabil und zeigt alle Stimmen direkt an"
-  ]
-}
