@@ -478,12 +478,6 @@ class _RdEventPageState extends ConsumerState<RdEventPage> {
           _tab = RdEventTab.record;
           _filter = filter;
         }),
-        onPult: () => setState(() {
-          _tab = RdEventTab.record;
-          _pult = true;
-          _search.clear();
-          _query = '';
-        }),
         onOpenMember: _openMember,
       );
     }
