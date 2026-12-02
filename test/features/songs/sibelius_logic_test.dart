@@ -92,6 +92,12 @@ void main() {
       contains("ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False)"),
     );
     expect(rdSibeliusPluginSource, contains('_Subfolder "$rdSibeliusPartsFolder"'));
+    // Marks the end of the export after the last part, before Attendix is started:
+    // the running app then comes to the front itself.
+    expect(rdSibeliusPluginSource, contains('_DoneFile "$rdSibeliusExportDone"'));
+    final mark = rdSibeliusPluginSource.indexOf('CreateTextFile(folder & Sibelius.PathSeparator & _DoneFile)');
+    expect(mark, greaterThan(rdSibeliusPluginSource.indexOf('ExportPartsAsPDF(')));
+    expect(mark, lessThan(rdSibeliusPluginSource.indexOf('LaunchApplication(_App)')));
     // Method bodies are double-quoted strings: no plain double quote inside.
     final run = RegExp(r'Run "\(\) \{(.*?)\}"\n', dotAll: true).firstMatch(rdSibeliusPluginSource)!.group(1)!;
     expect(run.contains('"'), isFalse);

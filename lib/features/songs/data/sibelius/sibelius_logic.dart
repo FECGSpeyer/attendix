@@ -20,6 +20,10 @@ const String rdSibeliusPartsFolder = 'Stimmen';
 /// (Attendix reads it as "Partitur" and replaces the score PDF with it).
 const String rdSibeliusScorePdf = 'Partitur.pdf';
 
+/// Written by the plug-in into [rdSibeliusPartsFolder] once all PDFs are
+/// out: Attendix takes the parts and comes to the front right away.
+const String rdSibeliusExportDone = '.attendix-export-fertig';
+
 /// Folder (in Downloads) that holds the work folders.
 const String rdSibeliusRootFolder = 'Attendix Noten';
 
@@ -319,9 +323,11 @@ const String _appPlaceholder = '{{ATTENDIX_APP}}';
 /// The Sibelius plug-in (ManuScript): saves the active score, exports the
 /// full score as [rdSibeliusScorePdf] and all its parts as separate PDFs
 /// named after the part into the folder [rdSibeliusPartsFolder] next to the
-/// score and brings Attendix to the front, which then offers them (a
-/// Sibelius message box cannot show the Attendix logo). Without the app it
-/// says so itself. A score without parts exports the full score only.
+/// score, marks the end with [rdSibeliusExportDone] and starts Attendix. The
+/// running app sees the mark, comes to the front itself and offers the parts
+/// (Sibelius' `LaunchApplication` does not activate an app that already
+/// runs; a Sibelius message box cannot show the Attendix logo). Without the
+/// app it says so itself. A score without parts exports the full score only.
 ///
 /// `ExportScoreAsPDF(filename)` and `ExportPartsAsPDF(filename, single file,
 /// part IDs, include score)` as in Sibelius' "ManuScript Language" guide.
@@ -371,6 +377,7 @@ if (count > 0)
 {
 	score.ExportPartsAsPDF(folder & Sibelius.PathSeparator & '%p.pdf', False, 0, False);
 }
+Sibelius.CreateTextFile(folder & Sibelius.PathSeparator & _DoneFile);
 if (Sibelius.FolderExists(_App))
 {
 	Sibelius.LaunchApplication(_App);
@@ -381,6 +388,7 @@ return True; }"
 	_MenuName "Stimmen für Attendix exportieren"
 	_Subfolder "Stimmen"
 	_ScoreFile "Partitur.pdf"
+	_DoneFile ".attendix-export-fertig"
 	_App "{{ATTENDIX_APP}}"
 	_msgNoScore "Bitte öffne zuerst eine Partitur."
 	_msgNotSaved "Bitte speichere die Partitur zuerst einmal (Datei › Speichern unter)."
