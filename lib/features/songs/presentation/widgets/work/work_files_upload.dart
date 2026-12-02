@@ -166,6 +166,7 @@ Future<bool> rdAddWorkFiles(
             instruments: instruments,
             isChoir: data.isChoir,
             workName: workName,
+            onNewGroup: (suggestion) => rdCreatePartGroup(context, ref, groups: data.partGroups, suggestion: suggestion),
           ),
     );
     if (!context.mounted) return false;

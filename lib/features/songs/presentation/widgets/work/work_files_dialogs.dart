@@ -300,6 +300,7 @@ class _ReviewDialog extends StatefulWidget {
     required this.instruments,
     required this.isChoir,
     required this.workName,
+    required this.onNewGroup,
   });
 
   final List<({PlatformFile file, RdUploadRead read, _Proposal proposal})> items;
@@ -308,6 +309,10 @@ class _ReviewDialog extends StatefulWidget {
   final bool isChoir;
   final String workName;
 
+  /// "Neues Instrument anlegen …": creates the group (searched for with the
+  /// suggestion); null when none was made.
+  final Future<Group?> Function(String? suggestion) onNewGroup;
+
   @override
   State<_ReviewDialog> createState() => _ReviewDialogState();
 }
@@ -315,12 +320,15 @@ class _ReviewDialog extends StatefulWidget {
 class _ReviewDialogState extends State<_ReviewDialog> {
   late final Map<PlatformFile, RdImportCategory> _chosen = {for (final i in widget.items) i.file: i.proposal.category};
 
+  /// The groups, with the ones created here.
+  late final List<InstrumentInfo> _instruments = [...widget.instruments];
+
   /// The import's labels and options need only the groups.
-  late final RdImportPlan _plan = RdImportPlan(
+  RdImportPlan get _plan => RdImportPlan(
     works: const [],
     questions: const [],
     songs: const {},
-    instruments: widget.instruments,
+    instruments: _instruments,
     junk: 0,
     isChoir: widget.isChoir,
   );
@@ -334,24 +342,22 @@ class _ReviewDialogState extends State<_ReviewDialog> {
   };
   final Set<PlatformFile> _learn = {};
 
-  /// Groups named here with "Neues Instrument anlegen …" (created on upload).
-  final List<String> _added = [];
-
   Future<void> _newGroup(PlatformFile file) async {
-    final name = await rdAskNewPartGroupName(
-      context,
-      suggestion: rdNewPartGroupSuggestion(file.name, workName: widget.workName, isChoir: widget.isChoir),
+    final group = await widget.onNewGroup(
+      rdNewPartGroupSuggestion(file.name, workName: widget.workName, isChoir: widget.isChoir),
     );
-    if (name == null || !mounted) return;
-    final same = widget.instruments.where((g) => g.name.trim().toLowerCase() == name.toLowerCase()).firstOrNull;
-    if (same == null && !_added.contains(name)) _added.add(name);
-    _choose(file, same != null ? RdImportCategory(instrumentId: same.id) : RdImportCategory(newGroup: name));
+    final id = group?.id;
+    if (id == null || !mounted) return;
+    if (!_instruments.any((g) => g.id == id)) {
+      _instruments.add(InstrumentInfo(id: id, name: group!.name, synonyms: group.synonyms));
+    }
+    _choose(file, RdImportCategory(instrumentId: id));
   }
 
   String? _term(PlatformFile file, RdImportCategory c) {
     final id = c.instrumentId;
     if (id == null || id <= InstrumentMatcher.lyricsId) return null;
-    return learnableTerm(file.name, chosenId: id, instruments: widget.instruments, workName: widget.workName);
+    return learnableTerm(file.name, chosenId: id, instruments: _instruments, workName: widget.workName);
   }
 
   void _choose(PlatformFile file, RdImportCategory c) {
@@ -406,14 +412,14 @@ class _ReviewDialogState extends State<_ReviewDialog> {
     final l10n = context.l10n;
     final p = context.rd;
     final proposed = {for (final i in widget.items) i.proposal.category};
-    final newGroups = rdUploadNewGroups([...proposed.where((c) => !c.isSeveral), for (final n in _added) RdImportCategory(newGroup: n)]);
+    final newGroups = rdUploadNewGroups(proposed.where((c) => !c.isSeveral));
     final several = [
       // A part for several groups ("Posaune + Tuba") first.
       for (final c in proposed)
         if (c.isSeveral) (c, rdImportCategoryLabel(context, _plan, c)),
     ];
     final options = [...several, ...rdImportCategoryOptions(context, _plan, newGroups: newGroups)];
-    final partCount = several.length + _plan.instruments.length + newGroups.length;
+    final partCount = several.length + _instruments.length + newGroups.length;
     final menu = <DropdownMenuItem<RdImportCategory>>[
       for (final (k, (c, label)) in options.indexed) ...[
         // "Neues Instrument anlegen …" closes the parts.
@@ -496,7 +502,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                     title: Text(
                       l10n.songsFlutterLearnTerm(
                         _terms[i.file]!,
-                        widget.groups.where((g) => g.id == _chosen[i.file]!.instrumentId).firstOrNull?.name ?? '',
+                        _instruments.where((g) => g.id == _chosen[i.file]!.instrumentId).firstOrNull?.name ?? '',
                       ),
                       style: const TextStyle(fontSize: 13),
                     ),
