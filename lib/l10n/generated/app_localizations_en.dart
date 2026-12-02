@@ -15767,7 +15767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String redesignFilesReplaceMessage(Object old, Object picked) {
-    return '“$old” is replaced by “$picked”. Name and part stay, the previous version is deleted.';
+    return '“$old” is replaced by “$picked”. Name and part stay, the previous version can be restored for 30 days.';
   }
 
   @override
@@ -20412,6 +20412,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String redesignWorkRecordingFrom(Object date) {
     return 'Recording from $date';
+  }
+
+  @override
+  String redesignWorkRemovedAtDeleted(Object when, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return 'Deleted on $when · $_temp0';
+  }
+
+  @override
+  String redesignWorkRemovedAtReplaced(Object when, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return 'Replaced on $when · $_temp0';
+  }
+
+  @override
+  String redesignWorkRemovedAtSibelius(Object when, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return 'Replaced from Sibelius on $when · $_temp0';
+  }
+
+  @override
+  String redesignWorkRemovedDeleted(Object when) {
+    return 'deleted · $when';
+  }
+
+  @override
+  String redesignWorkRemovedReplaced(Object when) {
+    return 'replaced · $when';
+  }
+
+  @override
+  String get redesignWorkRemovedRestore => 'Restore';
+
+  @override
+  String redesignWorkRemovedSibelius(Object when) {
+    return 'replaced from Sibelius · $when';
+  }
+
+  @override
+  String redesignWorkRemovedToday(Object time) {
+    return 'today, $time';
+  }
+
+  @override
+  String get redesignWorkRemovedView => 'View';
+
+  @override
+  String redesignWorkRemovedYesterday(Object time) {
+    return 'yesterday, $time';
+  }
+
+  @override
+  String get redesignWorkRestore => 'Restore files';
+
+  @override
+  String redesignWorkRestoreGone(Object name) {
+    return '“$name” can no longer be restored.';
+  }
+
+  @override
+  String redesignWorkRestoreHint(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replaced or deleted',
+      one: '1 replaced or deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignWorkRestoreIntro =>
+      'They stay here for 30 days, then they are gone for good.';
+
+  @override
+  String get redesignWorkRestoreTitle => 'Replaced or deleted';
+
+  @override
+  String redesignWorkRestored(Object name) {
+    return '“$name” restored';
   }
 
   @override

@@ -126,13 +126,18 @@ mixin _SongFileUploadMixin on _SongFileServiceCore {
         );
       });
 
-  /// Delete a file from storage and song's files array.
+  /// Delete a file from the song's files array. It stays restorable for
+  /// [removedFileKeep] ("Dateien wiederherstellen"); [replacedBy] is the URL
+  /// of the file that took its place ([reason] `replaced`).
   Future<void> deleteFile({
     required int songId,
     required String url,
     String? storageName,
     String? fileName,
     int? mainGroupId,
+    RemovedFileReason reason = RemovedFileReason.deleted,
+    String? replacedBy,
+    bool fromSibelius = false,
   }) =>
       _SongFileServiceCore._locked(
         _tenantId,
@@ -143,6 +148,9 @@ mixin _SongFileUploadMixin on _SongFileServiceCore {
           storageName: storageName,
           fileName: fileName,
           mainGroupId: mainGroupId,
+          reason: reason,
+          replacedBy: replacedBy,
+          fromSibelius: fromSibelius,
         ),
       );
 
@@ -364,19 +372,17 @@ mixin _SongFileUploadMixin on _SongFileServiceCore {
     String? storageName,
     String? fileName,
     int? mainGroupId,
+    RemovedFileReason reason = RemovedFileReason.deleted,
+    String? replacedBy,
+    bool fromSibelius = false,
   }) async {
     DemoGuard.checkCurrent('deleteSongFile'); // DEMO_GUARD
-    if (_tenantId == null) {
+    final tenantId = _tenantId;
+    if (tenantId == null) {
       throw Exception(l10nWithoutContext.coreFlutterNoTenantSelected);
     }
 
-    final songResponse = await _supabase
-        .from('songs')
-        .select('files')
-        .eq('id', songId)
-        .eq('tenantId', _tenantId)
-        .maybeSingle();
-
+    final songResponse = await _selectSong(tenantId, songId, 'files');
     if (songResponse == null) return;
 
     final existingFiles = (songResponse['files'] as List?) ?? [];
@@ -389,21 +395,34 @@ mixin _SongFileUploadMixin on _SongFileServiceCore {
         .where((f) => !_SongFileServiceCore._sameFile(f, url, storageName))
         .toList();
 
-    final updated = await _supabase
-        .from('songs')
-        .update({
-          'files': updatedFiles,
-          'instrument_ids': SongFileService.instrumentIdsFromFiles(
-            updatedFiles,
-            mainGroupId: mainGroupId,
-          ),
-        })
-        .eq('id', songId)
-        .eq('tenantId', _tenantId)
-        .select('id');
-    if (updated.isEmpty) throw const SongNotFoundException();
+    final removed = addRemovedFiles(
+      current: readRemovedFiles(songResponse['removed_files']),
+      removed: [for (final f in removedFiles) songFileJson(f)],
+      reason: reason,
+      now: DateTime.now().toUtc(),
+      files: updatedFiles,
+      replacedBy: replacedBy,
+      fromSibelius: fromSibelius,
+    );
+    final written = await _updateSong(
+      tenantId,
+      songId,
+      {
+        'files': updatedFiles,
+        'instrument_ids': SongFileService.instrumentIdsFromFiles(
+          updatedFiles,
+          mainGroupId: mainGroupId,
+        ),
+      },
+      removed: removed,
+    );
+    if (written.rows.isEmpty) throw const SongNotFoundException();
 
-    await _cleanupDeletedFiles(_tenantId, songId, removedFiles, updatedFiles);
+    if (written.removedStored) {
+      await _removeObjects(tenantId, songId, removed.objectsToRemove);
+    } else {
+      await _cleanupDeletedFiles(tenantId, songId, removedFiles, updatedFiles);
+    }
   }
 
   /// Delete all files from a song

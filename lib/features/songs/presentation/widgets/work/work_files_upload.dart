@@ -63,7 +63,7 @@ Future<bool> rdAddWorkFiles(
     if (parts.isNotEmpty) {
       controller.enqueue([
         for (final i in parts) (file: i.file, instrumentId: i.instrumentId, note: i.note, replace: i.replace),
-      ], mainGroupId: data.mainGroupId);
+      ], mainGroupId: data.mainGroupId, fromSibelius: true);
     }
     return true;
   }

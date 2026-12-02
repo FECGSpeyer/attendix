@@ -5,9 +5,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/song_providers.dart';
+import '../../../core/services/song_file_removed.dart';
 import '../../../core/services/song_file_service.dart';
 import '../../../core/utils/error_message.dart';
 import '../../../data/models/song/song.dart';
+import 'removed_files.dart';
 import 'work_files_logic.dart';
 
 /// How long a delete can be taken back before it is stored.
@@ -77,6 +79,7 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
 
   void _refresh() {
     ref.invalidate(songDetailDataProvider);
+    ref.invalidate(rdRemovedFilesProvider(_songId));
     // Only what is loaded (invalidating builds a provider that is not).
     if (ref.exists(songByIdProvider(_songId))) ref.invalidate(songByIdProvider(_songId));
     if (ref.exists(songsProvider)) ref.invalidate(songsProvider);
@@ -93,6 +96,7 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
   void enqueue(
     Iterable<({PlatformFile file, int? instrumentId, String? note, List<SongFile> replace})> files, {
     int? mainGroupId,
+    bool fromSibelius = false,
   }) {
     _mainGroupId = mainGroupId;
     final added = [
@@ -103,6 +107,7 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
           instrumentId: f.instrumentId,
           note: f.instrumentId == null ? f.note : null,
           replace: f.replace,
+          fromSibelius: fromSibelius,
         ),
     ];
     if (added.isEmpty) return;
@@ -145,6 +150,9 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
           storageName: old.storageName,
           fileName: old.fileName,
           mainGroupId: _mainGroupId,
+          reason: RemovedFileReason.replaced,
+          replacedBy: storedUrl,
+          fromSibelius: upload.fromSibelius,
         );
       }
       _setUpload(id, (u) => u.copyWith(status: RdUploadStatus.done));
@@ -276,6 +284,17 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
     );
     _refresh();
     return replaced;
+  }
+
+  /// Brings a replaced or deleted file back ("Dateien wiederherstellen").
+  /// False when it is gone meanwhile.
+  Future<bool> restore(RemovedSongFile entry, {int? mainGroupId}) async {
+    final restored = await _serial(
+      _service(),
+      (s) => s.restoreFile(songId: _songId, entry: entry, mainGroupId: mainGroupId),
+    );
+    _refresh();
+    return restored;
   }
 
   /// Renames a file (see [rdRenamedFileName], [rdCanRename]).

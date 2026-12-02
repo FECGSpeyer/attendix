@@ -142,8 +142,17 @@ void main() {
     final start = source.indexOf('Future<SongFile?> _replaceFileContent(');
     final body = source.substring(start, source.indexOf('Future<void> _renameFile(', start));
     final queries = ".from('songs')".allMatches(body).length;
-    expect(queries, 3);
+    expect(queries, 1);
     expect(RegExp(r"\.eq\('tenantId', tenantId\)").allMatches(body).length, queries);
     expect(body, contains("'songs/\$tenantId/\$songId/"));
+    expect(body, contains('_selectSong(tenantId, songId'));
+    expect(body, contains('_updateSong(tenantId, songId'));
+    // The shared read and write of the song filter by tenant too.
+    final helpers = source.substring(
+      source.indexOf('Future<Map<String, dynamic>?> _selectSong('),
+      source.indexOf('Future<void> _removeObjects('),
+    );
+    expect(".from('songs')".allMatches(helpers).length, 4);
+    expect(RegExp(r"\.eq\('tenantId', tenantId\)").allMatches(helpers).length, 4);
   });
 }
