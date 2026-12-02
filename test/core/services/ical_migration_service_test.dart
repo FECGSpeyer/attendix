@@ -105,6 +105,33 @@ void main() {
         'https://api.attendix.de/functions/v1/ical-tenant?tenantId=7',
       );
     });
+
+    test('legacyIcalTenantId and legacyIcalDisplayEntry include tenant names when known', () {
+      final hit = LegacyIcalHit(
+        fn: 'ical-tenant',
+        query: 'tenantId=12',
+        lastSeen: DateTime.utc(2026, 11, 22),
+      );
+      const link = 'https://api.attendix.de/functions/v1/ical-tenant?tenantId=12';
+
+      expect(legacyIcalTenantId(hit), 12);
+      expect(
+        legacyIcalDisplayEntry(hit, link, tenantNames: const {12: 'Jugendorchester'}),
+        'Jugendorchester\n$link',
+      );
+      expect(
+        legacyIcalDisplayEntry(hit, link, tenantNames: const {12: 'Jugendorchester'}, index: 1),
+        '1. Jugendorchester\n$link',
+      );
+      expect(
+        legacyIcalDisplayEntry(hit, link, tenantNames: const {99: 'Andere'}),
+        link,
+      );
+      expect(
+        legacyIcalDisplayEntry(hit, link, index: 2),
+        '2. $link',
+      );
+    });
   });
 
   group('IcalMigrationService & dialog', () {
@@ -315,6 +342,237 @@ void main() {
         prefs: prefs,
       );
       expect(IcalMigrationService.instance.hasChecked, isTrue);
+    });
+
+    testWidgets('checkOnce shows group name above link while copying only the URL',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      final copiedTexts = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedTexts.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      final client = MockClient((request) async {
+        if (request.url.path.endsWith('/rpc/my_ical_legacy_hits')) {
+          return http.Response(
+            jsonEncode([
+              {
+                'fn': 'ical-tenant',
+                'query': 'tenantId=12',
+                'last_seen': '2026-11-23T10:00:00Z',
+              },
+            ]),
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        }
+        return http.Response('[]', 200, request: request);
+      });
+      final supabase = SupabaseClient(
+        'https://api.attendix.de',
+        'test-key',
+        httpClient: client,
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      late BuildContext rootContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          scaffoldMessengerKey: rootScaffoldMessengerKey,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.forPlatform(Brightness.light, TargetPlatform.iOS),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                rootContext = ctx;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final checkFuture = IcalMigrationService.instance.checkOnce(
+        supabase: supabase,
+        contextResolver: () => rootContext,
+        prefs: prefs,
+        baseUrl: 'https://api.attendix.de',
+        tenantNamesResolver: () async => const {12: 'Jugendorchester'},
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(
+          'Jugendorchester\nhttps://api.attendix.de/functions/v1/ical-tenant?tenantId=12',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Link kopieren'));
+      await tester.pump();
+      expect(
+        copiedTexts,
+        ['https://api.attendix.de/functions/v1/ical-tenant?tenantId=12'],
+      );
+
+      await tester.tap(find.text('Später'));
+      await tester.pumpAndSettle();
+      await checkFuture;
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('showIcalMigrationDialog with multiple feeds shows tenant names and copies clean URLs',
+        (tester) async {
+      final copiedTexts = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedTexts.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      late BuildContext rootContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          scaffoldMessengerKey: rootScaffoldMessengerKey,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.forPlatform(Brightness.light, TargetPlatform.android),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                rootContext = ctx;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final dialogFuture = showIcalMigrationDialog(
+        rootContext,
+        [
+          LegacyIcalHit(
+            fn: 'ical-personal',
+            query: 'tenantId=1&personId=2',
+            lastSeen: DateTime.utc(2026, 11, 23),
+          ),
+          LegacyIcalHit(
+            fn: 'ical-tenant',
+            query: 'tenantId=9',
+            lastSeen: DateTime.utc(2026, 11, 23),
+          ),
+        ],
+        baseUrl: 'https://api.attendix.de',
+        tenantNames: const {1: 'Posaunenchor', 9: 'Jugendchor'},
+        onDismissed: (_) async {},
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('1. Posaunenchor\nhttps://api.attendix.de/functions/v1/ical-personal?tenantId=1&personId=2'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('2. Jugendchor\nhttps://api.attendix.de/functions/v1/ical-tenant?tenantId=9'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Link 2 kopieren'));
+      await tester.pump();
+      expect(copiedTexts, ['https://api.attendix.de/functions/v1/ical-tenant?tenantId=9']);
+
+      await tester.tap(find.text('Später'));
+      await tester.pumpAndSettle();
+      await dialogFuture;
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('checkOnce still shows URL if tenantNamesResolver throws',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final client = MockClient((request) async {
+        if (request.url.path.endsWith('/rpc/my_ical_legacy_hits')) {
+          return http.Response(
+            jsonEncode([
+              {
+                'fn': 'ical-tenant',
+                'query': 'tenantId=12',
+                'last_seen': '2026-11-23T10:00:00Z',
+              },
+            ]),
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        }
+        return http.Response('[]', 200, request: request);
+      });
+      final supabase = SupabaseClient(
+        'https://api.attendix.de',
+        'test-key',
+        httpClient: client,
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      late BuildContext rootContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.forPlatform(Brightness.light, TargetPlatform.iOS),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                rootContext = ctx;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final checkFuture = IcalMigrationService.instance.checkOnce(
+        supabase: supabase,
+        contextResolver: () => rootContext,
+        prefs: prefs,
+        baseUrl: 'https://api.attendix.de',
+        tenantNamesResolver: () async => throw Exception('offline'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('https://api.attendix.de/functions/v1/ical-tenant?tenantId=12'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Später'));
+      await tester.pumpAndSettle();
+      await checkFuture;
     });
   });
 }

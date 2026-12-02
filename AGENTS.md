@@ -13,3 +13,9 @@ Folge zusätzlich zu diesen Regeln den Projektvorgaben in `CLAUDE.md`.
 - **Nie manuell anfassen:** `version:` in `pubspec.yaml`, `AppConstants.appVersion` und `assets/version_history.json` niemals selbst hochsetzen.
 - Vor dem Commit immer mit `python3 tool/release/release_version.py --check` prüfen.
 - **Ausnahme:** Reine Doku-, Test- oder CI-Commits ohne App-Verhaltensänderung legen kein Changelog-Fragment an.
+
+## Vorher-/Nachher-Bilder bei jedem Feature & UI-Fix
+
+- **Bei jedem Feature und jedem Fix mit sichtbarer UI-Änderung** (Seiten, Dialoge, Sheets, Listen, Layout, Farben) **immer** Vorher- und Nachher-Screenshots erstellen (z. B. über `pumpGolden` mit echten App-Fonts aus `test/golden/support/golden_harness.dart` oder per Browser-Screenshot) und dem Nutzer im Artifact-Verzeichnis (`before_after/...png`, eingebunden in ein Markdown-Artifact mit `carousel`) zeigen.
+- Vorher-Bild nach Möglichkeit vor dem Editieren aufnehmen (oder aus dem Zustand vor der Änderung rendern); beide Bilder vor der Übergabe kurz prüfen, damit echte Schrift (keine Ahem-Blöcke) sichtbar ist.
+- Bei reinen Logik-/Backend-/CI-Änderungen ohne sichtbare UI-Änderung kurz darauf hinweisen, dass es keine visuelle Änderung gibt.

@@ -1,0 +1,6 @@
+{
+  "bump": "patch",
+  "changes": [
+    "🐛 Kalender-Abo-Hinweis: Zeigt jetzt den Namen der betroffenen Gruppe über dem Link an, damit bei mehreren Gruppen klar ist, welches Abo gemeint ist"
+  ]
+}

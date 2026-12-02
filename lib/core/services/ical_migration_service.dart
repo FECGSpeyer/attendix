@@ -81,10 +81,31 @@ List<LegacyIcalHit> filterOpenLegacyIcalHits(
   }).toList();
 }
 
+/// Extracts the `tenantId` query parameter from a legacy iCal hit, or null.
+int? legacyIcalTenantId(LegacyIcalHit hit) =>
+    int.tryParse(Uri(query: hit.query).queryParameters['tenantId'] ?? '');
+
 /// Replacement subscription URL pointing to the current Attendix API host.
 String legacyIcalReplacementLink(LegacyIcalHit hit, {String? baseUrl}) {
   final root = baseUrl ?? SupabaseConfig.supabaseUrl;
   return '$root/functions/v1/${hit.fn}?${hit.query}';
+}
+
+/// Formats one replacement entry with the group name above the URL (when
+/// known) and an optional 1-based [index] for multiple feeds.
+String legacyIcalDisplayEntry(
+  LegacyIcalHit hit,
+  String link, {
+  Map<int, String> tenantNames = const {},
+  int? index,
+}) {
+  final tenantId = legacyIcalTenantId(hit);
+  final name = tenantId == null ? null : tenantNames[tenantId]?.trim();
+  final hasName = name != null && name.isNotEmpty;
+  if (index != null) {
+    return hasName ? '$index. $name\n$link' : '$index. $link';
+  }
+  return hasName ? '$name\n$link' : link;
 }
 
 /// Checks once per app session via `my_ical_legacy_hits` whether the signed-in
@@ -99,7 +120,7 @@ class IcalMigrationService {
 
   bool get hasChecked => _checked;
 
-  @visibleForTesting
+  /// Resets the per-session guard (on account switch and in tests).
   void reset() {
     _checked = false;
   }
@@ -110,9 +131,11 @@ class IcalMigrationService {
     SharedPreferences? prefs,
     String? baseUrl,
     Future<void> Function(Uri uri)? openGuide,
+    Future<Map<int, String>> Function()? tenantNamesResolver,
   }) async {
     if (_checked) return;
     _checked = true;
+    final authUserId = supabase.auth.currentUser?.id;
 
     try {
       final raw = await supabase.rpc('my_ical_legacy_hits');
@@ -129,6 +152,14 @@ class IcalMigrationService {
       final open = filterOpenLegacyIcalHits(hits, dismissed);
       if (open.isEmpty) return;
 
+      var tenantNames = const <int, String>{};
+      if (tenantNamesResolver != null) {
+        try {
+          tenantNames = await tenantNamesResolver();
+        } catch (_) {}
+      }
+      if (supabase.auth.currentUser?.id != authUserId) return;
+
       final context = contextResolver();
       if (context == null || !context.mounted) return;
 
@@ -137,6 +168,7 @@ class IcalMigrationService {
         open,
         baseUrl: baseUrl,
         openGuide: openGuide,
+        tenantNames: tenantNames,
         onDismissed: (ids) => _saveDismissed(storage, ids),
       );
     } catch (e) {
@@ -181,13 +213,23 @@ Future<void> showIcalMigrationDialog(
   required Future<void> Function(List<String> ids) onDismissed,
   String? baseUrl,
   Future<void> Function(Uri uri)? openGuide,
+  Map<int, String> tenantNames = const {},
 }) {
   final links = [
     for (final hit in hits) legacyIcalReplacementLink(hit, baseUrl: baseUrl),
   ];
   final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+  final singleEntry = hits.isNotEmpty
+      ? legacyIcalDisplayEntry(hits.first, links.first, tenantNames: tenantNames)
+      : '';
   final numberedLinks = [
-    for (var i = 0; i < links.length; i++) '${i + 1}. ${links[i]}',
+    for (var i = 0; i < links.length; i++)
+      legacyIcalDisplayEntry(
+        hits[i],
+        links[i],
+        tenantNames: tenantNames,
+        index: i + 1,
+      ),
   ].join('\n\n');
 
   return showAppDialog<void>(
@@ -224,7 +266,7 @@ Future<void> showIcalMigrationDialog(
         content: SingleChildScrollView(
           child: SelectableText(
             links.length == 1
-                ? ctx.l10n.icalMigrationMessage(links.first)
+                ? ctx.l10n.icalMigrationMessage(singleEntry)
                 : ctx.l10n.icalMigrationMessageMultiple(numberedLinks),
           ),
         ),

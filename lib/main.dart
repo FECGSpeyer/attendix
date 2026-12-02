@@ -37,7 +37,8 @@ import 'features/auth/data/auth_link_listener.dart';
 import 'core/services/teams/teams_service.dart';
 import 'core/services/app_icon_service.dart';
 import 'core/providers/push_providers.dart';
-import 'core/providers/tenant_providers.dart' show currentTenantIdProvider;
+import 'core/providers/tenant_providers.dart'
+    show currentTenantIdProvider, userTenantsProvider;
 import 'core/services/telegram_service.dart' show notificationConfigProvider;
 import 'l10n/l10n.dart';
 import 'shared/widgets/dialogs/ion_modal.dart';
@@ -227,6 +228,16 @@ class _AttendixAppState extends ConsumerState<AttendixApp> {
             supabase: client,
             contextResolver: () =>
                 ref.read(routerProvider).routerDelegate.navigatorKey.currentContext,
+            tenantNamesResolver: () async {
+              final tenants = await ref.read(userTenantsProvider.future);
+              return {
+                for (final t in tenants)
+                  if (t.id != null)
+                    t.id!: t.longName.trim().isNotEmpty
+                        ? t.longName.trim()
+                        : t.shortName.trim(),
+              };
+            },
           ),
         );
       } catch (_) {}
@@ -245,6 +256,11 @@ class _AttendixAppState extends ConsumerState<AttendixApp> {
     // SOL_FIX4: the offline queue follows the signed-in account (recount and
     // replay only that user's writes on login / logout / account switch).
     ref.listen(currentUserProvider, (previous, next) {
+      if (previous?.valueOrNull?.id != next.valueOrNull?.id) {
+        _icalMigrationTimer?.cancel();
+        _icalMigrationTimer = null;
+        IcalMigrationService.instance.reset();
+      }
       if (next.valueOrNull != null) {
         _scheduleIcalMigrationCheck();
       }
