@@ -25,6 +25,7 @@ class RdUpload {
     this.error,
     this.stored = false,
     this.storedUrl,
+    this.fromSibelius = false,
   });
 
   final int id;
@@ -44,6 +45,10 @@ class RdUpload {
   /// URL of the stored new file.
   final String? storedUrl;
 
+  /// Parts exported from Sibelius ("Neue Stimmen aus Sibelius"): the files
+  /// they replace are listed as "ersetzt aus Sibelius".
+  final bool fromSibelius;
+
   RdUpload copyWith({RdUploadStatus? status, String? error, bool? stored, String? storedUrl}) => RdUpload(
         id: id,
         file: file,
@@ -54,6 +59,7 @@ class RdUpload {
         error: error,
         stored: stored ?? this.stored,
         storedUrl: storedUrl ?? this.storedUrl,
+        fromSibelius: fromSibelius,
       );
 }
 
