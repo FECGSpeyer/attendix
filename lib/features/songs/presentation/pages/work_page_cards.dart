@@ -34,9 +34,8 @@ class _FileRow extends StatelessWidget {
       child: RdListRow(
         leading:
             isChecked != null
-                ? SizedBox(
-                  width: 36,
-                  height: 36,
+                ? SizedBox.square(
+                  dimension: 32,
                   child: Icon(
                     isChecked ? Icons.check_circle : Icons.radio_button_unchecked,
                     color: isChecked ? p.primary : p.text2,
@@ -57,7 +56,7 @@ class _FileRow extends StatelessWidget {
         onLongPress: onLongPress,
         trailing:
             isChecked != null
-                ? null
+                ? const SizedBox.square(dimension: 48)
                 : Builder(
                   builder:
                       (button) => IconButton(

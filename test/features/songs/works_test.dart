@@ -1408,6 +1408,52 @@ void main() {
       expect(find.byKey(const Key('rd-work-files-bar')), findsNothing);
     });
 
+    testWidgets('admin: file row height and text x-position stay static in selection mode', (tester) async {
+      final longNamesSong = _abend.copyWith(
+        files: const [
+          SongFile(
+            fileName: 'Slava Iskupitelu bearbeitet - Full Score.pdf',
+            fileType: _pdf,
+            url: 'https://x/full.pdf',
+            instrumentId: 12,
+          ),
+          SongFile(
+            fileName: 'Slava.sib',
+            fileType: 'application/octet-stream',
+            url: 'https://x/slava.sib',
+            note: 'Sibelius',
+          ),
+        ],
+      );
+
+      _phone(tester);
+      await tester.pumpWidget(_workApp(Role.admin, song: longNamesSong));
+      await _settle(tester);
+
+      final pdfText = find.text('Slava Iskupitelu bearbeitet - Full Score.pdf');
+      final sibText = find.text('Slava.sib');
+      final pdfRow = find.ancestor(of: pdfText, matching: find.byType(RdListRow));
+      final sibRow = find.ancestor(of: sibText, matching: find.byType(RdListRow));
+
+      final pdfRowBefore = tester.getRect(pdfRow);
+      final sibRowBefore = tester.getRect(sibRow);
+      final pdfTextBefore = tester.getRect(pdfText);
+      final sibTextBefore = tester.getRect(sibText);
+
+      await tester.longPress(sibText);
+      await _settle(tester);
+
+      final pdfRowAfter = tester.getRect(pdfRow);
+      final sibRowAfter = tester.getRect(sibRow);
+      final pdfTextAfter = tester.getRect(pdfText);
+      final sibTextAfter = tester.getRect(sibText);
+
+      expect(pdfRowAfter.height, pdfRowBefore.height);
+      expect(sibRowAfter.height, sibRowBefore.height);
+      expect(pdfTextAfter.left, pdfTextBefore.left);
+      expect(sibTextAfter.left, sibTextBefore.left);
+    });
+
     testWidgets('admin: Bearbeiten opens "Werk bearbeiten"', (tester) async {
       _phone(tester);
       await tester.pumpWidget(_workApp(Role.admin, song: _ouverture));
