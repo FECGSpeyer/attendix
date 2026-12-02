@@ -8,11 +8,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/connectivity_provider.dart';
 import '../../../../core/providers/song_providers.dart';
+import '../../../../core/services/native/document_opener.dart';
 import '../../../../core/services/song_file_removed.dart';
 import '../../../../core/services/song_file_service.dart';
 import '../../../../data/models/song/song.dart';
@@ -36,7 +36,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   @visibleForTesting
   static Future<Directory?> Function() downloadsDirectory = getDownloadsDirectory;
   @visibleForTesting
-  static Future<bool> Function(Uri uri) openFile = (uri) => launchUrl(uri);
+  static Future<bool> Function(Uri uri) openFile = openDocumentInApp;
 
   final StreamController<RdSibeliusEvent> _events = StreamController.broadcast();
 
