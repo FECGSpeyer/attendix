@@ -72,88 +72,153 @@ class _FileRow extends StatelessWidget {
 }
 
 /// "Keine Noten: Horn": somebody plays in these groups, but there are no
-/// Noten for them yet. Calm neutral pill under "Noten & Dateien" without an
-/// upload CTA: not every Werk has a part for every group.
-class _MissingPill extends StatefulWidget {
+/// Noten for them yet. Calm neutral pill under "Noten & Dateien" showing all
+/// affected groups inline without an upload CTA.
+class _MissingPill extends StatelessWidget {
   const _MissingPill({required this.missing});
 
   final List<Group> missing;
 
   @override
-  State<_MissingPill> createState() => _MissingPillState();
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final names = [for (final g in missing) g.name].join(', ');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.track,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1.5),
+              child: Icon(Icons.info_outline, size: 14, color: p.text2),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                context.l10n.redesignWorkNoNotesFor(names),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.text2, height: 1.35),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _MissingPillState extends State<_MissingPill> {
-  bool _expanded = false;
+/// Floating single-row selection bar for picked work files (Option A): close
+/// icon + selection count on the left, tonal delete icon and primary share /
+/// download button on the right, using [context.rd] surface/status tokens.
+class _WorkFileSelectionBar extends StatelessWidget {
+  const _WorkFileSelectionBar({
+    super.key,
+    required this.label,
+    required this.primaryIcon,
+    required this.primaryLabel,
+    required this.onPrimary,
+    required this.onClose,
+    this.deleteTooltip,
+    this.onDelete,
+  });
 
-  @override
-  void didUpdateWidget(covariant _MissingPill oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.missing.length <= 2 && _expanded) {
-      _expanded = false;
-    }
-  }
+  final String label;
+  final IconData primaryIcon;
+  final String primaryLabel;
+  final VoidCallback onPrimary;
+  final VoidCallback onClose;
+  final String? deleteTooltip;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
-    final names = [for (final g in widget.missing) g.name];
-    final expandable = names.length > 2;
-    final label =
-        !expandable || _expanded
-            ? l10n.redesignWorkNoNotesFor(names.join(', '))
-            : l10n.redesignWorkNoNotesForMore(names.take(2).join(', '), names.length - 2);
-    final radius = BorderRadius.circular(_expanded ? 14 : 999);
+    const radius = BorderRadius.all(Radius.circular(18));
 
-    final content = Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: _expanded ? 6 : 5),
-      child: Row(
-        mainAxisSize: _expanded ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: _expanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(top: _expanded ? 1 : 0),
-            child: Icon(Icons.info_outline, size: 14, color: p.text2),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: radius,
+        border: Border.all(color: p.line),
+        boxShadow: [
+          BoxShadow(
+            color: p.text.withValues(alpha: p.brightness == Brightness.dark ? 0.35 : 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: _expanded ? null : 1,
-              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.text2, height: 1.3),
-            ),
-          ),
-          if (expandable) ...[
-            const SizedBox(width: 3),
-            Icon(
-              _expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-              size: 15,
-              color: p.text2,
-            ),
-          ],
         ],
       ),
-    );
-
-    if (!expandable) {
-      return DecoratedBox(
-        decoration: BoxDecoration(color: p.track, borderRadius: radius),
-        child: content,
-      );
-    }
-
-    return Semantics(
-      button: true,
-      expanded: _expanded,
       child: Material(
-        color: p.track,
+        type: MaterialType.transparency,
         borderRadius: radius,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: content,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: l10n.redesignCommonCancel,
+                onPressed: onClose,
+                style: IconButton.styleFrom(
+                  foregroundColor: p.text2,
+                  minimumSize: const Size(36, 36),
+                  fixedSize: const Size(36, 36),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.text),
+                  ),
+                ),
+              ),
+              if (onDelete != null) ...[
+                IconButton(
+                  tooltip: deleteTooltip ?? l10n.redesignFilesDelete,
+                  onPressed: onDelete,
+                  style: IconButton.styleFrom(
+                    backgroundColor: p.absentSoft,
+                    foregroundColor: p.absent,
+                    minimumSize: const Size(40, 40),
+                    fixedSize: const Size(40, 40),
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                ),
+                const SizedBox(width: 8),
+              ],
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.primary,
+                  foregroundColor: p.onPrimary,
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.buttonRadius)),
+                  textStyle: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: onPrimary,
+                icon: Icon(primaryIcon, size: 18),
+                label: Text(primaryLabel),
+              ),
+            ],
+          ),
         ),
       ),
     );

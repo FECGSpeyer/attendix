@@ -529,10 +529,10 @@ void main() {
       expect(find.text('1 ausgewählt'), findsOneWidget);
       // The app shares the picked files (the browser downloads them).
       expect(find.text('Teilen'), findsOneWidget);
-      expect(find.text('Löschen'), findsOneWidget);
+      expect(find.byTooltip('Löschen'), findsOneWidget);
       await tester.tap(find.text('Fertig'));
       await _settle(tester);
-      expect(find.text('Löschen'), findsNothing);
+      expect(find.byTooltip('Löschen'), findsNothing);
       expect(find.textContaining('Noten & Dateien'), findsOneWidget);
     });
 

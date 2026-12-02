@@ -1312,7 +1312,7 @@ void main() {
       expect(find.text('aus den Noten: Flöte'), findsOneWidget);
     });
 
-    testWidgets('admin: multiple missing parts show +N above 2 and expand on tap', (tester) async {
+    testWidgets('admin: multiple missing parts are shown directly without expand toggle', (tester) async {
       final groups5 = [
         TestFactories.createGroup(id: 11, name: 'Flöte'),
         TestFactories.createGroup(id: 12, name: 'Harfe'),
@@ -1335,11 +1335,10 @@ void main() {
       ));
       await _settle(tester);
 
-      // 2 missing parts: listed inline without chevron.
       expect(find.text('Keine Noten: Harfe, Oboe'), findsOneWidget);
       expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
 
-      // 4 missing parts: collapsed with "+2", expandable and collapsible on tap.
+      // 4 missing parts: all shown directly without chevron or "+2".
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_workApp(
         Role.admin,
@@ -1351,19 +1350,62 @@ void main() {
       ));
       await _settle(tester);
 
-      expect(find.text('Keine Noten: Harfe, Oboe +2'), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
-
-      await tester.tap(find.text('Keine Noten: Harfe, Oboe +2'));
-      await tester.pump();
-
       expect(find.text('Keine Noten: Harfe, Oboe, Fagott, Pauke'), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+    });
 
-      await tester.tap(find.text('Keine Noten: Harfe, Oboe, Fagott, Pauke'));
-      await tester.pump();
+    testWidgets('admin: file selection keeps missing pill visible, uses new bar, and clears after share', (tester) async {
+      final shares = _mockShare(tester);
+      final temp = Directory.systemTemp.createTempSync('rd_share_sel');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathChannel, (call) async => temp.path);
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathChannel, null));
+      final files = _BytesFiles(Uint8List.fromList([1, 2, 3]));
+      _phone(tester);
+      await tester.pumpWidget(_workApp(
+        Role.admin,
+        song: _abend,
+        overrides: [
+          missingGroupsPlayerCountsProvider.overrideWithValue({11: 2, 12: 1}),
+          songFileServiceProvider.overrideWithValue(files),
+        ],
+      ));
+      await _settle(tester);
 
-      expect(find.text('Keine Noten: Harfe, Oboe +2'), findsOneWidget);
+      expect(find.text('Keine Noten: Klarinette'), findsOneWidget);
+
+      await tester.longPress(find.text('abend.pdf'));
+      await _settle(tester);
+
+      // Missing-parts pill stays visible in place (no layout jump).
+      expect(find.text('Keine Noten: Klarinette'), findsOneWidget);
+      expect(find.byKey(const Key('rd-work-files-bar')), findsOneWidget);
+      expect(find.text('1 ausgewählt'), findsOneWidget);
+      expect(find.byTooltip('Abbrechen'), findsOneWidget);
+      expect(find.byTooltip('Löschen'), findsOneWidget);
+      expect(find.text('Teilen'), findsOneWidget);
+
+      // Close icon ends selection.
+      await tester.tap(find.byTooltip('Abbrechen'));
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-work-files-bar')), findsNothing);
+
+      // Selecting again and sharing automatically resets selection.
+      await tester.longPress(find.text('abend.pdf'));
+      await _settle(tester);
+      await tester.tap(find.descendant(
+        of: find.byKey(const Key('rd-work-files-bar')),
+        matching: find.text('Teilen'),
+      ));
+      for (var i = 0; i < 20 && shares.isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+      await _settle(tester);
+
+      expect(shares, isNotEmpty);
+      expect(find.byKey(const Key('rd-work-files-bar')), findsNothing);
     });
 
     testWidgets('admin: Bearbeiten opens "Werk bearbeiten"', (tester) async {

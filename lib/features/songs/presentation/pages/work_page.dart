@@ -41,7 +41,6 @@ import '../widgets/work/work_files.dart';
 import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow;
 import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../widgets/works/collections_ui.dart';
-import '../../../people/presentation/widgets/members/member_bulk.dart' show RdBulkActionBar;
 
 part 'work_page_actions.dart';
 part 'work_page_cards.dart';
@@ -379,41 +378,38 @@ class RdWorkPage extends ConsumerWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
-                  child: RdBulkActionBar(
+                  child: _WorkFileSelectionBar(
                     key: const Key('rd-work-files-bar'),
                     label: l10n.redesignFilesSelected(picked.length),
-                    busy: false,
-                    actions: [
-                      // In the app the files go into the share sheet one
-                      // by one (send PDFs right away); the browser downloads.
-                      kIsWeb
-                          ? (
-                            Icons.download_outlined,
-                            l10n.redesignFilesDownload,
-                            () => rdDownloadWorkFiles(context, ref, song, picked),
-                            false,
-                          )
-                          : (Icons.ios_share, l10n.redesignWorkShare, () => rdShareWorkFiles(context, ref, song, picked), false),
-                      if (canEdit)
-                        (
-                          Icons.delete_outline,
-                          l10n.redesignFilesDelete,
-                          () {
-                            ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null;
-                            ref
-                                .read(rdWorkFilesProvider(songId).notifier)
-                                .delete(
-                                  picked,
-                                  mainGroupId: data.mainGroupId,
-                                  notice:
-                                      picked.length == 1
-                                          ? l10n.redesignFilesDeletedOne(picked.single.fileName)
-                                          : l10n.redesignFilesDeletedMany(picked.length),
-                                );
-                          },
-                          true,
-                        ),
-                    ],
+                    onClose: () => ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null,
+                    primaryIcon: kIsWeb ? Icons.download_outlined : Icons.ios_share,
+                    primaryLabel: kIsWeb ? l10n.redesignFilesDownload : l10n.redesignWorkShare,
+                    onPrimary: () async {
+                      final ok =
+                          kIsWeb
+                              ? await rdDownloadWorkFiles(context, ref, song, picked)
+                              : await rdShareWorkFiles(context, ref, song, picked);
+                      if (ok && context.mounted) {
+                        ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null;
+                      }
+                    },
+                    deleteTooltip: l10n.redesignFilesDelete,
+                    onDelete:
+                        canEdit
+                            ? () {
+                              ref.read(rdWorkFileSelectionProvider(songId).notifier).state = null;
+                              ref
+                                  .read(rdWorkFilesProvider(songId).notifier)
+                                  .delete(
+                                    picked,
+                                    mainGroupId: data.mainGroupId,
+                                    notice:
+                                        picked.length == 1
+                                            ? l10n.redesignFilesDeletedOne(picked.single.fileName)
+                                            : l10n.redesignFilesDeletedMany(picked.length),
+                                  );
+                            }
+                            : null,
                   ),
                 ),
               ),
@@ -524,7 +520,7 @@ class RdWorkPage extends ConsumerWidget {
             ? _AddFilesCard(onPick: pick)
             : RdInfoCard(text: l10n.redesignWorkNoFilesYet, icon: Icons.folder_open_outlined)
       else ...[
-        if (missing.isNotEmpty && !selecting) ...[
+        if (missing.isNotEmpty) ...[
           Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
           const SizedBox(height: 10),
         ],

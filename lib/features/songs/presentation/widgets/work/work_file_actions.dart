@@ -389,12 +389,12 @@ Future<void> rdShowWorkMenu(
 /// Downloads [files] of [song]: one file as it is, several as one ZIP
 /// ("Alle Dateien herunterladen" and the selection). For a ZIP a small
 /// window with "3 von 19" appears right away while the files load, then the
-/// share sheet (web: download).
-Future<void> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
-  if (files.isEmpty) return;
+/// share sheet (web: download). Returns true on success.
+Future<bool> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+  if (files.isEmpty) return false;
   if (files.length == 1) return _downloadOne(context, ref, files.single);
   final l10n = context.l10n;
-  await _withLoadingOverlay(
+  return _withLoadingOverlay(
     context,
     l10n.redesignWorkZipLoading(0, files.length),
     (progress, close) => ref
@@ -414,20 +414,21 @@ Future<void> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song,
 /// "Teilen" for files picked on the phone (app only, the browser
 /// downloads): they go into the share sheet as single files (WhatsApp,
 /// Mail, AirDrop …), not as a ZIP. While they load "3 von 19" shows; if one
-/// cannot load nothing is shared and the toast names it.
-Future<void> rdShareWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
-  if (files.isEmpty) return;
+/// cannot load nothing is shared and the toast names it. Returns true on success.
+Future<bool> rdShareWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+  if (files.isEmpty) return false;
   final l10n = context.l10n;
   if (files.length == 1) {
-    return rdShareSongFile(
+    await rdShareSongFile(
       context,
       ref,
       files.single,
       subject: song.name,
       copiedMessage: l10n.songsLinkCopied,
     );
+    return true;
   }
-  await _withLoadingOverlay(context, l10n.redesignWorkZipLoading(0, files.length), (progress, close) async {
+  return _withLoadingOverlay(context, l10n.redesignWorkZipLoading(0, files.length), (progress, close) async {
     final bodies = await ref
         .read(zipServiceProvider)
         .loadAll(files, onProgress: (done, total) => progress.value = l10n.redesignWorkZipLoading(done, total));
@@ -459,8 +460,8 @@ class _FilesFailed implements Exception {
 
 /// Runs [task] under a small window with [message] (updated through the
 /// notifier); `close` takes the window away early (e.g. before the share
-/// sheet). Errors become a toast.
-Future<void> _withLoadingOverlay(
+/// sheet). Errors become a toast. Returns whether [task] succeeded.
+Future<bool> _withLoadingOverlay(
   BuildContext context,
   String message,
   Future<void> Function(ValueNotifier<String> progress, VoidCallback close) task,
@@ -491,6 +492,7 @@ Future<void> _withLoadingOverlay(
   );
   try {
     await task(progress, closeOverlay);
+    return true;
   } catch (e) {
     closeOverlay();
     if (context.mounted) {
@@ -503,20 +505,23 @@ Future<void> _withLoadingOverlay(
         },
       );
     }
+    return false;
   } finally {
     closeOverlay();
     progress.dispose();
   }
 }
 
-Future<void> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) async {
+Future<bool> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) async {
   // Ionic 4.17.23: iOS app on a Mac → the browser downloads the file.
-  if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return;
+  if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return true;
   try {
     final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
     if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
     await file_saver.saveZipFile(bytes, file.fileName);
+    return true;
   } catch (e) {
     if (context.mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
+    return false;
   }
 }
