@@ -20,15 +20,22 @@ extension _PlanningPersistence on _PlanningPageState {
     PlanAttendance? att;
     final requestedId = widget.attendanceId;
     if (requestedId != null) {
-      att = _attendances.where((a) => a.id == requestedId).firstOrNull;
-      // SOL_FIX2: a Termin outside the loaded season is loaded by id
-      // (tenant-filtered); never edit another Termin instead.
-      if (att == null) {
-        // SOL_FIX29: fetched now, so it holds every commit made before.
-        final seqBefore = PlanningWriteSync.seq(PlanningWriteSync.keyFor(_tenantId, requestedId));
-        att = await _loadRequestedAttendance(requestedId);
-        if (att != null) _knownSeq[requestedId] = seqBefore;
+      // The requested Termin is always read anew (one row, tenant-filtered):
+      // the season list is cached for the whole session and can be older
+      // than the Termin page, e.g. without an Ablauf made since on another
+      // device. The editor would then start empty although the Termin shows
+      // its Ablauf. Offline the cached row is used.
+      // SOL_FIX2: a Termin outside the loaded season is loaded by id too;
+      // never edit another Termin instead.
+      final cached = _attendances.where((a) => a.id == requestedId).firstOrNull;
+      // SOL_FIX29: fetched now, so it holds every commit made before.
+      final seqBefore = PlanningWriteSync.seq(PlanningWriteSync.keyFor(_tenantId, requestedId));
+      final fresh = await _loadRequestedAttendance(requestedId);
+      if (fresh != null) {
+        _knownSeq[requestedId] = seqBefore;
+        _attendances = [for (final a in _attendances) a.id == requestedId ? fresh : a];
       }
+      att = fresh ?? cached;
       if (!mounted) return;
       if (att == null) {
         _rdSet(() {
