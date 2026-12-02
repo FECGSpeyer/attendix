@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.166.1",
+      "date": "2.12.2026",
+      "changes": [
+        "🐛 Termine: Jeder Vortrag zeigt seine Pill „Vortrag“, auch wenn der Termin keinen eigenen Titel hat",
+        "🐛 Werke auswählen: Suchfeld sieht aus wie überall sonst, nach der Auswahl eines Werks ist die Suche wieder leer"
+      ]
+    },
+    {
       "version": "0.166.0",
       "date": "1.12.2026",
       "changes": [
