@@ -280,13 +280,17 @@ enum _WorkAction { zip, copy, groupPdfs, restore }
 bool rdCanShareWorkLink(SongDetailData data) => (data.songSharingId ?? '').isNotEmpty && data.song.id != null;
 
 /// Share button at the top of the Werk: the link to its public page (no
-/// sign-in needed).
-Future<void> rdShareWorkLink(BuildContext button, SongDetailData data) => rdShareLink(
-  button,
-  SongUtils.shareLink(data.songSharingId!, data.song.id!),
-  subject: data.song.name,
-  copiedMessage: button.l10n.songsLinkCopied,
-);
+/// sign-in needed), sent as "🎼 Werk · Komponist" with the link below.
+Future<void> rdShareWorkLink(BuildContext button, SongDetailData data) {
+  final link = SongUtils.shareLink(data.songSharingId!, data.song.id!);
+  return rdShareLink(
+    button,
+    link,
+    subject: SongUtils.shareTitle(data.song),
+    message: SongUtils.shareMessage(data.song, link),
+    copiedMessage: button.l10n.songsLinkCopied,
+  );
+}
 
 /// Whether the "•••" of the Werk has anything to offer (see
 /// [rdShowWorkMenu]).

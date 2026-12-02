@@ -1,8 +1,13 @@
 // LINK_PREVIEW on the VPS: port of functions/register/[id].js (Cloudflare Pages
-// Function). Serves /register/<id> as the normal app page (index.html) with the
-// group's name in title and Open Graph tags, so WhatsApp, Telegram, iMessage …
-// show "Einladung zu <Gruppe>". nginx adds the security headers and falls back
-// to the plain index.html when this service is down.
+// Function). Serves shared links as the normal app page (index.html) with a
+// fitting title and Open Graph tags, so WhatsApp, Telegram, iMessage … show
+// more than just "Attendix":
+// - /register/<id>: "Einladung zu <Gruppe>"
+// - /<song_sharing_id>/<songId> (Werk link): "<Werk> · <Komponist>",
+//   "Noten und Stimmen von <Gruppe> …"
+// - /<song_sharing_id> (public Werke list): "Werke von <Gruppe>"
+// nginx sends only these paths here, adds the security headers and falls
+// back to the plain index.html when this service is down.
 //
 // Reads SUPABASE_URL and SUPABASE_ANON_KEY from the deployed assets/.env.app,
 // so it needs no own settings. No dependencies (Node >= 20).
@@ -23,19 +28,25 @@ async function appEnv() {
   return env;
 }
 
-async function groupName(id) {
-  // Register ids are UUIDs; anything else is not looked up.
-  if (!/^[A-Za-z0-9-]{20,64}$/.test(id)) return null;
+const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
-  const hit = cache.get(id);
-  if (hit && Date.now() - hit.at < LOOKUP_TTL_MS) return hit.name || null;
+// Remembers results (also "nothing found", so a wrong id does not hit
+// Supabase each time) for LOOKUP_TTL_MS.
+async function cached(key, load) {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < LOOKUP_TTL_MS) return hit.value;
+  const value = await load();
+  if (cache.size > 5000) cache.clear();
+  cache.set(key, { value, at: Date.now() });
+  return value;
+}
 
+// Reads the first row the way the app does without sign-in (public anon
+// key). Throws when Supabase does not answer, so that is not remembered.
+async function rest(path) {
   const env = await appEnv();
-  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
-
-  const url = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/tenants` +
-    `?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`;
-  const res = await fetch(url, {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) throw new Error('no Supabase settings');
+  const res = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/${path}`, {
     headers: {
       apikey: env.SUPABASE_ANON_KEY,
       Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
@@ -43,48 +54,96 @@ async function groupName(id) {
     },
     signal: AbortSignal.timeout(3000),
   });
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error(`Supabase ${res.status}`);
   const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : null;
-  const name = row ? (String(row.longName || '').trim() || String(row.shortName || '').trim()) : '';
+  return Array.isArray(rows) ? rows[0] || null : null;
+}
 
-  // Also remember "no group" so a wrong id does not hit Supabase each time.
-  if (cache.size > 5000) cache.clear();
-  cache.set(id, { name, at: Date.now() });
-  return name || null;
+function tenantName(row) {
+  return row ? (String(row.longName || '').trim() || String(row.shortName || '').trim()) : '';
+}
+
+async function groupName(id) {
+  // Register ids are UUIDs; anything else is not looked up.
+  if (!/^[A-Za-z0-9-]{20,64}$/.test(id)) return null;
+  return (await cached(`register:${id}`, async () => tenantName(
+    await rest(`tenants?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`),
+  ))) || null;
+}
+
+// Like the public Werke pages (PublicSongRepository): the tenant from its
+// song_sharing_id, the Werk only within that tenant.
+async function werkPreview(sharingId, songId) {
+  if (!UUID.test(sharingId) || (songId != null && !/^\d{1,12}$/.test(songId))) return null;
+  return cached(`werk:${sharingId}/${songId ?? ''}`, async () => {
+    const tenant = await rest(
+      `tenants?select=id,shortName,longName&song_sharing_id=eq.${encodeURIComponent(sharingId)}&limit=1`);
+    const group = tenantName(tenant);
+    if (!tenant || !group) return null;
+    if (songId == null) {
+      return {
+        title: `Werke von ${group}`,
+        description: `Alle Werke von ${group} mit Noten und Stimmen. Ohne Anmeldung ansehen.`,
+      };
+    }
+    const song = await rest(
+      `songs?select=name,composer&id=eq.${songId}&tenantId=eq.${encodeURIComponent(tenant.id)}&limit=1`);
+    const name = String(song?.name || '').trim();
+    if (!name) return null;
+    const composer = String(song.composer || '').trim();
+    return {
+      title: composer ? `${name} · ${composer}` : name,
+      description: `Noten und Stimmen von ${group}. Ohne Anmeldung ansehen.`,
+    };
+  });
+}
+
+function invitePreview(group) {
+  return {
+    title: `Einladung zu ${group}`,
+    description: `Du bist zu ${group} in Attendix eingeladen. Hier meldest du dich an – ` +
+      'im Browser oder in der App.',
+  };
+}
+
+// The preview for a request path, or null for the plain app page.
+async function previewFor(path) {
+  const register = /^\/register\/([^/?#]+)/.exec(path);
+  if (register) {
+    const group = await groupName(decodeURIComponent(register[1]));
+    return group ? invitePreview(group) : null;
+  }
+  const werk = /^\/([0-9a-fA-F-]{36})(?:\/(\d+))?\/?(?:[?#]|$)/.exec(path);
+  if (werk) return werkPreview(werk[1], werk[2] ?? null);
+  return null;
 }
 
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export function withGroup(html, group) {
-  const title = escapeHtml(`Einladung zu ${group}`);
-  const description = escapeHtml(
-    `Du bist zu ${group} in Attendix eingeladen. Hier meldest du dich an – ` +
-    'im Browser oder in der App.');
+export function withPreview(html, { title, description }) {
+  const t = escapeHtml(title);
+  const d = escapeHtml(description);
   const setContent = (tag, value) => tag.replace(/content="[^"]*"/, `content="${value}"`);
   return html
-    .replace(/<meta (?:property="og:title"|name="twitter:title")[^>]*>/g, (t) => setContent(t, title))
+    .replace(/<meta (?:property="og:title"|name="twitter:title")[^>]*>/g, (tag) => setContent(tag, t))
     .replace(/<meta (?:property="og:description"|name="twitter:description"|name="description")[^>]*>/g,
-      (t) => setContent(t, description))
-    .replace(/<title>[^<]*<\/title>/, `<title>${title} · Attendix</title>`);
+      (tag) => setContent(tag, d))
+    .replace(/<title>[^<]*<\/title>/, `<title>${t} · Attendix</title>`);
 }
 
 createServer(async (req, res) => {
   try {
     const html = await readFile(`${WEB_ROOT}/index.html`, 'utf8');
     let out = html;
-    const m = /^\/register\/([^/?#]+)/.exec(req.url || '');
-    if (m) {
-      let group = null;
-      try {
-        group = await groupName(decodeURIComponent(m[1]));
-      } catch {
-        group = null;
-      }
-      if (group) out = withGroup(html, group);
+    let preview = null;
+    try {
+      preview = await previewFor(req.url || '');
+    } catch {
+      preview = null;
     }
+    if (preview) out = withPreview(html, preview);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(req.method === 'HEAD' ? undefined : out);
   } catch (e) {
