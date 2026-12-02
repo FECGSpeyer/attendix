@@ -39,6 +39,7 @@ import 'sibelius_actions.dart';
 import '../../../../../shared/widgets/components/actions.dart';
 import '../../../../../core/theme/design_theme.dart';
 import 'file_category_sheet.dart';
+import 'new_part_group.dart';
 
 /// REDESIGN: what a tap and "•••" do with the files of a Werk on the
 /// phone (canvas "Werke neu gedacht", boards 5 and 6). A tap opens the file
@@ -184,6 +185,15 @@ Future<void> rdShowWorkFileActions(
                 : file.instrumentId,
         initialNote:
             isChoirAllFile(instrumentId: file.instrumentId, note: file.note) && data.isChoir ? '' : (file.note ?? ''),
+        onNewGroup: () async {
+          final group = await rdCreatePartGroup(
+            button,
+            ref,
+            groups: data.partGroups,
+            suggestion: rdNewPartGroupSuggestion(file.fileName, workName: song.name, isChoir: data.isChoir),
+          );
+          return group?.id;
+        },
       );
       if (result == null) return;
       if (result.instrumentId == file.instrumentId && (result.instrumentId != null || result.note == file.note)) {

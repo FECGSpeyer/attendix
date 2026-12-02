@@ -75,6 +75,7 @@ Future<CatalogPickerResult?> showInstrumentCatalogSheet(
   String? initialPresetId,
   CatalogPickerPurpose purpose = CatalogPickerPurpose.add,
   bool allowCustom = true,
+  String? initialQuery,
 }) {
   final statusBar = MediaQuery.paddingOf(context).top;
   return showModalBottomSheet<CatalogPickerResult>(
@@ -93,6 +94,7 @@ Future<CatalogPickerResult?> showInstrumentCatalogSheet(
           purpose: purpose,
           allowCustom: allowCustom,
           statusBar: statusBar,
+          initialQuery: initialQuery,
         ),
   );
 }
@@ -106,6 +108,7 @@ class _InstrumentCatalogSheet extends StatefulWidget {
     required this.purpose,
     required this.allowCustom,
     required this.statusBar,
+    this.initialQuery,
   });
 
   final String tenantType;
@@ -116,13 +119,16 @@ class _InstrumentCatalogSheet extends StatefulWidget {
   final bool allowCustom;
   final double statusBar;
 
+  /// Filled into the search (e.g. the part name of a file on a Werk).
+  final String? initialQuery;
+
   @override
   State<_InstrumentCatalogSheet> createState() =>
       _InstrumentCatalogSheetState();
 }
 
 class _InstrumentCatalogSheetState extends State<_InstrumentCatalogSheet> {
-  final _search = TextEditingController();
+  late final _search = TextEditingController(text: widget.initialQuery ?? '');
   late final _rowOverrides = <String, CatalogGroupDraft>{
     for (final draft in widget.initialSelection)
       if (draft.instrumentId.isNotEmpty) draft.key: draft,
@@ -268,6 +274,8 @@ class _InstrumentCatalogSheetState extends State<_InstrumentCatalogSheet> {
     final name = await showRdTextSheet(
       context,
       title: l10n.catalogCustom(widget.tenantType),
+      // What was searched for and not found.
+      initial: _search.text.trim(),
       hint: l10n.catalogNameHint(widget.tenantType),
       required: true,
     );

@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "0.169.0",
+      "date": "2.12.2026",
+      "changes": [
+        "🐛 Ablauf bearbeiten: Ein vorhandener Ablauf erscheint jetzt immer im Editor statt der leeren Vorlage",
+        "✨ Werk: Bei „Stimme ändern“, in der Dateitabelle und beim Übernehmen aus Sibelius lässt sich ein fehlendes Instrument (Chor: Stimme) direkt aus der Sammlung anlegen; die Suche ist mit dem Namen aus der Datei gefüllt",
+        "🐛 Mac-App: Klick auf eine Partitur, die schon in Sibelius offen ist, holt Sibelius nach vorne (gilt auch für Word)",
+        "🐛 Mac: Nach dem Stimmen-Export aus Sibelius kommt Attendix wieder nach vorne und zeigt die neuen Stimmen"
+      ]
+    },
+    {
       "version": "0.168.0",
       "date": "2.12.2026",
       "changes": [

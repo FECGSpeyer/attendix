@@ -176,7 +176,8 @@ class _FileRow extends StatefulWidget {
   final VoidCallback onTap;
   final ValueChanged<bool?> onToggle;
 
-  /// null: "Sonstige …" (free text).
+  /// null: "Sonstige …" (free text); [_newGroupCategory]: "Neues
+  /// Instrument anlegen …".
   final ValueChanged<_Category?> onCategory;
   final ValueChanged<bool> onRenameDone;
 
@@ -369,13 +370,28 @@ class _CategoryButton extends StatelessWidget {
       ((id: null, note: 'Sibelius'), 'Sibelius'),
       ((id: null, note: 'MIDI'), 'MIDI'),
     ];
+    final partCount = instruments.where((g) => g.id != null).length;
     return PopupMenuButton<int>(
       tooltip: l10n.songsChangeCategory,
       position: PopupMenuPosition.under,
-      onSelected: (i) => onSelected(i < 0 ? null : options[i].$1),
+      onSelected: (i) => onSelected(i == -2 ? _newGroupCategory : (i < 0 ? null : options[i].$1)),
       itemBuilder:
           (_) => [
-            for (var i = 0; i < options.length; i++)
+            for (var i = 0; i < options.length; i++) ...[
+              // "Neues Instrument anlegen …" closes the parts.
+              if (i == partCount) ...[
+                PopupMenuItem(
+                  value: -2,
+                  child: Row(
+                    children: [
+                      Icon(Icons.add, size: 20, color: p.link),
+                      const SizedBox(width: 12),
+                      Flexible(child: Text(rdNewPartGroupLabel(context), style: TextStyle(color: p.link))),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+              ],
               CheckedPopupMenuItem(
                 value: i,
                 checked:
@@ -383,6 +399,7 @@ class _CategoryButton extends StatelessWidget {
                     (options[i].$1.id != null || options[i].$1.note == file.note),
                 child: Text(options[i].$2),
               ),
+            ],
             const PopupMenuDivider(),
             PopupMenuItem(value: -1, child: Text(l10n.redesignFilesOtherCategory)),
           ],

@@ -7,6 +7,7 @@ import '../../../../../l10n/l10n.dart';
 import '../../../../../core/logic/words.dart';
 import '../../../../settings/presentation/widgets/manage/settings_sheets.dart';
 import '../../../../../shared/widgets/components/components.dart';
+import 'new_part_group.dart';
 
 /// REDESIGN: "Für wen ist die Datei?" (canvas "Beta: Gruppe und Daten",
 /// board "Datei-Dialoge im Werk"). Same options and result as the old
@@ -14,6 +15,10 @@ import '../../../../../shared/widgets/components/components.dart';
 /// (choirs), the parts, then Aufnahme, Liedtext and "Sonstige (Freitext)";
 /// the free text appears only with "Sonstige". "Fertig" returns the choice
 /// (via [resolveFileCategoryOption]), "Abbrechen" null.
+///
+/// With [onNewGroup] the parts end with "Neues Instrument anlegen …": it
+/// creates the group (returns its id, null when none was made) and the
+/// sheet closes with it.
 Future<({int? instrumentId, String? note})?> showRdFileCategorySheet(
   BuildContext context, {
   required String title,
@@ -21,6 +26,7 @@ Future<({int? instrumentId, String? note})?> showRdFileCategorySheet(
   required bool isChoir,
   required int? initialInstrumentId,
   required String initialNote,
+  Future<int?> Function()? onNewGroup,
 }) {
   return showRdSettingsSheet<({int? instrumentId, String? note})>(
     context,
@@ -30,6 +36,7 @@ Future<({int? instrumentId, String? note})?> showRdFileCategorySheet(
       isChoir: isChoir,
       initialInstrumentId: initialInstrumentId,
       initialNote: initialNote,
+      onNewGroup: onNewGroup,
     ),
   );
 }
@@ -41,6 +48,7 @@ class _FileCategorySheet extends StatefulWidget {
     required this.isChoir,
     required this.initialInstrumentId,
     required this.initialNote,
+    this.onNewGroup,
   });
 
   final String title;
@@ -48,6 +56,7 @@ class _FileCategorySheet extends StatefulWidget {
   final bool isChoir;
   final int? initialInstrumentId;
   final String initialNote;
+  final Future<int?> Function()? onNewGroup;
 
   @override
   State<_FileCategorySheet> createState() => _FileCategorySheetState();
@@ -64,6 +73,11 @@ class _FileCategorySheetState extends State<_FileCategorySheet> {
   }
 
   void _done() => Navigator.of(context).pop(resolveFileCategoryOption(_id, _note.text.trim()));
+
+  Future<void> _newGroup() async {
+    final id = await widget.onNewGroup!();
+    if (id != null && mounted) Navigator.of(context).pop((instrumentId: id, note: null));
+  }
 
   Widget _row(int? value, String label, {String? subtitle}) {
     final selected = _id == value;
@@ -97,9 +111,22 @@ class _FileCategorySheetState extends State<_FileCategorySheet> {
               ),
               const SizedBox(height: 18),
             ],
-            if (widget.instruments.isNotEmpty) ...[
+            if (widget.instruments.isNotEmpty || widget.onNewGroup != null) ...[
               RdGroupLabel(l10n.rdWordsGroups(rdGroupKindOf(context))),
-              RdGroupedList(children: [for (final g in widget.instruments) _row(g.id, g.name)]),
+              RdGroupedList(
+                children: [
+                  for (final g in widget.instruments) _row(g.id, g.name),
+                  if (widget.onNewGroup != null)
+                    RdListRow(
+                      key: const ValueKey('rd-file-category-new-group'),
+                      leading: Icon(Icons.add, size: 20, color: p.link),
+                      title: rdNewPartGroupLabel(context),
+                      titleColor: p.link,
+                      showChevron: false,
+                      onTap: _newGroup,
+                    ),
+                ],
+              ),
               const SizedBox(height: 18),
             ],
             RdGroupLabel(l10n.commonOther),

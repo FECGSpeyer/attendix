@@ -30,6 +30,24 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     DocumentOpener.register(with: flutterViewController.engine.binaryMessenger)
 
+    // After a Stimmen export from Sibelius the app comes to the front
+    // itself: Sibelius cannot activate an app that already runs, and since
+    // macOS 14 only activate(ignoringOtherApps:) works from the background.
+    let windowChannel = FlutterMethodChannel(
+      name: "de.attendix/window",
+      binaryMessenger: flutterViewController.engine.binaryMessenger)
+    windowChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "bringToFront", let window = self else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      NSApp.unhide(nil)
+      if window.isMiniaturized { window.deminiaturize(nil) }
+      window.makeKeyAndOrderFront(nil)
+      NSApp.activate(ignoringOtherApps: true)
+      result(nil)
+    }
+
     super.awakeFromNib()
   }
 }
