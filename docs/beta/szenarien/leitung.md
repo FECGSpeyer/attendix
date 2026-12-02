@@ -455,7 +455,10 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Ergebnis:** Die Änderung gilt sofort für alle.
 - **Gut zu wissen:** Dasselbe Menü hat „Teilen“, „Herunterladen“ und
   „Drucken“. Beim Ersetzen bleiben Name und Stimme, die alte Fassung wird
-  gelöscht. Schlägt das Speichern einer Löschung fehl, bleibt die Datei
+  gelöscht. Fehlt das Instrument noch, legst du es unter „Stimme ändern“ mit
+  „Neues Instrument anlegen“ gleich an (im Chor „Neue Stimme anlegen“); der
+  Name ist schon aus dem Dateinamen vorgeschlagen. Das geht auch in der
+  Dateitabelle am Computer und beim Übernehmen von Noten aus Sibelius. Schlägt das Speichern einer Löschung fehl, bleibt die Datei
   verfügbar; du kannst die Löschung erneut versuchen. Beim ZIP-Download
   meldet die App fehlgeschlagene Dateien und erstellt erst dann ein Archiv,
   wenn alle ausgewählten Dateien geladen wurden.

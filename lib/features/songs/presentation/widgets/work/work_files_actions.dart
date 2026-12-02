@@ -105,7 +105,20 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
 
   Future<void> _setCategory(SongFile file, _Category? category) async {
     var target = category;
-    if (target == null) {
+    if (target == _newGroupCategory) {
+      final group = await rdCreatePartGroup(
+        context,
+        ref,
+        groups: widget.data.partGroups,
+        suggestion: rdNewPartGroupSuggestion(
+          file.fileName,
+          workName: widget.data.song.name,
+          isChoir: widget.data.isChoir,
+        ),
+      );
+      if (group?.id == null || !mounted) return;
+      target = (id: group!.id, note: null);
+    } else if (target == null) {
       // "Sonstige …": free text in the dialog of the old page.
       final result = await showRdFileCategorySheet(
         context,

@@ -1,0 +1,1 @@
+{"bump": "minor", "changes": ["✨ Werk: Bei „Stimme ändern“, in der Dateitabelle und beim Übernehmen aus Sibelius lässt sich ein fehlendes Instrument (Chor: Stimme) direkt anlegen; der Name wird aus dem Dateinamen vorgeschlagen"]}

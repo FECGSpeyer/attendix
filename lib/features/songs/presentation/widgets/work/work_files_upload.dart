@@ -56,6 +56,7 @@ Future<bool> rdAddWorkFiles(
             groups: data.partGroups,
             workName: workName,
             isChoir: data.isChoir,
+            onNewGroup: (suggestion) => rdCreatePartGroup(context, ref, groups: data.partGroups, suggestion: suggestion),
           ),
     );
     if (parts == null) return context.mounted;

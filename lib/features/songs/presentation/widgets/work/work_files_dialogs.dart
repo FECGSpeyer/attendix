@@ -59,6 +59,7 @@ class _SibeliusPartsDialog extends StatefulWidget {
     required this.groups,
     required this.workName,
     required this.isChoir,
+    required this.onNewGroup,
   });
 
   final List<({PlatformFile file, int? instrumentId, String? note})> items;
@@ -66,6 +67,10 @@ class _SibeliusPartsDialog extends StatefulWidget {
   final List<Group> groups;
   final String workName;
   final bool isChoir;
+
+  /// "Neues Instrument anlegen …": creates the group (name filled in with
+  /// the suggestion); null when none was made.
+  final Future<Group?> Function(String? suggestion) onNewGroup;
 
   @override
   State<_SibeliusPartsDialog> createState() => _SibeliusPartsDialogState();
@@ -77,6 +82,9 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
     for (final i in widget.items) (name: i.file.name, instrumentId: i.instrumentId, note: i.note),
   ], widget.existing);
   late final List<bool> _take = List.filled(widget.items.length, true);
+
+  /// The groups, with the ones created here.
+  late final List<Group> _groups = [...widget.groups];
 
   RdPartPdf _pdf(int i) => (name: widget.items[i].file.name, instrumentId: _parts[i].id, note: _parts[i].note);
 
@@ -90,6 +98,15 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
       };
       _replace[i] = rdPartReplacements([_pdf(i)], widget.existing.where((f) => !others.contains(f)).toList()).single;
     });
+  }
+
+  Future<void> _newGroup(int i) async {
+    final group = await widget.onNewGroup(
+      rdNewPartGroupSuggestion(widget.items[i].file.name, workName: widget.workName, isChoir: widget.isChoir),
+    );
+    if (group?.id == null || !mounted) return;
+    if (!_groups.any((g) => g.id == group!.id)) setState(() => _groups.add(group!));
+    _choosePart(i, (id: group!.id, note: null));
   }
 
   void _chooseReplace(int i, SongFile? file) {
@@ -116,7 +133,7 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
     final count = _take.where((t) => t).length;
     final head = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.text2, letterSpacing: 0.3);
     final options = <(_Category, String)>[
-      for (final g in widget.groups)
+      for (final g in _groups)
         if (g.id != null) ((id: g.id, note: null), g.name),
       ((id: null, note: 'Partitur'), 'Partitur'),
       ((id: null, note: 'Klavierauszug'), 'Klavierauszug'),
@@ -195,6 +212,7 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
         (part, part.note ?? l10n.redesignFilesSibeliusPartNone),
       ((id: null, note: null) as _Category, l10n.redesignFilesSibeliusPartNone),
     ];
+    final groupCount = _groups.where((g) => g.id != null).length;
     final replaceOptions = rdPartReplaceOptions(_pdf(i), widget.existing);
     final dense = TextStyle(fontSize: 14, color: on ? p.text : p.text2);
     return Padding(
@@ -221,10 +239,25 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
               isDense: true,
               style: dense,
               items: [
-                for (final o in partOptions)
+                for (final (k, o) in partOptions.indexed) ...[
+                  // "Neues Instrument anlegen …" closes the parts.
+                  if (k == groupCount)
+                    DropdownMenuItem(
+                      value: _newGroupCategory,
+                      child: Text(
+                        rdNewPartGroupShortLabel(context),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: p.link),
+                      ),
+                    ),
                   DropdownMenuItem(value: o.$1, child: Text(o.$2, overflow: TextOverflow.ellipsis)),
+                ],
               ],
-              onChanged: on ? (v) => _choosePart(i, v ?? (id: null, note: null)) : null,
+              onChanged:
+                  on
+                      ? (v) => v == _newGroupCategory ? _newGroup(i) : _choosePart(i, v ?? (id: null, note: null))
+                      : null,
             ),
           ),
           const SizedBox(width: 12),
@@ -251,6 +284,9 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
     );
   }
 }
+
+/// Picked "Neues Instrument anlegen …" in the part menu of [_ReviewDialog].
+const _newGroupImport = RdImportCategory(note: '\u0000newGroup');
 
 typedef _ReviewResult = ({Map<PlatformFile, RdImportCategory> categories, Map<int, List<String>> terms});
 
@@ -297,6 +333,20 @@ class _ReviewDialogState extends State<_ReviewDialog> {
         if (_term(i.file, i.proposal.category) case final term?) i.file: term,
   };
   final Set<PlatformFile> _learn = {};
+
+  /// Groups named here with "Neues Instrument anlegen …" (created on upload).
+  final List<String> _added = [];
+
+  Future<void> _newGroup(PlatformFile file) async {
+    final name = await rdAskNewPartGroupName(
+      context,
+      suggestion: rdNewPartGroupSuggestion(file.name, workName: widget.workName, isChoir: widget.isChoir),
+    );
+    if (name == null || !mounted) return;
+    final same = widget.instruments.where((g) => g.name.trim().toLowerCase() == name.toLowerCase()).firstOrNull;
+    if (same == null && !_added.contains(name)) _added.add(name);
+    _choose(file, same != null ? RdImportCategory(instrumentId: same.id) : RdImportCategory(newGroup: name));
+  }
 
   String? _term(PlatformFile file, RdImportCategory c) {
     final id = c.instrumentId;
@@ -356,15 +406,29 @@ class _ReviewDialogState extends State<_ReviewDialog> {
     final l10n = context.l10n;
     final p = context.rd;
     final proposed = {for (final i in widget.items) i.proposal.category};
-    final newGroups = rdUploadNewGroups(proposed.where((c) => !c.isSeveral));
-    final options = [
+    final newGroups = rdUploadNewGroups([...proposed.where((c) => !c.isSeveral), for (final n in _added) RdImportCategory(newGroup: n)]);
+    final several = [
       // A part for several groups ("Posaune + Tuba") first.
       for (final c in proposed)
         if (c.isSeveral) (c, rdImportCategoryLabel(context, _plan, c)),
-      ...rdImportCategoryOptions(context, _plan, newGroups: newGroups),
     ];
+    final options = [...several, ...rdImportCategoryOptions(context, _plan, newGroups: newGroups)];
+    final partCount = several.length + _plan.instruments.length + newGroups.length;
     final menu = <DropdownMenuItem<RdImportCategory>>[
-      for (final (c, label) in options) DropdownMenuItem(value: c, child: Text(label, overflow: TextOverflow.ellipsis)),
+      for (final (k, (c, label)) in options.indexed) ...[
+        // "Neues Instrument anlegen …" closes the parts.
+        if (k == partCount)
+          DropdownMenuItem(
+            value: _newGroupImport,
+            child: Text(
+              rdNewPartGroupShortLabel(context),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: p.link),
+            ),
+          ),
+        DropdownMenuItem(value: c, child: Text(label, overflow: TextOverflow.ellipsis)),
+      ],
     ];
     return AppAlertDialog(
       title: Text(l10n.songsFlutterReviewTitle),
@@ -413,7 +477,11 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                         items: menu,
                         isExpanded: true,
                         onChanged: (c) {
-                          if (c != null) _choose(i.file, c);
+                          if (c == _newGroupImport) {
+                            _newGroup(i.file);
+                          } else if (c != null) {
+                            _choose(i.file, c);
+                          }
                         },
                       ),
                     ),

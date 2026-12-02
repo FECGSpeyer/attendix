@@ -65,4 +65,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(results.last, (instrumentId: null, note: 'Klavier'));
   });
+
+  testWidgets('Neues Instrument anlegen wählt das neue Instrument', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final results = <({int? instrumentId, String? note})?>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [rdGroupKindProvider.overrideWithValue('orchestra')],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+          home: Builder(
+            builder:
+                (context) => TextButton(
+                  onPressed: () async {
+                    results.add(
+                      await showRdFileCategorySheet(
+                        context,
+                        title: 'Euphonium.pdf',
+                        instruments: const [Group(id: 10, name: 'Tuba')],
+                        isChoir: false,
+                        initialInstrumentId: null,
+                        initialNote: '',
+                        onNewGroup: () async => 42,
+                      ),
+                    );
+                  },
+                  child: const Text('open'),
+                ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Neues Instrument anlegen …'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rd-file-category-new-group')));
+    await tester.pumpAndSettle();
+    expect(results.last, (instrumentId: 42, note: null));
+  });
 }

@@ -37,6 +37,7 @@ import '../../../data/sibelius/sibelius_sync.dart';
 import '../../../../../shared/widgets/components/actions.dart';
 import '../import/import_widgets.dart' show rdImportCategoryLabel, rdImportCategoryOptions;
 import 'file_category_sheet.dart';
+import 'new_part_group.dart';
 import 'sibelius_actions.dart';
 import 'work_file_actions.dart' show rdDownloadWorkFiles, rdReplaceWorkFile, rdIsAudioFile;
 import '../../../../../shared/widgets/components/components.dart';
@@ -115,6 +116,9 @@ class RdWorkDropArea extends ConsumerWidget {
 
 /// A part / category of the "Stimme" menu.
 typedef _Category = ({int? id, String? note});
+
+/// Picked "Neues Instrument anlegen …" in a part menu.
+const _Category _newGroupCategory = (id: null, note: '\u0000newGroup');
 
 class RdWorkFiles extends ConsumerStatefulWidget {
   const RdWorkFiles({super.key, required this.data, required this.groups});
