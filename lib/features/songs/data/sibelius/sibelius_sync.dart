@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -37,6 +38,8 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   static Future<Directory?> Function() downloadsDirectory = getDownloadsDirectory;
   @visibleForTesting
   static Future<bool> Function(Uri uri) openFile = openDocumentInApp;
+  @visibleForTesting
+  static Future<void> Function() bringToFront = _bringAppToFront;
 
   final StreamController<RdSibeliusEvent> _events = StreamController.broadcast();
 
@@ -62,6 +65,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// Parts folders not yet settled: folder → (count, newest, first seen).
   final Map<String, (int, int, int)> _pendingParts = {};
+
+  /// Parts folder → end mark ([rdSibeliusExportDone], ms) already handled.
+  final Map<String, int> _exportDone = {};
 
   @override
   RdSibeliusState build() {
@@ -485,18 +491,25 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   Future<void> _scanParts(int now) async {
     final next = <String, RdSibeliusParts>{};
     final ready = <RdSibeliusParts>[];
+    var front = false;
     final folders = <String, RdSibeliusCheckout>{
       for (final c in _checkouts) '${File(c.path).parent.path}/$rdSibeliusPartsFolder': c,
     };
     for (final entry in folders.entries) {
       final dir = Directory(entry.key);
       final pdfs = <String, int>{};
+      int? done;
       try {
         if (!await dir.exists()) continue;
         // Also below: a "/" in a part name may become a subfolder.
         await for (final f in dir.list(recursive: true, followLinks: false)) {
           if (f is! File) continue;
-          pdfs[f.path] = (await f.stat()).modified.millisecondsSinceEpoch;
+          final modified = (await f.stat()).modified.millisecondsSinceEpoch;
+          if (f.path == '${entry.key}/$rdSibeliusExportDone') {
+            done = modified;
+          } else {
+            pdfs[f.path] = modified;
+          }
         }
       } catch (e) {
         debugPrint('[RdSibeliusSync] parts folder: $e');
@@ -512,13 +525,16 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       // added for a while.
       final newest = paths.map((p) => pdfs[p]!).reduce((a, b) => a > b ? a : b);
       final seen = _pendingParts[entry.key];
-      // The plug-in brings Attendix to the front only after the last part.
+      // The plug-in starts Attendix only after the last part.
       final resumed = _resumedAt;
       final window = rdSibeliusBroughtToFront.inMilliseconds;
       final brought =
           resumed != null && now - resumed < window && newest <= resumed && resumed - newest < window;
+      // The plug-in marks the end of the export (newer plug-ins only).
+      final finished = done != null && done >= newest && now - done < window;
       final settled =
           brought ||
+          finished ||
           (seen != null &&
               seen.$1 == paths.length &&
               seen.$2 == newest &&
@@ -537,9 +553,18 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         songId: entry.value.songId,
         paths: paths,
       );
-      if (brought && state.parts[entry.key] == null) ready.add(next[entry.key]!);
+      // A new export while the last one still waits counts as new too.
+      final newExport = finished && _exportDone[entry.key] != done;
+      if (finished) _exportDone[entry.key] = done;
+      if (state.parts[entry.key] != null && !newExport) continue;
+      // Just exported: Attendix comes to the front itself (Sibelius cannot
+      // activate an app that already runs) and opens the Werk.
+      final justExported = finished || now - newest < window;
+      if (brought || justExported) ready.add(next[entry.key]!);
+      if (!brought && justExported) front = true;
     }
     if (!mapEquals(_partsKeys(next), _partsKeys(state.parts))) state = state.copyWith(parts: next);
+    if (front) await bringToFront();
     for (final parts in ready) {
       _events.add(RdSibeliusPartsReady(parts));
     }
@@ -595,3 +620,15 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 }
 
 final rdSibeliusSyncProvider = NotifierProvider<RdSibeliusSync, RdSibeliusState>(RdSibeliusSync.new);
+
+const _windowChannel = MethodChannel('de.attendix/window');
+
+/// Brings the Attendix window to the front, also out of the Dock (macOS
+/// Runner, `de.attendix/window`).
+Future<void> _bringAppToFront() async {
+  try {
+    await _windowChannel.invokeMethod<void>('bringToFront');
+  } catch (e) {
+    debugPrint('[RdSibeliusSync] bring to front: $e');
+  }
+}
