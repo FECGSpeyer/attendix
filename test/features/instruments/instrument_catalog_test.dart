@@ -1,3 +1,4 @@
+import 'package:attendix/features/instruments/data/group_options.dart';
 import 'package:attendix/features/instruments/data/instrument_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,30 +123,76 @@ void main() {
     });
   });
 
-  test(
-    'metadata fits the existing editor without guessing unsupported keys',
-    () {
-      expect(instrumentCatalog, isNotEmpty);
-      for (final instrument in instrumentCatalog) {
-        if (instrument.tuning != null) {
-          expect(
-            ['C', 'Es', 'B', 'F'],
-            contains(instrument.tuning),
-            reason: instrument.id,
-          );
-        }
-        if (instrument.clefs != null) {
-          expect(
-            instrument.clefs,
-            everyElement(isIn(['g', 'f', 'c'])),
-            reason: instrument.id,
-          );
-        }
+  test('metadata fits the editor and the key the parts are written in', () {
+    expect(instrumentCatalog, isNotEmpty);
+    for (final instrument in instrumentCatalog) {
+      if (instrument.tuning != null) {
+        expect(
+          groupTuningOptions,
+          contains(instrument.tuning),
+          reason: instrument.id,
+        );
       }
-      expect(searchInstrumentCatalog('Altflöte').first.tuning, isNull);
-      expect(searchInstrumentCatalog('A-Klarinette').first.tuning, isNull);
-      expect(searchInstrumentCatalog('Snare drum').first.clefs, isNull);
-      expect(searchInstrumentCatalog('Es-Klarinette').first.tuning, 'Es');
-    },
-  );
+      if (instrument.clefs != null) {
+        expect(
+          instrument.clefs,
+          everyElement(isIn(['g', 'f', 'c'])),
+          reason: instrument.id,
+        );
+      }
+    }
+    String? tuning(String query) => searchInstrumentCatalog(query).first.tuning;
+    expect(tuning('Altflöte'), 'G');
+    expect(tuning('A-Klarinette'), 'A');
+    expect(tuning('Trompete'), 'B');
+    expect(tuning('Altblockflöte'), 'C');
+    expect(tuning('Es-Klarinette'), 'Es');
+    expect(searchInstrumentCatalog('Snare drum').first.clefs, isNull);
+    expect(searchInstrumentCatalog('Tenor').first.clefs, ['g']);
+  });
+
+  test('names and abbreviations belong to one instrument each', () {
+    final owner = <String, String>{};
+    for (final instrument in instrumentCatalog) {
+      final terms = {
+        for (final term in [
+          instrument.nameDe,
+          instrument.nameEn,
+          ...instrument.aliases,
+          ...instrument.shortNames,
+        ])
+          normalizeCatalogName(term),
+      };
+      for (final term in terms) {
+        expect(owner[term], anyOf(isNull, instrument.id), reason: term);
+        owner[term] = instrument.id;
+      }
+      for (final short in instrument.shortNames) {
+        final letters = short.replaceAll(
+          RegExp(r'[^\p{L}]', unicode: true),
+          '',
+        );
+        expect(letters.length, greaterThan(1), reason: short);
+      }
+    }
+  });
+
+  test('finds abbreviations and Russian names, also with a part number', () {
+    for (final (query, id) in [
+      ('Pos.', 'trombone'),
+      ('Тромб.', 'trombone'),
+      ('Trp. 2', 'trumpet'),
+      ('Vl II', 'violin'),
+      ('Скрипка', 'violin'),
+      ('Валторна', 'horn'),
+      ('Домра альт', 'alto_domra'),
+    ]) {
+      expect(searchInstrumentCatalog(query).firstOrNull?.id, id, reason: query);
+    }
+    // An abbreviation only counts as a whole.
+    expect(
+      searchInstrumentCatalog('Kfa').map((instrument) => instrument.id),
+      isNot(contains('contrabassoon')),
+    );
+  });
 }

@@ -313,6 +313,7 @@ class _InstrumentCatalogSheetState extends State<_InstrumentCatalogSheet> {
         name: renamed.name,
         categoryName: renamed.categoryName,
         synonyms: renamed.synonyms,
+        shortNames: renamed.shortNames,
         tuning: renamed.tuning,
         clefs: renamed.clefs,
       );

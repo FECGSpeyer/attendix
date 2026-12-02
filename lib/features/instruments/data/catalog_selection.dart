@@ -12,6 +12,7 @@ class CatalogGroupDraft {
     required this.name,
     this.categoryName,
     this.synonyms = const [],
+    this.shortNames = const [],
     this.tuning,
     this.clefs,
   });
@@ -21,8 +22,15 @@ class CatalogGroupDraft {
   final String name;
   final String? categoryName;
   final List<String> synonyms;
+
+  /// Abbreviations saved with [synonyms]; they never identify the draft.
+  final List<String> shortNames;
   final String? tuning;
   final List<String>? clefs;
+
+  /// Everything saved as the group's synonyms.
+  List<String> get savedSynonyms =>
+      _preciseSynonyms(name, [...synonyms, ...shortNames]);
 
   /// A deliberately renamed part must not retain aliases for the old part.
   CatalogGroupDraft copyWith({String? name}) {
@@ -36,6 +44,15 @@ class CatalogGroupDraft {
       name: trimmedName,
       categoryName: categoryName,
       synonyms: unchanged ? synonyms : const [],
+      // "Trompete" renamed to "Trompete 2" gets "Trp. 2", "Tpt. II", …
+      shortNames:
+          unchanged
+              ? shortNames
+              : numberedTerms([
+                this.name,
+                ...synonyms,
+                ...shortNames,
+              ], partNumberOf(trimmedName, this.name)),
       tuning: tuning,
       clefs: clefs,
     );
@@ -61,6 +78,7 @@ CatalogGroupDraft draftFromInstrument(
       instrument.nameEn,
       ...instrument.aliases,
     ]),
+    shortNames: instrument.shortNames,
     tuning: instrument.tuning,
     clefs: instrument.clefs,
   );
@@ -75,6 +93,7 @@ CatalogGroupDraft draftFromPresetEntry(
     (instrument) => instrument.id == entry.instrumentId,
   );
   final outputName = entry.label(languageCode);
+  final whole = entry.key == entry.instrumentId;
   return CatalogGroupDraft(
     key: entry.key,
     instrumentId: entry.instrumentId,
@@ -83,12 +102,27 @@ CatalogGroupDraft draftFromPresetEntry(
         instrument.family == InstrumentFamily.voices
             ? null
             : instrument.family.label(languageCode),
-    // A preset has its own part-specific aliases, especially Violin I / II.
+    // A preset has its own part-specific aliases, especially Violin I / II;
+    // an unnumbered entry also gets the instrument's names.
     synonyms: _preciseSynonyms(outputName, [
       entry.nameDe,
       entry.nameEn,
       ...entry.synonyms,
+      if (whole) ...[
+        instrument.nameDe,
+        instrument.nameEn,
+        ...instrument.aliases,
+      ],
     ]),
+    shortNames:
+        whole
+            ? instrument.shortNames
+            : numberedTerms([
+              instrument.nameDe,
+              instrument.nameEn,
+              ...instrument.aliases,
+              ...instrument.shortNames,
+            ], int.tryParse(entry.key.split('_').last)),
     tuning: instrument.tuning,
     clefs: instrument.clefs,
   );
@@ -144,4 +178,48 @@ List<String> _preciseSynonyms(String name, Iterable<String> aliases) {
       if (alias.trim().isNotEmpty && seen.add(normalizeCatalogName(alias)))
         alias.trim(),
   ]);
+}
+
+const _romanNumbers = ['I', 'II', 'III', 'IV'];
+
+/// The terms of an instrument for its part [number] ("Trp. 2", "Trp. II",
+/// "2. Trompete"), so first and second parts stay apart. Empty without a
+/// number from 1 to 4.
+List<String> numberedTerms(Iterable<String> terms, int? number) {
+  if (number == null || number < 1 || number > _romanNumbers.length) {
+    return const [];
+  }
+  final roman = _romanNumbers[number - 1];
+  return [
+    for (final term in terms.map((term) => term.trim()))
+      if (term.isNotEmpty) ...[
+        '$term $number',
+        '$term $roman',
+        if (!term.contains('.') && term.length > 4) '$number. $term',
+      ],
+  ];
+}
+
+/// The part number when [name] is [base] with a number ("Trompete 2",
+/// "Trompete II", "2. Trompete"), else null.
+int? partNumberOf(String name, String base) {
+  final normalizedBase = normalizeCatalogName(base);
+  final normalizedName = normalizeCatalogName(name);
+  int? number(String token) {
+    final roman = _romanNumbers.indexOf(token.toUpperCase());
+    return roman >= 0 ? roman + 1 : int.tryParse(token);
+  }
+
+  if (normalizedName.startsWith('$normalizedBase ')) {
+    return number(normalizedName.substring(normalizedBase.length + 1));
+  }
+  if (normalizedName.endsWith(' $normalizedBase')) {
+    return number(
+      normalizedName.substring(
+        0,
+        normalizedName.length - normalizedBase.length - 1,
+      ),
+    );
+  }
+  return null;
 }
