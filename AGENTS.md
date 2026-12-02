@@ -19,3 +19,9 @@ Folge zusätzlich zu diesen Regeln den Projektvorgaben in `CLAUDE.md`.
 - **Bei jedem Feature und jedem Fix mit sichtbarer UI-Änderung** (Seiten, Dialoge, Sheets, Listen, Layout, Farben) **immer** Vorher- und Nachher-Screenshots erstellen (z. B. über `pumpGolden` mit echten App-Fonts aus `test/golden/support/golden_harness.dart` oder per Browser-Screenshot) und dem Nutzer im Artifact-Verzeichnis (`before_after/...png`, eingebunden in ein Markdown-Artifact mit `carousel`) zeigen.
 - Vorher-Bild nach Möglichkeit vor dem Editieren aufnehmen (oder aus dem Zustand vor der Änderung rendern); beide Bilder vor der Übergabe kurz prüfen, damit echte Schrift (keine Ahem-Blöcke) sichtbar ist.
 - Bei reinen Logik-/Backend-/CI-Änderungen ohne sichtbare UI-Änderung kurz darauf hinweisen, dass es keine visuelle Änderung gibt.
+
+## UI-Vorschläge immer in Bildform
+
+- **Wenn du UI-/UX-Optionen oder Layout-Alternativen vorschlägst**, erstelle immer visuelle Mockups bzw. Screenshots jeder Option (z. B. mit echten App-Tokens und Roboto-Schrift über den Render-Harness im Artifact-Verzeichnis `proposals/...png`, eingebunden als `carousel`-Artifact) statt nur Text-Optionen anzubieten.
+- Alle erzeugten Vorschlag-Bilder vor der Übergabe kurz prüfen, damit echte Schrift (keine Ahem-Blöcke) und die jeweilige Platzierung klar erkennbar sind.
+
