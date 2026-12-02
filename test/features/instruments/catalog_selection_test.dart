@@ -504,4 +504,26 @@ void main() {
       },
     );
   });
+
+  test('a numbered part gets numbered abbreviations only', () {
+    final trumpet = instrumentCatalog.singleWhere((i) => i.id == 'trumpet');
+    final second = draftFromInstrument(
+      trumpet,
+      languageCode: 'de',
+    ).copyWith(name: 'Trompete 2');
+    expect(second.synonyms, isEmpty);
+    expect(second.savedSynonyms, containsAll(['Trp. 2', 'Tpt. II', 'Труба 2']));
+    expect(second.savedSynonyms, isNot(contains('Trp.')));
+    expect(partNumberOf('2. Trompete', 'Trompete'), 2);
+    expect(partNumberOf('Trompete III', 'Trompete'), 3);
+    expect(partNumberOf('Piccolotrompete', 'Trompete'), isNull);
+    final violin2 = draftFromPresetEntry(
+      _preset('symphony_orchestra').entries.singleWhere(
+        (entry) => entry.key == 'violin_2',
+      ),
+      languageCode: 'de',
+    );
+    expect(violin2.savedSynonyms, containsAll(['Скр. II', 'Vn. 2']));
+    expect(violin2.savedSynonyms.any((s) => s.endsWith(' 1')), isFalse);
+  });
 }

@@ -44,7 +44,15 @@ class CatalogGroupDraft {
       name: trimmedName,
       categoryName: categoryName,
       synonyms: unchanged ? synonyms : const [],
-      shortNames: unchanged ? shortNames : const [],
+      // "Trompete" renamed to "Trompete 2" gets "Trp. 2", "Tpt. II", …
+      shortNames:
+          unchanged
+              ? shortNames
+              : numberedTerms([
+                this.name,
+                ...synonyms,
+                ...shortNames,
+              ], partNumberOf(trimmedName, this.name)),
       tuning: tuning,
       clefs: clefs,
     );
@@ -106,7 +114,15 @@ CatalogGroupDraft draftFromPresetEntry(
         ...instrument.aliases,
       ],
     ]),
-    shortNames: whole ? instrument.shortNames : const [],
+    shortNames:
+        whole
+            ? instrument.shortNames
+            : numberedTerms([
+              instrument.nameDe,
+              instrument.nameEn,
+              ...instrument.aliases,
+              ...instrument.shortNames,
+            ], int.tryParse(entry.key.split('_').last)),
     tuning: instrument.tuning,
     clefs: instrument.clefs,
   );
@@ -162,4 +178,48 @@ List<String> _preciseSynonyms(String name, Iterable<String> aliases) {
       if (alias.trim().isNotEmpty && seen.add(normalizeCatalogName(alias)))
         alias.trim(),
   ]);
+}
+
+const _romanNumbers = ['I', 'II', 'III', 'IV'];
+
+/// The terms of an instrument for its part [number] ("Trp. 2", "Trp. II",
+/// "2. Trompete"), so first and second parts stay apart. Empty without a
+/// number from 1 to 4.
+List<String> numberedTerms(Iterable<String> terms, int? number) {
+  if (number == null || number < 1 || number > _romanNumbers.length) {
+    return const [];
+  }
+  final roman = _romanNumbers[number - 1];
+  return [
+    for (final term in terms.map((term) => term.trim()))
+      if (term.isNotEmpty) ...[
+        '$term $number',
+        '$term $roman',
+        if (!term.contains('.') && term.length > 4) '$number. $term',
+      ],
+  ];
+}
+
+/// The part number when [name] is [base] with a number ("Trompete 2",
+/// "Trompete II", "2. Trompete"), else null.
+int? partNumberOf(String name, String base) {
+  final normalizedBase = normalizeCatalogName(base);
+  final normalizedName = normalizeCatalogName(name);
+  int? number(String token) {
+    final roman = _romanNumbers.indexOf(token.toUpperCase());
+    return roman >= 0 ? roman + 1 : int.tryParse(token);
+  }
+
+  if (normalizedName.startsWith('$normalizedBase ')) {
+    return number(normalizedName.substring(normalizedBase.length + 1));
+  }
+  if (normalizedName.endsWith(' $normalizedBase')) {
+    return number(
+      normalizedName.substring(
+        0,
+        normalizedName.length - normalizedBase.length - 1,
+      ),
+    );
+  }
+  return null;
 }

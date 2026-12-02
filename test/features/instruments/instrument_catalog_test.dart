@@ -191,8 +191,8 @@ void main() {
     }
     // An abbreviation only counts as a whole.
     expect(
-      searchInstrumentCatalog('Tp').map((instrument) => instrument.id),
-      isNot(contains('trumpet')),
+      searchInstrumentCatalog('Kfa').map((instrument) => instrument.id),
+      isNot(contains('contrabassoon')),
     );
   });
 }
