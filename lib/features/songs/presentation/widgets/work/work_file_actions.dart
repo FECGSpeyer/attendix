@@ -8,6 +8,7 @@ import '../../../../../core/providers/song_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
 import '../../../../../core/services/audio_player/audio_player_service.dart';
 import '../../../../../core/services/native/native_file_service.dart';
+import '../../../../../core/services/song_file_removed.dart';
 import '../../../../../core/services/song_file_service.dart';
 import '../../../../../core/services/telegram_service.dart';
 import '../../../../../core/services/zip_service.dart';
@@ -29,6 +30,7 @@ import '../../utils/song_utils.dart';
 import '../copy_to_tenant_sheet.dart';
 import '../group_pdf_print.dart';
 import '../song_file_opener.dart';
+import 'removed_files_sheet.dart';
 import '../../../data/providers/shared_library.dart';
 import '../../../../../core/logic/words.dart';
 import '../../../data/work_files_controller.dart';
@@ -261,7 +263,7 @@ Future<void> rdReplaceWorkFile(BuildContext context, WidgetRef ref, int songId, 
   }
 }
 
-enum _WorkAction { zip, copy, groupPdfs }
+enum _WorkAction { zip, copy, groupPdfs, restore }
 
 /// Whether the Werk has a public page whose link the share button at the
 /// top passes on ([rdShareWorkLink]).
@@ -278,8 +280,18 @@ Future<void> rdShareWorkLink(BuildContext button, SongDetailData data) => rdShar
 
 /// Whether the "•••" of the Werk has anything to offer (see
 /// [rdShowWorkMenu]).
-bool rdWorkMenuHasActions(SongDetailData data, List<SongFile> files, List<Tenant> copyTargets) =>
-    files.length > 1 || copyTargets.isNotEmpty || (!data.readOnly && !data.isPublic && hasGroupPdfs(files));
+/// [removed]: replaced and deleted files that can be brought back (only
+/// passed to people who edit the Werk's files).
+bool rdWorkMenuHasActions(
+  SongDetailData data,
+  List<SongFile> files,
+  List<Tenant> copyTargets, {
+  List<RemovedSongFile> removed = const [],
+}) =>
+    files.length > 1 ||
+    copyTargets.isNotEmpty ||
+    (!data.readOnly && !data.isPublic && hasGroupPdfs(files)) ||
+    removed.isNotEmpty;
 
 /// Groups of the organisation the Werk can be copied to: every other
 /// instance where the person is admin or responsible (Ionic: any logged-in
@@ -299,6 +311,7 @@ Future<void> rdShowWorkMenu(
   required List<SongFile> files,
   required List<Group> groups,
   required List<Tenant> copyTargets,
+  List<RemovedSongFile> removed = const [],
 }) async {
   final l10n = button.l10n;
   final song = data.song;
@@ -324,6 +337,14 @@ Future<void> rdShowWorkMenu(
         ),
       if (!data.readOnly && !data.isPublic && hasGroupPdfs(files))
         AppActionSheetAction(value: _WorkAction.groupPdfs, icon: Icons.print_outlined, label: l10n.rdWordsPrintGroupPdfs(ref.read(rdGroupKindProvider))),
+      // Only while there is something to bring back.
+      if (removed.isNotEmpty)
+        AppActionSheetAction(
+          value: _WorkAction.restore,
+          icon: Icons.restore,
+          label: l10n.redesignWorkRestore,
+          subtitle: l10n.redesignWorkRestoreHint(removed.length),
+        ),
     ],
   );
   if (action == null || !button.mounted) return;
@@ -346,6 +367,8 @@ Future<void> rdShowWorkMenu(
       );
     case _WorkAction.groupPdfs:
       await printGroupPdfs(context: button, ref: ref, song: song, files: files, groups: groups);
+    case _WorkAction.restore:
+      await rdShowRemovedFiles(button, ref, data, removed);
   }
 }
 

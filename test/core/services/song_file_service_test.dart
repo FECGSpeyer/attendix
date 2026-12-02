@@ -35,6 +35,10 @@ class _Backend {
 
   List<Map<String, Object?>> files;
   final Map<String, Uint8List> objects;
+
+  /// Whether `songs.removed_files` exists (added by hand on the server).
+  bool removedColumn = false;
+  List<dynamic> removedFiles = [];
   final requests = <String>[];
   List<int> instrumentIds = [];
   int databaseFailures = 0;
@@ -69,12 +73,16 @@ class _Backend {
     if (request.url.path == '/rest/v1/songs') {
       expect(request.url.queryParameters['id'], 'eq.5');
       expect(request.url.queryParameters['tenantId'], 'eq.7');
+      final wantsRemoved = (request.url.queryParameters['select'] ?? '').contains('removed_files');
       if (request.method == 'GET') {
+        if (wantsRemoved && !removedColumn) {
+          return _json(request, {'code': '42703', 'message': 'column songs.removed_files does not exist'}, 400);
+        }
         return _json(
           request,
           rowExists
               ? [
-                {'id': 5, 'files': files},
+                {'id': 5, 'files': files, if (wantsRemoved) 'removed_files': removedFiles},
               ]
               : [],
         );
@@ -104,6 +112,15 @@ class _Backend {
               : _json(request, []);
         }
         final body = jsonDecode(request.body) as Map<String, dynamic>;
+        if (body.containsKey('removed_files')) {
+          if (!removedColumn) {
+            return _json(request, {
+              'code': 'PGRST204',
+              'message': "Could not find the 'removed_files' column of 'songs' in the schema cache",
+            }, 400);
+          }
+          removedFiles = body['removed_files'] as List;
+        }
         files = [
           for (final file in body['files'] as List)
             Map<String, Object?>.from(file as Map),
@@ -689,4 +706,48 @@ void main() {
       }
     },
   );
+
+  group('with songs.removed_files', () {
+    setUp(SongFileService.resetRemovedColumnCheck);
+    tearDown(SongFileService.resetRemovedColumnCheck);
+
+    test('a deleted file keeps its object and can be restored', () async {
+      final selected = _file('horn', instrumentId: 11);
+      final backend = _Backend([selected, _file('flute', instrumentId: 12)])..removedColumn = true;
+      addTearDown(backend.client.dispose);
+
+      await _delete(backend, selected);
+      expect(backend.files.map((f) => f['fileName']), ['flute.pdf']);
+      expect(backend.objects.keys, contains('songs/7/5/horn_123.pdf'));
+
+      final removed = await backend.service.loadRemovedFiles(5);
+      expect(removed.single.url, selected['url']);
+      expect(await backend.service.restoreFile(songId: 5, entry: removed.single, mainGroupId: 12), isTrue);
+      expect(backend.files.map((f) => f['fileName']), ['flute.pdf', 'horn.pdf']);
+      expect(await backend.service.loadRemovedFiles(5), isEmpty);
+    });
+
+    test('a replaced file keeps the earlier content; restoring swaps back', () async {
+      final selected = _file('part', instrumentId: 11);
+      final backend = _Backend([selected])
+        ..removedColumn = true
+        ..uploadContentType = 'application/pdf';
+      addTearDown(backend.client.dispose);
+
+      final replaced = await backend.service.replaceFileContent(
+        songId: 5,
+        url: selected['url']! as String,
+        storageName: selected['storageName'] as String?,
+        bytes: Uint8List.fromList([4, 5, 6]),
+      );
+      expect(replaced, isNotNull);
+      expect(backend.objects['songs/7/5/part_123.pdf'], [1, 2, 3]);
+
+      final removed = await backend.service.loadRemovedFiles(5);
+      expect(removed.single.replacedBy, replaced!.url);
+      await backend.service.restoreFile(songId: 5, entry: removed.single);
+      expect(backend.files.single['url'], selected['url']);
+      expect((await backend.service.loadRemovedFiles(5)).single.url, replaced.url);
+    });
+  });
 }

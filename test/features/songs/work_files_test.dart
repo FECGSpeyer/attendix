@@ -9,6 +9,7 @@ import 'package:attendix/core/providers/self_service_providers.dart';
 import 'package:attendix/core/providers/song_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/services/part_vision_service.dart';
+import 'package:attendix/core/services/song_file_removed.dart';
 import 'package:attendix/core/services/song_file_service.dart';
 import 'package:attendix/core/utils/instrument_matcher.dart';
 import 'package:attendix/core/services/zip_service.dart';
@@ -79,6 +80,9 @@ class _FakeFiles implements SongFileService {
     String? storageName,
     String? fileName,
     int? mainGroupId,
+    RemovedFileReason reason = RemovedFileReason.deleted,
+    String? replacedBy,
+    bool fromSibelius = false,
   }) async {
     await _step('delete $fileName');
     if (failingDeletes.remove(fileName)) throw Exception('kaputt');
