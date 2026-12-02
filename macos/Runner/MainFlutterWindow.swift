@@ -28,7 +28,65 @@ class MainFlutterWindow: NSWindow {
     self.setFrameAutosaveName(MainFlutterWindow.frameName)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    DocumentOpener.register(with: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
+  }
+}
+
+/// Opens a score (Sibelius) or Word file of a Werk in the app that edits it
+/// (de.attendix/open_document, lib/core/services/native/document_opener.dart).
+///
+/// A plain `NSWorkspace.open(url)` hands the file to the app, but when the
+/// app already runs (the file is open in it) macOS does not always bring it
+/// to the front, so a second click in Attendix looked like nothing happened.
+/// Here the file goes to its default app with `activates`, and the app is
+/// brought to the front explicitly afterwards (macOS 14 only lets the
+/// frontmost app hand over the front, hence `yieldActivation`).
+enum DocumentOpener {
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "de.attendix/open_document", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "open",
+        let args = call.arguments as? [String: Any],
+        let path = args["path"] as? String
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DocumentOpener.openDocument(URL(fileURLWithPath: path), result: result)
+    }
+  }
+
+  private static func openDocument(_ url: URL, result: @escaping FlutterResult) {
+    let workspace = NSWorkspace.shared
+    guard let appURL = workspace.urlForApplication(toOpen: url) else {
+      result(false)
+      return
+    }
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.activates = true
+    configuration.promptsUserIfNeeded = true
+    workspace.open([url], withApplicationAt: appURL, configuration: configuration) { app, error in
+      DispatchQueue.main.async {
+        if let error = error {
+          NSLog("[DocumentOpener] %@", error.localizedDescription)
+          result(false)
+          return
+        }
+        if let app = app { DocumentOpener.bringToFront(app) }
+        result(true)
+      }
+    }
+  }
+
+  private static func bringToFront(_ app: NSRunningApplication) {
+    if #available(macOS 14.0, *) {
+      NSApp.yieldActivation(to: app)
+      app.activate()
+    } else {
+      app.activate(options: [.activateIgnoringOtherApps])
+    }
   }
 }
