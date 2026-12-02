@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.170.3",
+      "date": "2.12.2026",
+      "changes": [
+        "✨ Kalender-Abo-Hinweis: Links erscheinen jetzt jeweils in einer eigenen Box mit direktem Kopieren-Button rechts daneben"
+      ]
+    },
+    {
       "version": "0.170.2",
       "date": "2.12.2026",
       "changes": [
