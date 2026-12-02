@@ -224,12 +224,13 @@ void main() {
       );
 
       // Copy keeps dialog open.
-      await tester.tap(find.text('Link kopieren'));
+      await tester.tap(find.byTooltip('Link kopieren'));
       await tester.pump();
       expect(
         copiedTexts,
         ['https://api.attendix.de/functions/v1/ical-personal?tenantId=12&personId=5'],
       );
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       expect(find.text('Kalender-Abo neu einrichten'), findsOneWidget);
 
       // Open guide keeps dialog open.
@@ -305,10 +306,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Link 1 kopieren'), findsOneWidget);
-      expect(find.text('Link 2 kopieren'), findsOneWidget);
-      expect(find.textContaining('1. https://api.attendix.de/functions/v1/ical-personal?tenantId=1&personId=2'), findsOneWidget);
-      expect(find.textContaining('2. https://api.attendix.de/functions/v1/ical-tenant?tenantId=9'), findsOneWidget);
+      expect(find.text('Link 1 kopieren'), findsNothing);
+      expect(find.text('Link 2 kopieren'), findsNothing);
+      expect(find.byTooltip('Link 1 kopieren'), findsOneWidget);
+      expect(find.byTooltip('Link 2 kopieren'), findsOneWidget);
+      expect(
+        find.text('https://api.attendix.de/functions/v1/ical-personal?tenantId=1&personId=2'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('https://api.attendix.de/functions/v1/ical-tenant?tenantId=9'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Später'));
       await tester.pumpAndSettle();
@@ -415,14 +424,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Jugendorchester'), findsOneWidget);
       expect(
-        find.textContaining(
-          'Jugendorchester\nhttps://api.attendix.de/functions/v1/ical-tenant?tenantId=12',
-        ),
+        find.text('https://api.attendix.de/functions/v1/ical-tenant?tenantId=12'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Link kopieren'));
+      await tester.tap(find.byTooltip('Link kopieren'));
       await tester.pump();
       expect(
         copiedTexts,
@@ -490,18 +498,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Posaunenchor'), findsOneWidget);
+      expect(find.text('Jugendchor'), findsOneWidget);
       expect(
-        find.textContaining('1. Posaunenchor\nhttps://api.attendix.de/functions/v1/ical-personal?tenantId=1&personId=2'),
+        find.text('https://api.attendix.de/functions/v1/ical-personal?tenantId=1&personId=2'),
         findsOneWidget,
       );
       expect(
-        find.textContaining('2. Jugendchor\nhttps://api.attendix.de/functions/v1/ical-tenant?tenantId=9'),
+        find.text('https://api.attendix.de/functions/v1/ical-tenant?tenantId=9'),
         findsOneWidget,
       );
+      expect(find.text('Anleitung öffnen'), findsOneWidget);
+      expect(find.text('Erledigt'), findsOneWidget);
+      expect(find.text('Später'), findsOneWidget);
 
-      await tester.tap(find.text('Link 2 kopieren'));
+      await tester.tap(find.byTooltip('Link 2 kopieren'));
       await tester.pump();
       expect(copiedTexts, ['https://api.attendix.de/functions/v1/ical-tenant?tenantId=9']);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
       await tester.tap(find.text('Später'));
       await tester.pumpAndSettle();

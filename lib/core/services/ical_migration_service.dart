@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/adaptive/adaptive.dart';
 import '../config/supabase_config.dart';
+import '../theme/design_theme.dart';
 import '../utils/toast_helper.dart';
 import 'native/native_file_service.dart';
 
@@ -206,6 +208,13 @@ class IcalMigrationService {
   }
 }
 
+String? _tenantLabel(LegacyIcalHit hit, Map<int, String> tenantNames) {
+  final tenantId = legacyIcalTenantId(hit);
+  final name = tenantId == null ? null : tenantNames[tenantId]?.trim();
+  if (name == null || name.isEmpty) return null;
+  return name;
+}
+
 /// Shows the non-dismissible migration notice dialog for affected calendar feeds.
 Future<void> showIcalMigrationDialog(
   BuildContext context,
@@ -219,35 +228,29 @@ Future<void> showIcalMigrationDialog(
     for (final hit in hits) legacyIcalReplacementLink(hit, baseUrl: baseUrl),
   ];
   final isIos = Theme.of(context).platform == TargetPlatform.iOS;
-  final singleEntry = hits.isNotEmpty
-      ? legacyIcalDisplayEntry(hits.first, links.first, tenantNames: tenantNames)
-      : '';
-  final numberedLinks = [
-    for (var i = 0; i < links.length; i++)
-      legacyIcalDisplayEntry(
-        hits[i],
-        links[i],
-        tenantNames: tenantNames,
-        index: i + 1,
-      ),
-  ].join('\n\n');
 
   return showAppDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (ctx) {
-      Future<void> copy(String link) async {
+      final introText = (links.length == 1
+              ? ctx.l10n.icalMigrationMessage('')
+              : ctx.l10n.icalMigrationMessageMultiple(''))
+          .trimRight();
+
+      Future<bool> copy(String link) async {
         try {
           await Clipboard.setData(ClipboardData(text: link));
         } catch (_) {
           if (ctx.mounted) {
             ToastHelper.showError(ctx, ctx.l10n.settingsFlutterCopyLinkFailed);
           }
-          return;
+          return false;
         }
         if (ctx.mounted) {
           ToastHelper.showSuccess(ctx, ctx.l10n.settingsLinkCopied);
         }
+        return true;
       }
 
       Future<void> launchGuide() async {
@@ -264,24 +267,27 @@ Future<void> showIcalMigrationDialog(
       return AppAlertDialog(
         title: Text(ctx.l10n.icalMigrationHeader),
         content: SingleChildScrollView(
-          child: SelectableText(
-            links.length == 1
-                ? ctx.l10n.icalMigrationMessage(singleEntry)
-                : ctx.l10n.icalMigrationMessageMultiple(numberedLinks),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(introText),
+              const SizedBox(height: 14),
+              for (var i = 0; i < links.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _IcalLinkBox(
+                  label: _tenantLabel(hits[i], tenantNames),
+                  link: links[i],
+                  copyTooltip: links.length == 1
+                      ? ctx.l10n.settingsCopyLink
+                      : ctx.l10n.icalMigrationCopyLinkN(i + 1),
+                  onCopy: () => copy(links[i]),
+                ),
+              ],
+            ],
           ),
         ),
         actions: [
-          if (links.length == 1)
-            TextButton(
-              onPressed: () => copy(links.first),
-              child: Text(ctx.l10n.settingsCopyLink),
-            )
-          else
-            for (var i = 0; i < links.length; i++)
-              TextButton(
-                onPressed: () => copy(links[i]),
-                child: Text(ctx.l10n.icalMigrationCopyLinkN(i + 1)),
-              ),
           TextButton(
             onPressed: launchGuide,
             child: Text(ctx.l10n.settingsOpenGuide),
@@ -301,4 +307,109 @@ Future<void> showIcalMigrationDialog(
       );
     },
   );
+}
+
+class _IcalLinkBox extends StatefulWidget {
+  const _IcalLinkBox({
+    required this.label,
+    required this.link,
+    required this.copyTooltip,
+    required this.onCopy,
+  });
+
+  final String? label;
+  final String link;
+  final String copyTooltip;
+  final Future<bool> Function() onCopy;
+
+  @override
+  State<_IcalLinkBox> createState() => _IcalLinkBoxState();
+}
+
+class _IcalLinkBoxState extends State<_IcalLinkBox> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleCopy() async {
+    final ok = await widget.onCopy();
+    if (!ok || !mounted) return;
+    _resetTimer?.cancel();
+    setState(() => _copied = true);
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.label != null) ...[
+                    Text(
+                      widget.label!,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: p.text,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                  ],
+                  SelectableText(
+                    widget.link,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: p.text2,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: _handleCopy,
+              tooltip: widget.copyTooltip,
+              style: IconButton.styleFrom(
+                backgroundColor: _copied ? p.presentSoft : p.soft,
+                foregroundColor: _copied ? p.present : p.softText,
+                minimumSize: const Size(38, 38),
+                fixedSize: const Size(38, 38),
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              icon: Icon(
+                _copied ? Icons.check_rounded : Icons.copy_rounded,
+                size: 18,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
