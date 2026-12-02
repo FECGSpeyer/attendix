@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.171.0",
+      "date": "2.12.2026",
+      "changes": [
+        "✨ Sibelius-Plugin: vor dem Export auswählen, welche Stimmen (und ob die Partitur) nach Attendix gehen; Attendix ersetzt nur diese"
+      ]
+    },
+    {
       "version": "0.170.3",
       "date": "2.12.2026",
       "changes": [
