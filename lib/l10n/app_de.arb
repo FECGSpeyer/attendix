@@ -24623,6 +24623,21 @@
   "@redesignWorkNoFilesYet": {
     "description": "redesign.work.noFilesYet"
   },
+  "redesignWorkNoNotesFor": "Keine Noten: {names}",
+  "@redesignWorkNoNotesFor": {
+    "description": "redesign.work.noNotesFor",
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "redesignWorkNoNotesForMore": "Keine Noten: {names} +{more}",
+  "@redesignWorkNoNotesForMore": {
+    "description": "redesign.work.noNotesForMore",
+    "placeholders": {
+      "names": {},
+      "more": {}
+    }
+  },
   "redesignWorkNoPart": "Für deine Stimme gibt es noch keine Noten.",
   "@redesignWorkNoPart": {
     "description": "redesign.work.noPart"

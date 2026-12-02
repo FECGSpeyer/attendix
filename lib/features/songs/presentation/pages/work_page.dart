@@ -330,8 +330,8 @@ class RdWorkPage extends ConsumerWidget {
         const SizedBox(height: 12),
         if (workspace) ...[
           if (missing.isNotEmpty) ...[
-            RdGroupedList(children: [_MissingRow(missing: missing, onUpload: pick)]),
-            const SizedBox(height: 16),
+            Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
+            const SizedBox(height: 12),
           ],
           RdSibeliusPluginHintRow(files: files),
           RdWorkFiles(data: data, groups: groups),
@@ -523,10 +523,13 @@ class RdWorkPage extends ConsumerWidget {
         canEdit
             ? _AddFilesCard(onPick: pick)
             : RdInfoCard(text: l10n.redesignWorkNoFilesYet, icon: Icons.folder_open_outlined)
-      else
+      else ...[
+        if (missing.isNotEmpty && !selecting) ...[
+          Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
+          const SizedBox(height: 10),
+        ],
         RdGroupedList(
           children: [
-            if (missing.isNotEmpty && !selecting) _MissingRow(missing: missing, onUpload: pick),
             for (final f in rows)
               _FileRow(
                 file: f,
@@ -551,6 +554,7 @@ class RdWorkPage extends ConsumerWidget {
               ),
           ],
         ),
+      ],
     ];
   }
 

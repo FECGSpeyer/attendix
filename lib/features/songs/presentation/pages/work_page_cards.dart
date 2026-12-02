@@ -71,33 +71,90 @@ class _FileRow extends StatelessWidget {
   }
 }
 
-/// "Horn fehlt noch": somebody plays in these groups, but there are no
-/// Noten for them yet. Calm info, not a warning: not every Werk has a part
-/// for every group.
-class _MissingRow extends StatelessWidget {
-  const _MissingRow({required this.missing, required this.onUpload});
+/// "Keine Noten: Horn": somebody plays in these groups, but there are no
+/// Noten for them yet. Calm neutral pill under "Noten & Dateien" without an
+/// upload CTA: not every Werk has a part for every group.
+class _MissingPill extends StatefulWidget {
+  const _MissingPill({required this.missing});
 
   final List<Group> missing;
-  final VoidCallback onUpload;
+
+  @override
+  State<_MissingPill> createState() => _MissingPillState();
+}
+
+class _MissingPillState extends State<_MissingPill> {
+  bool _expanded = false;
+
+  @override
+  void didUpdateWidget(covariant _MissingPill oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.missing.length <= 2 && _expanded) {
+      _expanded = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
-    final one = missing.length == 1;
-    return RdListRow(
-      leading: RdRowIcon(Icons.info_outline, color: p.softText, background: p.soft),
-      title: one ? l10n.redesignWorkMissingOne(missing.single.name) : l10n.redesignWorkMissingMany(missing.length),
-      subtitle: one ? l10n.redesignWorkMissingOneHint(missing.single.name) : missing.map((g) => g.name).join(', '),
-      showChevron: false,
-      trailing: TextButton(
-        style: TextButton.styleFrom(
-          foregroundColor: p.link,
-          minimumSize: const Size(0, 40),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    final names = [for (final g in widget.missing) g.name];
+    final expandable = names.length > 2;
+    final label =
+        !expandable || _expanded
+            ? l10n.redesignWorkNoNotesFor(names.join(', '))
+            : l10n.redesignWorkNoNotesForMore(names.take(2).join(', '), names.length - 2);
+    final radius = BorderRadius.circular(_expanded ? 14 : 999);
+
+    final content = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: _expanded ? 6 : 5),
+      child: Row(
+        mainAxisSize: _expanded ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: _expanded ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(top: _expanded ? 1 : 0),
+            child: Icon(Icons.info_outline, size: 14, color: p.text2),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: _expanded ? null : 1,
+              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.text2, height: 1.3),
+            ),
+          ),
+          if (expandable) ...[
+            const SizedBox(width: 3),
+            Icon(
+              _expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+              size: 15,
+              color: p.text2,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (!expandable) {
+      return DecoratedBox(
+        decoration: BoxDecoration(color: p.track, borderRadius: radius),
+        child: content,
+      );
+    }
+
+    return Semantics(
+      button: true,
+      expanded: _expanded,
+      child: Material(
+        color: p.track,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: content,
         ),
-        onPressed: onUpload,
-        child: Text(l10n.redesignWorkUpload),
       ),
     );
   }

@@ -20535,6 +20535,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zu diesem Werk gibt es noch keine Noten.';
 
   @override
+  String redesignWorkNoNotesFor(Object names) {
+    return 'Keine Noten: $names';
+  }
+
+  @override
+  String redesignWorkNoNotesForMore(Object names, Object more) {
+    return 'Keine Noten: $names +$more';
+  }
+
+  @override
   String get redesignWorkNoPart => 'Für deine Stimme gibt es noch keine Noten.';
 
   @override

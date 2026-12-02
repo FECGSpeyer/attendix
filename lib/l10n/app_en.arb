@@ -5205,6 +5205,8 @@
   "redesignWorkNext": "Up next",
   "redesignWorkNoFiles": "There are no files for this work yet.",
   "redesignWorkNoFilesYet": "There is no sheet music for this work yet.",
+  "redesignWorkNoNotesFor": "No sheet music: {names}",
+  "redesignWorkNoNotesForMore": "No sheet music: {names} +{more}",
   "redesignWorkNoPart": "There is no sheet music for your part yet.",
   "redesignWorkNormalSpeed": "Play at normal speed",
   "redesignWorkNotFound": "This work no longer exists here.",

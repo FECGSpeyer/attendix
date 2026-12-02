@@ -20363,6 +20363,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no sheet music for this work yet.';
 
   @override
+  String redesignWorkNoNotesFor(Object names) {
+    return 'No sheet music: $names';
+  }
+
+  @override
+  String redesignWorkNoNotesForMore(Object names, Object more) {
+    return 'No sheet music: $names +$more';
+  }
+
+  @override
   String get redesignWorkNoPart => 'There is no sheet music for your part yet.';
 
   @override

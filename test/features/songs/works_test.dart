@@ -1302,13 +1302,68 @@ void main() {
         overrides: [missingGroupsPlayerCountsProvider.overrideWithValue({11: 2, 12: 1})],
       ));
       await _settle(tester);
-      // Calm info row only, no warning pill under the title.
+      // Calm neutral info pill under "Noten & Dateien", without upload CTA.
+      expect(find.text('Keine Noten: Klarinette'), findsOneWidget);
+      expect(find.text('Klarinette fehlt noch'), findsNothing);
       expect(find.text('Klarinette fehlt'), findsNothing);
-      expect(find.text('Klarinette fehlt noch'), findsOneWidget);
-      expect(find.text('Hochladen'), findsOneWidget);
+      expect(find.text('Hochladen'), findsNothing);
       await tester.scrollUntilVisible(find.text('Besetzung'), 200);
       expect(find.text('1 Instrument'), findsOneWidget);
       expect(find.text('aus den Noten: Flöte'), findsOneWidget);
+    });
+
+    testWidgets('admin: multiple missing parts show +N above 2 and expand on tap', (tester) async {
+      final groups5 = [
+        TestFactories.createGroup(id: 11, name: 'Flöte'),
+        TestFactories.createGroup(id: 12, name: 'Harfe'),
+        TestFactories.createGroup(id: 14, name: 'Oboe'),
+        TestFactories.createGroup(id: 15, name: 'Fagott'),
+        TestFactories.createGroup(id: 16, name: 'Pauke'),
+      ];
+      final songWithFlute = _abend.copyWith(
+        files: const [SongFile(fileName: 'floete.pdf', fileType: _pdf, url: 'https://x/floete.pdf', instrumentId: 11)],
+      );
+
+      _phone(tester);
+      await tester.pumpWidget(_workApp(
+        Role.admin,
+        song: songWithFlute,
+        overrides: [
+          groupsProvider.overrideWith((ref) async => groups5),
+          missingGroupsPlayerCountsProvider.overrideWithValue({11: 2, 12: 1, 14: 1}),
+        ],
+      ));
+      await _settle(tester);
+
+      // 2 missing parts: listed inline without chevron.
+      expect(find.text('Keine Noten: Harfe, Oboe'), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+
+      // 4 missing parts: collapsed with "+2", expandable and collapsible on tap.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_workApp(
+        Role.admin,
+        song: songWithFlute,
+        overrides: [
+          groupsProvider.overrideWith((ref) async => groups5),
+          missingGroupsPlayerCountsProvider.overrideWithValue({11: 2, 12: 1, 14: 1, 15: 1, 16: 1}),
+        ],
+      ));
+      await _settle(tester);
+
+      expect(find.text('Keine Noten: Harfe, Oboe +2'), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+
+      await tester.tap(find.text('Keine Noten: Harfe, Oboe +2'));
+      await tester.pump();
+
+      expect(find.text('Keine Noten: Harfe, Oboe, Fagott, Pauke'), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+
+      await tester.tap(find.text('Keine Noten: Harfe, Oboe, Fagott, Pauke'));
+      await tester.pump();
+
+      expect(find.text('Keine Noten: Harfe, Oboe +2'), findsOneWidget);
     });
 
     testWidgets('admin: Bearbeiten opens "Werk bearbeiten"', (tester) async {

@@ -1,0 +1,6 @@
+{
+  "bump": "patch",
+  "changes": [
+    "✨ Werke: Fehlende Stimmen werden jetzt dezent als „Keine Noten: …“-Chip unter „Noten & Dateien“ statt als großer Upload-Hinweis angezeigt"
+  ]
+}

@@ -31374,6 +31374,18 @@ abstract class AppLocalizations {
   /// **'Zu diesem Werk gibt es noch keine Noten.'**
   String get redesignWorkNoFilesYet;
 
+  /// redesign.work.noNotesFor
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Noten: {names}'**
+  String redesignWorkNoNotesFor(Object names);
+
+  /// redesign.work.noNotesForMore
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Noten: {names} +{more}'**
+  String redesignWorkNoNotesForMore(Object names, Object more);
+
   /// redesign.work.noPart
   ///
   /// In de, this message translates to:

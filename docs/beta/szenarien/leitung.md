@@ -494,8 +494,8 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Wo:** Werke und Werke › ein Werk
 - **Schritte:**
   1. In der Liste tragen Werke ohne Noten den Hinweis „ohne Noten“.
-  2. Im Werk steht zum Beispiel „Horn fehlt noch“, wenn jemand in der Gruppe
-     Horn spielt, es aber keine Noten dafür gibt.
+  2. Im Werk steht unter „Noten & Dateien“ dezent „Keine Noten: Horn“, wenn
+     jemand in der Gruppe Horn spielt, es aber keine Noten dafür gibt.
 - **Ergebnis:** Du weißt, was noch hochzuladen ist.
 
 ### L-33 Die Angaben eines Werks ändern oder es löschen
