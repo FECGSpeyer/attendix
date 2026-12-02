@@ -34,6 +34,8 @@ import '../../../attendance/presentation/widgets/event/record_widgets.dart' show
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import '../../../../core/services/song_file_removed.dart';
+import '../../data/removed_files.dart';
 import '../widgets/work/work_file_actions.dart';
 import '../widgets/work/work_files.dart';
 import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow;
@@ -104,6 +106,9 @@ class RdWorkPage extends ConsumerWidget {
 
     final canEdit = _canEdit(ref, data);
     final filesState = canEdit ? ref.watch(rdWorkFilesProvider(songId)) : null;
+    // "Dateien wiederherstellen" in the "•••": only for those who edit files.
+    final removed =
+        canEdit ? ref.watch(rdRemovedFilesProvider(songId)).valueOrNull ?? const <RemovedSongFile>[] : const <RemovedSongFile>[];
     final groups = ref.watch(groupsProvider).valueOrNull ?? data.partGroups;
 
     // Last played / planned come from the list (enriched with the history).
@@ -212,7 +217,7 @@ class RdWorkPage extends ConsumerWidget {
                 ),
           ),
         ],
-        if (rdWorkMenuHasActions(data, files, copyTargets)) ...[
+        if (rdWorkMenuHasActions(data, files, copyTargets, removed: removed)) ...[
           const SizedBox(width: 4),
           Builder(
             builder:
@@ -227,6 +232,7 @@ class RdWorkPage extends ConsumerWidget {
                         files: files,
                         groups: groups,
                         copyTargets: copyTargets,
+                        removed: removed,
                       ),
                 ),
           ),

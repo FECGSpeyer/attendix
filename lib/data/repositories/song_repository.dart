@@ -15,6 +15,7 @@ import '../../core/services/attendance_detail_cache.dart'
 import '../../core/services/offline_queue_service.dart'
     show connectivityCheckProvider;
 import '../../core/config/supabase_config.dart' show currentAuthUserIdProvider;
+import '../../core/services/song_file_removed.dart';
 import '../../core/utils/paged_query.dart';
 import '../models/song/song.dart';
 import '../models/song/song_additional_field.dart';
@@ -304,14 +305,28 @@ abstract class _SongRepositoryCore extends BaseRepository
   Future<void> deleteSong(int id) async {
     ensureNotDemo('deleteSong'); // DEMO_GUARD
     try {
-      final existing = await supabase
-          .from('songs')
-          .select('files')
-          .eq('id', id)
-          .eq('tenantId', songTenantId)
-          .maybeSingle();
+      Map<String, dynamic>? existing;
+      try {
+        // Replaced and deleted files ("Dateien wiederherstellen") go too.
+        existing = await supabase
+            .from('songs')
+            .select('files, removed_files')
+            .eq('id', id)
+            .eq('tenantId', songTenantId)
+            .maybeSingle();
+      } on PostgrestException {
+        existing = await supabase
+            .from('songs')
+            .select('files')
+            .eq('id', id)
+            .eq('tenantId', songTenantId)
+            .maybeSingle();
+      }
 
-      final paths = _songStoragePaths(existing?['files'] as List?, songTenantId, id);
+      final paths = _songStoragePaths([
+        ...?existing?['files'] as List?,
+        for (final e in readRemovedFiles(existing?['removed_files'])) e.file,
+      ], songTenantId, id);
       if (paths.isNotEmpty) {
         try {
           await supabase.storage.from(_bucket).remove(paths);
