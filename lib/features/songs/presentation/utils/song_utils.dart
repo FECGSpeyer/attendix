@@ -223,6 +223,18 @@ class SongUtils {
   static final _uuid = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
 
+  /// How a shared Werk link names the Werk: "Hallelujah · G. F. Händel"
+  /// (the link preview on attendix.de uses the same title).
+  static String shareTitle(Song song) {
+    final name = song.name.trim();
+    final composer = (song.composer ?? '').trim();
+    return composer.isEmpty ? name : '$name · $composer';
+  }
+
+  /// The message a shared Werk link is sent with: the Werk in one line,
+  /// the link below. Who shares it and the group stand in the preview.
+  static String shareMessage(Song song, String link) => '🎼 ${shareTitle(song)}\n$link';
+
   /// Public song sharing link (Ionic `getSongSharingLink`)
   static String shareLink(String sharingId, [int? songId]) =>
       songId == null

@@ -1073,8 +1073,8 @@ void main() {
       await _settle(tester);
       expect(calls.single.method, 'share');
       final args = Map<String, dynamic>.from(calls.single.arguments as Map);
-      expect(args['text'], 'Festliche Ouvertüre\n${SongUtils.shareLink('abc', 5)}');
-      expect(args['subject'], 'Festliche Ouvertüre');
+      expect(args['text'], '🎼 Festliche Ouvertüre · D. Schostakowitsch\n${SongUtils.shareLink('abc', 5)}');
+      expect(args['subject'], 'Festliche Ouvertüre · D. Schostakowitsch');
       expect(find.text('Link kopiert'), findsNothing);
     });
 
