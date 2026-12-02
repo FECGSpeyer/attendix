@@ -93,7 +93,9 @@ class _LeaderEventCard extends StatelessWidget {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: p.text),
                       ),
                     ),
-                    if (type != null && type!.name.isNotEmpty && type!.name != info.title) ...[
+                    // An Auftritt type (e.g. Vortrag) always shows its pill, even when the
+                    // title is just the type name; other types only when the title differs.
+                    if (type != null && type!.name.isNotEmpty && (type!.highlight || type!.name != info.title)) ...[
                       const SizedBox(width: 8),
                       // A long type name ellipsizes instead of overflowing the card.
                       ConstrainedBox(
