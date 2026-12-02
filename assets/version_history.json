@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.170.1",
+      "date": "2.12.2026",
+      "changes": [
+        "🐛 Kalender-Abo-Hinweis: Zeigt jetzt den Namen der betroffenen Gruppe über dem Link an, damit bei mehreren Gruppen klar ist, welches Abo gemeint ist"
+      ]
+    },
+    {
       "version": "0.170.0",
       "date": "2.12.2026",
       "changes": [
