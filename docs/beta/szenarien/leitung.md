@@ -460,6 +460,12 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   verfügbar; du kannst die Löschung erneut versuchen. Beim ZIP-Download
   meldet die App fehlgeschlagene Dateien und erstellt erst dann ein Archiv,
   wenn alle ausgewählten Dateien geladen wurden.
+- **Mehrere Dateien auf einmal:** Halte eine Datei gedrückt, dann tippst du
+  weitere an. Am Computer klickst du auf das Häkchen, das beim Darüberfahren
+  vor der Datei erscheint. In der App teilst du die ausgewählten Dateien
+  unten mit „Teilen“ einzeln, etwa als PDFs (im Browser „Herunterladen“),
+  daneben steht „Löschen“. Alle Dateien als ZIP gibt es oben im ••• des
+  Werks.
 
 ### L-69 Eine ersetzte oder gelöschte Datei zurückholen
 

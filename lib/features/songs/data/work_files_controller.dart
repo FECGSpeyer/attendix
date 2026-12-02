@@ -315,3 +315,7 @@ class RdWorkFilesController extends AutoDisposeFamilyNotifier<RdWorkFilesState, 
 
 final rdWorkFilesProvider =
     NotifierProvider.autoDispose.family<RdWorkFilesController, RdWorkFilesState, int>(RdWorkFilesController.new);
+
+/// "Noten & Dateien" on the phone: the files picked after a long press (by
+/// URL), null outside selection mode. Gone when the Werk is left.
+final rdWorkFileSelectionProvider = StateProvider.autoDispose.family<Set<String>?, int>((ref, songId) => null);

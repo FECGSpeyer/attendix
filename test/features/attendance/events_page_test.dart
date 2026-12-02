@@ -90,6 +90,7 @@ Widget _app(
   int? pending,
   List<CrossTenantPersonAttendance> extraUpcoming = const [],
   Future<SignoutData> Function(Ref ref)? signout,
+  List<Attendance>? attendances,
 }) {
   final router = GoRouter(
     initialLocation: '/termine',
@@ -204,7 +205,7 @@ Widget _app(
       if (pending != null)
         pendingAttendanceIdProvider.overrideWith((ref) => pending),
       realtimeAttendanceListProvider.overrideWith(
-        (ref) async => [
+        (ref) async => attendances ?? [
           TestFactories.createAttendance(
             id: 21,
             date: _day(0),
@@ -710,6 +711,26 @@ void main() {
     await _settle(tester);
     expect(find.text('Gesamtprobe'), findsNothing);
     expect(find.text('Herbstprobe'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Dirigent: every Vortrag shows its type pill, a plain Probe none', (tester) async {
+    _size(tester, const Size(393, 852));
+    await tester.pumpWidget(_app(
+      Role.admin,
+      types: [
+        TestFactories.createAttendanceType(id: 'p', name: 'Probe'),
+        TestFactories.createAttendanceType(id: 'v', name: 'Vortrag').copyWith(highlight: true),
+      ],
+      attendances: [
+        TestFactories.createAttendance(id: 31, date: _day(1), typeId: 'p'),
+        TestFactories.createAttendance(id: 32, date: _day(3), typeId: 'v'),
+      ],
+    ));
+    await _settle(tester);
+
+    expect(find.widgetWithText(RdPill, 'Vortrag'), findsOneWidget, reason: 'title is just "Vortrag"');
+    expect(find.widgetWithText(RdPill, 'Probe'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

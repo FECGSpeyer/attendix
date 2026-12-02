@@ -12,44 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('Werke hinzufügen: Dirigent unter dem Werk, ein abweichender in der Link-Farbe', (tester) async {
-    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
     List<SongHistoryEntry>? result;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          activeConductorsProvider.overrideWith(
-            (_) async => const [
-              Person(id: 1, firstName: 'Anna', lastName: 'Admin'),
-              Person(id: 2, firstName: 'Vera', lastName: 'Verantwortlich'),
-            ],
-          ),
-          songsProvider.overrideWith(
-            (_) async => const [
-              Song(id: 1, number: 1, name: 'Ode an die Freude'),
-              Song(id: 2, number: 2, name: 'Restwert'),
-            ],
-          ),
-          songCollectionsProvider.overrideWith((_) async => null),
-        ],
-        child: MaterialApp(
-          theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('de'),
-          home: Builder(
-            builder:
-                (context) => TextButton(
-                  onPressed: () async => result = await SongsSelectionSheet.show(context, existingEntries: const []),
-                  child: const Text('go'),
-                ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('go'));
-    await tester.pumpAndSettle();
+    await _openSheet(tester, (r) => result = r);
     await tester.tap(find.text('1 Ode an die Freude'));
     await tester.tap(find.text('2 Restwert'));
     await tester.tap(find.byKey(const Key('rd-songs-picker-apply')));
@@ -78,4 +42,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(result!.map((e) => '${e.songId}:${e.conductorId}'), ['1:2', '2:1']);
   });
+
+  testWidgets('Werke auswählen: nach der Auswahl eines Treffers ist die Suche wieder leer', (tester) async {
+    await _openSheet(tester, (_) {});
+    await tester.enterText(find.byKey(const Key('rd-songs-picker-search')), 'rest');
+    await tester.pump();
+    expect(find.text('1 Ode an die Freude'), findsNothing);
+
+    await tester.tap(find.text('2 Restwert'));
+    await tester.pump();
+
+    expect(tester.widget<TextField>(find.byKey(const Key('rd-songs-picker-search'))).controller!.text, isEmpty);
+    expect(find.text('1 Ode an die Freude'), findsOneWidget);
+    expect(find.text('1 Werk ausgewählt: Restwert'), findsOneWidget);
+  });
+}
+
+/// Opens the sheet on the "Werke auswählen" step.
+Future<void> _openSheet(WidgetTester tester, void Function(List<SongHistoryEntry>?) onResult) async {
+  tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        activeConductorsProvider.overrideWith(
+          (_) async => const [
+            Person(id: 1, firstName: 'Anna', lastName: 'Admin'),
+            Person(id: 2, firstName: 'Vera', lastName: 'Verantwortlich'),
+          ],
+        ),
+        songsProvider.overrideWith(
+          (_) async => const [
+            Song(id: 1, number: 1, name: 'Ode an die Freude'),
+            Song(id: 2, number: 2, name: 'Restwert'),
+          ],
+        ),
+        songCollectionsProvider.overrideWith((_) async => null),
+      ],
+      child: MaterialApp(
+        theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('de'),
+        home: Builder(
+          builder:
+              (context) => TextButton(
+                onPressed: () async => onResult(await SongsSelectionSheet.show(context, existingEntries: const [])),
+                child: const Text('go'),
+              ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('go'));
+  await tester.pumpAndSettle();
 }

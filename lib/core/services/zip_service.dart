@@ -29,6 +29,12 @@ class ZipDownloadException implements Exception {
 
 /// Service for creating and sharing ZIP archives
 class ZipService {
+  /// The bytes of [files] in order (4 at a time), null for a file that
+  /// fails to load; [onProgress] counts the finished downloads. For sharing
+  /// several files one by one ("Teilen" of a selection).
+  Future<List<Uint8List?>> loadAll(List<SongFile> files, {void Function(int done, int total)? onProgress}) =>
+      downloadAll(files, onProgress: onProgress);
+
   /// Download all song files as a ZIP archive. [onProgress] is told how
   /// many download attempts have finished (for a "3 von 19" hint);
   /// [onPacked] runs right before the share sheet (or download) opens.
@@ -110,7 +116,6 @@ class ZipService {
 
   /// [name], or "name (2).ext", "name (3).ext" … when [used] has it; the
   /// returned name is added to [used].
-  @visibleForTesting
   static String uniqueArchiveName(String name, Set<String> used) {
     var result = name;
     final dot = name.lastIndexOf('.');

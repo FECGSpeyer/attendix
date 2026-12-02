@@ -87,6 +87,7 @@ class RdListRow extends StatelessWidget {
     this.trailing,
     this.value,
     this.onTap,
+    this.onLongPress,
     this.showChevron = true,
     this.titleColor,
     this.selected = false,
@@ -107,6 +108,9 @@ class RdListRow extends StatelessWidget {
   /// Grey value at the end ("Petrol · Automatisch").
   final String? value;
   final VoidCallback? onTap;
+
+  /// E.g. starts selecting several files of a Werk.
+  final VoidCallback? onLongPress;
   final bool showChevron;
   final Color? titleColor;
   final bool selected;
@@ -118,6 +122,7 @@ class RdListRow extends StatelessWidget {
       color: selected ? p.soft : Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
