@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.172.0",
+      "date": "3.12.2026",
+      "changes": [
+        "✨ Mitglieder weitergeben als übersichtlichen 3-Schritte-Flow mit Suche, klarer Fragestellung und Auswahl aller Mitglieder neu gestaltet"
+      ]
+    },
+    {
       "version": "0.171.4",
       "date": "2.12.2026",
       "changes": [

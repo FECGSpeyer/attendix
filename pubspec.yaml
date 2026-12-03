@@ -1,7 +1,7 @@
 name: attendix
 description: "Attendance Management App - Flutter Version"
 publish_to: 'none'
-version: 0.171.4+377
+version: 0.172.0+378
 
 environment:
   sdk: ^3.7.0
