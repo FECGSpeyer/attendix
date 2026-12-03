@@ -121,7 +121,9 @@ class RdParentToday extends ConsumerWidget {
                   meta: rdChildrenLine(l10n, g),
                   trailing:
                       g.allChildrenResponded
-                          ? RdPill(l10n.redesignTodayAnswered, tone: RdTone.present)
+                          ? (rdEventExpectsAnswers(ref.watch(rdAttendanceTypeProvider(g.typeId)))
+                              ? RdPill(l10n.redesignTodayAnswered, tone: RdTone.present)
+                              : null)
                           : RdPill(l10n.redesignTodayOpenCount(rdOpenChildren(g))),
                   onTap: () => context.go('/parents'),
                 ),

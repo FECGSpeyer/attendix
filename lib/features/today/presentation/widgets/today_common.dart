@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/event_list_utils.dart';
+import '../../../../data/models/attendance/attendance.dart' show AttendanceType;
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../data/providers/today_providers.dart' show RdStatusCounts;
@@ -267,3 +268,9 @@ List<RdCounter> rdAnswerCounters(BuildContext context, RdStatusCounts c, {String
     RdCounter(c.open, openLabel ?? l10n.redesignCountersOpen, p.text),
   ];
 }
+
+/// Whether a Termin of [type] starts members without an answer (neutral), so
+/// `open == 0` actually means everyone responded. When the default status is
+/// already e.g. `present` (and not duty mode), nobody had to reply.
+bool rdEventExpectsAnswers(AttendanceType? type) =>
+    type == null || type.dutyMode || type.defaultStatus == AttendanceStatus.neutral;
