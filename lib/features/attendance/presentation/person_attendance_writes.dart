@@ -144,6 +144,7 @@ class PersonAttendanceWriter {
       ..invalidate(realtimeAttendanceListProvider)
       ..invalidate(playerAttendancePercentagesProvider)
       ..invalidate(person_detail.personAttendanceStatsProvider)
+      ..invalidate(person_detail.personAttendanceStatsRowsProvider)
       ..invalidate(person_detail.personHistoryProvider)
       ..invalidate(person_detail.upcomingAttendancesProvider);
     if (_container.read(attendanceTypeForAttendanceProvider(attendanceId)).valueOrNull?.dutyMode ?? false) {
@@ -161,6 +162,7 @@ void refreshAfterStatusWrite(WidgetRef ref, int attendanceId) {
     ..invalidate(realtimeAttendanceListProvider)
     ..invalidate(playerAttendancePercentagesProvider)
     ..invalidate(person_detail.personAttendanceStatsProvider)
+    ..invalidate(person_detail.personAttendanceStatsRowsProvider)
     ..invalidate(person_detail.personHistoryProvider)
     ..invalidate(person_detail.upcomingAttendancesProvider);
   if (ref.read(attendanceTypeForAttendanceProvider(attendanceId)).valueOrNull?.dutyMode ?? false) {

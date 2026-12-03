@@ -9,7 +9,7 @@ import 'package:attendix/data/models/church/church.dart';
 import 'package:attendix/data/models/duty/person_unavailability.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/features/people/person_history_helpers.dart'
-    show filterHistoryBySeason, historyWithoutEntry;
+    show HistoryFilter, filterHistory, historyFilterOf, historyWithoutEntry, splitHistoryBySeason;
 import 'package:attendix/features/people/presentation/widgets/church_picker_sheet.dart';
 import 'package:attendix/features/duty/presentation/pages/unavailability_page.dart';
 import 'package:attendix/features/attendance/presentation/widgets/event/absence_sheet.dart';
@@ -39,11 +39,28 @@ void main() {
       {'date': null, 'type': 1, 'text': ''},
     ];
 
-    test('season filter keeps entries from the season start and undated ones', () {
-      final season = DateTime(2026, 9, 1);
-      expect(filterHistoryBySeason(history, season, showAll: false).length, 2);
-      expect(filterHistoryBySeason(history, season, showAll: true).length, 3);
-      expect(filterHistoryBySeason(history, null, showAll: false).length, 3);
+    test('splits at the season start: undated stay current, older entries by season', () {
+      final split = splitHistoryBySeason([
+        ...history,
+        {'date': '2024-12-24', 'type': 4, 'text': 'E', 'status': 2},
+      ], DateTime(2026, 9, 1));
+      expect(split.current.length, 2);
+      expect([for (final s in split.earlier) s.years], ['2025/26', '2024/25']);
+      expect(split.earlier.first.start, DateTime(2025, 9, 1));
+      expect(splitHistoryBySeason(history, null).current.length, 3);
+    });
+
+    test('status chips: Entschuldigt, Verspätet (also entschuldigt), Gespräche', () {
+      final items = <Map<String, dynamic>>[
+        {'type': 4, 'status': 2},
+        {'type': 4, 'status': 5},
+        {'type': 4, 'status': 1},
+        {'type': 2, 'text': 'Gespräch'},
+      ];
+      expect(items.map(historyFilterOf).toList(),
+          [HistoryFilter.excused, HistoryFilter.late, null, HistoryFilter.talks]);
+      expect(filterHistory(items, HistoryFilter.late).single['status'], 5);
+      expect(filterHistory(items, HistoryFilter.all).length, 4);
     });
 
     test('historyWithoutEntry removes exactly the matching change', () {

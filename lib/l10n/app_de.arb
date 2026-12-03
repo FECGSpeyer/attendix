@@ -20013,28 +20013,44 @@
   "@redesignHelpSearch": {
     "description": "redesign.help.search"
   },
-  "redesignHistoryAll": "Alles",
-  "@redesignHistoryAll": {
-    "description": "redesign.history.all"
-  },
-  "redesignHistoryAverage": "Durchschnitt",
-  "@redesignHistoryAverage": {
-    "description": "redesign.history.average"
-  },
-  "redesignHistoryAverageLate": "Durchschnitt · {count}× zu spät",
-  "@redesignHistoryAverageLate": {
-    "description": "redesign.history.averageLate",
-    "placeholders": {
-      "count": {}
-    }
-  },
   "redesignHistoryEmpty": "Noch keine Einträge.",
   "@redesignHistoryEmpty": {
     "description": "redesign.history.empty"
   },
-  "redesignHistoryList": "Verlauf",
-  "@redesignHistoryList": {
-    "description": "redesign.history.list"
+  "redesignHistoryFilterAbsent": "Abwesend · {count}",
+  "@redesignHistoryFilterAbsent": {
+    "description": "redesign.history.filterAbsent",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "redesignHistoryFilterExcused": "Entschuldigt · {count}",
+  "@redesignHistoryFilterExcused": {
+    "description": "redesign.history.filterExcused",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "redesignHistoryFilterLate": "Verspätet · {count}",
+  "@redesignHistoryFilterLate": {
+    "description": "redesign.history.filterLate",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "redesignHistoryFilterTalks": "Gespräche · {count}",
+  "@redesignHistoryFilterTalks": {
+    "description": "redesign.history.filterTalks",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "redesignHistoryJoinedOn": "Dabei seit {date}",
+  "@redesignHistoryJoinedOn": {
+    "description": "redesign.history.joinedOn",
+    "placeholders": {
+      "date": {}
+    }
   },
   "redesignHistoryMore": "Weitere Aktionen",
   "@redesignHistoryMore": {
@@ -20044,6 +20060,25 @@
   "@redesignHistoryNeutral": {
     "description": "redesign.history.neutral"
   },
+  "redesignHistoryNoMatch": "Keine passenden Einträge in dieser Saison.",
+  "@redesignHistoryNoMatch": {
+    "description": "redesign.history.noMatch"
+  },
+  "redesignHistoryNoUpcoming": "Keine kommenden Termine.",
+  "@redesignHistoryNoUpcoming": {
+    "description": "redesign.history.noUpcoming"
+  },
+  "redesignHistoryNoneThisSeason": "Noch keine Einträge in dieser Saison.",
+  "@redesignHistoryNoneThisSeason": {
+    "description": "redesign.history.noneThisSeason"
+  },
+  "redesignHistoryOverall": "Insgesamt {percent} %",
+  "@redesignHistoryOverall": {
+    "description": "redesign.history.overall",
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "redesignHistoryPresent": "Anwesend",
   "@redesignHistoryPresent": {
     "description": "redesign.history.present"
@@ -20052,13 +20087,23 @@
   "@redesignHistoryRemove": {
     "description": "redesign.history.remove"
   },
-  "redesignHistorySeason": "Seit Saisonbeginn",
-  "@redesignHistorySeason": {
-    "description": "redesign.history.season"
+  "redesignHistorySeasonStart": "Saisonbeginn {date}",
+  "@redesignHistorySeasonStart": {
+    "description": "redesign.history.seasonStart",
+    "placeholders": {
+      "date": {}
+    }
   },
-  "redesignHistoryUpcoming": "Kommende Termine",
-  "@redesignHistoryUpcoming": {
-    "description": "redesign.history.upcoming"
+  "redesignHistorySeasonTitle": "Saison {years}",
+  "@redesignHistorySeasonTitle": {
+    "description": "redesign.history.seasonTitle",
+    "placeholders": {
+      "years": {}
+    }
+  },
+  "redesignHistoryShowEarlier": "Frühere Saisons zeigen",
+  "@redesignHistoryShowEarlier": {
+    "description": "redesign.history.showEarlier"
   },
   "redesignImportAiConfirmButton": "Übernehmen",
   "@redesignImportAiConfirmButton": {

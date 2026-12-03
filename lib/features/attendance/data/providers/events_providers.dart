@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/providers/attendance_providers.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/utils/event_list_utils.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../today/data/providers/today_providers.dart';
 import '../../../../core/logic/dates.dart';
@@ -158,6 +160,16 @@ class RdEventSection<T> {
 /// Groups [items] (already sorted) into "Diese Woche", "Nächste Woche"
 /// (upcoming) and months. The weeks are calendar weeks (Monday to Sunday):
 /// on a Saturday "Diese Woche" no longer holds next Thursday.
+/// Heading of a [section] of [rdGroupEvents]: "Diese Woche" ("Letzte 7
+/// Tage" when [past]), "Nächste Woche" or the month (with the year outside
+/// the current year).
+String rdEventSectionTitle(AppLocalizations l10n, RdEventSection<Object?> section, {required bool past}) {
+  final month = section.month;
+  if (section.thisWeek) return past ? l10n.redesignEventsLastWeek : l10n.redesignTodayThisWeek;
+  if (section.nextWeek) return l10n.rdTextNextWeek;
+  return DateFormat(month!.year == DateTime.now().year ? 'MMMM' : 'MMMM y', currentIntlLocale()).format(month);
+}
+
 List<RdEventSection<T>> rdGroupEvents<T>(
   List<T> items,
   String? Function(T) dateOf, {

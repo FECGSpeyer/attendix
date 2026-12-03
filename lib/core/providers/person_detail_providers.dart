@@ -4,6 +4,7 @@ import '../config/supabase_config.dart';
 import '../constants/enums.dart';
 import '../services/cross_tenant_service.dart';
 import '../utils/archived_attendance.dart';
+import '../utils/event_list_utils.dart';
 import '../utils/person_matcher.dart';
 import '../../data/models/person/person.dart';
 import '../../data/repositories/user_registration_repository.dart';
@@ -31,6 +32,20 @@ final personProvider =
   return person.copyWith(groupName: groupName);
 });
 
+/// `person_attendances` rows of a person with the fields of
+/// [computePersonAttendanceStats] (all dates): the current season on the
+/// person page, every season and the whole time in the Verlauf.
+final personAttendanceStatsRowsProvider =
+    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, int>((ref, personId) async {
+  ref.watch(currentAuthUserIdProvider);
+  ref.watch(attendanceRealtimeSubscriptionProvider);
+  ref.watch(attendanceRefetchCounter);
+  ref.watch(currentRoleProvider);
+  final repo = ref.watch(playerRepositoryWithTenantProvider);
+  if (!repo.hasTenantId) return const [];
+  return repo.getPersonAttendanceStatsRows(personId);
+});
+
 /// Provider for person attendance statistics (average over `include_in_average`
 /// types of the current season, late counts since the last "Gespräch geführt").
 final personAttendanceStatsProvider =
@@ -54,7 +69,7 @@ final personAttendanceStatsProvider =
     };
   }
 
-  final rows = await repo.getPersonAttendanceStatsRows(personId);
+  final rows = await ref.watch(personAttendanceStatsRowsProvider(personId).future);
 
   return computePersonAttendanceStats(
     rows,
@@ -67,6 +82,16 @@ final personAttendanceStatsProvider =
     shiftExcusedAsPresent: tenant?.shiftExcusedAsPresent ?? false,
   );
 });
+
+/// "19:30–21:30" of a Termin row: its own times, else those of its type.
+String _timeRangeOf(Map<String, dynamic>? attendance, Map<String, dynamic> type) {
+  String? time(String key) {
+    final own = attendance?[key]?.toString();
+    return own != null && own.isNotEmpty ? own : type[key]?.toString();
+  }
+
+  return EventListUtils.timeRange(time('start_time'), time('end_time'));
+}
 
 /// Provider for person history (attendance + player history combined).
 final personHistoryProvider =
@@ -131,6 +156,7 @@ final personHistoryProvider =
       'date': attendance?['date']?.toString(),
       'attendanceId': attendance?['id'],
       'meetingName': meetingName,
+      'timeRange': _timeRangeOf(attendance, attType),
       'text': displayStatus,
       'type': PlayerHistoryType.attendance.value,
       'notes': a['notes'],
@@ -211,6 +237,7 @@ final upcomingAttendancesProvider =
       'date': attendance['date']?.toString(),
       'attendanceId': attendance['id'],
       'meetingName': meetingName,
+      'timeRange': _timeRangeOf(attendance, attType),
       'status': statusInt,
       'notes': a['notes']?.toString(),
     };

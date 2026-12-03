@@ -7,6 +7,7 @@ import '../../../../core/constants/enums.dart';
 import '../../../../core/providers/person_detail_providers.dart'
     show
         personAttendanceStatsProvider,
+        personAttendanceStatsRowsProvider,
         personHistoryProvider,
         personProvider,
         upcomingAttendancesProvider;
@@ -19,23 +20,29 @@ import '../../../../core/utils/demo_guard.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart' show showAppConfirm;
+import '../../../attendance/data/providers/events_providers.dart' show rdEventSectionTitle, rdGroupEvents;
 import '../../person_history_helpers.dart'
     show
-        filterHistoryBySeason,
+        HistoryFilter,
+        HistorySeason,
+        filterHistory,
+        historyDateOf,
         historyEntryBody,
         historyEntryTitle,
+        historyFilterOf,
         historyWithoutEntry,
-        showAllHistoryProvider,
-        showOldHistoryNote;
+        showOldHistoryNote,
+        splitHistoryBySeason;
+import '../../person_stats.dart' show computePersonAttendanceStats;
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show showRdChoiceSheet;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard, rdOwnStatusPill;
-import 'members_page.dart' show rdPercentColor;
 
-/// REDESIGN: "Verlauf" of a person (from "Alle Termine ansehen"): the
-/// average, the coming Termine and the whole history of the old person
-/// page (with its status changes) as Beta lists. Same data, filter, rights
-/// and delete as the old "Historie" and "Kommende Termine" accordions.
+/// "Verlauf" of a person (from "Alle Termine ansehen"): "Kommend |
+/// Vergangen · 92 %" like the Termine page, both lists by month. "Vergangen"
+/// shows the current season with a chip per status; "Frühere Saisons
+/// zeigen" adds every earlier season with its own rate and "Dabei seit …".
+/// Same data, rights and delete as the old "Historie" accordion.
 class RdPersonHistoryPage extends ConsumerStatefulWidget {
   const RdPersonHistoryPage({super.key, required this.personId});
 
@@ -63,6 +70,15 @@ int _intOf(Object? v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
 class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
   int get _id => widget.personId;
 
+  /// "Vergangen" instead of "Kommend"; null until chosen: "Kommend" like
+  /// Termine, "Vergangen" for archived persons (they have nothing coming).
+  bool? _pastChoice;
+  HistoryFilter _filter = HistoryFilter.all;
+  bool _showEarlier = false;
+
+  /// Earlier seasons tapped open (or closed, when open by default), by start.
+  final _openSeasons = <DateTime>{};
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
@@ -83,6 +99,7 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
         ref.invalidate(personProvider(id));
         ref.invalidate(personHistoryProvider(id));
         ref.invalidate(personAttendanceStatsProvider(id));
+        ref.invalidate(personAttendanceStatsRowsProvider(id));
         ref.invalidate(upcomingAttendancesProvider(id));
       },
       children: [
@@ -109,71 +126,35 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
                       : null,
                 )
         else ...[
-          ..._averageCard(hasLeft: hasLeft),
-          ..._upcoming(canOpenTermin: canOpenTermin),
-          ..._history(canEdit: canEdit, hasLeft: hasLeft, canOpenTermin: canOpenTermin),
+          _segments(past: _pastChoice ?? hasLeft),
+          if (_pastChoice ?? hasLeft)
+            ..._history(
+              canEdit: canEdit,
+              hasLeft: hasLeft,
+              canOpenTermin: canOpenTermin,
+              joined: person.joined,
+            )
+          else
+            ..._upcoming(canOpenTermin: canOpenTermin),
         ],
       ],
     );
   }
 
-  /// "80 %" with "Durchschnitt · 1× zu spät" and "Seit Saisonbeginn | Alles".
-  List<Widget> _averageCard({required bool hasLeft}) {
-    final p = context.rd;
+  /// "Kommend | Vergangen · 92 %" (rate of the current season).
+  Widget _segments({required bool past}) {
     final l10n = context.l10n;
     final stats = ref.watch(personAttendanceStatsProvider(_id)).valueOrNull;
-    final seasonStart = DateTime.tryParse(ref.watch(currentTenantProvider)?.seasonStart ?? '');
-    // Archived persons always see the whole history (old accordion).
-    final showFilter = seasonStart != null && !hasLeft;
-    if (stats == null && !showFilter) return const [];
-    final percent = _intOf(stats?['percentage']);
-    final late = _intOf(stats?['lateCount']);
-    // No Termin counted yet: no red "0 %" (same as the person page).
-    final total = _intOf(stats?['total']);
-    return [
-      RdCard(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (stats != null && total == 0)
-              Text(l10n.redesignPersonNoTermine, style: RdType.meta(p, size: 14))
-            else if (stats != null)
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: 8,
-                children: [
-                  Text(
-                    l10n.redesignPersonPercent(percent),
-                    style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w700,
-                      color: rdPercentColor(p, percent),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      late > 0 ? l10n.redesignHistoryAverageLate(late) : l10n.redesignHistoryAverage,
-                      style: RdType.meta(p, size: 14),
-                    ),
-                  ),
-                ],
-              ),
-            if (stats != null && showFilter) const SizedBox(height: 12),
-            if (showFilter)
-              RdSegmented<bool>(
-                values: const [false, true],
-                selected: ref.watch(showAllHistoryProvider),
-                labelOf: (all) => all ? l10n.redesignHistoryAll : l10n.redesignHistorySeason,
-                onChanged: (all) => ref.read(showAllHistoryProvider.notifier).state = all,
-              ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 22),
-    ];
+    final counted = _intOf(stats?['counted'] ?? stats?['total']);
+    final pastLabel = stats != null && counted > 0
+        ? l10n.redesignEventsPastOwn(_intOf(stats['percentage']))
+        : l10n.redesignEventsPast;
+    return RdSegmented<bool>(
+      values: const [false, true],
+      selected: past,
+      labelOf: (past) => past ? pastLabel : l10n.redesignEventsUpcoming,
+      onChanged: (past) => setState(() => _pastChoice = past),
+    );
   }
 
   /// Date tile of a list row ("SA" over "1").
@@ -182,10 +163,32 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
         day: date == null ? '–' : '${date.day}',
       );
 
-  /// Month and year below the title ("Okt. 2026"); the tile shows the day.
+  /// Month and year ("Okt. 2026"), for rows without a title.
   String _month(DateTime? date) => date == null ? '' : DateFormat.yMMM(currentIntlLocale()).format(date);
 
   String _join(List<String?> parts) => parts.whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+
+  /// [items] by week and month, each section as one list.
+  List<Widget> _sections(
+    List<Map<String, dynamic>> items, {
+    required bool past,
+    required Widget Function(Map<String, dynamic>) row,
+  }) {
+    return [
+      for (final section in rdGroupEvents(items, (i) => i['date']?.toString(), past: past)) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: RdGroupLabel(rdEventSectionTitle(context.l10n, section, past: past)),
+        ),
+        RdGroupedList(children: [for (final item in section.items) row(item)]),
+      ],
+      // Entries without a readable date stay visible at the end.
+      if (items.any((i) => historyDateOf(i) == null)) ...[
+        const SizedBox(height: 14),
+        RdGroupedList(children: [for (final item in items.where((i) => historyDateOf(i) == null)) row(item)]),
+      ],
+    ];
+  }
 
   VoidCallback? _openTermin(Map<String, dynamic> item, {required bool canOpenTermin}) {
     final attendanceId = item['attendanceId'];
@@ -193,44 +196,60 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
     return () => context.push(RedesignRoutes.event(attendanceId));
   }
 
-  /// "Kommende Termine" (hidden while empty, like the old accordion).
+  /// "Kommend": the coming Termine with the answer of the person.
   List<Widget> _upcoming({required bool canOpenTermin}) {
     final l10n = context.l10n;
-    final upcoming = ref.watch(upcomingAttendancesProvider(_id)).valueOrNull ?? const [];
-    if (upcoming.isEmpty) return const [];
-    return [
-      RdGroupLabel(l10n.redesignHistoryUpcoming),
-      RdGroupedList(
-        children: [
-          for (final item in upcoming)
-            Builder(builder: (context) {
-              final date = DateTime.tryParse(item['date']?.toString() ?? '');
-              final title = item['meetingName']?.toString() ?? '';
-              final onTap = _openTermin(item, canOpenTermin: canOpenTermin);
-              return RdListRow(
-                leading: _dateTile(date),
-                title: title.isNotEmpty ? title : _month(date),
-                subtitle: _join([if (title.isNotEmpty) _month(date), item['notes']?.toString()]),
-                trailing: rdOwnStatusPill(l10n, AttendanceStatus.fromValue(_intOf(item['status']))),
-                showChevron: false,
-                onTap: onTap,
-              );
-            }),
-        ],
-      ),
-      const SizedBox(height: 22),
-    ];
+    final async = ref.watch(upcomingAttendancesProvider(_id));
+    final upcoming = async.valueOrNull;
+    if (upcoming == null) {
+      return [
+        const SizedBox(height: 14),
+        async.hasError
+            ? RdInfoCard(
+                text: l10n.redesignTodayLoadFailed,
+                icon: Icons.cloud_off_outlined,
+                action: RdOutlineButton(
+                  label: l10n.redesignCommonRetry,
+                  onPressed: () => ref.invalidate(upcomingAttendancesProvider(_id)),
+                ),
+              )
+            : RdInfoCard(text: l10n.redesignTodayLoading, loading: true),
+      ];
+    }
+    if (upcoming.isEmpty) {
+      return [
+        const SizedBox(height: 14),
+        RdInfoCard(text: l10n.redesignHistoryNoUpcoming, icon: Icons.event_available_outlined),
+      ];
+    }
+    return _sections(upcoming, past: false, row: (item) {
+      final date = historyDateOf(item);
+      final title = item['meetingName']?.toString() ?? '';
+      return RdListRow(
+        leading: _dateTile(date),
+        title: title.isNotEmpty ? title : _month(date),
+        subtitle: _join([item['timeRange']?.toString(), item['notes']?.toString()]),
+        trailing: rdOwnStatusPill(l10n, AttendanceStatus.fromValue(_intOf(item['status']))),
+        showChevron: false,
+        onTap: _openTermin(item, canOpenTermin: canOpenTermin),
+      );
+    });
   }
 
-  /// "Verlauf": Termine with their status and the changes of the person.
-  List<Widget> _history({required bool canEdit, required bool hasLeft, required bool canOpenTermin}) {
+  /// "Vergangen": the current season with a chip per status, then
+  /// "Frühere Saisons zeigen" and, once everything shows, "Dabei seit …".
+  List<Widget> _history({
+    required bool canEdit,
+    required bool hasLeft,
+    required bool canOpenTermin,
+    required String? joined,
+  }) {
     final l10n = context.l10n;
     final historyAsync = ref.watch(personHistoryProvider(_id));
-    final label = RdGroupLabel(l10n.redesignHistoryList);
     return historyAsync.when(
-      loading: () => [label, RdInfoCard(text: l10n.redesignTodayLoading, loading: true)],
+      loading: () => [const SizedBox(height: 14), RdInfoCard(text: l10n.redesignTodayLoading, loading: true)],
       error: (_, __) => [
-        label,
+        const SizedBox(height: 14),
         RdInfoCard(
           text: l10n.redesignTodayLoadFailed,
           icon: Icons.cloud_off_outlined,
@@ -241,19 +260,217 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
         ),
       ],
       data: (history) {
-        final seasonStart = DateTime.tryParse(ref.watch(currentTenantProvider)?.seasonStart ?? '');
-        final showAll = hasLeft || ref.watch(showAllHistoryProvider);
-        final items = filterHistoryBySeason(history, seasonStart, showAll: showAll);
-        if (items.isEmpty) return [label, RdInfoCard(text: l10n.redesignHistoryEmpty, icon: Icons.history)];
+        if (history.isEmpty) {
+          return [const SizedBox(height: 14), RdInfoCard(text: l10n.redesignHistoryEmpty, icon: Icons.history)];
+        }
+        final seasonStart = DateTime.tryParse(ref.watch(currentTenantProvider)?.seasonStart ?? '')?.toLocal();
+        final split = splitHistoryBySeason(history, seasonStart);
+        // Archived persons see everything at once (like before).
+        final showEarlier = (_showEarlier || hasLeft) && split.earlier.isNotEmpty;
+        final everything = split.earlier.isEmpty || showEarlier;
+        Widget row(Map<String, dynamic> item) => _historyRow(item, canEdit: canEdit, canOpenTermin: canOpenTermin);
+
+        // Chips count what is in view; a chip without entries is hidden.
+        final inView = [
+          ...split.current,
+          if (showEarlier)
+            for (final season in split.earlier) ...season.items,
+        ];
+        final counts = <HistoryFilter, int>{};
+        for (final item in inView) {
+          final f = historyFilterOf(item);
+          if (f != null) counts[f] = (counts[f] ?? 0) + 1;
+        }
+        // A chosen chip whose entries are gone falls back to "Alle".
+        final filter = counts.containsKey(_filter) ? _filter : HistoryFilter.all;
+        final current = filterHistory(split.current, filter);
+
         return [
-          label,
-          RdGroupedList(
-            children: [
-              for (final item in items) _historyRow(item, canEdit: canEdit, canOpenTermin: canOpenTermin),
-            ],
-          ),
+          if (counts.isNotEmpty) ...[const SizedBox(height: 12), _filterChips(counts, filter)],
+          if (current.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: RdInfoCard(
+                text: filter != HistoryFilter.all
+                    ? l10n.redesignHistoryNoMatch
+                    : split.earlier.isEmpty
+                        ? l10n.redesignHistoryEmpty
+                        : l10n.redesignHistoryNoneThisSeason,
+                icon: Icons.history,
+              ),
+            )
+          else
+            ..._sections(current, past: true, row: row),
+          if (seasonStart != null && split.earlier.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Center(
+              child: Text(
+                l10n.redesignHistorySeasonStart(DateFormat.yMMMd(currentIntlLocale()).format(seasonStart)),
+                style: RdType.meta(context.rd, size: 13),
+              ),
+            ),
+            if (!showEarlier)
+              Center(
+                child: RdTextLink(
+                  label: l10n.redesignHistoryShowEarlier,
+                  onTap: () => setState(() => _showEarlier = true),
+                ),
+              ),
+          ],
+          if (showEarlier)
+            for (final season in split.earlier)
+              ..._season(
+                season,
+                filter: filter,
+                row: row,
+                // Archived persons see everything at once (like before); a
+                // chosen chip opens the seasons it has entries in.
+                openByDefault: hasLeft || (filter != HistoryFilter.all && filterHistory(season.items, filter).isNotEmpty),
+              ),
+          if (everything) _joinedLine(joined),
         ];
       },
+    );
+  }
+
+  /// "Alle", "Entschuldigt · 2", "Verspätet · 1", "Abwesend · 1",
+  /// "Gespräche · 1" (only the ones with entries).
+  Widget _filterChips(Map<HistoryFilter, int> counts, HistoryFilter selected) {
+    final l10n = context.l10n;
+    String labelOf(HistoryFilter f, int n) => switch (f) {
+          HistoryFilter.all => l10n.redesignCommonAll,
+          HistoryFilter.excused => l10n.redesignHistoryFilterExcused(n),
+          HistoryFilter.late => l10n.redesignHistoryFilterLate(n),
+          HistoryFilter.absent => l10n.redesignHistoryFilterAbsent(n),
+          HistoryFilter.talks => l10n.redesignHistoryFilterTalks(n),
+        };
+    final chips = [
+      HistoryFilter.all,
+      for (final f in HistoryFilter.values)
+        if (counts.containsKey(f)) f,
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final f in chips) ...[
+            if (f != HistoryFilter.all) const SizedBox(width: 8),
+            RdChoiceChip(
+              label: labelOf(f, counts[f] ?? 0),
+              selected: selected == f,
+              onTap: () => setState(() => _filter = selected == f ? HistoryFilter.all : f),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Stats of the person's Termine from [start] to [end] (rate over the
+  /// types that count for the average, every "Verspätet").
+  Map<String, int>? _statsBetween(DateTime start, DateTime end) {
+    final rows = ref.watch(personAttendanceStatsRowsProvider(_id)).valueOrNull;
+    if (rows == null) return null;
+    final tenant = ref.watch(currentTenantProvider);
+    final now = DateTime.now();
+    return computePersonAttendanceStats(
+      rows,
+      now: end.isBefore(now) ? end : now,
+      windowStart: start,
+      shiftExcusedAsPresent: tenant?.shiftExcusedAsPresent ?? false,
+    );
+  }
+
+  /// "88 % · 44 Termine · 2× zu spät" ("44 Termine" when none counts for
+  /// the average).
+  String _statsLine(Map<String, int> stats) {
+    final l10n = context.l10n;
+    final late = (stats['lateCount'] ?? 0) + (stats['lateCountExcused'] ?? 0);
+    return _join([
+      if ((stats['counted'] ?? 0) > 0) l10n.redesignPersonPercent(stats['percentage'] ?? 0),
+      l10n.rdStatsEvents(stats['total'] ?? 0),
+      if (late > 0) l10n.signoutLateCount(late),
+    ]);
+  }
+
+  /// One earlier season: a block "Saison 2025/26 · 88 % · 44 Termine" that
+  /// opens its Termine by month.
+  List<Widget> _season(
+    HistorySeason season, {
+    required HistoryFilter filter,
+    required Widget Function(Map<String, dynamic>) row,
+    bool openByDefault = false,
+  }) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    // Tapping flips the season from its default.
+    final open = _openSeasons.contains(season.start) != openByDefault;
+    final stats = _statsBetween(season.start, season.end);
+    final items = filterHistory(season.items, filter);
+    final title = l10n.redesignHistorySeasonTitle(season.years);
+    return [
+      const SizedBox(height: 18),
+      Semantics(
+        button: true,
+        expanded: open,
+        child: RdCard(
+          color: p.soft,
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          onTap: () => setState(() => open ? _openSeasons.remove(season.start) : _openSeasons.add(season.start)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.softText)),
+                    if (stats != null)
+                      Text(_statsLine(stats), style: TextStyle(fontSize: 14, color: p.softText)),
+                  ],
+                ),
+              ),
+              Icon(open ? Icons.expand_less : Icons.expand_more, color: p.softText),
+            ],
+          ),
+        ),
+      ),
+      if (open)
+        if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: RdInfoCard(text: l10n.redesignHistoryNoMatch, icon: Icons.history),
+          )
+        else
+          ..._sections(items, past: true, row: row),
+    ];
+  }
+
+  /// "Dabei seit 10. Sept. 2023" over "Insgesamt 91 % · 159 Termine".
+  Widget _joinedLine(String? joined) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final since = DateTime.tryParse(joined ?? '');
+    final stats = _statsBetween(DateTime(1900), DateTime.now());
+    final total = stats == null
+        ? ''
+        : _join([
+            if ((stats['counted'] ?? 0) > 0) l10n.redesignHistoryOverall(stats['percentage'] ?? 0),
+            l10n.rdStatsEvents(stats['total'] ?? 0),
+          ]);
+    if (since == null && total.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        children: [
+          if (since != null)
+            Text(
+              l10n.redesignHistoryJoinedOn(DateFormat.yMMMd(currentIntlLocale()).format(since)),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.text),
+              textAlign: TextAlign.center,
+            ),
+          if (total.isNotEmpty) Text(total, style: RdType.meta(p, size: 14), textAlign: TextAlign.center),
+        ],
+      ),
     );
   }
 
@@ -261,7 +478,7 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
     final l10n = context.l10n;
     final p = context.rd;
     // Ionic date pipe: local time (history entries are stored as UTC ISO).
-    final date = DateTime.tryParse(item['date']?.toString() ?? '')?.toLocal();
+    final date = historyDateOf(item);
     final type = item['type'] as int?;
     final text = item['text']?.toString() ?? '';
     final isAttendance = type == PlayerHistoryType.attendance.value;
@@ -271,7 +488,7 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
       return RdListRow(
         leading: _dateTile(date),
         title: title.isNotEmpty ? title : _month(date),
-        subtitle: _join([if (title.isNotEmpty) _month(date), item['notes']?.toString()]),
+        subtitle: _join([item['timeRange']?.toString(), item['notes']?.toString()]),
         trailing: rdHistoryStatusPill(l10n, _intOf(item['status'])),
         showChevron: false,
         onTap: _openTermin(item, canOpenTermin: canOpenTermin),

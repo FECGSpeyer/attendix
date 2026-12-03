@@ -431,17 +431,23 @@
         "affectsOther": "{count, plural, =0 {In diesem Zeitraum stehen keine Termine an.} one {Das betrifft 1 Termin} other {Das betrifft {count} Termine}}"
       },
       "history": {
-        "average": "Durchschnitt",
-        "averageLate": "Durchschnitt · {count}× zu spät",
-        "season": "Seit Saisonbeginn",
-        "all": "Alles",
-        "upcoming": "Kommende Termine",
-        "list": "Verlauf",
         "empty": "Noch keine Einträge.",
         "present": "Anwesend",
         "neutral": "Neutral",
         "more": "Weitere Aktionen",
-        "remove": "Eintrag löschen"
+        "remove": "Eintrag löschen",
+        "noUpcoming": "Keine kommenden Termine.",
+        "noMatch": "Keine passenden Einträge in dieser Saison.",
+        "filterExcused": "Entschuldigt · {count}",
+        "filterLate": "Verspätet · {count}",
+        "filterAbsent": "Abwesend · {count}",
+        "filterTalks": "Gespräche · {count}",
+        "seasonStart": "Saisonbeginn {date}",
+        "showEarlier": "Frühere Saisons zeigen",
+        "seasonTitle": "Saison {years}",
+        "joinedOn": "Dabei seit {date}",
+        "overall": "Insgesamt {percent} %",
+        "noneThisSeason": "Noch keine Einträge in dieser Saison."
       },
       "unavailability": {
         "title": "Nicht verfügbar",
@@ -2225,17 +2231,23 @@
         "affectsOther": "{count, plural, =0 {There are no events in this period.} one {This affects 1 event} other {This affects {count} events}}"
       },
       "history": {
-        "average": "Average",
-        "averageLate": "Average · {count}× late",
-        "season": "Since season start",
-        "all": "Everything",
-        "upcoming": "Upcoming events",
-        "list": "History",
         "empty": "No entries yet.",
         "present": "Present",
         "neutral": "Neutral",
         "more": "More actions",
-        "remove": "Delete entry"
+        "remove": "Delete entry",
+        "noUpcoming": "No upcoming events.",
+        "noMatch": "No matching entries this season.",
+        "filterExcused": "Excused · {count}",
+        "filterLate": "Late · {count}",
+        "filterAbsent": "Absent · {count}",
+        "filterTalks": "Talks · {count}",
+        "seasonStart": "Season start {date}",
+        "showEarlier": "Show earlier seasons",
+        "seasonTitle": "Season {years}",
+        "joinedOn": "Member since {date}",
+        "overall": "Overall {percent} %",
+        "noneThisSeason": "No entries this season yet."
       },
       "unavailability": {
         "title": "Not available",

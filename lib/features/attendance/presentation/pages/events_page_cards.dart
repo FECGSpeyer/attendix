@@ -9,18 +9,9 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final now = DateTime.now();
-    final month = section.month;
-    final text =
-        section.thisWeek
-            ? (past ? l10n.redesignEventsLastWeek : l10n.redesignTodayThisWeek)
-            : section.nextWeek
-            ? l10n.rdTextNextWeek
-            : DateFormat(month!.year == now.year ? 'MMMM' : 'MMMM y', currentIntlLocale()).format(month);
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: RdGroupLabel(text),
+      child: RdGroupLabel(rdEventSectionTitle(context.l10n, section, past: past)),
     );
   }
 }
