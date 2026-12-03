@@ -76,6 +76,10 @@ for arg in "$@"; do
 done
 build_args=(--build-name "$name" --build-number "$number")
 
+# The bundled .env.app decides which server the app talks to (an OTA patch
+# cannot change it later), so refuse the old supabase.co project here.
+bash tool/check_app_env.sh .env.app
+
 # Store builds must come from `shorebird release`, otherwise no OTA patches
 # reach the app (docs/release/shorebird.md). Flutter version = the one CI uses.
 find_shorebird() {

@@ -19,4 +19,11 @@ void main() {
     expect(script, contains('SUPABASE_URL|SUPABASE_ANON_KEY|DEMO_EMAIL|DEMO_PASSWORD'));
     expect(script, isNot(contains('SERVICE_ROLE_KEY|')));
   });
+
+  test('store and TestFlight builds refuse the old supabase.co address', () {
+    for (final path in ['tool/write_app_env.sh', 'scripts/store_build.sh', 'scripts/xcode_cloud_post_clone.sh']) {
+      expect(File(path).readAsStringSync(), contains('tool/check_app_env.sh'), reason: path);
+    }
+    expect(File('tool/check_app_env.sh').readAsStringSync(), contains('*.supabase.co*'));
+  });
 }
