@@ -14612,7 +14612,7 @@
   "@rdOrgGroupsOtherSection": {
     "description": "rdOrg.groupsOtherSection"
   },
-  "rdOrgHandover": "Mitglieder weitergeben",
+  "rdOrgHandover": "Mitglieder übertragen",
   "@rdOrgHandover": {
     "description": "rdOrg.handover"
   },
@@ -14632,7 +14632,7 @@
   "@rdOrgHandoverChange": {
     "description": "rdOrg.handoverChange"
   },
-  "rdOrgHandoverConfirm": "Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ weitergeben? {note}",
+  "rdOrgHandoverConfirm": "Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ übertragen? {note}",
   "@rdOrgHandoverConfirm": {
     "description": "rdOrg.handoverConfirm",
     "placeholders": {
@@ -14749,7 +14749,7 @@
   "@rdOrgKeepMove": {
     "description": "rdOrg.keepMove"
   },
-  "rdOrgKeepMoveHint": "Werden nach der Weitergabe hier archiviert.",
+  "rdOrgKeepMoveHint": "Werden nach der Übertragung hier archiviert.",
   "@rdOrgKeepMoveHint": {
     "description": "rdOrg.keepMoveHint"
   },
@@ -14913,7 +14913,7 @@
       "kind": {}
     }
   },
-  "rdOrgStep3SummaryMoveDirect": "Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Weitergabe in {source} archiviert.",
+  "rdOrgStep3SummaryMoveDirect": "Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Übertragung in {source} archiviert.",
   "@rdOrgStep3SummaryMoveDirect": {
     "description": "rdOrg.step3SummaryMoveDirect",
     "placeholders": {
@@ -14979,7 +14979,7 @@
   "@rdOrgTodayLiveEyebrow": {
     "description": "rdOrg.todayLiveEyebrow"
   },
-  "rdOrgTransfer": "{count, plural, =1{1 Mitglied weitergeben} other{{count} Mitglieder weitergeben}}",
+  "rdOrgTransfer": "{count, plural, =1{1 Mitglied übertragen} other{{count} Mitglieder übertragen}}",
   "@rdOrgTransfer": {
     "description": "rdOrg.transfer",
     "placeholders": {

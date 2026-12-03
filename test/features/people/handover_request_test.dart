@@ -40,7 +40,7 @@ class _TenantNotifier extends CurrentTenantNotifier {
 
 HandoverData? _opened;
 
-/// Beta "Mitglieder weitergeben", steps 1–3 for an Admin of "Stadtorchester";
+/// Beta "Mitglieder übertragen", steps 1–3 for an Admin of "Stadtorchester";
 /// [roleInTarget]: the viewer's role in the target "Jugendorchester" (null:
 /// no member there).
 Widget handoverApp({
@@ -181,7 +181,7 @@ void main() {
 
       // Step 1: Ziel & Art
       expect(find.text('Schritt 1 von 3'), findsOneWidget);
-      expect(find.text('Mitglieder weitergeben'), findsOneWidget);
+      expect(find.text('Mitglieder übertragen'), findsOneWidget);
       expect(
         find.textContaining('Du bist bei „Jugendorchester“ keine Leitung'),
         findsOneWidget,
@@ -283,7 +283,7 @@ void main() {
       await _settle(tester);
 
       expect(find.textContaining('keine Leitung'), findsNothing);
-      expect(find.text('Werden nach der Weitergabe hier archiviert.'), findsOneWidget);
+      expect(find.text('Werden nach der Übertragung hier archiviert.'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('rd-handover-move')));
       await _settle(tester);
@@ -298,12 +298,12 @@ void main() {
       expect(find.text('Schritt 3 von 3'), findsOneWidget);
       expect(
         find.text(
-          'Kompletter Wechsel: Das Mitglied wird nach der Weitergabe in Stadtorchester archiviert.',
+          'Kompletter Wechsel: Das Mitglied wird nach der Übertragung in Stadtorchester archiviert.',
         ),
         findsOneWidget,
       );
       final btn = tester.widget<RdPrimaryButton>(find.byType(RdPrimaryButton));
-      expect(btn.label, '1 Mitglied weitergeben');
+      expect(btn.label, '1 Mitglied übertragen');
     },
   );
 }

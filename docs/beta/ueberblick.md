@@ -36,7 +36,7 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 
 | Eintrag | Wo er jetzt ist |
 |---------|-----------------|
-| Freigaben, Mehrere auswählen, Mitglieder weitergeben | im Reiter „Mitglieder“ |
+| Freigaben, Mehrere auswählen, Mitglieder übertragen | im Reiter „Mitglieder“ |
 | Gespielte Werke, Werk-Kategorien, Dateiablage, Werke öffentlich teilen, Werke der Organisation | im Reiter „Werke“ unter ••• |
 | Ablaufpläne | im Termin unter „Programm“ |
 | Org-Pläne | im Reiter „Termine“ unter „Org-Pläne“, am Tag auf „Heute“ und in der Seitenleiste |

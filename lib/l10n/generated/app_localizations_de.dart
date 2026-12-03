@@ -11887,7 +11887,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgGroupsOtherSection => 'Weitere Gruppen';
 
   @override
-  String get rdOrgHandover => 'Mitglieder weitergeben';
+  String get rdOrgHandover => 'Mitglieder übertragen';
 
   @override
   String get rdOrgHandoverAssignAll => 'Alle zuordnen';
@@ -11909,7 +11909,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Mitglieder',
       one: '1 Mitglied',
     );
-    return 'Möchtest du $_temp0 wirklich an „$tenant“ weitergeben? $note';
+    return 'Möchtest du $_temp0 wirklich an „$tenant“ übertragen? $note';
   }
 
   @override
@@ -12001,7 +12001,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgKeepMove => 'Nein, sie wechseln komplett';
 
   @override
-  String get rdOrgKeepMoveHint => 'Werden nach der Weitergabe hier archiviert.';
+  String get rdOrgKeepMoveHint =>
+      'Werden nach der Übertragung hier archiviert.';
 
   @override
   String rdOrgKeepMoveHintRequest(Object tenant) {
@@ -12155,7 +12156,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: 'Die $count Mitglieder werden',
       one: 'Das Mitglied wird',
     );
-    return 'Kompletter Wechsel: $_temp0 nach der Weitergabe in $source archiviert.';
+    return 'Kompletter Wechsel: $_temp0 nach der Übertragung in $source archiviert.';
   }
 
   @override
@@ -12213,8 +12214,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Mitglieder weitergeben',
-      one: '1 Mitglied weitergeben',
+      other: '$count Mitglieder übertragen',
+      one: '1 Mitglied übertragen',
     );
     return '$_temp0';
   }

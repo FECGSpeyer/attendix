@@ -18976,7 +18976,7 @@ abstract class AppLocalizations {
   /// rdOrg.handover
   ///
   /// In de, this message translates to:
-  /// **'Mitglieder weitergeben'**
+  /// **'Mitglieder übertragen'**
   String get rdOrgHandover;
 
   /// rdOrg.handoverAssignAll
@@ -19006,7 +19006,7 @@ abstract class AppLocalizations {
   /// rdOrg.handoverConfirm
   ///
   /// In de, this message translates to:
-  /// **'Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ weitergeben? {note}'**
+  /// **'Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ übertragen? {note}'**
   String rdOrgHandoverConfirm(num count, Object tenant, Object note);
 
   /// rdOrg.handoverContinue
@@ -19150,7 +19150,7 @@ abstract class AppLocalizations {
   /// rdOrg.keepMoveHint
   ///
   /// In de, this message translates to:
-  /// **'Werden nach der Weitergabe hier archiviert.'**
+  /// **'Werden nach der Übertragung hier archiviert.'**
   String get rdOrgKeepMoveHint;
 
   /// rdOrg.keepMoveHintRequest
@@ -19336,7 +19336,7 @@ abstract class AppLocalizations {
   /// rdOrg.step3SummaryMoveDirect
   ///
   /// In de, this message translates to:
-  /// **'Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Weitergabe in {source} archiviert.'**
+  /// **'Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Übertragung in {source} archiviert.'**
   String rdOrgStep3SummaryMoveDirect(num count, Object source);
 
   /// rdOrg.step3SummaryMoveRequest
@@ -19390,7 +19390,7 @@ abstract class AppLocalizations {
   /// rdOrg.transfer
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Mitglied weitergeben} other{{count} Mitglieder weitergeben}}'**
+  /// **'{count, plural, =1{1 Mitglied übertragen} other{{count} Mitglieder übertragen}}'**
   String rdOrgTransfer(num count);
 
   /// rdOrg.unlink

@@ -60,7 +60,7 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
 ## Organisation
 
 Eine Organisation verbindet mehrere Gruppen, zum Beispiel Orchester, Chor und
-Jugendgruppe einer Gemeinde. Mitglieder weitergeben, Branding und die Werke der
+Jugendgruppe einer Gemeinde. Mitglieder übertragen, Branding und die Werke der
 Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 ### A-04 Eine Organisation erstellen oder die Gruppe mit einer verknüpfen

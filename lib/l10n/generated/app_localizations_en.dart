@@ -11763,7 +11763,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdOrgGroupsOtherSection => 'Other groups';
 
   @override
-  String get rdOrgHandover => 'Hand over members';
+  String get rdOrgHandover => 'Transfer members';
 
   @override
   String get rdOrgHandoverAssignAll => 'Assign all';
@@ -11785,7 +11785,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count members',
       one: '1 member',
     );
-    return 'Do you really want to hand over $_temp0 to “$tenant”? $note';
+    return 'Do you really want to transfer $_temp0 to “$tenant”? $note';
   }
 
   @override
@@ -11877,7 +11877,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdOrgKeepMove => 'No, they move completely';
 
   @override
-  String get rdOrgKeepMoveHint => 'Archived here after the handover.';
+  String get rdOrgKeepMoveHint => 'Archived here after the transfer.';
 
   @override
   String rdOrgKeepMoveHintRequest(Object tenant) {
@@ -12031,7 +12031,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: 'The $count members are',
       one: 'The member is',
     );
-    return 'Full transfer: $_temp0 archived in $source after the handover.';
+    return 'Full transfer: $_temp0 archived in $source after the transfer.';
   }
 
   @override
@@ -12089,8 +12089,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hand over $count members',
-      one: 'Hand over 1 member',
+      other: 'Transfer $count members',
+      one: 'Transfer 1 member',
     );
     return '$_temp0';
   }

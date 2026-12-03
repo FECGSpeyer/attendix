@@ -409,7 +409,7 @@ die Leitung kann.
 - **Ergebnis:** Nach dem Kopieren ist die Person in beiden Gruppen. Nach dem
   Übertragen ist sie hier archiviert.
 - **Gut zu wissen:** Für viele Mitglieder auf einmal gibt es „Mitglieder
-  weitergeben“ in der Organisation (L-59).
+  übertragen“ in der Organisation (L-59).
 
 ---
 
@@ -837,16 +837,16 @@ Eine Organisation verbindet mehrere Gruppen, zum Beispiel Orchester, Chor und
 Jugendgruppe einer Gemeinde. Anlegen, Personen verknüpfen und gemeinsame
 Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
 
-### L-59 Mitglieder an eine andere Gruppe weitergeben
+### L-59 Mitglieder an eine andere Gruppe übertragen
 
-- **Wo:** Reiter „Mitglieder“ › ••• › „Mitglieder weitergeben“ (oder Verwaltung › „Organisation“ › „Mitglieder weitergeben“)
+- **Wo:** Reiter „Mitglieder“ › ••• › „Mitglieder übertragen“ (oder Verwaltung › „Organisation“ › „Mitglieder übertragen“)
 - **Schritte:**
   1. Wähle bei „Zielgruppe“ die Gruppe unter „An Gruppe“ aus.
   2. Entscheide bei „Bleiben die Mitglieder in <Gruppe>?“ zwischen „Ja, sie bleiben zusätzlich hier“
      und „Nein, sie wechseln komplett“, und tippe auf „Mitglieder auswählen“.
   3. Suche bei Bedarf nach Namen oder grenze mit „Filter“ ein (alle Mitglieder der aktuellen Gruppe sind direkt auswählbar).
   4. Tippe auf „Weiter“ und lege pro Mitglied (oder über „Alle zuordnen“) die passende Zuordnung im Ziel fest.
-  5. Tippe auf „1 Mitglied weitergeben“ bzw. „N Mitglieder weitergeben“ und bestätige.
+  5. Tippe auf „1 Mitglied übertragen“ bzw. „N Mitglieder übertragen“ und bestätige.
 - **Ergebnis:** Die Mitglieder sind in der Zielgruppe. Bei „Nein, sie wechseln komplett“
   werden sie hier archiviert.
 - **Gut zu wissen:** Bist du im Ziel keine Leitung, heißt der Knopf
