@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.174.0",
+      "date": "3.12.2026",
+      "changes": [
+        "✨ Mitglied-Seite und „Bearbeiten“ neu: Pausieren, In andere Gruppe übertragen und Austritt eintragen unter •••, Abwesenheiten direkt auf der Seite, „Bearbeiten“ klar gegliedert ohne „Weitere Angaben“, „Person löschen“ ganz unten",
+        "🐛 Mehrfachauswahl unter Mitglieder beendet sich beim Abwählen der letzten Person automatisch; kein Layout-Ruckeln mehr bei Mehrfachauswahl unter Mitglieder und Werken"
+      ]
+    },
+    {
       "version": "0.173.0",
       "date": "3.12.2026",
       "changes": [
