@@ -100,13 +100,16 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
 
   void _setSelecting(bool value) => ref.read(rdMembersSelectingProvider.notifier).state = value;
 
-  void _toggle(int id) =>
-      setState(() => bulkSelected.contains(id) ? bulkSelected.remove(id) : bulkSelected.add(id));
+  void _toggle(int id) {
+    setState(() => bulkSelected.contains(id) ? bulkSelected.remove(id) : bulkSelected.add(id));
+    if (bulkSelected.isEmpty) _setSelecting(false);
+  }
 
   /// Selects every person of [people], or none when all are selected.
   void _toggleAll(List<Person> people) {
     final ids = people.map((p) => p.id).whereType<int>().toSet();
     setState(() => bulkSelected.containsAll(ids) ? bulkSelected.removeAll(ids) : bulkSelected.addAll(ids));
+    if (bulkSelected.isEmpty) _setSelecting(false);
   }
 
   Future<void> _openBulkMore(List<Person> selection) async {
@@ -433,18 +436,25 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
       ),
       const SizedBox(height: 10),
       // Members with an e-mail but no account (from the Verwaltung: "Zugänge
-      // anlegen"), only on the plain list.
+      // anlegen"), only on the plain list (kept dimmed in place while selecting
+      // to avoid a vertical layout jump).
       if (missing.isNotEmpty &&
           filter == RdMembersFilter.active &&
           !filtering &&
-          _query.trim().isEmpty &&
-          !selecting) ...[
-        RdInfoCard(
-          icon: Icons.person_add_alt_outlined,
-          text: l10n.rdAdminMissingBanner(missing.length),
-          action: RdOutlineButton(
-            label: rdManageTitle(l10n, RdManageEntry.missingAccounts),
-            onPressed: () => createMissingAccounts(context, ref, missing),
+          _query.trim().isEmpty) ...[
+        IgnorePointer(
+          ignoring: selecting,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 120),
+            opacity: selecting ? 0.45 : 1,
+            child: RdInfoCard(
+              icon: Icons.person_add_alt_outlined,
+              text: l10n.rdAdminMissingBanner(missing.length),
+              action: RdOutlineButton(
+                label: rdManageTitle(l10n, RdManageEntry.missingAccounts),
+                onPressed: () => createMissingAccounts(context, ref, missing),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -453,18 +463,26 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
 
     final body = <Widget>[
       // The red count on the tab: say what it means where the list opens
-      // (Aktiv), same row as on "Heute"; it opens "Wartet".
-      if (filter != RdMembersFilter.pending && withPending) ...[
-        RdGroupedList(children: [
-          RdListRow(
-            key: const Key('rd-members-pending-row'),
-            leading: RdRowIcon(Icons.person_add_alt_1_outlined, color: p.primary, background: p.soft),
-            title: l10n.redesignTodayPending(rawPending.length),
-            subtitle: l10n.redesignTodayPendingHint,
-            trailing: RdCountBadge(rawPending.length),
-            onTap: () => setTab(RdMembersFilter.pending),
+      // (Aktiv), same row as on "Heute"; it opens "Wartet" (dimmed in place
+      // while selecting so the list below never jumps).
+      if (filter != RdMembersFilter.pending && canApprove && rawPending.isNotEmpty) ...[
+        IgnorePointer(
+          ignoring: selecting,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 120),
+            opacity: selecting ? 0.45 : 1,
+            child: RdGroupedList(children: [
+              RdListRow(
+                key: const Key('rd-members-pending-row'),
+                leading: RdRowIcon(Icons.person_add_alt_1_outlined, color: p.primary, background: p.soft),
+                title: l10n.redesignTodayPending(rawPending.length),
+                subtitle: l10n.redesignTodayPendingHint,
+                trailing: RdCountBadge(rawPending.length),
+                onTap: () => setTab(RdMembersFilter.pending),
+              ),
+            ]),
           ),
-        ]),
+        ),
         const SizedBox(height: 18),
       ],
     ];
@@ -593,9 +611,12 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
         if (canApprove) ref.invalidate(realtimePendingPlayersProvider);
       },
       // Room for the action bar of "Auswählen" or the "+" button.
-      padding: selecting
-          ? const EdgeInsets.fromLTRB(20, 12, 20, 108)
-          : EdgeInsets.fromLTRB(20, 12, 20, showFab ? 96 : 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        12,
+        20,
+        ((role.canEdit || canApprove) && !inSplit) || selecting ? 108 : 32,
+      ),
       // One "+" per screen: anlegen and einladen (UX D1) both sit behind
       // it, on the phone as the button below, on desktop in the header.
       // While selecting, the action bar is the only action at the bottom.

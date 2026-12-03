@@ -242,7 +242,7 @@ class RdWorkPage extends ConsumerWidget {
     final page = RdPage(
       maxWidth: workspace ? 1000 : 720,
       // Room for the selection bar.
-      padding: selection != null ? const EdgeInsets.fromLTRB(20, 12, 20, 160) : const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, files.isNotEmpty ? 108 : 32),
       onRefresh: () async {
         ref.invalidate(songDetailDataProvider(params));
         ref.invalidate(songByIdProvider(songId));
@@ -493,8 +493,10 @@ class RdWorkPage extends ConsumerWidget {
     return [
       RdSectionHeader(
         files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}',
+        singleLine: true,
         // Without files the card below is the one way to add them. While
-        // selecting the bar below counts; "Fertig" ends it.
+        // selecting the bar below counts; "Fertig" ends it. Keep a fixed 44px
+        // slot for all states so entering selection never shifts rows below.
         action:
             selecting
                 ? RdTextLink(
@@ -504,6 +506,8 @@ class RdWorkPage extends ConsumerWidget {
                 )
                 : canEdit && files.isNotEmpty
                 ? _AddLink(label: l10n.redesignWorkAdd, onTap: pick)
+                : files.isNotEmpty
+                ? const SizedBox(height: 44)
                 : null,
       ),
       if (filesState != null && filesState.uploads.isNotEmpty) ...[
@@ -536,17 +540,24 @@ class RdWorkPage extends ConsumerWidget {
                 onLongPress: () => toggle(f),
                 onMore: (button) => more(button, f),
               ),
-            if (member != null && member.others.isNotEmpty && !selecting)
-              RdListRow(
-                leading: RdRowIcon(
-                  Icons.library_music_outlined,
-                  color: context.rd.softText,
-                  background: context.rd.soft,
+            if (member != null && member.others.isNotEmpty)
+              IgnorePointer(
+                ignoring: selecting,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 120),
+                  opacity: selecting ? 0.45 : 1,
+                  child: RdListRow(
+                    leading: RdRowIcon(
+                      Icons.library_music_outlined,
+                      color: context.rd.softText,
+                      background: context.rd.soft,
+                    ),
+                    title: l10n.redesignWorkAllParts,
+                    subtitle: {for (final f in member.others) SongUtils.fileLabel(f, groups)}.join(', '),
+                    value: '${member.others.length}',
+                    onTap: () => _showParts(context, ref, song, groups, groupId),
+                  ),
                 ),
-                title: l10n.redesignWorkAllParts,
-                subtitle: {for (final f in member.others) SongUtils.fileLabel(f, groups)}.join(', '),
-                value: '${member.others.length}',
-                onTap: () => _showParts(context, ref, song, groups, groupId),
               ),
           ],
         ),
