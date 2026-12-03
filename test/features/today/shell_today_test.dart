@@ -454,4 +454,103 @@ void main() {
     }
     expect(find.text('Deine Zusage'), findsOneWidget);
   });
+
+  testWidgets('next event: hides "Alle geantwortet" when defaultStatus is present and not dutyMode', (tester) async {
+    _size(tester, const Size(393, 852));
+    final presentType = TestFactories.createAttendanceType(
+      id: 't-present',
+      name: 'Vortrag',
+      defaultStatus: AttendanceStatus.present,
+    );
+    await tester.pumpWidget(_app(Role.admin, extra: [
+      attendanceTypesProvider.overrideWith((ref) async => [presentType]),
+      realtimeAttendanceListProvider.overrideWith((ref) async => [
+            TestFactories.createAttendance(id: 21, date: _day(2), typeId: 't-present', typeInfo: 'Vortrag'),
+          ]),
+      rdAttendanceCountsProvider.overrideWith(
+        (ref, id) async => const RdStatusCounts(present: 40, excused: 8, open: 0),
+      ),
+    ]));
+    await _settle(tester);
+
+    expect(find.text('40'), findsOneWidget);
+    expect(find.text('zugesagt'), findsOneWidget);
+    expect(find.text('8'), findsAtLeastNWidgets(1));
+    expect(find.text('entschuldigt'), findsOneWidget);
+    expect(find.text('Alle geantwortet'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('next event: shows "Alle geantwortet" for neutral defaultStatus and dutyMode', (tester) async {
+    _size(tester, const Size(393, 852));
+    final neutralType = TestFactories.createAttendanceType(
+      id: 't-neutral',
+      name: 'Probe',
+      defaultStatus: AttendanceStatus.neutral,
+    );
+    final dutyType = TestFactories.createAttendanceType(
+      id: 't-duty',
+      name: 'Dienst',
+      defaultStatus: AttendanceStatus.present,
+    ).copyWith(dutyMode: true);
+
+    for (final type in [neutralType, dutyType]) {
+      await tester.pumpWidget(_app(Role.admin, key: UniqueKey(), extra: [
+        attendanceTypesProvider.overrideWith((ref) async => [type]),
+        realtimeAttendanceListProvider.overrideWith((ref) async => [
+              TestFactories.createAttendance(id: 21, date: _day(2), typeId: type.id, typeInfo: type.name),
+            ]),
+        rdAttendanceCountsProvider.overrideWith(
+          (ref, id) async => const RdStatusCounts(present: 12, excused: 1, open: 0),
+        ),
+      ]));
+      await _settle(tester);
+      expect(find.text('Alle geantwortet'), findsOneWidget, reason: type.name);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('Eltern upcoming list: hides "Alle geantwortet" pill when defaultStatus is present', (tester) async {
+    _size(tester, const Size(393, 852));
+    final presentType = TestFactories.createAttendanceType(
+      id: 't-present',
+      name: 'Vortrag',
+      defaultStatus: AttendanceStatus.present,
+    );
+    final groups = [
+      ParentAttendanceGroup(
+        attendanceId: 50,
+        date: _day(1),
+        typeId: 't-present',
+        typeInfo: 'Heute Vortrag',
+        startTime: '09:00',
+        endTime: '11:00',
+        childAttendances: [
+          ChildPersonAttendance(id: 'm1', childId: 1, childName: 'Mia Wolf', childFirstName: 'Mia', status: AttendanceStatus.present),
+        ],
+      ),
+      ParentAttendanceGroup(
+        attendanceId: 51,
+        date: _day(3),
+        typeId: 't-present',
+        typeInfo: 'Nächster Vortrag',
+        startTime: '08:30',
+        endTime: '12:00',
+        childAttendances: [
+          ChildPersonAttendance(id: 'm2', childId: 1, childName: 'Mia Wolf', childFirstName: 'Mia', status: AttendanceStatus.present),
+        ],
+      ),
+    ];
+    await tester.pumpWidget(_app(Role.parent, extra: [
+      attendanceTypesProvider.overrideWith((ref) async => [presentType]),
+      parentChildrenProvider.overrideWith((ref) async => [TestFactories.createPerson(id: 1)]),
+      childrenAttendancesProvider.overrideWith((ref) async => const []),
+      upcomingParentAttendancesProvider.overrideWithValue(groups),
+    ]));
+    await _settle(tester);
+
+    expect(find.text('Nächster Vortrag'), findsOneWidget);
+    expect(find.text('Alle geantwortet'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

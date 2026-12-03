@@ -309,7 +309,7 @@ class _NextEventCard extends ConsumerWidget {
                                   )
                                 : null,
                           ),
-                          if (counts.open == 0) ...[
+                          if (counts.open == 0 && rdEventExpectsAnswers(type)) ...[
                             const SizedBox(height: 8),
                             Text(l10n.redesignTodayAnswered, style: RdType.meta(p, size: 13)),
                           ],
