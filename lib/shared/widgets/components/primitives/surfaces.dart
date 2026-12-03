@@ -283,6 +283,7 @@ class RdPage extends StatelessWidget {
     this.maxWidth = 720,
     this.floatingActionButton,
     this.floatingActionButtonLocation,
+    this.bottomNavigationBar,
     this.controller,
   });
 
@@ -298,6 +299,9 @@ class RdPage extends StatelessWidget {
 
   /// E.g. `centerFloat` for a wide step button ("Weiter", "Übergeben").
   final FloatingActionButtonLocation? floatingActionButtonLocation;
+
+  /// Docked footer bar below the scrollable page body.
+  final Widget? bottomNavigationBar;
 
   /// Content width on tablets and desktops.
   final double maxWidth;
@@ -334,6 +338,7 @@ class RdPage extends StatelessWidget {
       body: SafeArea(bottom: false, child: list),
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
+      bottomNavigationBar: bottomNavigationBar,
     );
   }
 }

@@ -6,16 +6,16 @@ import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../settings/data/handover_logic.dart';
-import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
-import '../../../settings/presentation/widgets/manage/settings_sheets.dart';
 import '../../../../shared/widgets/components/components.dart';
-import 'handover_page.dart' show RdStepButton;
+import '../../../settings/data/handover_logic.dart';
+import '../../../settings/presentation/widgets/manage/settings_sheets.dart';
+import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import 'handover_page.dart' show RdHandoverBottomBar, RdHandoverStepHeader;
 
-/// REDESIGN: Personen übergeben, step 2 (canvas "Beta: Gruppe und Daten",
-/// board "G2 Übergabe"). Per person the group in the target; what happens to
-/// them here stands right above the button. Same transfer as the old page
-/// ([HandoverDetailLogic]).
+/// REDESIGN: Mitglieder weitergeben, step 3.
+/// Per person the subgroup/instrument/voice in the target group; shows a clear
+/// summary or archive warning right below the header, plus a bulk "Assign all"
+/// shortcut above the list.
 class RdHandoverDetailPage extends ConsumerStatefulWidget {
   const RdHandoverDetailPage({super.key, required this.data});
 
@@ -34,10 +34,14 @@ class _RdHandoverDetailPageState extends ConsumerState<RdHandoverDetailPage> wit
 
   @override
   String handoverConfirmMessage(HandoverData data) => context.l10n.rdOrgHandoverConfirm(
-    data.persons.length,
-    data.tenant.longName,
-    handoverNote(data, stay: context.l10n.rdOrgStayNote, archive: context.l10n.rdOrgArchiveNote),
-  );
+        data.persons.length,
+        data.tenant.longName,
+        handoverNote(
+          data,
+          stay: context.l10n.rdOrgStayNote,
+          archive: context.l10n.rdOrgArchiveNote,
+        ),
+      );
 
   void _back() {
     if (context.canPop()) {
@@ -60,8 +64,51 @@ class _RdHandoverDetailPageState extends ConsumerState<RdHandoverDetailPage> wit
     if (picked != null && mounted) setState(() => groupMapping[person.id!] = picked);
   }
 
+  Future<void> _assignAllGroups(List<Person> persons) async {
+    final picked = await showRdChoiceSheet<int>(
+      context,
+      title: context.l10n.rdWordsGroup(widget.data?.tenant.type ?? ''),
+      selected: null,
+      options: [
+        for (final g in targetGroups)
+          if (g.id != null) (g.id!, g.name),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      for (final person in persons) {
+        if (person.id != null) groupMapping[person.id!] = picked;
+      }
+    });
+  }
+
   String _initials(Person p) =>
       '${p.firstName.isNotEmpty ? p.firstName[0] : ''}${p.lastName.isNotEmpty ? p.lastName[0] : ''}'.toUpperCase();
+
+  String _sourceGroupName(HandoverData data) {
+    final fromData = (data.sourceTenantName ?? '').trim();
+    if (fromData.isNotEmpty) return fromData;
+    final tenant = ref.watch(currentTenantProvider);
+    final longName = (tenant?.longName ?? '').trim();
+    if (longName.isNotEmpty) return longName;
+    final shortName = (tenant?.shortName ?? '').trim();
+    if (shortName.isNotEmpty) return shortName;
+    return context.l10n.rdOrgKeepQuestionFallbackGroup;
+  }
+
+  String _summaryText(HandoverData data, AppLocalizations l10n) {
+    final count = data.persons.length;
+    final source = _sourceGroupName(data);
+    final target = data.tenant.longName;
+    if (data.stayInInstance) {
+      return asRequest
+          ? l10n.rdOrgStep3SummaryStayRequest(target, count, source)
+          : l10n.rdOrgStep3SummaryStayDirect(count, source);
+    }
+    return asRequest
+        ? l10n.rdOrgStep3SummaryMoveRequest(count, source, target)
+        : l10n.rdOrgStep3SummaryMoveDirect(count, source);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,26 +133,92 @@ class _RdHandoverDetailPageState extends ConsumerState<RdHandoverDetailPage> wit
       // No leaving while people are being transferred.
       canPop: !transferring,
       child: RdPage(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton:
-            ready
-                ? RdStepButton(
-                  label: asRequest ? l10n.rdOrgRequest(data.persons.length) : l10n.rdOrgTransfer(data.persons.length),
-                  loading: transferring,
-                  onPressed: transferring ? null : confirmProceed,
-                )
-                : null,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        bottomNavigationBar: ready
+            ? RdHandoverBottomBar(
+                backgroundColor: p.bg,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: RdPrimaryButton(
+                    icon: asRequest ? Icons.send_rounded : Icons.check_rounded,
+                    label: asRequest
+                        ? l10n.rdOrgRequest(data.persons.length)
+                        : l10n.rdOrgTransfer(data.persons.length),
+                    loading: transferring,
+                    onPressed: transferring ? null : confirmProceed,
+                  ),
+                ),
+              )
+            : null,
         children: [
-          RdBackLink(label: l10n.rdOrgBackSelection, onTap: () => transferring ? null : _back()),
-          const SizedBox(height: 4),
-          Semantics(header: true, child: Text(l10n.rdOrgStep2Title(widget.data?.tenant.type ?? ''), style: RdType.largeTitle(p))),
-          if (!ready)
-            RdInfoCard(text: l10n.redesignTodayLoading, loading: true)
-          else ...[
-            const SizedBox(height: 4),
-            Text(l10n.rdOrgStep2Sub(data.tenant.longName, data.persons.length), style: RdType.meta(p)),
-            const SizedBox(height: 18),
+          RdHandoverStepHeader(
+            backLabel: l10n.rdOrgHandoverBackMembers,
+            onBack: () => transferring ? null : _back(),
+            stepLabel: l10n.rdOrgStepOf(3, 3),
+          ),
+          const SizedBox(height: 6),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.rdOrgStep2Title(widget.data?.tenant.type ?? ''),
+              style: RdType.largeTitle(p),
+            ),
+          ),
+          if (!ready) ...[
+            const SizedBox(height: 12),
+            RdInfoCard(text: l10n.redesignTodayLoading, loading: true),
+          ] else ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.rdOrgStep2Sub(data.persons.length, data.tenant.longName),
+              style: RdType.meta(p, size: 14.5),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: data.stayInInstance ? p.soft : p.lateSoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      data.stayInInstance ? Icons.info_outline : Icons.warning_amber_rounded,
+                      size: 18,
+                      color: data.stayInInstance ? p.softText : p.late,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _summaryText(data, l10n),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: data.stayInInstance ? p.softText : p.text,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(child: RdGroupLabel(l10n.rdOrgPeopleCount(data.persons.length))),
+                if (targetGroups.isNotEmpty && data.persons.length > 1)
+                  TextButton(
+                    onPressed: () => _assignAllGroups(data.persons),
+                    child: Text(
+                      l10n.rdOrgHandoverAssignAll,
+                      style: TextStyle(color: p.primary, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+              ],
+            ),
             RdGroupedList(
               children: [
                 for (final person in data.persons)
@@ -118,8 +231,6 @@ class _RdHandoverDetailPageState extends ConsumerState<RdHandoverDetailPage> wit
                   ),
               ],
             ),
-            const SizedBox(height: 14),
-            RdListNote(handoverNote(data, stay: l10n.rdOrgStayNote, archive: l10n.rdOrgArchiveNote)),
           ],
         ],
       ),

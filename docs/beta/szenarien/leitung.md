@@ -408,8 +408,8 @@ die Leitung kann.
   2. Wähle die Gruppe und dort das Instrument.
 - **Ergebnis:** Nach dem Kopieren ist die Person in beiden Gruppen. Nach dem
   Übertragen ist sie hier archiviert.
-- **Gut zu wissen:** Für viele Personen auf einmal gibt es „Personen
-  übergeben“ in der Organisation (L-59).
+- **Gut zu wissen:** Für viele Mitglieder auf einmal gibt es „Mitglieder
+  weitergeben“ in der Organisation (L-59).
 
 ---
 
@@ -837,21 +837,20 @@ Eine Organisation verbindet mehrere Gruppen, zum Beispiel Orchester, Chor und
 Jugendgruppe einer Gemeinde. Anlegen, Personen verknüpfen und gemeinsame
 Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
 
-### L-59 Personen an eine andere Gruppe übergeben
+### L-59 Mitglieder an eine andere Gruppe weitergeben
 
-- **Wo:** Reiter „Mitglieder“ › ••• › „Personen übergeben“ (oder Verwaltung › „Organisation“ › „Personen übergeben“)
+- **Wo:** Reiter „Mitglieder“ › ••• › „Mitglieder weitergeben“ (oder Verwaltung › „Organisation“ › „Mitglieder weitergeben“)
 - **Schritte:**
-  1. Wähle die „Ziel-Gruppe“.
-  2. Entscheide bei „Was passiert hier mit den Personen?“: „Bleiben auch hier“
-     oder „Wechseln ganz“.
-  3. Grenze mit „Filter“ ein, zum Beispiel nach Alter, und wähle die Personen.
-  4. Tippe auf „Weiter“ und lege je Person das Instrument im Ziel fest.
-  5. Tippe auf „Übergeben (4)“ und bestätige. Die Zahl nennt die
-     ausgewählten Personen.
-- **Ergebnis:** Die Personen sind in der Ziel-Gruppe. Bei „Wechseln ganz“ sind
-  sie hier archiviert.
-- **Gut zu wissen:** Bist du im Ziel nicht Leitung, heißt der Knopf
-  „Anfragen“. Die Personen erscheinen dort unter Freigaben, und die Leitung
+  1. Wähle bei „Zielgruppe“ die Gruppe unter „An Gruppe“ aus.
+  2. Entscheide bei „Bleiben die Mitglieder in <Gruppe>?“ zwischen „Ja, sie bleiben zusätzlich hier“
+     und „Nein, sie wechseln komplett“, und tippe auf „Mitglieder auswählen“.
+  3. Suche bei Bedarf nach Namen oder grenze mit „Filter“ ein (alle Mitglieder der aktuellen Gruppe sind direkt auswählbar).
+  4. Tippe auf „Weiter“ und lege pro Mitglied (oder über „Alle zuordnen“) die passende Zuordnung im Ziel fest.
+  5. Tippe auf „1 Mitglied weitergeben“ bzw. „N Mitglieder weitergeben“ und bestätige.
+- **Ergebnis:** Die Mitglieder sind in der Zielgruppe. Bei „Nein, sie wechseln komplett“
+  werden sie hier archiviert.
+- **Gut zu wissen:** Bist du im Ziel keine Leitung, heißt der Knopf
+  „1 Anfrage senden“ bzw. „N Anfragen senden“. Die Mitglieder erscheinen dort unter Freigaben, und die Leitung
   dort entscheidet.
 
 ### L-60 Logo und Text für Exporte festlegen

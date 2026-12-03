@@ -11794,13 +11794,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdOrgArchiveNote =>
-      'Die Personen werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.';
+      'Die Mitglieder werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.';
 
   @override
   String get rdOrgBack => 'Organisation';
-
-  @override
-  String get rdOrgBackSelection => 'Auswahl';
 
   @override
   String get rdOrgBadge => 'ORG';
@@ -11890,19 +11887,63 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgGroupsOtherSection => 'Weitere Gruppen';
 
   @override
-  String get rdOrgHandover => 'Personen übergeben';
+  String get rdOrgHandover => 'Mitglieder weitergeben';
 
   @override
-  String rdOrgHandoverConfirm(Object count, Object tenant, Object note) {
-    return 'Möchtest du $count Personen wirklich an „$tenant“ übergeben? $note';
+  String get rdOrgHandoverAssignAll => 'Alle zuordnen';
+
+  @override
+  String get rdOrgHandoverBackMembers => 'Mitglieder';
+
+  @override
+  String get rdOrgHandoverBackStep1 => 'Ziel & Art';
+
+  @override
+  String get rdOrgHandoverChange => 'Ändern';
+
+  @override
+  String rdOrgHandoverConfirm(num count, Object tenant, Object note) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return 'Möchtest du $_temp0 wirklich an „$tenant“ weitergeben? $note';
   }
 
   @override
-  String get rdOrgHandoverIntro =>
-      'Personen an eine andere Gruppe der Organisation weitergeben. Wer ein Konto hat, wird informiert.';
+  String get rdOrgHandoverContinue => 'Weiter';
 
   @override
-  String get rdOrgHandoverTarget => 'Ziel-Gruppe';
+  String get rdOrgHandoverDeselectAll => 'Auswahl aufheben';
+
+  @override
+  String get rdOrgHandoverIntro =>
+      'Wähle eine Zielgruppe und lege fest, ob die Mitglieder zusätzlich dabei sind oder wechseln.';
+
+  @override
+  String get rdOrgHandoverModeMoveShort => 'Wechseln komplett';
+
+  @override
+  String get rdOrgHandoverModeStayShort => 'Bleiben zusätzlich hier';
+
+  @override
+  String get rdOrgHandoverSearchHint => 'Mitglied suchen…';
+
+  @override
+  String get rdOrgHandoverSelectMembers => 'Mitglieder auswählen';
+
+  @override
+  String rdOrgHandoverSelectedCount(Object count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get rdOrgHandoverTarget => 'Zielgruppe';
+
+  @override
+  String get rdOrgHandoverToGroup => 'An Gruppe';
 
   @override
   String rdOrgHere(Object group) {
@@ -11957,23 +11998,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgInfoWorksTitle => 'Werke, Vorlagen & Branding';
 
   @override
-  String get rdOrgKeepMove => 'Wechseln ganz';
+  String get rdOrgKeepMove => 'Nein, sie wechseln komplett';
 
   @override
-  String get rdOrgKeepMoveHint => 'Sie werden hier archiviert';
+  String get rdOrgKeepMoveHint => 'Werden nach der Weitergabe hier archiviert.';
 
   @override
-  String get rdOrgKeepMoveHintRequest =>
-      'Sie werden hier archiviert, sobald die Ziel-Gruppe sie aufgenommen hat';
+  String rdOrgKeepMoveHintRequest(Object tenant) {
+    return 'Werden hier archiviert, sobald $tenant bestätigt.';
+  }
 
   @override
-  String get rdOrgKeepQuestion => 'Was passiert hier mit den Personen?';
+  String rdOrgKeepQuestion(Object source) {
+    return 'Bleiben die Mitglieder in $source?';
+  }
 
   @override
-  String get rdOrgKeepStay => 'Bleiben auch hier';
+  String get rdOrgKeepQuestionFallbackGroup => 'dieser Gruppe';
 
   @override
-  String get rdOrgKeepStayHint => 'Sie sind danach in beiden Gruppen aktiv';
+  String get rdOrgKeepStay => 'Ja, sie bleiben zusätzlich hier';
+
+  @override
+  String get rdOrgKeepStayHint => 'Danach in beiden Gruppen aktiv.';
 
   @override
   String get rdOrgLinkIntro =>
@@ -11990,18 +12037,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt laufende Org-Pläne anderer Gruppen deiner Organisation auf diesem Gerät (auch wenn du dort nicht eingeteilt bist).';
 
   @override
-  String get rdOrgMainGroup => 'Hauptgruppe einbeziehen';
-
-  @override
-  String get rdOrgMainGroupHint => 'Zeigt auch Personen aus der Hauptgruppe';
-
-  @override
   String get rdOrgName => 'Name';
-
-  @override
-  String rdOrgNext(Object count) {
-    return 'Weiter ($count)';
-  }
 
   @override
   String get rdOrgNoOtherGroups => 'Die Organisation hat keine weitere Gruppe.';
@@ -12029,8 +12065,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String rdOrgPeopleCount(Object count) {
-    return '$count Personen';
+  String rdOrgPeopleCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12053,13 +12095,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String rdOrgRequest(Object count) {
-    return 'Anfragen ($count)';
+  String rdOrgRequest(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Anfragen senden',
+      one: '1 Anfrage senden',
+    );
+    return '$_temp0';
   }
 
   @override
   String rdOrgRequestNote(Object tenant) {
-    return 'Du bist in „$tenant“ nicht Leitung. Die Personen erscheinen dort unter Freigaben, und die Leitung entscheidet über die Aufnahme.';
+    return 'Du bist bei „$tenant“ keine Leitung. Deine Auswahl geht dort zuerst als Anfrage ein.';
   }
 
   @override
@@ -12076,21 +12124,76 @@ class AppLocalizationsDe extends AppLocalizations {
       'Werke einer anderen Gruppe verwenden. Alle Änderungen werden dort gespeichert.';
 
   @override
-  String get rdOrgStayNote => 'Die Personen bleiben hier aktiv.';
+  String get rdOrgStayNote => 'Die Mitglieder bleiben hier aktiv.';
 
   @override
-  String rdOrgStep2Sub(Object tenant, Object count) {
-    return '$tenant · $count Personen';
+  String rdOrgStep2Sub(num count, Object tenant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return 'Für $_temp0 in $tenant. Automatisch vorzugeordnet – tippe zum Ändern.';
   }
 
   @override
   String rdOrgStep2Title(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'orchestra': 'Instrumente',
-      'choir': 'Stimmen',
-      'other': 'Untergruppen',
+      'orchestra': 'Instrumente zuordnen',
+      'choir': 'Stimmen zuordnen',
+      'other': 'Untergruppen zuordnen',
     });
-    return '$_temp0 im Ziel';
+    return '$_temp0';
+  }
+
+  @override
+  String rdOrgStep3SummaryMoveDirect(num count, Object source) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Mitglieder werden',
+      one: 'Das Mitglied wird',
+    );
+    return 'Kompletter Wechsel: $_temp0 nach der Weitergabe in $source archiviert.';
+  }
+
+  @override
+  String rdOrgStep3SummaryMoveRequest(num count, Object source, Object tenant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Mitglieder werden',
+      one: 'Das Mitglied wird',
+    );
+    return 'Kompletter Wechsel: $_temp0 in $source archiviert, sobald $tenant bestätigt.';
+  }
+
+  @override
+  String rdOrgStep3SummaryStayDirect(num count, Object source) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Mitglieder bleiben',
+      one: 'Das Mitglied bleibt',
+    );
+    return '$_temp0 zusätzlich in $source aktiv.';
+  }
+
+  @override
+  String rdOrgStep3SummaryStayRequest(Object tenant, num count, Object source) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die $count Mitglieder bleiben',
+      one: 'Das Mitglied bleibt',
+    );
+    return 'Anfrage an $tenant: $_temp0 zusätzlich in $source aktiv.';
+  }
+
+  @override
+  String rdOrgStepOf(Object step, Object total) {
+    return 'Schritt $step von $total';
   }
 
   @override
@@ -12106,8 +12209,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgTodayLiveEyebrow => 'Läuft gerade · ORG-Plan';
 
   @override
-  String rdOrgTransfer(Object count) {
-    return 'Übergeben ($count)';
+  String rdOrgTransfer(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder weitergeben',
+      one: '1 Mitglied weitergeben',
+    );
+    return '$_temp0';
   }
 
   @override

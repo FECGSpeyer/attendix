@@ -18820,7 +18820,7 @@ abstract class AppLocalizations {
   /// rdOrg.archiveNote
   ///
   /// In de, this message translates to:
-  /// **'Die Personen werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.'**
+  /// **'Die Mitglieder werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.'**
   String get rdOrgArchiveNote;
 
   /// rdOrg.back
@@ -18828,12 +18828,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Organisation'**
   String get rdOrgBack;
-
-  /// rdOrg.backSelection
-  ///
-  /// In de, this message translates to:
-  /// **'Auswahl'**
-  String get rdOrgBackSelection;
 
   /// rdOrg.badge
   ///
@@ -18982,26 +18976,98 @@ abstract class AppLocalizations {
   /// rdOrg.handover
   ///
   /// In de, this message translates to:
-  /// **'Personen übergeben'**
+  /// **'Mitglieder weitergeben'**
   String get rdOrgHandover;
+
+  /// rdOrg.handoverAssignAll
+  ///
+  /// In de, this message translates to:
+  /// **'Alle zuordnen'**
+  String get rdOrgHandoverAssignAll;
+
+  /// rdOrg.handoverBackMembers
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get rdOrgHandoverBackMembers;
+
+  /// rdOrg.handoverBackStep1
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel & Art'**
+  String get rdOrgHandoverBackStep1;
+
+  /// rdOrg.handoverChange
+  ///
+  /// In de, this message translates to:
+  /// **'Ändern'**
+  String get rdOrgHandoverChange;
 
   /// rdOrg.handoverConfirm
   ///
   /// In de, this message translates to:
-  /// **'Möchtest du {count} Personen wirklich an „{tenant}“ übergeben? {note}'**
-  String rdOrgHandoverConfirm(Object count, Object tenant, Object note);
+  /// **'Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ weitergeben? {note}'**
+  String rdOrgHandoverConfirm(num count, Object tenant, Object note);
+
+  /// rdOrg.handoverContinue
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get rdOrgHandoverContinue;
+
+  /// rdOrg.handoverDeselectAll
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl aufheben'**
+  String get rdOrgHandoverDeselectAll;
 
   /// rdOrg.handoverIntro
   ///
   /// In de, this message translates to:
-  /// **'Personen an eine andere Gruppe der Organisation weitergeben. Wer ein Konto hat, wird informiert.'**
+  /// **'Wähle eine Zielgruppe und lege fest, ob die Mitglieder zusätzlich dabei sind oder wechseln.'**
   String get rdOrgHandoverIntro;
+
+  /// rdOrg.handoverModeMoveShort
+  ///
+  /// In de, this message translates to:
+  /// **'Wechseln komplett'**
+  String get rdOrgHandoverModeMoveShort;
+
+  /// rdOrg.handoverModeStayShort
+  ///
+  /// In de, this message translates to:
+  /// **'Bleiben zusätzlich hier'**
+  String get rdOrgHandoverModeStayShort;
+
+  /// rdOrg.handoverSearchHint
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglied suchen…'**
+  String get rdOrgHandoverSearchHint;
+
+  /// rdOrg.handoverSelectMembers
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder auswählen'**
+  String get rdOrgHandoverSelectMembers;
+
+  /// rdOrg.handoverSelectedCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgewählt'**
+  String rdOrgHandoverSelectedCount(Object count);
 
   /// rdOrg.handoverTarget
   ///
   /// In de, this message translates to:
-  /// **'Ziel-Gruppe'**
+  /// **'Zielgruppe'**
   String get rdOrgHandoverTarget;
+
+  /// rdOrg.handoverToGroup
+  ///
+  /// In de, this message translates to:
+  /// **'An Gruppe'**
+  String get rdOrgHandoverToGroup;
 
   /// rdOrg.here
   ///
@@ -19078,37 +19144,43 @@ abstract class AppLocalizations {
   /// rdOrg.keepMove
   ///
   /// In de, this message translates to:
-  /// **'Wechseln ganz'**
+  /// **'Nein, sie wechseln komplett'**
   String get rdOrgKeepMove;
 
   /// rdOrg.keepMoveHint
   ///
   /// In de, this message translates to:
-  /// **'Sie werden hier archiviert'**
+  /// **'Werden nach der Weitergabe hier archiviert.'**
   String get rdOrgKeepMoveHint;
 
   /// rdOrg.keepMoveHintRequest
   ///
   /// In de, this message translates to:
-  /// **'Sie werden hier archiviert, sobald die Ziel-Gruppe sie aufgenommen hat'**
-  String get rdOrgKeepMoveHintRequest;
+  /// **'Werden hier archiviert, sobald {tenant} bestätigt.'**
+  String rdOrgKeepMoveHintRequest(Object tenant);
 
   /// rdOrg.keepQuestion
   ///
   /// In de, this message translates to:
-  /// **'Was passiert hier mit den Personen?'**
-  String get rdOrgKeepQuestion;
+  /// **'Bleiben die Mitglieder in {source}?'**
+  String rdOrgKeepQuestion(Object source);
+
+  /// rdOrg.keepQuestionFallbackGroup
+  ///
+  /// In de, this message translates to:
+  /// **'dieser Gruppe'**
+  String get rdOrgKeepQuestionFallbackGroup;
 
   /// rdOrg.keepStay
   ///
   /// In de, this message translates to:
-  /// **'Bleiben auch hier'**
+  /// **'Ja, sie bleiben zusätzlich hier'**
   String get rdOrgKeepStay;
 
   /// rdOrg.keepStayHint
   ///
   /// In de, this message translates to:
-  /// **'Sie sind danach in beiden Gruppen aktiv'**
+  /// **'Danach in beiden Gruppen aktiv.'**
   String get rdOrgKeepStayHint;
 
   /// rdOrg.linkIntro
@@ -19135,29 +19207,11 @@ abstract class AppLocalizations {
   /// **'Zeigt laufende Org-Pläne anderer Gruppen deiner Organisation auf diesem Gerät (auch wenn du dort nicht eingeteilt bist).'**
   String get rdOrgLiveActivityOrgPlansHint;
 
-  /// rdOrg.mainGroup
-  ///
-  /// In de, this message translates to:
-  /// **'Hauptgruppe einbeziehen'**
-  String get rdOrgMainGroup;
-
-  /// rdOrg.mainGroupHint
-  ///
-  /// In de, this message translates to:
-  /// **'Zeigt auch Personen aus der Hauptgruppe'**
-  String get rdOrgMainGroupHint;
-
   /// rdOrg.name
   ///
   /// In de, this message translates to:
   /// **'Name'**
   String get rdOrgName;
-
-  /// rdOrg.next
-  ///
-  /// In de, this message translates to:
-  /// **'Weiter ({count})'**
-  String rdOrgNext(Object count);
 
   /// rdOrg.noOtherGroups
   ///
@@ -19192,8 +19246,8 @@ abstract class AppLocalizations {
   /// rdOrg.peopleCount
   ///
   /// In de, this message translates to:
-  /// **'{count} Personen'**
-  String rdOrgPeopleCount(Object count);
+  /// **'{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}'**
+  String rdOrgPeopleCount(num count);
 
   /// rdOrg.personFields
   ///
@@ -19228,13 +19282,13 @@ abstract class AppLocalizations {
   /// rdOrg.request
   ///
   /// In de, this message translates to:
-  /// **'Anfragen ({count})'**
-  String rdOrgRequest(Object count);
+  /// **'{count, plural, =1{1 Anfrage senden} other{{count} Anfragen senden}}'**
+  String rdOrgRequest(num count);
 
   /// rdOrg.requestNote
   ///
   /// In de, this message translates to:
-  /// **'Du bist in „{tenant}“ nicht Leitung. Die Personen erscheinen dort unter Freigaben, und die Leitung entscheidet über die Aufnahme.'**
+  /// **'Du bist bei „{tenant}“ keine Leitung. Deine Auswahl geht dort zuerst als Anfrage ein.'**
   String rdOrgRequestNote(Object tenant);
 
   /// rdOrg.sectionGroups
@@ -19264,20 +19318,50 @@ abstract class AppLocalizations {
   /// rdOrg.stayNote
   ///
   /// In de, this message translates to:
-  /// **'Die Personen bleiben hier aktiv.'**
+  /// **'Die Mitglieder bleiben hier aktiv.'**
   String get rdOrgStayNote;
 
   /// rdOrg.step2Sub
   ///
   /// In de, this message translates to:
-  /// **'{tenant} · {count} Personen'**
-  String rdOrgStep2Sub(Object tenant, Object count);
+  /// **'Für {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} in {tenant}. Automatisch vorzugeordnet – tippe zum Ändern.'**
+  String rdOrgStep2Sub(num count, Object tenant);
 
   /// rdOrg.step2Title
   ///
   /// In de, this message translates to:
-  /// **'{kind, select, orchestra{Instrumente} choir{Stimmen} other{Untergruppen}} im Ziel'**
+  /// **'{kind, select, orchestra{Instrumente zuordnen} choir{Stimmen zuordnen} other{Untergruppen zuordnen}}'**
   String rdOrgStep2Title(String kind);
+
+  /// rdOrg.step3SummaryMoveDirect
+  ///
+  /// In de, this message translates to:
+  /// **'Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Weitergabe in {source} archiviert.'**
+  String rdOrgStep3SummaryMoveDirect(num count, Object source);
+
+  /// rdOrg.step3SummaryMoveRequest
+  ///
+  /// In de, this message translates to:
+  /// **'Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} in {source} archiviert, sobald {tenant} bestätigt.'**
+  String rdOrgStep3SummaryMoveRequest(num count, Object source, Object tenant);
+
+  /// rdOrg.step3SummaryStayDirect
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Das Mitglied bleibt} other{Die {count} Mitglieder bleiben}} zusätzlich in {source} aktiv.'**
+  String rdOrgStep3SummaryStayDirect(num count, Object source);
+
+  /// rdOrg.step3SummaryStayRequest
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage an {tenant}: {count, plural, =1{Das Mitglied bleibt} other{Die {count} Mitglieder bleiben}} zusätzlich in {source} aktiv.'**
+  String rdOrgStep3SummaryStayRequest(Object tenant, num count, Object source);
+
+  /// rdOrg.stepOf
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {step} von {total}'**
+  String rdOrgStepOf(Object step, Object total);
 
   /// rdOrg.takeOver
   ///
@@ -19306,8 +19390,8 @@ abstract class AppLocalizations {
   /// rdOrg.transfer
   ///
   /// In de, this message translates to:
-  /// **'Übergeben ({count})'**
-  String rdOrgTransfer(Object count);
+  /// **'{count, plural, =1{1 Mitglied weitergeben} other{{count} Mitglieder weitergeben}}'**
+  String rdOrgTransfer(num count);
 
   /// rdOrg.unlink
   ///

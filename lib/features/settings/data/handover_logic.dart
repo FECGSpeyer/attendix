@@ -22,13 +22,14 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/adaptive/adaptive.dart';
 import '../../people/people_list_utils.dart';
 
-/// Data handed from step 1 (`RdHandoverPage`) to step 2 (`RdHandoverDetailPage`).
+/// Data handed from step 2 (`RdHandoverPage`) to step 3 (`RdHandoverDetailPage`).
 class HandoverData {
   const HandoverData({
     required this.persons,
     required this.tenant,
     required this.stayInInstance,
     this.sourceTenantId,
+    this.sourceTenantName,
   });
 
   final List<Person> persons;
@@ -38,6 +39,7 @@ class HandoverData {
   /// Group the people were picked in. The transfer only runs while it is
   /// still the current group.
   final int? sourceTenantId;
+  final String? sourceTenantName;
 }
 
 typedef HandoverView = ({
@@ -49,13 +51,13 @@ typedef HandoverView = ({
   bool loading,
 });
 
-/// State and rules of handover step 1, used by `RdHandoverPage`.
+/// State and rules of handover steps 1 & 2, used by `RdHandoverPage`.
 mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool stayInInstance = false;
-  bool includeMainGroup = false;
   int? targetTenantId;
   final Set<int> selected = {};
   final List<String> filters = [];
+  String searchQuery = '';
   DateTime date = DateTime.now();
   int? groupId;
   bool _noTenantsToastShown = false;
@@ -64,10 +66,12 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
 
   DateFormat get dateFormat => DateFormat(dateFmt());
 
-  List<Person> filteredPeople(List<Person> all, int? mainGroupId) {
-    var list = includeMainGroup
-        ? all
-        : all.where((p) => p.instrument != mainGroupId).toList();
+  List<Person> filteredPeople(
+    List<Person> all, {
+    Map<int?, String> groupNames = const {},
+    bool includeSearch = true,
+  }) {
+    var list = List<Person>.from(all);
 
     DateTime? birthday(Person p) =>
         p.birthday == null ? null : DateTime.tryParse(p.birthday!);
@@ -87,6 +91,15 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
     if (filters.contains('group') && groupId != null) {
       list = list.where((p) => p.instrument == groupId).toList();
     }
+
+    final query = searchQuery.trim().toLowerCase();
+    if (includeSearch && query.isNotEmpty) {
+      list = list.where((p) {
+        final fullName = '${p.firstName} ${p.lastName}'.toLowerCase();
+        final group = (p.groupName ?? groupNames[p.instrument] ?? '').toLowerCase();
+        return fullName.contains(query) || group.contains(query);
+      }).toList();
+    }
     return list;
   }
 
@@ -102,7 +115,7 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
     if (picked != null) setState(() => date = picked);
   }
 
-  /// Watches data for step 1 and applies defaults and error toasts.
+  /// Watches data for steps 1 & 2 and applies defaults and error toasts.
   HandoverView handoverView() {
     final tenantId = ref.watch(currentTenantIdProvider);
     if (tenantId != _viewTenantId) {
@@ -111,11 +124,11 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
       groupId = null;
       selected.clear();
       filters.clear();
+      searchQuery = '';
       _noTenantsToastShown = false;
     }
     final playersAsync = ref.watch(playersProvider);
     final groups = ref.watch(groupsProvider).valueOrNull ?? const <Group>[];
-    final mainGroupId = ref.watch(mainGroupProvider).valueOrNull?.id;
     final tenantsAsync = ref.watch(linkedTenantsProvider);
     final tenants = tenantsAsync.valueOrNull ?? const <Tenant>[];
 
@@ -146,15 +159,21 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
     groupId ??= groups.isNotEmpty ? groups.first.id : null;
 
     final groupNames = {for (final g in groups) g.id: g.name};
+    final sortedAll = sortPeopleByGroup(
+      (playersAsync.isReloading ? null : playersAsync.valueOrNull) ?? const [],
+      groups,
+    );
+    final filterMatched = filteredPeople(
+      sortedAll,
+      groupNames: groupNames,
+      includeSearch: false,
+    );
     final filtered = filteredPeople(
-      sortPeopleByGroup(
-        (playersAsync.isReloading ? null : playersAsync.valueOrNull) ?? const [],
-        groups,
-      ),
-      mainGroupId,
+      filterMatched,
+      groupNames: groupNames,
     );
     final selectedPersons =
-        filtered.where((p) => p.id != null && selected.contains(p.id)).toList();
+        filterMatched.where((p) => p.id != null && selected.contains(p.id)).toList();
     return (
       tenants: tenants,
       groups: groups,
@@ -165,9 +184,13 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
     );
   }
 
-  /// Opens step 2 with the selected people.
+  /// Opens step 3 with the selected people.
   void openHandoverDetail(HandoverView view, String route) {
     final tenant = view.tenants.firstWhere((t) => t.id == targetTenantId);
+    final source = ref.read(currentTenantProvider);
+    final sourceName = (source?.longName ?? '').trim().isNotEmpty
+        ? source!.longName
+        : source?.shortName;
     context.push(
       route,
       extra: HandoverData(
@@ -177,6 +200,7 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
         tenant: tenant,
         stayInInstance: stayInInstance,
         sourceTenantId: _viewTenantId,
+        sourceTenantName: sourceName,
       ),
     );
   }

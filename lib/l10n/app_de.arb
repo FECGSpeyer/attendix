@@ -14490,17 +14490,13 @@
       "date": {}
     }
   },
-  "rdOrgArchiveNote": "Die Personen werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.",
+  "rdOrgArchiveNote": "Die Mitglieder werden hier archiviert. Wer ein Konto hat, bekommt eine Nachricht.",
   "@rdOrgArchiveNote": {
     "description": "rdOrg.archiveNote"
   },
   "rdOrgBack": "Organisation",
   "@rdOrgBack": {
     "description": "rdOrg.back"
-  },
-  "rdOrgBackSelection": "Auswahl",
-  "@rdOrgBackSelection": {
-    "description": "rdOrg.backSelection"
   },
   "rdOrgBadge": "ORG",
   "@rdOrgBadge": {
@@ -14616,26 +14612,79 @@
   "@rdOrgGroupsOtherSection": {
     "description": "rdOrg.groupsOtherSection"
   },
-  "rdOrgHandover": "Personen übergeben",
+  "rdOrgHandover": "Mitglieder weitergeben",
   "@rdOrgHandover": {
     "description": "rdOrg.handover"
   },
-  "rdOrgHandoverConfirm": "Möchtest du {count} Personen wirklich an „{tenant}“ übergeben? {note}",
+  "rdOrgHandoverAssignAll": "Alle zuordnen",
+  "@rdOrgHandoverAssignAll": {
+    "description": "rdOrg.handoverAssignAll"
+  },
+  "rdOrgHandoverBackMembers": "Mitglieder",
+  "@rdOrgHandoverBackMembers": {
+    "description": "rdOrg.handoverBackMembers"
+  },
+  "rdOrgHandoverBackStep1": "Ziel & Art",
+  "@rdOrgHandoverBackStep1": {
+    "description": "rdOrg.handoverBackStep1"
+  },
+  "rdOrgHandoverChange": "Ändern",
+  "@rdOrgHandoverChange": {
+    "description": "rdOrg.handoverChange"
+  },
+  "rdOrgHandoverConfirm": "Möchtest du {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} wirklich an „{tenant}“ weitergeben? {note}",
   "@rdOrgHandoverConfirm": {
     "description": "rdOrg.handoverConfirm",
     "placeholders": {
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "tenant": {},
       "note": {}
     }
   },
-  "rdOrgHandoverIntro": "Personen an eine andere Gruppe der Organisation weitergeben. Wer ein Konto hat, wird informiert.",
+  "rdOrgHandoverContinue": "Weiter",
+  "@rdOrgHandoverContinue": {
+    "description": "rdOrg.handoverContinue"
+  },
+  "rdOrgHandoverDeselectAll": "Auswahl aufheben",
+  "@rdOrgHandoverDeselectAll": {
+    "description": "rdOrg.handoverDeselectAll"
+  },
+  "rdOrgHandoverIntro": "Wähle eine Zielgruppe und lege fest, ob die Mitglieder zusätzlich dabei sind oder wechseln.",
   "@rdOrgHandoverIntro": {
     "description": "rdOrg.handoverIntro"
   },
-  "rdOrgHandoverTarget": "Ziel-Gruppe",
+  "rdOrgHandoverModeMoveShort": "Wechseln komplett",
+  "@rdOrgHandoverModeMoveShort": {
+    "description": "rdOrg.handoverModeMoveShort"
+  },
+  "rdOrgHandoverModeStayShort": "Bleiben zusätzlich hier",
+  "@rdOrgHandoverModeStayShort": {
+    "description": "rdOrg.handoverModeStayShort"
+  },
+  "rdOrgHandoverSearchHint": "Mitglied suchen…",
+  "@rdOrgHandoverSearchHint": {
+    "description": "rdOrg.handoverSearchHint"
+  },
+  "rdOrgHandoverSelectMembers": "Mitglieder auswählen",
+  "@rdOrgHandoverSelectMembers": {
+    "description": "rdOrg.handoverSelectMembers"
+  },
+  "rdOrgHandoverSelectedCount": "{count} ausgewählt",
+  "@rdOrgHandoverSelectedCount": {
+    "description": "rdOrg.handoverSelectedCount",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "rdOrgHandoverTarget": "Zielgruppe",
   "@rdOrgHandoverTarget": {
     "description": "rdOrg.handoverTarget"
+  },
+  "rdOrgHandoverToGroup": "An Gruppe",
+  "@rdOrgHandoverToGroup": {
+    "description": "rdOrg.handoverToGroup"
   },
   "rdOrgHere": "Hier: {group}",
   "@rdOrgHere": {
@@ -14696,27 +14745,37 @@
   "@rdOrgInfoWorksTitle": {
     "description": "rdOrg.infoWorksTitle"
   },
-  "rdOrgKeepMove": "Wechseln ganz",
+  "rdOrgKeepMove": "Nein, sie wechseln komplett",
   "@rdOrgKeepMove": {
     "description": "rdOrg.keepMove"
   },
-  "rdOrgKeepMoveHint": "Sie werden hier archiviert",
+  "rdOrgKeepMoveHint": "Werden nach der Weitergabe hier archiviert.",
   "@rdOrgKeepMoveHint": {
     "description": "rdOrg.keepMoveHint"
   },
-  "rdOrgKeepMoveHintRequest": "Sie werden hier archiviert, sobald die Ziel-Gruppe sie aufgenommen hat",
+  "rdOrgKeepMoveHintRequest": "Werden hier archiviert, sobald {tenant} bestätigt.",
   "@rdOrgKeepMoveHintRequest": {
-    "description": "rdOrg.keepMoveHintRequest"
+    "description": "rdOrg.keepMoveHintRequest",
+    "placeholders": {
+      "tenant": {}
+    }
   },
-  "rdOrgKeepQuestion": "Was passiert hier mit den Personen?",
+  "rdOrgKeepQuestion": "Bleiben die Mitglieder in {source}?",
   "@rdOrgKeepQuestion": {
-    "description": "rdOrg.keepQuestion"
+    "description": "rdOrg.keepQuestion",
+    "placeholders": {
+      "source": {}
+    }
   },
-  "rdOrgKeepStay": "Bleiben auch hier",
+  "rdOrgKeepQuestionFallbackGroup": "dieser Gruppe",
+  "@rdOrgKeepQuestionFallbackGroup": {
+    "description": "rdOrg.keepQuestionFallbackGroup"
+  },
+  "rdOrgKeepStay": "Ja, sie bleiben zusätzlich hier",
   "@rdOrgKeepStay": {
     "description": "rdOrg.keepStay"
   },
-  "rdOrgKeepStayHint": "Sie sind danach in beiden Gruppen aktiv",
+  "rdOrgKeepStayHint": "Danach in beiden Gruppen aktiv.",
   "@rdOrgKeepStayHint": {
     "description": "rdOrg.keepStayHint"
   },
@@ -14736,24 +14795,9 @@
   "@rdOrgLiveActivityOrgPlansHint": {
     "description": "rdOrg.liveActivityOrgPlansHint"
   },
-  "rdOrgMainGroup": "Hauptgruppe einbeziehen",
-  "@rdOrgMainGroup": {
-    "description": "rdOrg.mainGroup"
-  },
-  "rdOrgMainGroupHint": "Zeigt auch Personen aus der Hauptgruppe",
-  "@rdOrgMainGroupHint": {
-    "description": "rdOrg.mainGroupHint"
-  },
   "rdOrgName": "Name",
   "@rdOrgName": {
     "description": "rdOrg.name"
-  },
-  "rdOrgNext": "Weiter ({count})",
-  "@rdOrgNext": {
-    "description": "rdOrg.next",
-    "placeholders": {
-      "count": {}
-    }
   },
   "rdOrgNoOtherGroups": "Die Organisation hat keine weitere Gruppe.",
   "@rdOrgNoOtherGroups": {
@@ -14781,11 +14825,13 @@
       }
     }
   },
-  "rdOrgPeopleCount": "{count} Personen",
+  "rdOrgPeopleCount": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",
   "@rdOrgPeopleCount": {
     "description": "rdOrg.peopleCount",
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "rdOrgPersonFields": "Gemeinsame eigene Felder",
@@ -14814,14 +14860,16 @@
       "org": {}
     }
   },
-  "rdOrgRequest": "Anfragen ({count})",
+  "rdOrgRequest": "{count, plural, =1{1 Anfrage senden} other{{count} Anfragen senden}}",
   "@rdOrgRequest": {
     "description": "rdOrg.request",
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
-  "rdOrgRequestNote": "Du bist in „{tenant}“ nicht Leitung. Die Personen erscheinen dort unter Freigaben, und die Leitung entscheidet über die Aufnahme.",
+  "rdOrgRequestNote": "Du bist bei „{tenant}“ keine Leitung. Deine Auswahl geht dort zuerst als Anfrage ein.",
   "@rdOrgRequestNote": {
     "description": "rdOrg.requestNote",
     "placeholders": {
@@ -14844,23 +14892,75 @@
   "@rdOrgSongSyncIntro": {
     "description": "rdOrg.songSyncIntro"
   },
-  "rdOrgStayNote": "Die Personen bleiben hier aktiv.",
+  "rdOrgStayNote": "Die Mitglieder bleiben hier aktiv.",
   "@rdOrgStayNote": {
     "description": "rdOrg.stayNote"
   },
-  "rdOrgStep2Sub": "{tenant} · {count} Personen",
+  "rdOrgStep2Sub": "Für {count, plural, =1{1 Mitglied} other{{count} Mitglieder}} in {tenant}. Automatisch vorzugeordnet – tippe zum Ändern.",
   "@rdOrgStep2Sub": {
     "description": "rdOrg.step2Sub",
     "placeholders": {
-      "tenant": {},
-      "count": {}
+      "count": {
+        "type": "num"
+      },
+      "tenant": {}
     }
   },
-  "rdOrgStep2Title": "{kind, select, orchestra{Instrumente} choir{Stimmen} other{Untergruppen}} im Ziel",
+  "rdOrgStep2Title": "{kind, select, orchestra{Instrumente zuordnen} choir{Stimmen zuordnen} other{Untergruppen zuordnen}}",
   "@rdOrgStep2Title": {
     "description": "rdOrg.step2Title",
     "placeholders": {
       "kind": {}
+    }
+  },
+  "rdOrgStep3SummaryMoveDirect": "Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} nach der Weitergabe in {source} archiviert.",
+  "@rdOrgStep3SummaryMoveDirect": {
+    "description": "rdOrg.step3SummaryMoveDirect",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "source": {}
+    }
+  },
+  "rdOrgStep3SummaryMoveRequest": "Kompletter Wechsel: {count, plural, =1{Das Mitglied wird} other{Die {count} Mitglieder werden}} in {source} archiviert, sobald {tenant} bestätigt.",
+  "@rdOrgStep3SummaryMoveRequest": {
+    "description": "rdOrg.step3SummaryMoveRequest",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "source": {},
+      "tenant": {}
+    }
+  },
+  "rdOrgStep3SummaryStayDirect": "{count, plural, =1{Das Mitglied bleibt} other{Die {count} Mitglieder bleiben}} zusätzlich in {source} aktiv.",
+  "@rdOrgStep3SummaryStayDirect": {
+    "description": "rdOrg.step3SummaryStayDirect",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "source": {}
+    }
+  },
+  "rdOrgStep3SummaryStayRequest": "Anfrage an {tenant}: {count, plural, =1{Das Mitglied bleibt} other{Die {count} Mitglieder bleiben}} zusätzlich in {source} aktiv.",
+  "@rdOrgStep3SummaryStayRequest": {
+    "description": "rdOrg.step3SummaryStayRequest",
+    "placeholders": {
+      "tenant": {},
+      "count": {
+        "type": "num"
+      },
+      "source": {}
+    }
+  },
+  "rdOrgStepOf": "Schritt {step} von {total}",
+  "@rdOrgStepOf": {
+    "description": "rdOrg.stepOf",
+    "placeholders": {
+      "step": {},
+      "total": {}
     }
   },
   "rdOrgTakeOver": "Übernehmen",
@@ -14879,11 +14979,13 @@
   "@rdOrgTodayLiveEyebrow": {
     "description": "rdOrg.todayLiveEyebrow"
   },
-  "rdOrgTransfer": "Übergeben ({count})",
+  "rdOrgTransfer": "{count, plural, =1{1 Mitglied weitergeben} other{{count} Mitglieder weitergeben}}",
   "@rdOrgTransfer": {
     "description": "rdOrg.transfer",
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "rdOrgUnlink": "Von Organisation trennen",
