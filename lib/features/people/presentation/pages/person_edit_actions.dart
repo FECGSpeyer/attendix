@@ -5,17 +5,6 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
   // Actions (same calls as the person page of the normal app)
   // ---------------------------------------------------------------------
 
-  Future<void> _resetLateCount(Person person) async {
-    try {
-      await ref.read(playerNotifierProvider.notifier).resetLateCount(person);
-      _container.invalidate(personProvider(_personId));
-      _container.invalidate(personAttendanceStatsProvider(_personId));
-      if (mounted) ToastHelper.showSuccess(context, context.l10n.personLateCounterReset);
-    } catch (_) {
-      if (mounted) ToastHelper.showError(context, context.l10n.personResetFailed);
-    }
-  }
-
   Future<void> _changeRole(Person person) async {
     if (!ref.read(currentRoleProvider).isConductor) {
       ToastHelper.showError(context, context.l10n.personFlutterNoPermissionRoles);
@@ -142,25 +131,6 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
     }
   }
 
-  /// Ionic assignMyAccount(): link the signed-in user to this person.
-  Future<void> _assignMyAccount(Person person) async {
-    final user = ref.read(supabaseClientProvider).auth.currentUser;
-    if (person.id == null || user == null) return;
-    try {
-      final tenantUser = await ref.read(currentTenantUserProvider.future);
-      await ref
-          .read(accountCreationNotifierProvider.notifier)
-          .createAccount(person.copyWith(email: tenantUser?.email ?? user.email));
-      _container.invalidate(personProvider(_personId));
-      _container.invalidate(realtimePlayersProvider);
-      _container.invalidate(currentTenantUserProvider);
-      _container.invalidate(currentSelfServicePlayerProvider);
-      if (mounted) ToastHelper.showSuccess(context, context.l10n.personUserAssigned);
-    } catch (e) {
-      if (mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
-    }
-  }
-
   Future<void> _searchOtherInstance(Person person) async {
     try {
       final linked = await searchPersonInOtherInstance(
@@ -181,48 +151,91 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
     }
   }
 
-  /// Hands over the person as stored: typed text and running writes first,
-  /// then reloaded (current history, e.g. after an earlier copy).
-  Future<void> _transfer({required bool copy}) async {
-    _saveTyped();
-    await _settle();
+  /// "Account" row: role (not in the main group, where it follows the
+  /// group), help and unlinking.
+  Future<void> _openAccount(Person person, {required bool isMainGroup}) async {
+    final l10n = context.l10n;
+    final email = (person.email ?? '').trim();
+    final action = await showAppActionSheet<String>(
+      context,
+      title: l10n.rdPersonAccount,
+      message: email.isEmpty ? null : l10n.rdPersonAccountSheetHint(email),
+      actions: [
+        if (!isMainGroup && !_loadingRole)
+          AppActionSheetAction(
+            value: 'role',
+            icon: Icons.badge_outlined,
+            label: l10n.personRole,
+            subtitle: rdRoleLabel(_userRole ?? Role.player, isLeader: person.isLeader),
+          ),
+        AppActionSheetAction(value: 'help', icon: Icons.help_outline, label: l10n.personHelp),
+        AppActionSheetAction(
+          value: 'unlink',
+          icon: Icons.link_off,
+          label: l10n.personFlutterUnlinkAccount,
+          destructive: true,
+        ),
+      ],
+    );
     if (!mounted) return;
-    Person? stored;
-    try {
-      stored = await _repo?.getPlayerById(_personId);
-    } catch (e, st) {
-      ErrorReporter.report(e, st, where: 'rd_person_edit_page');
-    }
-    final person = stored ?? _person;
-    if (person == null || !mounted) return;
-    final done = await showPersonTransferSheet(context, person, copy: copy);
-    if (!done || !mounted) return;
-    _refresh();
-    if (!copy) {
-      _deleted = true; // the person left this group
-      context.go(RedesignRoutes.members);
+    switch (action) {
+      case 'role':
+        await _changeRole(person);
+      case 'help':
+        _showAccountHelp(person);
+      case 'unlink':
+        await _unlinkAccount(person);
     }
   }
 
+  /// "Person löschen" deletes everything; the dialog says so and offers
+  /// "Stattdessen Austritt eintragen" (keeps Verlauf and attendance).
   Future<void> _delete(Person person) async {
-    final confirmed = await DialogHelper.showConfirmation(
-      context,
-      title: context.l10n.attendanceRemovePerson,
-      message: context.l10n.personRemovePersonMessage,
-      // Beta: the button names what happens, never "Ja".
-      confirmText: context.l10n.commonRemove,
-      cancelText: context.l10n.commonCancel,
-      isDestructive: true,
+    final l10n = context.l10n;
+    final choice = await showAppDialog<String>(
+      context: context,
+      builder: (ctx) => AppAlertDialog(
+        title: Text(l10n.rdPersonDeleteTitle(person.firstName)),
+        content: Text(l10n.rdPersonDeleteMessage),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.commonCancel)),
+          // An applicant is not a member yet: no Austritt.
+          if (!person.pending)
+            TextButton(
+              key: const Key('rd-person-delete-leave'),
+              onPressed: () => Navigator.pop(ctx, 'leave'),
+              child: Text(l10n.rdPersonDeleteInsteadLeave),
+            ),
+          TextButton(
+            key: const Key('rd-person-delete-confirm'),
+            onPressed: () => Navigator.pop(ctx, 'delete'),
+            style: TextButton.styleFrom(foregroundColor: ctx.rd.absent),
+            child: Text(l10n.rdPersonDeleteConfirm),
+          ),
+        ],
+      ),
     );
-    if (!confirmed || !mounted) return;
+    if (choice == null || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    if (choice == 'leave') {
+      _saveTyped();
+      await _settle();
+      if (!mounted) return;
+      final left = await rdLeavePerson(context, ref, _person ?? person);
+      if (!left || !mounted) return;
+      _deleted = true; // the person left this group's list
+      context.go(RedesignRoutes.members);
+      return;
+    }
     try {
       await ref.read(playerNotifierProvider.notifier).deletePlayer(_personId, appId: person.appId);
       _deleted = true;
+      rdRefreshPerson(container, person);
       if (!mounted) return;
-      ToastHelper.showSuccess(context, context.l10n.personRemoved);
+      ToastHelper.showSuccess(context, l10n.rdPersonDeleted);
       context.go(RedesignRoutes.members);
     } catch (e) {
-      if (mounted) ToastHelper.showError(context, context.l10n.peopleFlutterErrorWith(friendlyErrorMessage(e)));
+      if (mounted) ToastHelper.showError(context, l10n.peopleFlutterErrorWith(friendlyErrorMessage(e)));
     }
   }
 

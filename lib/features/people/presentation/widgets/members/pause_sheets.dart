@@ -191,10 +191,9 @@ class _RdPauseSheetState extends ConsumerState<_RdPauseSheet> {
   }
 }
 
-/// REDESIGN: "{Name} archivieren" as a sheet like [showRdPauseSheet] (was
-/// a Material dialog): Austrittsdatum (default today), an optional reason,
-/// a hint and one red button. Returns what the old dialog returned; null
-/// when closed.
+/// "Austritt von {Name} eintragen" (stored as archived) as a sheet like
+/// [showRdPauseSheet]: Austrittsdatum (default today), an optional reason,
+/// what it means and one button. Null when closed.
 Future<({DateTime date, String note})?> showRdArchiveSheet(BuildContext context, {required String name}) {
   return showRdSheet<({DateTime date, String note})>(context, _RdArchiveSheet(name: name));
 }
@@ -240,7 +239,7 @@ class _RdArchiveSheetState extends State<_RdArchiveSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            RdSheetTitle(l10n.rdPeopleArchiveTitle(widget.name)),
+            RdSheetTitle(l10n.rdPersonLeaveTitle(widget.name)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -275,14 +274,12 @@ class _RdArchiveSheetState extends State<_RdArchiveSheet> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  RdHintBox(l10n.rdTextArchiveHint),
+                  RdHintBox(l10n.rdPersonLeaveSheetHint),
                   const SizedBox(height: 18),
                   RdPrimaryButton(
                     key: const Key('rd-archive-submit'),
-                    label: l10n.peopleArchive,
+                    label: l10n.rdPersonLeave,
                     icon: Icons.archive_outlined,
-                    color: p.absent,
-                    foreground: p.onStatus,
                     onPressed: () => Navigator.of(context).pop((date: _date, note: _note.text)),
                   ),
                 ],

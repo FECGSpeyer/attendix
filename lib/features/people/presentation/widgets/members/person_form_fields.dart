@@ -72,6 +72,22 @@ class RdPersonMatchList extends StatelessWidget {
   }
 }
 
+/// Which fields [RdPersonMoreFields] shows: all of them ("Neue Person",
+/// below "Weitere Angaben") or one section of "Bearbeiten".
+enum RdPersonFieldsPart {
+  all,
+
+  /// "In der Gruppe": Stimmführer, dates, Lehrer, Eltern, Aushilfe, VoS,
+  /// Schichten (below [RdPersonMoreFields.leading], e.g. the Instrument row).
+  group,
+
+  /// "Persönlich": Geburtstag and Sonstige Dienste.
+  personal,
+
+  /// "Zusatzfelder" with its label (nothing without fields).
+  extra,
+}
+
 /// "Weitere Angaben": secondary person fields with tenant/main-group visibility
 /// rules and extra fields.
 class RdPersonMoreFields extends ConsumerStatefulWidget {
@@ -83,7 +99,14 @@ class RdPersonMoreFields extends ConsumerStatefulWidget {
     required this.onColumns,
     required this.onExtra,
     this.birthdayHighlight = false,
+    this.part = RdPersonFieldsPart.all,
+    this.leading = const [],
   });
+
+  final RdPersonFieldsPart part;
+
+  /// Rows on top of the first list of [RdPersonFieldsPart.group].
+  final List<Widget> leading;
 
   /// Current values (draft or stored).
   final Person person;
@@ -165,6 +188,7 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
     final role = ref.read(effectiveRoleProvider);
     final canAdd = role.isAdmin || role.isResponsible;
     const addNew = -1;
+    const none = -2;
     final options = [
       for (final t in teachers)
         if (t.id != null) (t.id!, t.name),
@@ -174,7 +198,9 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
       title: l10n.peopleTeacher,
       message: options.isEmpty ? l10n.rdPeopleTeacherNone(ref.read(rdGroupKindProvider)) : null,
       actions: [
-        for (final o in options) AppActionSheetAction<int>(value: o.$1, label: o.$2),
+        AppActionSheetAction<int>(value: none, label: l10n.peopleNoTeacher, selected: !_p.hasTeacher),
+        for (final o in options)
+          AppActionSheetAction<int>(value: o.$1, label: o.$2, selected: _p.hasTeacher && _p.teacher == o.$1),
         if (canAdd)
           AppActionSheetAction<int>(
             value: addNew,
@@ -185,8 +211,14 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
       ],
     );
     if (v == null || !mounted) return;
+    // "Kein Lehrer" keeps the stored teacher (teacher pages count students
+    // via player.teacher, like the old switch).
+    if (v == none) {
+      widget.onColumns({'hasTeacher': false});
+      return;
+    }
     if (v != addNew) {
-      widget.onColumns({'teacher': v});
+      widget.onColumns({'teacher': v, 'hasTeacher': true});
       return;
     }
     final instrument = _p.instrument;
@@ -195,7 +227,7 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
       ref,
       initialInstruments: [if (instrument != null) instrument],
     );
-    if (created?.id != null && mounted) widget.onColumns({'teacher': created!.id});
+    if (created?.id != null && mounted) widget.onColumns({'teacher': created!.id, 'hasTeacher': true});
   }
 
   String _date(String? iso) {
@@ -241,26 +273,26 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
     final notSet = l10n.redesignPersonFormNotSet;
 
     // Dates
-    final dates = <Widget>[
-      RdListRow(
-        key: const Key('rd-person-birthday'),
-        title: l10n.peopleBirthday,
-        titleColor: widget.birthdayHighlight ? p.late : null,
-        value: _date(_p.birthday),
-        onTap: () => _pickDate('birthday', _p.birthday, birthday: true),
-      ),
-      if (!isGeneral && !isChoir && !isMain)
-        RdListRow(
-          title: l10n.personPlaysSince,
-          value: _date(_p.playsSince),
-          onTap: () => _pickDate('playsSince', _p.playsSince),
-        ),
-      RdListRow(
-        title: l10n.personJoinedOn,
-        value: _date(_p.joined),
-        onTap: () => _pickDate('joined', _p.joined),
-      ),
-    ];
+    final birthday = RdListRow(
+      key: const Key('rd-person-birthday'),
+      title: l10n.peopleBirthday,
+      titleColor: widget.birthdayHighlight ? p.late : null,
+      value: _date(_p.birthday),
+      onTap: () => _pickDate('birthday', _p.birthday, birthday: true),
+    );
+    final playsSince = !isGeneral && !isChoir && !isMain
+        ? RdListRow(
+            title: l10n.personPlaysSince,
+            value: _date(_p.playsSince),
+            onTap: () => _pickDate('playsSince', _p.playsSince),
+          )
+        : null;
+    final joined = RdListRow(
+      title: l10n.personJoinedOn,
+      value: _date(_p.joined),
+      onTap: () => _pickDate('joined', _p.joined),
+    );
+    final dates = <Widget?>[birthday, playsSince, joined].nonNulls.toList();
 
     // Aushilfe ("dabei bis"): stored in additional_fields.
     final helperDayValue = helperUntilOf(widget.additionalValues);
@@ -296,9 +328,8 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
     // `fullName` extension getter failed at runtime and the tap did nothing.
     final List<ParentModel> parents =
         (tenant?.parents ?? false) ? ref.watch(parentsProvider).valueOrNull ?? const [] : const [];
-    final membership = <Widget>[
-      if ((tenant?.parents ?? false) && !isMain)
-        RdListRow(
+    final parentRow = (tenant?.parents ?? false) && !isMain
+        ? RdListRow(
           title: l10n.personParents,
           value: parents.where((x) => x.id == _p.parentId).firstOrNull?.fullName ?? l10n.personNotSet,
           onTap: () async {
@@ -309,29 +340,33 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
             ]);
             if (v != null) widget.onColumns({'parent_id': v == -1 ? null : v});
           },
-        ),
-      if ((tenant?.maintainTeachers ?? false) && !isMain) ...[
-        // Ionic: switching off keeps the teacher (teacher pages count
-        // students via player.teacher).
-        _switchRow(l10n.personPlaysWithTeacher, _p.hasTeacher, (v) => widget.onColumns({'hasTeacher': v})),
-        if (_p.hasTeacher)
-          RdListRow(
+        )
+        : null;
+    // One row: "Kein Lehrer" or the teacher (the old switch "Spielt beim
+    // Lehrer" is the first choice of the picker).
+    final teacherRow = (tenant?.maintainTeachers ?? false) && !isMain
+        ? RdListRow(
+            key: const Key('rd-person-teacher'),
             title: l10n.peopleTeacher,
-            value: allTeachers.where((t) => t.id == _p.teacher).firstOrNull?.name ?? l10n.peopleNoTeacher,
+            value: _p.hasTeacher
+                ? allTeachers.where((t) => t.id == _p.teacher).firstOrNull?.name ?? l10n.peopleNoTeacher
+                : l10n.peopleNoTeacher,
             onTap: () => _pickTeacher(teachers),
-          ),
-      ],
-      if (!isGeneral && !isMain)
-        _switchRow(
-          l10n.peopleVoiceLeader,
-          _p.isLeader,
-          (v) => widget.onColumns({'isLeader': v}),
-          key: const Key('rd-person-leader'),
-        ),
-      if (isChoir) _textRow(l10n.personVocalRange, 'range', _p.range),
-      if (isChoir && !isMain) _textRow(l10n.peopleInstruments, 'instruments', _p.instruments),
-      _textRow(l10n.peopleOtherDuties, 'otherExercise', _p.otherExercise),
-    ];
+          )
+        : null;
+    final leaderRow = !isGeneral && !isMain
+        ? _switchRow(
+            l10n.peopleVoiceLeader,
+            _p.isLeader,
+            (v) => widget.onColumns({'isLeader': v}),
+            key: const Key('rd-person-leader'),
+          )
+        : null;
+    final rangeRow = isChoir ? _textRow(l10n.personVocalRange, 'range', _p.range) : null;
+    final instrumentsRow = isChoir && !isMain ? _textRow(l10n.peopleInstruments, 'instruments', _p.instruments) : null;
+    final otherExercise = _textRow(l10n.peopleOtherDuties, 'otherExercise', _p.otherExercise);
+    final membership =
+        <Widget?>[parentRow, teacherRow, leaderRow, rangeRow, instrumentsRow, otherExercise].nonNulls.toList();
 
     // VoS
     final orchestras = _p.otherOrchestras ?? const <String>[];
@@ -389,56 +424,95 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
         if (f.isOrganisationField) f.id,
     };
 
+    final helperHint = helperDayValue == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(l10n.rdHelperFormHint, style: RdType.meta(p, size: 13)),
+          );
+    final vosPart = isVoS && !isMain
+        ? <Widget>[
+            const SizedBox(height: 20),
+            RdGroupLabel(l10n.personOtherOrchestras),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final o in otherOrchestraOptions)
+                  RdChoiceChip(
+                    label: o,
+                    selected: orchestras.contains(o),
+                    onTap: () {
+                      final next = orchestras.contains(o)
+                          ? orchestras.where((x) => x != o).toList()
+                          : otherOrchestraOptions.where((x) => x == o || orchestras.contains(x)).toList();
+                      widget.onColumns({'otherOrchestras': next.isEmpty ? null : next});
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            RdGroupedList(children: vos),
+          ]
+        : const <Widget>[];
+    final shiftPart = shifts.isNotEmpty
+        ? <Widget>[const SizedBox(height: 12), RdGroupedList(children: shiftRows)]
+        : const <Widget>[];
+    final extraPart = extraFields.isNotEmpty
+        ? <Widget>[
+            RdGroupLabel(l10n.peopleExtraFields),
+            RdGroupedList(
+              children: [
+                for (final f in extraFields) _extraRow(f, isOrgField: orgFieldIds.contains(f.id)),
+              ],
+            ),
+          ]
+        : const <Widget>[];
+
+    switch (widget.part) {
+      case RdPersonFieldsPart.group:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RdGroupedList(
+              children: <Widget?>[
+                ...widget.leading,
+                leaderRow,
+                joined,
+                playsSince,
+                teacherRow,
+                parentRow,
+                rangeRow,
+                instrumentsRow,
+                ...helper,
+              ].nonNulls.toList(),
+            ),
+            if (helperHint != null) helperHint,
+            ...vosPart,
+            ...shiftPart,
+          ],
+        );
+      case RdPersonFieldsPart.personal:
+        return RdGroupedList(children: [birthday, otherExercise]);
+      case RdPersonFieldsPart.extra:
+        if (extraPart.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SizedBox(height: 20), ...extraPart]);
+      case RdPersonFieldsPart.all:
+        break;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RdGroupedList(children: dates),
         const SizedBox(height: 12),
         RdGroupedList(children: helper),
-        if (helperDayValue != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-            child: Text(l10n.rdHelperFormHint, style: RdType.meta(p, size: 13)),
-          ),
+        if (helperHint != null) helperHint,
         const SizedBox(height: 12),
         RdGroupedList(children: membership),
-        if (isVoS && !isMain) ...[
-          const SizedBox(height: 20),
-          RdGroupLabel(l10n.personOtherOrchestras),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final o in otherOrchestraOptions)
-                RdChoiceChip(
-                  label: o,
-                  selected: orchestras.contains(o),
-                  onTap: () {
-                    final next =
-                        orchestras.contains(o)
-                            ? orchestras.where((x) => x != o).toList()
-                            : otherOrchestraOptions.where((x) => x == o || orchestras.contains(x)).toList();
-                    widget.onColumns({'otherOrchestras': next.isEmpty ? null : next});
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          RdGroupedList(children: vos),
-        ],
-        if (shifts.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          RdGroupedList(children: shiftRows),
-        ],
-        if (extraFields.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          RdGroupLabel(l10n.peopleExtraFields),
-          RdGroupedList(
-            children: [
-              for (final f in extraFields) _extraRow(f, isOrgField: orgFieldIds.contains(f.id)),
-            ],
-          ),
-        ],
+        ...vosPart,
+        ...shiftPart,
+        if (extraPart.isNotEmpty) ...[const SizedBox(height: 20), ...extraPart],
       ],
     );
   }

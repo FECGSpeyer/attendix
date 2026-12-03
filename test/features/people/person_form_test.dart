@@ -178,8 +178,6 @@ void main() {
   testWidgets('Person bearbeiten: Stimmführer is not saved when the stored role cannot be read', (tester) async {
     // No role repository in the test: reading the role fails.
     final repo = await _pump(tester, const RdPersonEditPage(personId: 1), person: _person.copyWith(appId: 'u1'));
-    await tester.tap(find.byKey(const Key('rd-person-more')));
-    await tester.pump();
     final leader = find.byKey(const Key('rd-person-leader'));
     await tester.ensureVisible(leader);
     await tester.tap(leader);
@@ -207,8 +205,6 @@ void main() {
       person: _person.copyWith(appId: 'u1'),
       registrations: registrations,
     );
-    await tester.tap(find.byKey(const Key('rd-person-more')));
-    await tester.pump();
     final leader = find.byKey(const Key('rd-person-leader'));
     await tester.ensureVisible(leader);
 

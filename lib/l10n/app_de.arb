@@ -15015,24 +15015,6 @@
   "@rdOrgWorksSearchInOrgHint": {
     "description": "rdOrg.worksSearchInOrgHint"
   },
-  "rdPeopleArchiveTitle": "{name} archivieren",
-  "@rdPeopleArchiveTitle": {
-    "description": "rdPeople.archiveTitle",
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "rdPeopleCopyHint": "Die Person wird in der Zielgruppe angelegt und bleibt hier aktiv.",
-  "@rdPeopleCopyHint": {
-    "description": "rdPeople.copyHint"
-  },
-  "rdPeopleCopyTitle": "{name} kopieren",
-  "@rdPeopleCopyTitle": {
-    "description": "rdPeople.copyTitle",
-    "placeholders": {
-      "name": {}
-    }
-  },
   "rdPeopleGroupSwitched": "Die Gruppe wurde gewechselt. Es wurde nichts gespeichert.",
   "@rdPeopleGroupSwitched": {
     "description": "rdPeople.groupSwitched"
@@ -15137,10 +15119,6 @@
   "@rdPeopleTransferChoose": {
     "description": "rdPeople.transferChoose"
   },
-  "rdPeopleTransferHint": "Die Person wird in der Zielgruppe angelegt und hier archiviert.",
-  "@rdPeopleTransferHint": {
-    "description": "rdPeople.transferHint"
-  },
   "rdPeopleTransferNoGroups": "{kind, select, orchestra{Keine Instrumente} choir{Keine Stimmen} other{Keine Untergruppen}}",
   "@rdPeopleTransferNoGroups": {
     "description": "rdPeople.transferNoGroups",
@@ -15163,6 +15141,121 @@
       "name": {}
     }
   },
+  "rdPersonAccount": "Account",
+  "@rdPersonAccount": {
+    "description": "rdPerson.account"
+  },
+  "rdPersonAccountSheetHint": "Meldet sich mit {email} an.",
+  "@rdPersonAccountSheetHint": {
+    "description": "rdPerson.accountSheetHint",
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "rdPersonDelete": "Person löschen",
+  "@rdPersonDelete": {
+    "description": "rdPerson.delete"
+  },
+  "rdPersonDeleteConfirm": "Endgültig löschen",
+  "@rdPersonDeleteConfirm": {
+    "description": "rdPerson.deleteConfirm"
+  },
+  "rdPersonDeleteInsteadLeave": "Stattdessen Austritt eintragen",
+  "@rdPersonDeleteInsteadLeave": {
+    "description": "rdPerson.deleteInsteadLeave"
+  },
+  "rdPersonDeleteMessage": "Alles zu dieser Person geht verloren: Verlauf, Anwesenheiten, Notizen und Abwesenheiten. Das lässt sich nicht rückgängig machen.\n\nLöschen ist für doppelt oder versehentlich angelegte Personen. Wer die Gruppe verlässt, bekommt einen Austritt.",
+  "@rdPersonDeleteMessage": {
+    "description": "rdPerson.deleteMessage"
+  },
+  "rdPersonDeleteTitle": "{name} endgültig löschen?",
+  "@rdPersonDeleteTitle": {
+    "description": "rdPerson.deleteTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonDeleted": "Die Person wurde gelöscht.",
+  "@rdPersonDeleted": {
+    "description": "rdPerson.deleted"
+  },
+  "rdPersonEditInGroup": "In der Gruppe",
+  "@rdPersonEditInGroup": {
+    "description": "rdPerson.editInGroup"
+  },
+  "rdPersonEditNotesLabel": "Notiz · nur Leitung",
+  "@rdPersonEditNotesLabel": {
+    "description": "rdPerson.editNotesLabel"
+  },
+  "rdPersonEditPersonal": "Persönlich",
+  "@rdPersonEditPersonal": {
+    "description": "rdPerson.editPersonal"
+  },
+  "rdPersonLeave": "Austritt eintragen",
+  "@rdPersonLeave": {
+    "description": "rdPerson.leave"
+  },
+  "rdPersonLeaveHint": "Verlässt die Gruppe, bleibt im Archiv",
+  "@rdPersonLeaveHint": {
+    "description": "rdPerson.leaveHint"
+  },
+  "rdPersonLeaveSheetHint": "Die Person verschwindet aus der Liste und den kommenden Terminen und kann sich hier nicht mehr anmelden. Verlauf und Anwesenheit bleiben. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.",
+  "@rdPersonLeaveSheetHint": {
+    "description": "rdPerson.leaveSheetHint"
+  },
+  "rdPersonLeaveTitle": "Austritt von {name} eintragen",
+  "@rdPersonLeaveTitle": {
+    "description": "rdPerson.leaveTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonLeft": "Der Austritt wurde eingetragen.",
+  "@rdPersonLeft": {
+    "description": "rdPerson.left"
+  },
+  "rdPersonMenuDeleteHint": "„Person löschen“ steht ganz unten in „Bearbeiten“.",
+  "@rdPersonMenuDeleteHint": {
+    "description": "rdPerson.menuDeleteHint"
+  },
+  "rdPersonPauseHint": "Zählt eine Zeit lang nicht mit, z. B. Elternzeit",
+  "@rdPersonPauseHint": {
+    "description": "rdPerson.pauseHint"
+  },
+  "rdPersonResumeHint": "Kommt wieder in die neuen Termine",
+  "@rdPersonResumeHint": {
+    "description": "rdPerson.resumeHint"
+  },
+  "rdPersonTransferHere": "Und hier?",
+  "@rdPersonTransferHere": {
+    "description": "rdPerson.transferHere"
+  },
+  "rdPersonTransferHint": "Auch hier bleiben oder ganz wechseln",
+  "@rdPersonTransferHint": {
+    "description": "rdPerson.transferHint"
+  },
+  "rdPersonTransferMove": "{name} wechselt ganz",
+  "@rdPersonTransferMove": {
+    "description": "rdPerson.transferMove",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonTransferMoveHint": "Hier wird der Austritt eingetragen",
+  "@rdPersonTransferMoveHint": {
+    "description": "rdPerson.transferMoveHint"
+  },
+  "rdPersonTransferStay": "{name} bleibt auch hier",
+  "@rdPersonTransferStay": {
+    "description": "rdPerson.transferStay",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonTransferStayHint": "In beiden Gruppen dabei",
+  "@rdPersonTransferStayHint": {
+    "description": "rdPerson.transferStayHint"
+  },
   "rdRolesAdjustable": "Einstellbar",
   "@rdRolesAdjustable": {
     "description": "rdRoles.adjustable"
@@ -15171,7 +15264,7 @@
   "@rdRolesAlways": {
     "description": "rdRoles.always"
   },
-  "rdRolesAssignNote": "Die Rolle einer Person änderst du bei der Person unter „Rolle“.",
+  "rdRolesAssignNote": "Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“.",
   "@rdRolesAssignNote": {
     "description": "rdRoles.assignNote"
   },
@@ -16519,10 +16612,6 @@
   "rdTeamWhoIsInHint": "Wer dabei ist, wird eingeladen und sieht Tagesordnung, Protokoll und Aufgaben.",
   "@rdTeamWhoIsInHint": {
     "description": "rdTeam.whoIsInHint"
-  },
-  "rdTextArchiveHint": "Die Person steht danach im Archiv. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.",
-  "@rdTextArchiveHint": {
-    "description": "rdText.archiveHint"
   },
   "rdTextCalendarAllEvents": "Du abonnierst alle Termine der Gruppe.",
   "@rdTextCalendarAllEvents": {
@@ -22143,10 +22232,6 @@
   "@redesignPersonAllTermine": {
     "description": "redesign.person.allTermine"
   },
-  "redesignPersonArchive": "Archivieren",
-  "@redesignPersonArchive": {
-    "description": "redesign.person.archive"
-  },
   "redesignPersonAttendance": "Anwesenheit",
   "@redesignPersonAttendance": {
     "description": "redesign.person.attendance"
@@ -22166,10 +22251,6 @@
   "redesignPersonFormContact": "Kontakt",
   "@redesignPersonFormContact": {
     "description": "redesign.personForm.contact"
-  },
-  "redesignPersonFormCopyOther": "In andere Gruppe kopieren",
-  "@redesignPersonFormCopyOther": {
-    "description": "redesign.personForm.copyOther"
   },
   "redesignPersonFormCreate": "Anlegen",
   "@redesignPersonFormCreate": {
@@ -22204,10 +22285,6 @@
   "redesignPersonFormExistingUserHint": "Gibt es für die E-Mail-Adresse schon ein Konto, wird es automatisch dieser Gruppe zugewiesen.",
   "@redesignPersonFormExistingUserHint": {
     "description": "redesign.personForm.existingUserHint"
-  },
-  "redesignPersonFormLiveHint": "Änderungen werden sofort gespeichert.",
-  "@redesignPersonFormLiveHint": {
-    "description": "redesign.personForm.liveHint"
   },
   "redesignPersonFormMatchDismiss": "Ausblenden",
   "@redesignPersonFormMatchDismiss": {

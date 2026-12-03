@@ -12118,20 +12118,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No match in this group. You can search across the other groups of your organisation.';
 
   @override
-  String rdPeopleArchiveTitle(Object name) {
-    return 'Archive $name';
-  }
-
-  @override
-  String get rdPeopleCopyHint =>
-      'The person is created in the target group and stays active here.';
-
-  @override
-  String rdPeopleCopyTitle(Object name) {
-    return 'Copy $name';
-  }
-
-  @override
   String get rdPeopleGroupSwitched =>
       'The group was switched. Nothing was saved.';
 
@@ -12220,10 +12206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdPeopleTransferChoose => 'Choose';
 
   @override
-  String get rdPeopleTransferHint =>
-      'The person is created in the target group and archived here.';
-
-  @override
   String rdPeopleTransferNoGroups(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'orchestra': 'instruments',
@@ -12246,6 +12228,95 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rdPersonAccount => 'Account';
+
+  @override
+  String rdPersonAccountSheetHint(Object email) {
+    return 'Signs in with $email.';
+  }
+
+  @override
+  String get rdPersonDelete => 'Delete person';
+
+  @override
+  String get rdPersonDeleteConfirm => 'Delete for good';
+
+  @override
+  String get rdPersonDeleteInsteadLeave => 'Record leaving instead';
+
+  @override
+  String get rdPersonDeleteMessage =>
+      'Everything about this person is lost: history, attendance, notes and absences. This cannot be undone.\n\nDeleting is for persons created twice or by mistake. Anyone who leaves the group gets a leaving record.';
+
+  @override
+  String rdPersonDeleteTitle(Object name) {
+    return 'Delete $name for good?';
+  }
+
+  @override
+  String get rdPersonDeleted => 'The person was deleted.';
+
+  @override
+  String get rdPersonEditInGroup => 'In the group';
+
+  @override
+  String get rdPersonEditNotesLabel => 'Note · leads only';
+
+  @override
+  String get rdPersonEditPersonal => 'Personal';
+
+  @override
+  String get rdPersonLeave => 'Record leaving';
+
+  @override
+  String get rdPersonLeaveHint => 'Leaves the group, stays in the archive';
+
+  @override
+  String get rdPersonLeaveSheetHint =>
+      'The person disappears from the list and upcoming events and can no longer sign in here. History and attendance stay. You can restore them any time under Members › ••• › Archive.';
+
+  @override
+  String rdPersonLeaveTitle(Object name) {
+    return 'Record that $name left';
+  }
+
+  @override
+  String get rdPersonLeft => 'Leaving was recorded.';
+
+  @override
+  String get rdPersonMenuDeleteHint =>
+      '“Delete person” is at the bottom of “Edit”.';
+
+  @override
+  String get rdPersonPauseHint =>
+      'Not counted for a while, e.g. parental leave';
+
+  @override
+  String get rdPersonResumeHint => 'Is added to new events again';
+
+  @override
+  String get rdPersonTransferHere => 'And here?';
+
+  @override
+  String get rdPersonTransferHint => 'Stay here too or move completely';
+
+  @override
+  String rdPersonTransferMove(Object name) {
+    return '$name moves completely';
+  }
+
+  @override
+  String get rdPersonTransferMoveHint => 'Leaving is recorded here';
+
+  @override
+  String rdPersonTransferStay(Object name) {
+    return '$name stays here too';
+  }
+
+  @override
+  String get rdPersonTransferStayHint => 'Member of both groups';
+
+  @override
   String get rdRolesAdjustable => 'Adjustable';
 
   @override
@@ -12253,7 +12324,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdRolesAssignNote =>
-      'You change a person’s role at the person under “Role”.';
+      'You change a person’s role at the person under “Account” › “Role”.';
 
   @override
   String rdRolesCount(num count) {
@@ -13391,10 +13462,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rdTeamWhoIsInHint =>
       'Everyone taking part is invited and sees the agenda, the minutes and the tasks.';
-
-  @override
-  String get rdTextArchiveHint =>
-      'The person moves to the archive. You can restore them any time under Members › ••• › Archive.';
 
   @override
   String get rdTextCalendarAllEvents =>
@@ -18356,9 +18423,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignPersonAllTermine => 'Show all events';
 
   @override
-  String get redesignPersonArchive => 'Archive';
-
-  @override
   String get redesignPersonAttendance => 'Attendance';
 
   @override
@@ -18372,9 +18436,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignPersonFormContact => 'Contact';
-
-  @override
-  String get redesignPersonFormCopyOther => 'Copy to another group';
 
   @override
   String get redesignPersonFormCreate => 'Create';
@@ -18402,9 +18463,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get redesignPersonFormExistingUserHint =>
       'If an account already exists for this e-mail address, it is added to this group automatically.';
-
-  @override
-  String get redesignPersonFormLiveHint => 'Changes are saved right away.';
 
   @override
   String get redesignPersonFormMatchDismiss => 'Hide';

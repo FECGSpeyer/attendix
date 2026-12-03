@@ -19429,24 +19429,6 @@ abstract class AppLocalizations {
   /// **'Kein Treffer in dieser Gruppe. Du kannst direkt in den anderen Gruppen deiner Organisation suchen.'**
   String get rdOrgWorksSearchInOrgHint;
 
-  /// rdPeople.archiveTitle
-  ///
-  /// In de, this message translates to:
-  /// **'{name} archivieren'**
-  String rdPeopleArchiveTitle(Object name);
-
-  /// rdPeople.copyHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person wird in der Zielgruppe angelegt und bleibt hier aktiv.'**
-  String get rdPeopleCopyHint;
-
-  /// rdPeople.copyTitle
-  ///
-  /// In de, this message translates to:
-  /// **'{name} kopieren'**
-  String rdPeopleCopyTitle(Object name);
-
   /// rdPeople.groupSwitched
   ///
   /// In de, this message translates to:
@@ -19585,12 +19567,6 @@ abstract class AppLocalizations {
   /// **'Auswählen'**
   String get rdPeopleTransferChoose;
 
-  /// rdPeople.transferHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person wird in der Zielgruppe angelegt und hier archiviert.'**
-  String get rdPeopleTransferHint;
-
   /// rdPeople.transferNoGroups
   ///
   /// In de, this message translates to:
@@ -19615,6 +19591,156 @@ abstract class AppLocalizations {
   /// **'{name} übertragen'**
   String rdPeopleTransferTitle(Object name);
 
+  /// rdPerson.account
+  ///
+  /// In de, this message translates to:
+  /// **'Account'**
+  String get rdPersonAccount;
+
+  /// rdPerson.accountSheetHint
+  ///
+  /// In de, this message translates to:
+  /// **'Meldet sich mit {email} an.'**
+  String rdPersonAccountSheetHint(Object email);
+
+  /// rdPerson.delete
+  ///
+  /// In de, this message translates to:
+  /// **'Person löschen'**
+  String get rdPersonDelete;
+
+  /// rdPerson.deleteConfirm
+  ///
+  /// In de, this message translates to:
+  /// **'Endgültig löschen'**
+  String get rdPersonDeleteConfirm;
+
+  /// rdPerson.deleteInsteadLeave
+  ///
+  /// In de, this message translates to:
+  /// **'Stattdessen Austritt eintragen'**
+  String get rdPersonDeleteInsteadLeave;
+
+  /// rdPerson.deleteMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Alles zu dieser Person geht verloren: Verlauf, Anwesenheiten, Notizen und Abwesenheiten. Das lässt sich nicht rückgängig machen.\n\nLöschen ist für doppelt oder versehentlich angelegte Personen. Wer die Gruppe verlässt, bekommt einen Austritt.'**
+  String get rdPersonDeleteMessage;
+
+  /// rdPerson.deleteTitle
+  ///
+  /// In de, this message translates to:
+  /// **'{name} endgültig löschen?'**
+  String rdPersonDeleteTitle(Object name);
+
+  /// rdPerson.deleted
+  ///
+  /// In de, this message translates to:
+  /// **'Die Person wurde gelöscht.'**
+  String get rdPersonDeleted;
+
+  /// rdPerson.editInGroup
+  ///
+  /// In de, this message translates to:
+  /// **'In der Gruppe'**
+  String get rdPersonEditInGroup;
+
+  /// rdPerson.editNotesLabel
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz · nur Leitung'**
+  String get rdPersonEditNotesLabel;
+
+  /// rdPerson.editPersonal
+  ///
+  /// In de, this message translates to:
+  /// **'Persönlich'**
+  String get rdPersonEditPersonal;
+
+  /// rdPerson.leave
+  ///
+  /// In de, this message translates to:
+  /// **'Austritt eintragen'**
+  String get rdPersonLeave;
+
+  /// rdPerson.leaveHint
+  ///
+  /// In de, this message translates to:
+  /// **'Verlässt die Gruppe, bleibt im Archiv'**
+  String get rdPersonLeaveHint;
+
+  /// rdPerson.leaveSheetHint
+  ///
+  /// In de, this message translates to:
+  /// **'Die Person verschwindet aus der Liste und den kommenden Terminen und kann sich hier nicht mehr anmelden. Verlauf und Anwesenheit bleiben. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.'**
+  String get rdPersonLeaveSheetHint;
+
+  /// rdPerson.leaveTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Austritt von {name} eintragen'**
+  String rdPersonLeaveTitle(Object name);
+
+  /// rdPerson.left
+  ///
+  /// In de, this message translates to:
+  /// **'Der Austritt wurde eingetragen.'**
+  String get rdPersonLeft;
+
+  /// rdPerson.menuDeleteHint
+  ///
+  /// In de, this message translates to:
+  /// **'„Person löschen“ steht ganz unten in „Bearbeiten“.'**
+  String get rdPersonMenuDeleteHint;
+
+  /// rdPerson.pauseHint
+  ///
+  /// In de, this message translates to:
+  /// **'Zählt eine Zeit lang nicht mit, z. B. Elternzeit'**
+  String get rdPersonPauseHint;
+
+  /// rdPerson.resumeHint
+  ///
+  /// In de, this message translates to:
+  /// **'Kommt wieder in die neuen Termine'**
+  String get rdPersonResumeHint;
+
+  /// rdPerson.transferHere
+  ///
+  /// In de, this message translates to:
+  /// **'Und hier?'**
+  String get rdPersonTransferHere;
+
+  /// rdPerson.transferHint
+  ///
+  /// In de, this message translates to:
+  /// **'Auch hier bleiben oder ganz wechseln'**
+  String get rdPersonTransferHint;
+
+  /// rdPerson.transferMove
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wechselt ganz'**
+  String rdPersonTransferMove(Object name);
+
+  /// rdPerson.transferMoveHint
+  ///
+  /// In de, this message translates to:
+  /// **'Hier wird der Austritt eingetragen'**
+  String get rdPersonTransferMoveHint;
+
+  /// rdPerson.transferStay
+  ///
+  /// In de, this message translates to:
+  /// **'{name} bleibt auch hier'**
+  String rdPersonTransferStay(Object name);
+
+  /// rdPerson.transferStayHint
+  ///
+  /// In de, this message translates to:
+  /// **'In beiden Gruppen dabei'**
+  String get rdPersonTransferStayHint;
+
   /// rdRoles.adjustable
   ///
   /// In de, this message translates to:
@@ -19630,7 +19756,7 @@ abstract class AppLocalizations {
   /// rdRoles.assignNote
   ///
   /// In de, this message translates to:
-  /// **'Die Rolle einer Person änderst du bei der Person unter „Rolle“.'**
+  /// **'Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“.'**
   String get rdRolesAssignNote;
 
   /// rdRoles.count
@@ -21389,12 +21515,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wer dabei ist, wird eingeladen und sieht Tagesordnung, Protokoll und Aufgaben.'**
   String get rdTeamWhoIsInHint;
-
-  /// rdText.archiveHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person steht danach im Archiv. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.'**
-  String get rdTextArchiveHint;
 
   /// rdText.calendarAllEvents
   ///
@@ -28158,12 +28278,6 @@ abstract class AppLocalizations {
   /// **'Alle Termine ansehen'**
   String get redesignPersonAllTermine;
 
-  /// redesign.person.archive
-  ///
-  /// In de, this message translates to:
-  /// **'Archivieren'**
-  String get redesignPersonArchive;
-
   /// redesign.person.attendance
   ///
   /// In de, this message translates to:
@@ -28193,12 +28307,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kontakt'**
   String get redesignPersonFormContact;
-
-  /// redesign.personForm.copyOther
-  ///
-  /// In de, this message translates to:
-  /// **'In andere Gruppe kopieren'**
-  String get redesignPersonFormCopyOther;
 
   /// redesign.personForm.create
   ///
@@ -28241,12 +28349,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gibt es für die E-Mail-Adresse schon ein Konto, wird es automatisch dieser Gruppe zugewiesen.'**
   String get redesignPersonFormExistingUserHint;
-
-  /// redesign.personForm.liveHint
-  ///
-  /// In de, this message translates to:
-  /// **'Änderungen werden sofort gespeichert.'**
-  String get redesignPersonFormLiveHint;
 
   /// redesign.personForm.matchDismiss
   ///

@@ -5,6 +5,7 @@ import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
+import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/dialog_helper.dart';
 import '../../../../core/utils/handover_request.dart';
 import '../../../../core/utils/error_message.dart';
@@ -18,21 +19,29 @@ import '../../../../shared/widgets/adaptive/adaptive.dart' show showAppConfirm;
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show showRdChoiceSheet;
 import '../../../../shared/widgets/components/components.dart';
 
-/// Opens the person transfer/copy sheet. Returns true when the person was handed over.
-Future<bool> showPersonTransferSheet(
-  BuildContext context,
-  Person person, {
-  required bool copy,
-}) async {
-  final done = await showRdSheet<bool>(context, _PersonTransferSheet(person: person, copy: copy));
-  return done ?? false;
+/// What "In andere Gruppe übertragen" did.
+enum PersonTransferResult {
+  /// Closed, nothing handed over.
+  none,
+
+  /// In the other group too, still here (before: "Kopieren").
+  stayed,
+
+  /// In the other group, Austritt here.
+  moved,
+}
+
+/// Opens "In andere Gruppe übertragen": target group, its Instrument and
+/// "Und hier?" (stays here too, or the Austritt is recorded here).
+Future<PersonTransferResult> showPersonTransferSheet(BuildContext context, Person person) async {
+  final done = await showRdSheet<PersonTransferResult>(context, _PersonTransferSheet(person: person));
+  return done ?? PersonTransferResult.none;
 }
 
 class _PersonTransferSheet extends ConsumerStatefulWidget {
-  const _PersonTransferSheet({required this.person, required this.copy});
+  const _PersonTransferSheet({required this.person});
 
   final Person person;
-  final bool copy;
 
   @override
   ConsumerState<_PersonTransferSheet> createState() => _PersonTransferSheetState();
@@ -44,6 +53,9 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
   List<Group> _groups = const [];
   bool _busy = false;
   int _groupLoad = 0;
+
+  /// "Und hier?": true = stays here too (copy), false = Austritt here.
+  bool _stay = true;
 
   /// TENANT (Beta): the group the sheet was opened in (source of the person).
   int? _sourceTenantId;
@@ -76,7 +88,7 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
     if (target?.id == null || _groupId == null || source == null) return;
     final repo = ref.read(playerRepositoryWithTenantProvider);
     final person = widget.person;
-    final copy = widget.copy;
+    final copy = _stay;
     final l10n = context.l10n;
     if (source.id != _sourceTenantId || (person.tenantId != null && person.tenantId != source.id)) {
       ToastHelper.showError(context, l10n.rdPeopleGroupSwitched);
@@ -96,7 +108,7 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         final email = (person.email ?? '').trim();
         await DialogHelper.showAlert(
           context,
-          title: copy ? l10n.personCopyNotPossible : l10n.personTransferNotPossible,
+          title: l10n.personTransferNotPossible,
           message: email.isNotEmpty
               ? l10n.personExistsWithEmail(target!.longName, email)
               : l10n.personExistsWithName(
@@ -110,18 +122,19 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         tenants: ref.read(userTenantsProvider).valueOrNull,
         targetTenantId: target!.id!,
       );
-      final question = copy ? l10n.personCopyConfirm : l10n.personTransferConfirm;
-      final requestNote = copy
-          ? l10n.peopleFlutterHandoverRequestNoteStay(target.longName)
-          : l10n.peopleFlutterHandoverRequestNoteMove(target.longName);
-      final confirmText = request ? '$question\n\n$requestNote' : question;
-      final confirmed = await showAppConfirm(
-        context,
-        title: copy ? l10n.personCopyPerson : l10n.personTransferPerson,
-        message: confirmText,
-        confirmText: l10n.commonYes,
-      );
-      if (confirmed != true || !mounted) return;
+      // The sheet already says what happens ("Und hier?"); only a request
+      // asks once more, because the other group's Leitung decides.
+      if (request) {
+        final confirmed = await showAppConfirm(
+          context,
+          title: l10n.personTransferPerson,
+          message: copy
+              ? l10n.peopleFlutterHandoverRequestNoteStay(target.longName)
+              : l10n.peopleFlutterHandoverRequestNoteMove(target.longName),
+          confirmText: l10n.commonYes,
+        );
+        if (confirmed != true || !mounted) return;
+      }
       if (ref.read(currentTenantIdProvider) != _sourceTenantId) {
         ToastHelper.showError(context, l10n.rdPeopleGroupSwitched);
         return;
@@ -143,21 +156,22 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
       if (result == HandoverResult.requested) {
         ref.invalidate(realtimePlayersProvider);
         ToastHelper.showSuccess(context, l10n.peopleFlutterHandoverRequestSent(1, target.longName));
-        Navigator.pop(context, true);
+        // A request: nothing changes here until the target group answers.
+        Navigator.pop(context, PersonTransferResult.stayed);
         return;
       }
       if (result != HandoverResult.success) {
         ToastHelper.showError(
           context,
           result == HandoverResult.duplicate
-              ? (copy ? l10n.personCopyNotPossible : l10n.personTransferNotPossible)
+              ? l10n.personTransferNotPossible
               : l10n.commonUnknownError,
         );
         return;
       }
       ref.invalidate(realtimePlayersProvider);
-      ToastHelper.showSuccess(context, copy ? l10n.personCopied : l10n.personTransferred);
-      Navigator.pop(context, true);
+      ToastHelper.showSuccess(context, l10n.personTransferred);
+      Navigator.pop(context, copy ? PersonTransferResult.stayed : PersonTransferResult.moved);
     } catch (e) {
       if (mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
     } finally {
@@ -194,7 +208,7 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          RdSheetTitle(widget.copy ? l10n.rdPeopleCopyTitle(name) : l10n.rdPeopleTransferTitle(name)),
+          RdSheetTitle(l10n.rdPeopleTransferTitle(name)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
@@ -242,12 +256,27 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  RdHintBox(widget.copy ? l10n.rdPeopleCopyHint : l10n.rdPeopleTransferHint),
+                  RdGroupLabel(l10n.rdPersonTransferHere),
+                  RdGroupedList(
+                    children: [
+                      for (final stay in const [true, false])
+                        RdListRow(
+                          key: Key(stay ? 'rd-transfer-stay' : 'rd-transfer-move'),
+                          title: stay ? l10n.rdPersonTransferStay(widget.person.firstName) : l10n.rdPersonTransferMove(widget.person.firstName),
+                          subtitle: stay ? l10n.rdPersonTransferStayHint : l10n.rdPersonTransferMoveHint,
+                          leading: Icon(
+                            _stay == stay ? Icons.radio_button_checked : Icons.radio_button_off,
+                            color: _stay == stay ? context.rd.primary : context.rd.softText,
+                          ),
+                          showChevron: false,
+                          onTap: _busy ? null : () => setState(() => _stay = stay),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 18),
                   RdPrimaryButton(
                     key: const Key('rd-transfer-submit'),
-                    label: widget.copy ? l10n.peopleFlutterHandoverCopy : l10n.handoverTransfer,
+                    label: l10n.handoverTransfer,
                     loading: _busy,
                     onPressed: _tenantId == null || _groupId == null ? null : () => _transfer(tenants),
                   ),

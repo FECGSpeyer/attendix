@@ -141,6 +141,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Anwesenheit erfassen | H-04 bis H-09 |
 | Anwesenheit auswerten | L-43, L-44 |
 | Archivieren (Person) | L-25 |
+| Austritt eintragen | L-25 |
 | Archivieren (Termin) | L-11 |
 | Aufnahme zum Üben | M-19 |
 | Aushilfe | L-08 |

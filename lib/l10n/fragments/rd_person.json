@@ -1,0 +1,60 @@
+{
+  "de": {
+    "rdPerson": {
+      "menuDeleteHint": "„Person löschen“ steht ganz unten in „Bearbeiten“.",
+      "pauseHint": "Zählt eine Zeit lang nicht mit, z. B. Elternzeit",
+      "resumeHint": "Kommt wieder in die neuen Termine",
+      "transferHint": "Auch hier bleiben oder ganz wechseln",
+      "leave": "Austritt eintragen",
+      "leaveHint": "Verlässt die Gruppe, bleibt im Archiv",
+      "leaveTitle": "Austritt von {name} eintragen",
+      "leaveSheetHint": "Die Person verschwindet aus der Liste und den kommenden Terminen und kann sich hier nicht mehr anmelden. Verlauf und Anwesenheit bleiben. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.",
+      "left": "Der Austritt wurde eingetragen.",
+      "transferHere": "Und hier?",
+      "transferStay": "{name} bleibt auch hier",
+      "transferStayHint": "In beiden Gruppen dabei",
+      "transferMove": "{name} wechselt ganz",
+      "transferMoveHint": "Hier wird der Austritt eingetragen",
+      "editInGroup": "In der Gruppe",
+      "editPersonal": "Persönlich",
+      "editNotesLabel": "Notiz · nur Leitung",
+      "accountSheetHint": "Meldet sich mit {email} an.",
+      "delete": "Person löschen",
+      "deleteTitle": "{name} endgültig löschen?",
+      "deleteMessage": "Alles zu dieser Person geht verloren: Verlauf, Anwesenheiten, Notizen und Abwesenheiten. Das lässt sich nicht rückgängig machen.\n\nLöschen ist für doppelt oder versehentlich angelegte Personen. Wer die Gruppe verlässt, bekommt einen Austritt.",
+      "deleteConfirm": "Endgültig löschen",
+      "deleteInsteadLeave": "Stattdessen Austritt eintragen",
+      "deleted": "Die Person wurde gelöscht.",
+      "account": "Account"
+    }
+  },
+  "en": {
+    "rdPerson": {
+      "menuDeleteHint": "“Delete person” is at the bottom of “Edit”.",
+      "pauseHint": "Not counted for a while, e.g. parental leave",
+      "resumeHint": "Is added to new events again",
+      "transferHint": "Stay here too or move completely",
+      "leave": "Record leaving",
+      "leaveHint": "Leaves the group, stays in the archive",
+      "leaveTitle": "Record that {name} left",
+      "leaveSheetHint": "The person disappears from the list and upcoming events and can no longer sign in here. History and attendance stay. You can restore them any time under Members › ••• › Archive.",
+      "left": "Leaving was recorded.",
+      "transferHere": "And here?",
+      "transferStay": "{name} stays here too",
+      "transferStayHint": "Member of both groups",
+      "transferMove": "{name} moves completely",
+      "transferMoveHint": "Leaving is recorded here",
+      "editInGroup": "In the group",
+      "editPersonal": "Personal",
+      "editNotesLabel": "Note · leads only",
+      "accountSheetHint": "Signs in with {email}.",
+      "delete": "Delete person",
+      "deleteTitle": "Delete {name} for good?",
+      "deleteMessage": "Everything about this person is lost: history, attendance, notes and absences. This cannot be undone.\n\nDeleting is for persons created twice or by mistake. Anyone who leaves the group gets a leaving record.",
+      "deleteConfirm": "Delete for good",
+      "deleteInsteadLeave": "Record leaving instead",
+      "deleted": "The person was deleted.",
+      "account": "Account"
+    }
+  }
+}
