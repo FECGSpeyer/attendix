@@ -305,8 +305,13 @@ die Leitung kann.
   2. Oben erreichst du sie direkt: „Anrufen“, WhatsApp, Telegram oder
      „E-Mail“, je nachdem, was hinterlegt ist.
 - **Ergebnis:** Die Seite zeigt „Anwesenheit“ mit Prozent und den letzten
-  Terminen, Geburtstag, „Dabei seit“, Abwesenheiten und deine Notiz.
-- **Gut zu wissen:** „Alle Termine ansehen“ öffnet den „Verlauf“. Oben
+  Terminen, „Abwesenheiten“, Geburtstag, „Dabei seit“, „Spielt auf dem Instrument seit“, ausgefüllte
+  Zusatzfelder, den „Account“ mit Rolle und deine Notiz. Ist die Person auch in
+  anderen deiner Gruppen, steht unter der Anwesenheit „Andere Gruppen“ mit der
+  Quote je Gruppe.
+- **Gut zu wissen:** Was mit der Person als Ganzes passiert (Pausieren,
+  Übertragen, Austritt), steht oben neben „Bearbeiten“ unter •••.
+  „Alle Termine ansehen“ öffnet den „Verlauf“. Oben
   wechselst du zwischen „Kommend“ und „Vergangen“, die Termine stehen nach
   Monaten. Bei „Vergangen“ zeigt ein Chip wie „Entschuldigt · 2“ nur diese
   Einträge. Die Liste zeigt die laufende Saison; „Frühere Saisons zeigen“
@@ -318,17 +323,25 @@ die Leitung kann.
 
 - **Wo:** Mitglieder › eine Person › „Bearbeiten“
 - **Schritte:**
-  1. Ändere Name, Instrument, Kontakt oder Notiz. Seltenes steht unter
-     „Weitere Angaben“.
+  1. Ändere Name, Kontakt oder Notiz. Die Seite ist in „In der Gruppe“
+     (Instrument, Stimmführer, „Dabei seit“, Lehrer …), Kontakt, „Persönlich“
+     und „Notiz · nur Leitung“ gegliedert.
+  2. Für ein anderes Instrument tippst du auf die erste Zeile unter „In der
+     Gruppe“ und wählst eines.
 - **Ergebnis:** Jede Änderung wird sofort gespeichert, die Seite zeigt
   „Gespeichert ✓“.
+- **Gut zu wissen:** Ganz unten steht „Person löschen“. Das löscht alles zu
+  der Person und ist nur für doppelt oder versehentlich angelegte Personen
+  gedacht. Wer die Gruppe verlässt, bekommt einen Austritt (L-25); der Dialog
+  bietet dafür „Stattdessen Austritt eintragen“.
 
 ### L-21 Die Rolle einer Person ändern
 
-- **Wo:** Mitglieder › eine Person › „Bearbeiten“ › „Rolle“
+- **Wo:** Mitglieder › eine Person › „Bearbeiten“ › „Account“
 - **Voraussetzung:** Die Person hat ein Konto.
 - **Schritte:**
-  1. Tippe auf „Rolle“ und wähle eine.
+  1. Tippe unter „Account“ auf die Zeile mit der Rolle und der E-Mail.
+  2. Tippe auf „Rolle“ und wähle eine.
 - **Ergebnis:** Die Person sieht ab sofort die Reiter und Rechte der neuen
   Rolle (siehe [Rollen](../rollen.md)).
 - **Gut zu wissen:** Zur Wahl stehen Mitglied, Helfer und Verantwortlicher.
@@ -347,15 +360,16 @@ die Leitung kann.
   zugewiesen.
 - **Gut zu wissen:** Für viele auf einmal: Verwaltung › „Zugänge anlegen“. Der
   Eintrag erscheint, wenn Mitglieder eine E-Mail, aber noch keinen Zugang
-  haben.
+  haben. Hat die Person schon ein Konto, öffnet die Zeile unter „Account“
+  „Rolle“, „Hilfe“ und „Account-Verknüpfung aufheben“.
 
 ### L-23 Eine Person pausieren oder wieder aktiv machen
 
-- **Wo:** Mitglieder › eine Person › „Pausieren“
+- **Wo:** Mitglieder › eine Person › ••• › „Pausieren“
 - **Schritte:**
-  1. Tippe auf „Pausieren“, gib einen Grund ein und wähle „Ab“ und „Bis“ oder
+  1. Tippe oben auf ••• und dann auf „Pausieren“, gib einen Grund ein und wähle „Ab“ und „Bis“ oder
      „Ohne Ende“.
-  2. Zum Beenden tippst du auf „Wieder aktiv“.
+  2. Zum Beenden tippst du unter ••• auf „Wieder aktiv“.
 - **Ergebnis:** Die Person steht unter „Pausiert“ und kommt in keinen neuen
   Termin.
 - **Gut zu wissen:** Ist die Person auch in anderen deiner Gruppen, fragt die
@@ -363,21 +377,28 @@ die Leitung kann.
 
 ### L-24 Eine Abwesenheit für eine Person eintragen
 
-- **Wo:** Mitglieder › eine Person › „Bearbeiten“ › „Abwesenheiten“
+- **Wo:** Mitglieder › eine Person › „Abwesenheiten“
 - **Schritte:**
   1. Tippe auf „Abwesenheit hinzufügen“ und wähle Zeitraum und Grund.
   2. Für feste Wochentage tippst du auf „Regelmäßig verhindert“ und legst eine
      Regel an.
 - **Ergebnis:** Die Person ist in den betroffenen Terminen entschuldigt.
+- **Gut zu wissen:** Zum Löschen tippst du auf die eingetragene Abwesenheit.
 
-### L-25 Eine Person archivieren und wiederherstellen
+### L-25 Einen Austritt eintragen und die Person wiederherstellen
 
-- **Wo:** Mitglieder › eine Person › „Archivieren“
+- **Wo:** Mitglieder › eine Person › ••• › „Austritt eintragen“
 - **Schritte:**
-  1. Tippe auf „Archivieren“ und bestätige.
-  2. Zum Zurückholen: Mitglieder › ••• › „Archiv“ › Person › „Wiederherstellen“.
-- **Ergebnis:** Die Person ist ausgetreten und steht nicht mehr in der Liste.
-  Ihre bisherige Anwesenheit bleibt erhalten.
+  1. Tippe oben auf ••• und dann auf „Austritt eintragen“.
+  2. Wähle das Datum, schreibe auf Wunsch einen Grund und tippe auf „Austritt
+     eintragen“.
+  3. Zum Zurückholen: Mitglieder › ••• › „Archiv“ › Person › „Wiederherstellen“.
+- **Ergebnis:** Die Person ist ausgetreten, steht nicht mehr in der Liste und
+  nicht mehr in kommenden Terminen und kann sich in dieser Gruppe nicht mehr
+  anmelden. Ihr Verlauf und ihre bisherige Anwesenheit bleiben erhalten.
+- **Gut zu wissen:** Abwesenheit (L-24): einzelne Termine entschuldigt. Pause
+  (L-23): eine Zeit lang in keinem Termin. Austritt: dauerhaft weg, aber
+  wiederherstellbar. „Person löschen“ (L-20) entfernt dagegen alles.
 
 ### L-26 Mehrere Personen auf einmal ändern
 
@@ -405,15 +426,17 @@ die Leitung kann.
 - **Gut zu wissen:** Direkt danach gibt es „Rückgängig“. „Regeln bearbeiten“
   führt zu den Regeln.
 
-### L-28 Eine Person in eine andere Gruppe übertragen oder kopieren
+### L-28 Eine Person in eine andere Gruppe übertragen
 
-- **Wo:** Mitglieder › eine Person › „Bearbeiten“ › „Aktionen“
+- **Wo:** Mitglieder › eine Person › ••• › „In andere Gruppe übertragen“
 - **Voraussetzung:** Du gehörst zu einer weiteren Gruppe.
 - **Schritte:**
-  1. Tippe auf „In andere Gruppe übertragen“ oder „In andere Gruppe kopieren“.
+  1. Tippe oben auf ••• und dann auf „In andere Gruppe übertragen“.
   2. Wähle die Gruppe und dort das Instrument.
-- **Ergebnis:** Nach dem Kopieren ist die Person in beiden Gruppen. Nach dem
-  Übertragen ist sie hier archiviert.
+  3. Unter „Und hier?“ wählst du, ob die Person auch hier bleibt oder ganz
+     wechselt, und tippst auf „Übertragen“.
+- **Ergebnis:** Bleibt sie auch hier, ist die Person in beiden Gruppen.
+  Wechselt sie ganz, ist sie hier ausgetreten (L-25).
 - **Gut zu wissen:** Für viele Mitglieder auf einmal gibt es „Mitglieder
   übertragen“ in der Organisation (L-59).
 

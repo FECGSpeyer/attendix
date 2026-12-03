@@ -15163,6 +15163,121 @@
       "name": {}
     }
   },
+  "rdPersonAccount": "Account",
+  "@rdPersonAccount": {
+    "description": "rdPerson.account"
+  },
+  "rdPersonAccountSheetHint": "Meldet sich mit {email} an.",
+  "@rdPersonAccountSheetHint": {
+    "description": "rdPerson.accountSheetHint",
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "rdPersonDelete": "Person löschen",
+  "@rdPersonDelete": {
+    "description": "rdPerson.delete"
+  },
+  "rdPersonDeleteConfirm": "Endgültig löschen",
+  "@rdPersonDeleteConfirm": {
+    "description": "rdPerson.deleteConfirm"
+  },
+  "rdPersonDeleteInsteadLeave": "Stattdessen Austritt eintragen",
+  "@rdPersonDeleteInsteadLeave": {
+    "description": "rdPerson.deleteInsteadLeave"
+  },
+  "rdPersonDeleteMessage": "Alles zu dieser Person geht verloren: Verlauf, Anwesenheiten, Notizen und Abwesenheiten. Das lässt sich nicht rückgängig machen.\n\nLöschen ist für doppelt oder versehentlich angelegte Personen. Wer die Gruppe verlässt, bekommt einen Austritt.",
+  "@rdPersonDeleteMessage": {
+    "description": "rdPerson.deleteMessage"
+  },
+  "rdPersonDeleteTitle": "{name} endgültig löschen?",
+  "@rdPersonDeleteTitle": {
+    "description": "rdPerson.deleteTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonDeleted": "Die Person wurde gelöscht.",
+  "@rdPersonDeleted": {
+    "description": "rdPerson.deleted"
+  },
+  "rdPersonEditInGroup": "In der Gruppe",
+  "@rdPersonEditInGroup": {
+    "description": "rdPerson.editInGroup"
+  },
+  "rdPersonEditNotesLabel": "Notiz · nur Leitung",
+  "@rdPersonEditNotesLabel": {
+    "description": "rdPerson.editNotesLabel"
+  },
+  "rdPersonEditPersonal": "Persönlich",
+  "@rdPersonEditPersonal": {
+    "description": "rdPerson.editPersonal"
+  },
+  "rdPersonLeave": "Austritt eintragen",
+  "@rdPersonLeave": {
+    "description": "rdPerson.leave"
+  },
+  "rdPersonLeaveHint": "Verlässt die Gruppe, bleibt im Archiv",
+  "@rdPersonLeaveHint": {
+    "description": "rdPerson.leaveHint"
+  },
+  "rdPersonLeaveSheetHint": "Die Person verschwindet aus der Liste und den kommenden Terminen und kann sich hier nicht mehr anmelden. Verlauf und Anwesenheit bleiben. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.",
+  "@rdPersonLeaveSheetHint": {
+    "description": "rdPerson.leaveSheetHint"
+  },
+  "rdPersonLeaveTitle": "Austritt von {name} eintragen",
+  "@rdPersonLeaveTitle": {
+    "description": "rdPerson.leaveTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonLeft": "Der Austritt wurde eingetragen.",
+  "@rdPersonLeft": {
+    "description": "rdPerson.left"
+  },
+  "rdPersonMenuDeleteHint": "„Person löschen“ steht ganz unten in „Bearbeiten“.",
+  "@rdPersonMenuDeleteHint": {
+    "description": "rdPerson.menuDeleteHint"
+  },
+  "rdPersonPauseHint": "Zählt eine Zeit lang nicht mit, z. B. Elternzeit",
+  "@rdPersonPauseHint": {
+    "description": "rdPerson.pauseHint"
+  },
+  "rdPersonResumeHint": "Kommt wieder in die neuen Termine",
+  "@rdPersonResumeHint": {
+    "description": "rdPerson.resumeHint"
+  },
+  "rdPersonTransferHere": "Und hier?",
+  "@rdPersonTransferHere": {
+    "description": "rdPerson.transferHere"
+  },
+  "rdPersonTransferHint": "Auch hier bleiben oder ganz wechseln",
+  "@rdPersonTransferHint": {
+    "description": "rdPerson.transferHint"
+  },
+  "rdPersonTransferMove": "{name} wechselt ganz",
+  "@rdPersonTransferMove": {
+    "description": "rdPerson.transferMove",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonTransferMoveHint": "Hier wird der Austritt eingetragen",
+  "@rdPersonTransferMoveHint": {
+    "description": "rdPerson.transferMoveHint"
+  },
+  "rdPersonTransferStay": "{name} bleibt auch hier",
+  "@rdPersonTransferStay": {
+    "description": "rdPerson.transferStay",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "rdPersonTransferStayHint": "In beiden Gruppen dabei",
+  "@rdPersonTransferStayHint": {
+    "description": "rdPerson.transferStayHint"
+  },
   "rdRolesAdjustable": "Einstellbar",
   "@rdRolesAdjustable": {
     "description": "rdRoles.adjustable"

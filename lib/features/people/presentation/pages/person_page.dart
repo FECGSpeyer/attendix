@@ -4,35 +4,43 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
-import '../../../../core/providers/attendance_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/church_providers.dart';
 import '../../../../core/providers/group_providers.dart';
 import '../../../../core/providers/person_detail_providers.dart'
-    show personAttendanceStatsProvider, personAttendanceStatsRowsProvider, personHistoryProvider, personProvider;
+    show
+        otherTenantsProvider,
+        personAttendanceStatsProvider,
+        personAttendanceStatsRowsProvider,
+        personHistoryProvider,
+        personProvider;
 import '../../../../core/providers/profile_providers.dart'
     show personExtraFieldsProvider, personListExtraFieldsProvider, profileRepositoryWithTenantProvider;
 import '../../../../core/providers/player_absence_providers.dart';
 import '../../../../core/providers/player_providers.dart';
-import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/contact_links.dart';
-import '../../../../core/utils/demo_guard.dart';
-import '../../../../core/utils/error_message.dart';
 import '../../../../core/utils/extra_field_utils.dart' show formatExtraFieldValue;
 import '../../../../core/utils/tenant_label_utils.dart';
-import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/church/church.dart';
 import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
+import 'person_edit_page.dart' show rdRoleLabel;
+import '../../../../core/providers/duty_providers.dart' show hasDutyTypesProvider;
+import '../../../../data/models/player_absence/player_absence.dart';
+import '../../../../shared/widgets/adaptive/adaptive.dart' show AppActionSheetAction, showAppActionSheet;
+import '../../../duty/presentation/pages/unavailability_page.dart' show openUnavailabilityPage;
+import '../widgets/members/person_form.dart' show RdPersonAvatar;
+import '../widgets/members/person_lifecycle.dart';
+import '../widgets/person_transfer_sheet.dart' show PersonTransferResult;
+import '../widgets/planned_absences.dart' show addPlannedAbsenceFlow, deletePlannedAbsenceFlow;
 import '../../person_write.dart' show organisationPersonKey;
-import '../widgets/pause_person_sheet.dart' show pausePersonFlow;
-import '../../../settings/data/left_players_actions.dart' show leftPlayersProvider, reactivatePersonWithConfirmation;
+import '../../../settings/data/left_players_actions.dart' show reactivatePersonWithConfirmation;
 import '../../data/members_logic.dart';
 import '../widgets/members/critical_talk.dart' show RdCriticalTalkCard, rdCanRecordTalk;
-import '../widgets/members/pause_sheets.dart' show showRdArchiveSheet;
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../../attendance/presentation/widgets/event/record_widgets.dart' show rdStatusLook;
 import '../../../../shared/widgets/components/split_view.dart';
@@ -42,11 +50,14 @@ import 'members_page.dart' show rdPercentColor;
 import '../../../../core/utils/helper_member.dart';
 
 part 'person_page_details.dart';
+part 'person_page_menu.dart';
 part 'person_page_sections.dart';
 
-/// Person detail page: shows critical-rule follow-up ("Gespräch eintragen"),
-/// contact links, attendance stats and recent history, personal details, and
-/// pause/archive actions. Supports active, pending, and archived states.
+/// Person detail page: the person and everything done with them. Problemfall
+/// ("Gespräch eintragen"), contact links, attendance (with the other groups),
+/// Abwesenheiten and the details; "Bearbeiten" changes the data, "•••" holds
+/// Pausieren, In andere Gruppe übertragen and Austritt eintragen. Supports
+/// active, pending, and archived states.
 class RdPersonPage extends ConsumerWidget {
   const RdPersonPage({super.key, required this.personId, this.onClose});
 
@@ -77,6 +88,11 @@ class RdPersonPage extends ConsumerWidget {
         // A person who left is only restored (below), not edited.
         if (person != null && person.left == null && role.canEdit)
           RdTextLink(label: l10n.redesignPersonEdit, onTap: () => context.push(RedesignRoutes.personEdit(personId))),
+        // Like a Termin: what is done with the person behind "•••".
+        if (person != null && person.left == null && !person.pending && role.canEdit) ...[
+          const SizedBox(width: 4),
+          _PersonMenuButton(person: person, onClose: onClose),
+        ],
       ],
     );
 
@@ -122,7 +138,7 @@ class RdPersonPage extends ConsumerWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            RdInitials(rdInitialsOf(name.isEmpty ? '?' : name), size: 64),
+            RdPersonAvatar(name: name, imageUrl: person.img, onTap: null, size: 64),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -171,7 +187,7 @@ class RdPersonPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ] else ...[
-          _AttendanceCard(personId: personId),
+          _AttendanceCard(personId: personId, person: person),
           const SizedBox(height: 12),
         ],
         // The full data to read only for the leads (they would see it in
@@ -181,11 +197,8 @@ class RdPersonPage extends ConsumerWidget {
         else if (left)
           _InfoList(person: person)
         else ...[
+          if (!person.pending && ref.watch(canManagePlannedAbsencesProvider)) _AbsencesSection(person: person),
           _InfoList(person: person),
-          if (role.canEdit && !person.pending) ...[
-            const SizedBox(height: 12),
-            _Actions(person: person, onClose: onClose),
-          ],
         ],
       ],
     );

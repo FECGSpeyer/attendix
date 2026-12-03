@@ -10,7 +10,7 @@ import '../../../../../data/models/person/person.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/widgets/components/components.dart';
 
-export 'person_form_fields.dart' show RdPersonMatchList, RdPersonMoreFields;
+export 'person_form_fields.dart' show RdPersonFieldsPart, RdPersonMatchList, RdPersonMoreFields;
 
 /// Form parts shared by "Neue Person" and "Person bearbeiten". Changes are
 /// reported as `player` columns, so the create page collects them and the
@@ -62,17 +62,24 @@ Person applyPersonColumns(Person person, Map<String, dynamic> columns) {
 /// Passbild (or initials) of the name card; tapping picks, replaces or
 /// removes it.
 class RdPersonAvatar extends StatelessWidget {
-  const RdPersonAvatar({super.key, required this.name, required this.onTap, this.imageBytes, this.imageUrl});
+  const RdPersonAvatar({
+    super.key,
+    required this.name,
+    required this.onTap,
+    this.imageBytes,
+    this.imageUrl,
+    this.size = 72,
+  });
 
   final String name;
   final VoidCallback? onTap;
   final Uint8List? imageBytes;
   final String? imageUrl;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    const size = 72.0;
     final initials = RdInitials(rdInitialsOf(name.trim().isEmpty ? '?' : name), size: size);
     final url = imageUrl;
     final Widget image = imageBytes != null
@@ -84,7 +91,7 @@ class RdPersonAvatar extends StatelessWidget {
       button: onTap != null,
       label: context.l10n.peoplePassportPhoto,
       child: GestureDetector(
-        key: const Key('rd-person-avatar'),
+        key: onTap == null ? null : const Key('rd-person-avatar'),
         onTap: onTap,
         child: SizedBox(
           width: size,
@@ -157,6 +164,63 @@ class RdPersonGroupChips extends ConsumerWidget {
         const SizedBox(height: 4),
         RdTextLink(label: context.l10n.rdAdminManageGroups(ref.watch(rdGroupKindProvider)), onTap: onManage!),
       ],
+    );
+  }
+}
+
+/// One row "Instrument · Trompete ›" ("Person bearbeiten"): the chips of
+/// [RdPersonGroupChips] open as a sheet, so a long list of groups does not
+/// fill the page.
+class RdPersonGroupRow extends ConsumerWidget {
+  const RdPersonGroupRow({super.key, required this.selected, required this.onSelected, this.onManage});
+
+  final int? selected;
+  final ValueChanged<int> onSelected;
+
+  /// Leads: "… verwalten" in the sheet.
+  final VoidCallback? onManage;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final kind = ref.watch(rdGroupKindProvider);
+    final groups = ref.watch(groupsProvider).valueOrNull ?? const [];
+    final name = groups.where((g) => g.id != null && g.id == selected).firstOrNull?.name;
+    return RdListRow(
+      key: const Key('rd-person-group'),
+      title: l10n.rdWordsGroup(kind),
+      value: name ?? l10n.redesignPersonFormNotSet,
+      onTap: () => showRdSheet<void>(
+        context,
+        Consumer(
+          builder: (sheetContext, ref, _) => SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RdSheetTitle(l10n.rdWordsGroup(kind)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: RdPersonGroupChips(
+                    selected: selected,
+                    onSelected: (id) {
+                      Navigator.of(sheetContext).pop();
+                      if (id != selected) onSelected(id);
+                    },
+                    onManage: onManage == null
+                        ? null
+                        : () {
+                            Navigator.of(sheetContext).pop();
+                            onManage!();
+                          },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

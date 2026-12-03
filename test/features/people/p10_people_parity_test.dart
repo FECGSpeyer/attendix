@@ -25,18 +25,15 @@ void main() {
     expect(src, contains('context.l10n.personDiscardChanges'));
   });
 
-  test('person actions section has header and closes after a transfer', () {
-    final src = read('lib/features/people/presentation/pages/person_edit_page.dart');
-    expect(src, contains('RdGroupLabel(l10n.personActions)'));
-    expect(src, contains('if (!copy) {'));
-    expect(src, contains('context.go(RedesignRoutes.members);'));
+  test('person page: "•••" leaves the page after a move or a leave', () {
+    final src = read('lib/features/people/presentation/pages/person_page.dart');
+    expect(src, contains('PersonTransferResult.moved'));
+    expect(src, contains('rdLeavePerson('));
+    expect(src, contains('context.go(RedesignRoutes.members)'));
   });
 
-  test('late warning card uses the Ionic texts', () {
-    final src = read(
-        'lib/features/people/presentation/pages/person_edit_page.dart');
-    expect(src, contains('personLateWarningTitle'));
-    expect(src, contains('personLateExcusedExtra'));
-    expect(src, contains('personResetTalked'));
+  test('late warning lives in the Problemfall card ("Gespräch eintragen" resets it)', () {
+    final src = read('lib/features/people/presentation/pages/person_page.dart');
+    expect(src, contains('RdCriticalTalkCard(person: person)'));
   });
 }

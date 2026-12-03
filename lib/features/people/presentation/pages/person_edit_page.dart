@@ -9,10 +9,7 @@ import '../../../../core/config/supabase_config.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/providers/church_providers.dart';
 import '../../../../core/providers/cross_tenant_person_providers.dart';
-import '../../../../core/providers/duty_providers.dart';
 import '../../../../core/providers/group_providers.dart';
-import '../../../../core/providers/organisation_providers.dart';
-import '../../../../core/providers/player_absence_providers.dart';
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/profile_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
@@ -34,7 +31,7 @@ import '../../../../data/models/church/church.dart';
 import '../../../../data/models/person/person.dart';
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import '../../../../core/providers/person_detail_providers.dart'
-    show otherTenantsProvider, personAttendanceStatsProvider, personProvider;
+    show personProvider;
 import '../../../../data/repositories/cross_tenant_person_repository.dart';
 import '../../../../data/repositories/extra_fields_repository.dart' show extraFieldDefaultValue;
 import '../../../../data/repositories/player_repository.dart';
@@ -43,19 +40,12 @@ import '../../../../data/repositories/user_registration_repository.dart';
 import '../../../../core/services/auth/auth_service.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart';
-import '../../../duty/presentation/pages/unavailability_page.dart' show openUnavailabilityPage;
-import '../../person_stats.dart' show htmlStrongToSpan, lateWarningThreshold;
 import '../../person_write.dart';
 import '../widgets/email_taken_dialog.dart' show showEmailTakenDialog;
 import '../widgets/person_detail/person_photo_actions.dart';
-import '../widgets/person_transfer_sheet.dart' show showPersonTransferSheet;
-import '../widgets/planned_absences.dart'
-    show addPlannedAbsenceFlow, deletePlannedAbsenceFlow;
-import '../../../../core/logic/words.dart';
+import '../widgets/members/person_lifecycle.dart' show rdLeavePerson;
 import '../../../attendance/presentation/widgets/event/form_widgets.dart';
 import '../widgets/members/person_form.dart';
-import '../widgets/members/critical_talk.dart' show RdCriticalReasonRow, rdRecordTalk;
-import '../../data/providers/critical_providers.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 
@@ -63,11 +53,12 @@ part 'person_edit_actions.dart';
 part 'person_edit_form.dart';
 part 'person_edit_writes.dart';
 
-/// REDESIGN: "Person bearbeiten" (canvas "Einheitliche Beta-UX", board A):
-/// the cards of "Neue Person", saved right away like "Werk bearbeiten"
-/// ("Gespeichert ✓"). Below: Problemfall, Verspätungen, Account, actions
-/// (Benutzer zuweisen, übertragen / kopieren, Abwesenheiten, Entfernen)
-/// and other instances. Pausieren / Archivieren stay on the person page.
+/// "Person bearbeiten": only the person's data, saved right away like
+/// "Werk bearbeiten" ("Gespeichert ✓"): name card, "In der Gruppe",
+/// Kontakt, Persönlich, Notiz, Zusatzfelder, Account (one row) and
+/// "Person löschen" at the bottom (like "Termin löschen"). What is done with
+/// the person (Problemfall, Abwesenheiten, Pausieren, Übertragen, Austritt)
+/// lives on the person page.
 /// The writes run through the same code as the person page of the
 /// normal app ([syncPersonRoles], [saveSharedPersonFields], …), every
 /// write with id + tenantId ([PlayerRepository.updatePlayerFields]).
@@ -108,8 +99,6 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
 
   /// The account's role could not be read (shown as Mitglied then).
   bool _roleUnknown = false;
-  bool _canTransfer = false;
-  bool _showMore = false;
   bool _emailInvalid = false;
   bool _deleted = false;
   bool _saved = false;
@@ -182,7 +171,6 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
         if (!focus.hasFocus && !_disposing) save();
       });
     }
-    _checkTransfer();
   }
 
   /// Set while the page closes: values are still written, the page is not
@@ -346,15 +334,6 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
         _loadingRole = false;
       });
     }
-  }
-
-  /// Ionic: transfer / copy only with an organisation and other instances.
-  Future<void> _checkTransfer() async {
-    try {
-      final org = await ref.read(currentOrganisationProvider.future);
-      final can = org != null && (await ref.read(linkedTenantsProvider.future)).isNotEmpty;
-      if (mounted) setState(() => _canTransfer = can);
-    } catch (_) {}
   }
 
   /// Account, Passbild, history and status come from reloads (actions on

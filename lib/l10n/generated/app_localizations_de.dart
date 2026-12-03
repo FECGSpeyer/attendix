@@ -12371,6 +12371,95 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get rdPersonAccount => 'Account';
+
+  @override
+  String rdPersonAccountSheetHint(Object email) {
+    return 'Meldet sich mit $email an.';
+  }
+
+  @override
+  String get rdPersonDelete => 'Person löschen';
+
+  @override
+  String get rdPersonDeleteConfirm => 'Endgültig löschen';
+
+  @override
+  String get rdPersonDeleteInsteadLeave => 'Stattdessen Austritt eintragen';
+
+  @override
+  String get rdPersonDeleteMessage =>
+      'Alles zu dieser Person geht verloren: Verlauf, Anwesenheiten, Notizen und Abwesenheiten. Das lässt sich nicht rückgängig machen.\n\nLöschen ist für doppelt oder versehentlich angelegte Personen. Wer die Gruppe verlässt, bekommt einen Austritt.';
+
+  @override
+  String rdPersonDeleteTitle(Object name) {
+    return '$name endgültig löschen?';
+  }
+
+  @override
+  String get rdPersonDeleted => 'Die Person wurde gelöscht.';
+
+  @override
+  String get rdPersonEditInGroup => 'In der Gruppe';
+
+  @override
+  String get rdPersonEditNotesLabel => 'Notiz · nur Leitung';
+
+  @override
+  String get rdPersonEditPersonal => 'Persönlich';
+
+  @override
+  String get rdPersonLeave => 'Austritt eintragen';
+
+  @override
+  String get rdPersonLeaveHint => 'Verlässt die Gruppe, bleibt im Archiv';
+
+  @override
+  String get rdPersonLeaveSheetHint =>
+      'Die Person verschwindet aus der Liste und den kommenden Terminen und kann sich hier nicht mehr anmelden. Verlauf und Anwesenheit bleiben. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.';
+
+  @override
+  String rdPersonLeaveTitle(Object name) {
+    return 'Austritt von $name eintragen';
+  }
+
+  @override
+  String get rdPersonLeft => 'Der Austritt wurde eingetragen.';
+
+  @override
+  String get rdPersonMenuDeleteHint =>
+      '„Person löschen“ steht ganz unten in „Bearbeiten“.';
+
+  @override
+  String get rdPersonPauseHint =>
+      'Zählt eine Zeit lang nicht mit, z. B. Elternzeit';
+
+  @override
+  String get rdPersonResumeHint => 'Kommt wieder in die neuen Termine';
+
+  @override
+  String get rdPersonTransferHere => 'Und hier?';
+
+  @override
+  String get rdPersonTransferHint => 'Auch hier bleiben oder ganz wechseln';
+
+  @override
+  String rdPersonTransferMove(Object name) {
+    return '$name wechselt ganz';
+  }
+
+  @override
+  String get rdPersonTransferMoveHint => 'Hier wird der Austritt eingetragen';
+
+  @override
+  String rdPersonTransferStay(Object name) {
+    return '$name bleibt auch hier';
+  }
+
+  @override
+  String get rdPersonTransferStayHint => 'In beiden Gruppen dabei';
+
+  @override
   String get rdRolesAdjustable => 'Einstellbar';
 
   @override

@@ -12246,6 +12246,95 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rdPersonAccount => 'Account';
+
+  @override
+  String rdPersonAccountSheetHint(Object email) {
+    return 'Signs in with $email.';
+  }
+
+  @override
+  String get rdPersonDelete => 'Delete person';
+
+  @override
+  String get rdPersonDeleteConfirm => 'Delete for good';
+
+  @override
+  String get rdPersonDeleteInsteadLeave => 'Record leaving instead';
+
+  @override
+  String get rdPersonDeleteMessage =>
+      'Everything about this person is lost: history, attendance, notes and absences. This cannot be undone.\n\nDeleting is for persons created twice or by mistake. Anyone who leaves the group gets a leaving record.';
+
+  @override
+  String rdPersonDeleteTitle(Object name) {
+    return 'Delete $name for good?';
+  }
+
+  @override
+  String get rdPersonDeleted => 'The person was deleted.';
+
+  @override
+  String get rdPersonEditInGroup => 'In the group';
+
+  @override
+  String get rdPersonEditNotesLabel => 'Note · leads only';
+
+  @override
+  String get rdPersonEditPersonal => 'Personal';
+
+  @override
+  String get rdPersonLeave => 'Record leaving';
+
+  @override
+  String get rdPersonLeaveHint => 'Leaves the group, stays in the archive';
+
+  @override
+  String get rdPersonLeaveSheetHint =>
+      'The person disappears from the list and upcoming events and can no longer sign in here. History and attendance stay. You can restore them any time under Members › ••• › Archive.';
+
+  @override
+  String rdPersonLeaveTitle(Object name) {
+    return 'Record that $name left';
+  }
+
+  @override
+  String get rdPersonLeft => 'Leaving was recorded.';
+
+  @override
+  String get rdPersonMenuDeleteHint =>
+      '“Delete person” is at the bottom of “Edit”.';
+
+  @override
+  String get rdPersonPauseHint =>
+      'Not counted for a while, e.g. parental leave';
+
+  @override
+  String get rdPersonResumeHint => 'Is added to new events again';
+
+  @override
+  String get rdPersonTransferHere => 'And here?';
+
+  @override
+  String get rdPersonTransferHint => 'Stay here too or move completely';
+
+  @override
+  String rdPersonTransferMove(Object name) {
+    return '$name moves completely';
+  }
+
+  @override
+  String get rdPersonTransferMoveHint => 'Leaving is recorded here';
+
+  @override
+  String rdPersonTransferStay(Object name) {
+    return '$name stays here too';
+  }
+
+  @override
+  String get rdPersonTransferStayHint => 'Member of both groups';
+
+  @override
   String get rdRolesAdjustable => 'Adjustable';
 
   @override

@@ -228,7 +228,8 @@ class _InfoList extends ConsumerWidget {
         value: until == null ? l10n.redesignPersonPausedOpen : l10n.redesignMembersPausedUntil(long.format(until)),
         showChevron: false,
       ));
-    } else if (person.id != null) {
+    } else if (person.id != null && !(ref.watch(canManagePlannedAbsencesProvider) && !person.pending)) {
+      // The leads see every Abwesenheit in their own section above.
       final absences = ref.watch(playerAbsencesByPersonIdProvider(person.id!)).valueOrNull ?? const [];
       final absence = rdCurrentAbsence(absences, person.id!);
       final from = DateTime.tryParse(absence?.fromDate ?? '');
@@ -242,9 +243,12 @@ class _InfoList extends ConsumerWidget {
         ));
       }
     }
-    // Internal note: only Admins and Verantwortliche.
+    // Internal note and the rest of the data: only Admins and
+    // Verantwortliche (they also see it in "Bearbeiten").
     final role = ref.watch(effectiveRoleProvider);
-    final notes = role.isAdmin || role.isResponsible ? (person.notes ?? '').trim() : '';
+    final lead = role.isAdmin || role.isResponsible;
+    if (lead) rows.addAll(_leadRows(context, ref));
+    final notes = lead ? (person.notes ?? '').trim() : '';
     if (notes.isNotEmpty) {
       rows.add(SizedBox(
         width: double.infinity,
@@ -267,5 +271,37 @@ class _InfoList extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [RdGroupedList(children: rows), RdListNote(l10n.rdHelperPersonHint)],
     );
+  }
+
+  /// "Spielt seit", the filled Zusatzfelder and the account with its role.
+  List<Widget> _leadRows(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final long = DateFormat.yMMMd(currentIntlLocale());
+    final rows = <Widget>[];
+    final plays = DateTime.tryParse(person.playsSince ?? '');
+    if (plays != null) rows.add(RdListRow(title: l10n.personPlaysSince, value: long.format(plays), showChevron: false));
+    final churches = ref.watch(churchesProvider).valueOrNull ?? const <Church>[];
+    final churchNames = {
+      for (final c in churches)
+        if (c.id != null) c.id!: c.name,
+    };
+    final additional = ref.watch(_leftFieldValuesProvider(person)).valueOrNull ?? const <String, dynamic>{};
+    for (final f in ref.watch(personListExtraFieldsProvider)) {
+      if (additional[f.id] == null) continue;
+      final v = formatExtraFieldValue(additional, f, churchNames: churchNames).trim();
+      if (v.isNotEmpty) rows.add(RdListRow(title: f.name, value: v, showChevron: false));
+    }
+    final appId = person.appId;
+    if (appId != null) {
+      final user = (ref.watch(tenantUsersProvider).valueOrNull ?? const <TenantUser>[])
+          .where((u) => u.userId == appId)
+          .firstOrNull;
+      rows.add(RdListRow(
+        title: l10n.rdPersonAccount,
+        value: user == null ? l10n.personFlutterLinked : rdRoleLabel(user.roleEnum, isLeader: person.isLeader),
+        showChevron: false,
+      ));
+    }
+    return rows;
   }
 }

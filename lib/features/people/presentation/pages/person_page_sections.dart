@@ -1,16 +1,24 @@
 part of 'person_page.dart';
 
-/// Attendance summary card, status tiles, and pause/archive actions for
-/// [RdPersonPage].
+/// Attendance summary card with status tiles and, for the leads, the
+/// attendance in the other groups of the organisation.
 class _AttendanceCard extends ConsumerWidget {
-  const _AttendanceCard({required this.personId});
+  const _AttendanceCard({required this.personId, required this.person});
 
   final int personId;
+  final Person person;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.rd;
     final l10n = context.l10n;
+    final role = ref.watch(effectiveRoleProvider);
+    // Like before in "Bearbeiten": only Admins and Verantwortliche, only
+    // with an account (the other groups are found by it).
+    final appId = person.appId;
+    final others = appId != null && (role.isAdmin || role.isResponsible)
+        ? ref.watch(otherTenantsProvider(appId)).valueOrNull ?? const <Map<String, dynamic>>[]
+        : const <Map<String, dynamic>>[];
     final stats = ref.watch(personAttendanceStatsProvider(personId)).valueOrNull;
     final history = ref.watch(personHistoryProvider(personId)).valueOrNull;
     final seasonStart = DateTime.tryParse(ref.watch(currentTenantProvider)?.seasonStart ?? '');
@@ -97,6 +105,25 @@ class _AttendanceCard extends ConsumerWidget {
               child: Text(l10n.redesignPersonAllTermine),
             ),
           ),
+          // The group's name stands on its own (names differ, so no sentence
+          // around it).
+          if (others.isNotEmpty) ...[
+            Divider(height: 17, thickness: 1, color: p.line),
+            Text(l10n.redesignPersonFormOtherGroups, style: RdType.meta(p, size: 13)),
+            for (final t in others)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(t['tenantName'] as String? ?? '', style: TextStyle(fontSize: 15, color: p.text))),
+                    Text(
+                      t['percentage'] == null ? l10n.personNotAvailable : '${t['percentage']} %',
+                      style: RdType.meta(p, size: 15),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -123,91 +150,6 @@ class _StatusTile extends StatelessWidget {
           child: Icon(look.icon, size: 15, color: look.color),
         ),
       ),
-    );
-  }
-}
-
-/// Pausieren / Wieder aktiv and Archivieren actions.
-class _Actions extends ConsumerWidget {
-  const _Actions({required this.person, this.onClose});
-
-  final Person person;
-  final VoidCallback? onClose;
-
-  void _refresh(WidgetRef ref) {
-    if (person.id != null) ref.invalidate(personProvider(person.id!));
-    ref.invalidate(realtimePlayersProvider);
-    ref.invalidate(playerAttendancePercentagesProvider);
-    // Not realtime: an archived person must leave the lists that offer
-    // "Fehlende Accounts anlegen" and show up in the Archiv right away.
-    ref.invalidate(playersProvider);
-    ref.invalidate(leftPlayersProvider);
-    ref.invalidate(archivedPlayersProvider);
-  }
-
-  Future<void> _togglePause(BuildContext context, WidgetRef ref) async {
-    if (DemoGuard.blocked()) return; // DEMO_GUARD
-    final repo = ref.read(playerRepositoryWithTenantProvider);
-    if (!person.paused) {
-      // PEOPLE2: Ionic confirmPause incl. "Pausiert ab" and other instances
-      final paused = await pausePersonFlow(context, ref, person);
-      if (paused && context.mounted) _refresh(ref);
-      return;
-    }
-    final l10n = context.l10n;
-    try {
-      await repo.unpausePlayer(person, historyText: l10n.peopleActiveAgain);
-      if (!context.mounted) return;
-      _refresh(ref);
-      ToastHelper.showSuccess(context, l10n.personReactivated);
-    } catch (e) {
-      if (context.mounted) ToastHelper.showError(context, l10n.peopleFlutterErrorWith(friendlyErrorMessage(e)));
-    }
-  }
-
-  Future<void> _archive(BuildContext context, WidgetRef ref) async {
-    if (DemoGuard.blocked()) return; // DEMO_GUARD
-    final repo = ref.read(playerRepositoryWithTenantProvider);
-    final l10n = context.l10n;
-    final result = await showRdArchiveSheet(context, name: '${person.firstName} ${person.lastName}'.trim());
-    if (result == null || !context.mounted) return;
-    try {
-      await repo.archivePlayer(
-        person,
-        result.date.toIso8601String(),
-        result.note.trim().isEmpty ? null : result.note.trim(),
-      );
-      if (!context.mounted) return;
-      _refresh(ref);
-      ToastHelper.showSuccess(context, l10n.personArchived);
-      if (onClose != null) return onClose!();
-      context.canPop() ? context.pop() : context.go(RedesignRoutes.members);
-    } catch (e) {
-      if (context.mounted) ToastHelper.showError(context, l10n.peopleFlutterErrorWith(friendlyErrorMessage(e)));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.rd;
-    final l10n = context.l10n;
-    return Row(
-      children: [
-        Expanded(
-          child: RdOutlineButton(
-            label: person.paused ? l10n.redesignPersonResume : l10n.redesignPersonPause,
-            onPressed: () => _togglePause(context, ref),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: RdOutlineButton(
-            label: l10n.redesignPersonArchive,
-            color: p.absent,
-            onPressed: () => _archive(context, ref),
-          ),
-        ),
-      ],
     );
   }
 }

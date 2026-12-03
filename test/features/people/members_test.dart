@@ -797,11 +797,17 @@ void main() {
       expect(find.text('Notiz'), findsOneWidget);
     });
 
-    testWidgets('admin: Bearbeiten opens the Beta edit page, Pausieren and Archivieren shown', (tester) async {
+    testWidgets('admin: ••• holds Pausieren and Austritt, Bearbeiten opens the edit page', (tester) async {
       await tester.pumpWidget(_personApp(Role.admin, _repo(), person: anna));
       await _settle(tester);
-      expect(find.text('Archivieren'), findsOneWidget);
+      // No buttons at the end of the page any more.
+      expect(find.text('Pausieren'), findsNothing);
+      await tester.tap(find.byKey(const Key('rd-person-menu')));
+      await _settle(tester);
       expect(find.text('Pausieren'), findsOneWidget);
+      expect(find.text('Austritt eintragen'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await _settle(tester);
       await _tapVisible(tester, find.text('Bearbeiten'));
       await _settle(tester);
       expect(find.text('page edit 1'), findsOneWidget);
@@ -814,8 +820,7 @@ void main() {
       // The internal note stays with Admins and Verantwortliche.
       expect(find.text('Notiz'), findsNothing);
       expect(find.text('Spielt auch Bratsche'), findsNothing);
-      expect(find.text('Pausieren'), findsNothing);
-      expect(find.text('Archivieren'), findsNothing);
+      expect(find.byKey(const Key('rd-person-menu')), findsNothing);
     });
 
     testWidgets('paused person: Wieder aktiv unpauses via the tenant repository', (tester) async {
@@ -824,18 +829,22 @@ void main() {
       await tester.pumpWidget(_personApp(Role.admin, repo, person: paused));
       await _settle(tester);
       expect(find.text('Pausiert'), findsOneWidget);
-      await _tapVisible(tester, find.text('Wieder aktiv'));
+      await tester.tap(find.byKey(const Key('rd-person-menu')));
+      await _settle(tester);
+      await tester.tap(find.text('Wieder aktiv'));
       await _settle(tester);
       verify(() => repo.unpausePlayer(paused, historyText: any(named: 'historyText'))).called(1);
     });
 
-    testWidgets('Archivieren asks for date and reason, then archives and goes back', (tester) async {
+    testWidgets('Austritt eintragen asks for date and reason, then archives and goes back', (tester) async {
       final repo = _repo();
       await tester.pumpWidget(_personApp(Role.admin, repo, person: anna));
       await _settle(tester);
-      await _tapVisible(tester, find.text('Archivieren'));
+      await tester.tap(find.byKey(const Key('rd-person-menu')));
       await _settle(tester);
-      expect(find.text('Anna Berg archivieren'), findsOneWidget);
+      await tester.tap(find.text('Austritt eintragen'));
+      await _settle(tester);
+      expect(find.text('Austritt von Anna Berg eintragen'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('rd-archive-reason')), 'Umzug');
       await tester.tap(find.byKey(const Key('rd-archive-submit')));
       await _settle(tester);
@@ -960,9 +969,10 @@ void main() {
       for (final src in [members, person]) {
         expect(src, isNot(contains('playerRepositoryProvider')));
       }
-      expect(person, contains('ref.read(playerRepositoryWithTenantProvider)'));
-      expect(person, contains('repo.archivePlayer('));
-      expect(person, contains('repo.unpausePlayer('));
+      final lifecycle = readDartLibrary('lib/features/people/presentation/widgets/members/person_lifecycle.dart');
+      expect(lifecycle, contains('ref.read(playerRepositoryWithTenantProvider)'));
+      expect(lifecycle, contains('repo.archivePlayer('));
+      expect(lifecycle, contains('repo.unpausePlayer('));
     });
 
     test('router: Mitglieder routes and tab', () {

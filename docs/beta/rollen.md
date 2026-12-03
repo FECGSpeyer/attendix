@@ -84,7 +84,7 @@ Ein Tipp auf eine Rolle öffnet ihre Seite. Sie zeigt immer dasselbe:
 - „Personen“: wer die Rolle hat.
 
 Admin und Verantwortliche haben keine Schalter. Die Rolle einer Person änderst
-du bei der Person unter „Rolle“ (siehe L-21). Wer Stimmführer ist, legst du
+du bei der Person unter „Account“ › „Rolle“ (siehe L-21). Wer Stimmführer ist, legst du
 ebenfalls bei der Person fest.
 
 **Helfer**
