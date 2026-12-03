@@ -16685,21 +16685,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignHelpSearch => 'Frage oder Stichwort suchen';
 
   @override
-  String get redesignHistoryAll => 'Alles';
-
-  @override
-  String get redesignHistoryAverage => 'Durchschnitt';
-
-  @override
-  String redesignHistoryAverageLate(Object count) {
-    return 'Durchschnitt · $count× zu spät';
-  }
-
-  @override
   String get redesignHistoryEmpty => 'Noch keine Einträge.';
 
   @override
-  String get redesignHistoryList => 'Verlauf';
+  String redesignHistoryFilterAbsent(Object count) {
+    return 'Abwesend · $count';
+  }
+
+  @override
+  String redesignHistoryFilterExcused(Object count) {
+    return 'Entschuldigt · $count';
+  }
+
+  @override
+  String redesignHistoryFilterLate(Object count) {
+    return 'Verspätet · $count';
+  }
+
+  @override
+  String redesignHistoryFilterTalks(Object count) {
+    return 'Gespräche · $count';
+  }
+
+  @override
+  String redesignHistoryJoinedOn(Object date) {
+    return 'Dabei seit $date';
+  }
 
   @override
   String get redesignHistoryMore => 'Weitere Aktionen';
@@ -16708,16 +16719,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignHistoryNeutral => 'Neutral';
 
   @override
+  String get redesignHistoryNoMatch =>
+      'Keine passenden Einträge in dieser Saison.';
+
+  @override
+  String get redesignHistoryNoUpcoming => 'Keine kommenden Termine.';
+
+  @override
+  String get redesignHistoryNoneThisSeason =>
+      'Noch keine Einträge in dieser Saison.';
+
+  @override
+  String redesignHistoryOverall(Object percent) {
+    return 'Insgesamt $percent %';
+  }
+
+  @override
   String get redesignHistoryPresent => 'Anwesend';
 
   @override
   String get redesignHistoryRemove => 'Eintrag löschen';
 
   @override
-  String get redesignHistorySeason => 'Seit Saisonbeginn';
+  String redesignHistorySeasonStart(Object date) {
+    return 'Saisonbeginn $date';
+  }
 
   @override
-  String get redesignHistoryUpcoming => 'Kommende Termine';
+  String redesignHistorySeasonTitle(Object years) {
+    return 'Saison $years';
+  }
+
+  @override
+  String get redesignHistoryShowEarlier => 'Frühere Saisons zeigen';
 
   @override
   String get redesignImportAiConfirmButton => 'Übernehmen';

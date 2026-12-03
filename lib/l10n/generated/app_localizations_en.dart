@@ -16544,21 +16544,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignHelpSearch => 'Search a question or keyword';
 
   @override
-  String get redesignHistoryAll => 'Everything';
-
-  @override
-  String get redesignHistoryAverage => 'Average';
-
-  @override
-  String redesignHistoryAverageLate(Object count) {
-    return 'Average · $count× late';
-  }
-
-  @override
   String get redesignHistoryEmpty => 'No entries yet.';
 
   @override
-  String get redesignHistoryList => 'History';
+  String redesignHistoryFilterAbsent(Object count) {
+    return 'Absent · $count';
+  }
+
+  @override
+  String redesignHistoryFilterExcused(Object count) {
+    return 'Excused · $count';
+  }
+
+  @override
+  String redesignHistoryFilterLate(Object count) {
+    return 'Late · $count';
+  }
+
+  @override
+  String redesignHistoryFilterTalks(Object count) {
+    return 'Talks · $count';
+  }
+
+  @override
+  String redesignHistoryJoinedOn(Object date) {
+    return 'Member since $date';
+  }
 
   @override
   String get redesignHistoryMore => 'More actions';
@@ -16567,16 +16578,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignHistoryNeutral => 'Neutral';
 
   @override
+  String get redesignHistoryNoMatch => 'No matching entries this season.';
+
+  @override
+  String get redesignHistoryNoUpcoming => 'No upcoming events.';
+
+  @override
+  String get redesignHistoryNoneThisSeason => 'No entries this season yet.';
+
+  @override
+  String redesignHistoryOverall(Object percent) {
+    return 'Overall $percent %';
+  }
+
+  @override
   String get redesignHistoryPresent => 'Present';
 
   @override
   String get redesignHistoryRemove => 'Delete entry';
 
   @override
-  String get redesignHistorySeason => 'Since season start';
+  String redesignHistorySeasonStart(Object date) {
+    return 'Season start $date';
+  }
 
   @override
-  String get redesignHistoryUpcoming => 'Upcoming events';
+  String redesignHistorySeasonTitle(Object years) {
+    return 'Season $years';
+  }
+
+  @override
+  String get redesignHistoryShowEarlier => 'Show earlier seasons';
 
   @override
   String get redesignImportAiConfirmButton => 'Use them';

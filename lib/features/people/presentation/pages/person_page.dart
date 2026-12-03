@@ -9,7 +9,7 @@ import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/church_providers.dart';
 import '../../../../core/providers/group_providers.dart';
 import '../../../../core/providers/person_detail_providers.dart'
-    show personAttendanceStatsProvider, personHistoryProvider, personProvider;
+    show personAttendanceStatsProvider, personAttendanceStatsRowsProvider, personHistoryProvider, personProvider;
 import '../../../../core/providers/profile_providers.dart'
     show personExtraFieldsProvider, personListExtraFieldsProvider, profileRepositoryWithTenantProvider;
 import '../../../../core/providers/player_absence_providers.dart';
@@ -113,6 +113,7 @@ class RdPersonPage extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(personProvider(personId));
         ref.invalidate(personAttendanceStatsProvider(personId));
+        ref.invalidate(personAttendanceStatsRowsProvider(personId));
         ref.invalidate(personHistoryProvider(personId));
         ref.invalidate(playerAbsencesByPersonIdProvider(personId));
       },

@@ -25512,35 +25512,41 @@ abstract class AppLocalizations {
   /// **'Frage oder Stichwort suchen'**
   String get redesignHelpSearch;
 
-  /// redesign.history.all
-  ///
-  /// In de, this message translates to:
-  /// **'Alles'**
-  String get redesignHistoryAll;
-
-  /// redesign.history.average
-  ///
-  /// In de, this message translates to:
-  /// **'Durchschnitt'**
-  String get redesignHistoryAverage;
-
-  /// redesign.history.averageLate
-  ///
-  /// In de, this message translates to:
-  /// **'Durchschnitt · {count}× zu spät'**
-  String redesignHistoryAverageLate(Object count);
-
   /// redesign.history.empty
   ///
   /// In de, this message translates to:
   /// **'Noch keine Einträge.'**
   String get redesignHistoryEmpty;
 
-  /// redesign.history.list
+  /// redesign.history.filterAbsent
   ///
   /// In de, this message translates to:
-  /// **'Verlauf'**
-  String get redesignHistoryList;
+  /// **'Abwesend · {count}'**
+  String redesignHistoryFilterAbsent(Object count);
+
+  /// redesign.history.filterExcused
+  ///
+  /// In de, this message translates to:
+  /// **'Entschuldigt · {count}'**
+  String redesignHistoryFilterExcused(Object count);
+
+  /// redesign.history.filterLate
+  ///
+  /// In de, this message translates to:
+  /// **'Verspätet · {count}'**
+  String redesignHistoryFilterLate(Object count);
+
+  /// redesign.history.filterTalks
+  ///
+  /// In de, this message translates to:
+  /// **'Gespräche · {count}'**
+  String redesignHistoryFilterTalks(Object count);
+
+  /// redesign.history.joinedOn
+  ///
+  /// In de, this message translates to:
+  /// **'Dabei seit {date}'**
+  String redesignHistoryJoinedOn(Object date);
 
   /// redesign.history.more
   ///
@@ -25554,6 +25560,30 @@ abstract class AppLocalizations {
   /// **'Neutral'**
   String get redesignHistoryNeutral;
 
+  /// redesign.history.noMatch
+  ///
+  /// In de, this message translates to:
+  /// **'Keine passenden Einträge in dieser Saison.'**
+  String get redesignHistoryNoMatch;
+
+  /// redesign.history.noUpcoming
+  ///
+  /// In de, this message translates to:
+  /// **'Keine kommenden Termine.'**
+  String get redesignHistoryNoUpcoming;
+
+  /// redesign.history.noneThisSeason
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Einträge in dieser Saison.'**
+  String get redesignHistoryNoneThisSeason;
+
+  /// redesign.history.overall
+  ///
+  /// In de, this message translates to:
+  /// **'Insgesamt {percent} %'**
+  String redesignHistoryOverall(Object percent);
+
   /// redesign.history.present
   ///
   /// In de, this message translates to:
@@ -25566,17 +25596,23 @@ abstract class AppLocalizations {
   /// **'Eintrag löschen'**
   String get redesignHistoryRemove;
 
-  /// redesign.history.season
+  /// redesign.history.seasonStart
   ///
   /// In de, this message translates to:
-  /// **'Seit Saisonbeginn'**
-  String get redesignHistorySeason;
+  /// **'Saisonbeginn {date}'**
+  String redesignHistorySeasonStart(Object date);
 
-  /// redesign.history.upcoming
+  /// redesign.history.seasonTitle
   ///
   /// In de, this message translates to:
-  /// **'Kommende Termine'**
-  String get redesignHistoryUpcoming;
+  /// **'Saison {years}'**
+  String redesignHistorySeasonTitle(Object years);
+
+  /// redesign.history.showEarlier
+  ///
+  /// In de, this message translates to:
+  /// **'Frühere Saisons zeigen'**
+  String get redesignHistoryShowEarlier;
 
   /// redesign.import.aiConfirmButton
   ///

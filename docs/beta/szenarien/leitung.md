@@ -306,7 +306,13 @@ die Leitung kann.
      „E-Mail“, je nachdem, was hinterlegt ist.
 - **Ergebnis:** Die Seite zeigt „Anwesenheit“ mit Prozent und den letzten
   Terminen, Geburtstag, „Dabei seit“, Abwesenheiten und deine Notiz.
-- **Gut zu wissen:** „Alle Termine ansehen“ öffnet den ganzen Verlauf.
+- **Gut zu wissen:** „Alle Termine ansehen“ öffnet den „Verlauf“. Oben
+  wechselst du zwischen „Kommend“ und „Vergangen“, die Termine stehen nach
+  Monaten. Bei „Vergangen“ zeigt ein Chip wie „Entschuldigt · 2“ nur diese
+  Einträge. Die Liste zeigt die laufende Saison; „Frühere Saisons zeigen“
+  hängt jede ältere Saison mit ihrer eigenen Quote an. Tippe auf eine
+  Saison, um ihre Termine zu sehen. Ganz unten steht „Dabei seit …“ mit der
+  Quote über die ganze Zeit.
 
 ### L-20 Die Daten einer Person ändern
 

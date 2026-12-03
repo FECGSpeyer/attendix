@@ -281,7 +281,7 @@ mixin _PlayerQueriesMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin, 
       final response = await fetchAllPages<Map<String, dynamic>>((from, to) async {
         var query = supabase
             .from('person_attendances')
-            .select('*, attendance:attendance_id!inner(id, date, type, typeInfo, type_id, tenantId, archived)')
+            .select('*, attendance:attendance_id!inner(id, date, start_time, end_time, type, typeInfo, type_id, tenantId, archived)')
             .eq('person_id', personId)
             .eq('attendance.tenantId', currentTenantId);
         if (fromDate != null) query = query.gte('attendance.date', fromDate);

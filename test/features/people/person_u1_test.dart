@@ -102,9 +102,14 @@ void main() {
       expect(find.textContaining('Probe'), findsOneWidget);
       expect(find.text('Historie'), findsNothing);
       expect(find.byType(IonAccordion), findsNothing);
-      expect(find.text('KOMMENDE TERMINE'), findsOneWidget);
+      expect(find.text('Kommend'), findsOneWidget);
       expect(find.text('Zugesagt'), findsOneWidget);
-      expect(find.text('Noch keine vergangenen Termine.'), findsOneWidget);
+
+      await tester.tap(find.text('Vergangen'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Zugesagt'), findsNothing);
+      expect(find.text('Noch keine Einträge.'), findsOneWidget);
     });
 
     testWidgets('history: status pills, ⋯ deletes changes of the person', (tester) async {
@@ -134,15 +139,26 @@ void main() {
           {'date': '2026-10-01T10:00:00Z', 'title': '', 'text': 'Urlaub', 'type': 1, 'notes': null},
         ],
       );
-      expect(find.text('VERLAUF'), findsOneWidget);
+      await tester.tap(find.text('Vergangen'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Konzert'), findsOneWidget);
       expect(find.text('Anwesend'), findsOneWidget);
       expect(find.text('Entschuldigt'), findsOneWidget);
+
       expect(find.textContaining('Krank'), findsOneWidget);
       expect(find.byTooltip('Weitere Aktionen'), findsOneWidget);
       await tester.tap(find.byTooltip('Weitere Aktionen'));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Eintrag löschen'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(seconds: 1));
+
+      // A status chip shows only its entries.
+      await tester.tap(find.text('Entschuldigt · 1'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Konzert'), findsNothing);
+      expect(find.text('Probe alt'), findsOneWidget);
     });
 
     test('route of the new design', () {
@@ -280,7 +296,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(calls, 2);
       expect(find.text('Anna Beispiel'), findsOneWidget);
-      expect(find.text('VERLAUF'), findsOneWidget);
+      expect(find.text('Kommend'), findsOneWidget);
 
       await tester.fling(find.text('Verlauf'), const Offset(0, 400), 1000);
       await tester.pumpAndSettle();
