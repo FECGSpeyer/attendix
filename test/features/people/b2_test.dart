@@ -9,7 +9,8 @@ import 'package:attendix/data/models/church/church.dart';
 import 'package:attendix/data/models/duty/person_unavailability.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/features/people/person_history_helpers.dart'
-    show HistoryFilter, filterHistory, historyFilterOf, historyWithoutEntry, seasonStartDay, splitHistoryBySeason;
+    show HistoryFilter, filterHistory, historyFilterOf, historyWithoutEntry, splitHistoryBySeason;
+import 'package:attendix/features/people/person_stats.dart' show seasonStartDay;
 import 'package:attendix/features/people/presentation/widgets/church_picker_sheet.dart';
 import 'package:attendix/features/duty/presentation/pages/unavailability_page.dart';
 import 'package:attendix/features/attendance/presentation/widgets/event/absence_sheet.dart';

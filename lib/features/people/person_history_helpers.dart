@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/enums.dart';
 import '../../core/utils/event_list_utils.dart';
+import 'person_stats.dart' show seasonStartDay;
 import '../../data/models/person/person.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/adaptive/adaptive.dart';
@@ -53,17 +54,6 @@ class HistorySeason {
   String get years => start.month == 1 && start.day == 1
       ? '${start.year}'
       : '${start.year}/${'${(start.year + 1) % 100}'.padLeft(2, '0')}';
-}
-
-/// The calendar day of the tenant's season start, the same everywhere: a
-/// plain date ("2026-09-01") is that day; a time with a zone (an older
-/// "2026-08-31T22:00:00Z", midnight where the Leitung picked it) is the
-/// nearest UTC day, so it stays 1 September in Germany and in Canada alike.
-DateTime? seasonStartDay(String? raw) {
-  final parsed = DateTime.tryParse(raw ?? '');
-  if (parsed == null) return null;
-  final day = parsed.isUtc ? parsed.add(const Duration(hours: 12)) : parsed;
-  return DateTime(day.year, day.month, day.day);
 }
 
 /// Splits the newest-first [history] at the tenant's [seasonStart] (a

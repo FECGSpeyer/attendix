@@ -31,10 +31,9 @@ import '../../person_history_helpers.dart'
         historyEntryTitle,
         historyFilterOf,
         historyWithoutEntry,
-        seasonStartDay,
         showOldHistoryNote,
         splitHistoryBySeason;
-import '../../person_stats.dart' show computePersonAttendanceStats;
+import '../../person_stats.dart' show computePersonAttendanceStats, seasonStartDay;
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show showRdChoiceSheet;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard, rdOwnStatusPill;
@@ -417,7 +416,8 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
         child: RdCard(
           color: p.soft,
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          onTap: () => setState(() => open ? _openSeasons.remove(season.start) : _openSeasons.add(season.start)),
+          // Flips the season away from (or back to) its default.
+          onTap: () => setState(() => _openSeasons.remove(season.start) || _openSeasons.add(season.start)),
           child: Row(
             children: [
               Expanded(

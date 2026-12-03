@@ -3,14 +3,24 @@ import 'package:flutter/material.dart';
 import '../../core/constants/enums.dart';
 import '../../data/models/tenant/tenant.dart';
 
+/// The calendar day of the tenant's season start, the same everywhere: a
+/// plain date ("2026-09-01") is that day; a time with a zone (an older
+/// "2026-08-31T22:00:00Z", midnight where the Leitung picked it) is the
+/// nearest UTC day, so it stays 1 September in Germany and in Canada alike.
+DateTime? seasonStartDay(String? raw) {
+  final parsed = DateTime.tryParse(raw ?? '');
+  if (parsed == null) return null;
+  final day = parsed.isUtc ? parsed.add(const Duration(hours: 12)) : parsed;
+  return DateTime(day.year, day.month, day.day);
+}
+
 /// Start date of the attendance window shown on the person page (Ionic
 /// db.getPersonAttendances / getCurrentAttDate): the tenant's season start
 /// (fallback 2023-01-01); archived persons (`hasLeft`) see everything since
 /// 2020-01-01.
 DateTime personAttendanceWindowStart({String? seasonStart, bool hasLeft = false}) {
   if (hasLeft) return DateTime(2020, 1, 1);
-  return (seasonStart != null ? DateTime.tryParse(seasonStart) : null) ??
-      DateTime(2023, 1, 1);
+  return seasonStartDay(seasonStart) ?? DateTime(2023, 1, 1);
 }
 
 /// Ionic person.page `lateThreshold`: threshold of the first critical rule

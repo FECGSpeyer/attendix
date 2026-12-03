@@ -41,6 +41,9 @@ final personAttendanceStatsRowsProvider =
   ref.watch(attendanceRealtimeSubscriptionProvider);
   ref.watch(attendanceRefetchCounter);
   ref.watch(currentRoleProvider);
+  // The rows carry include_in_average / duty_mode of their type: reload
+  // when a type changes.
+  ref.watch(attendanceTypesProvider);
   final repo = ref.watch(playerRepositoryWithTenantProvider);
   if (!repo.hasTenantId) return const [];
   return repo.getPersonAttendanceStatsRows(personId);
