@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "0.173.0",
+      "date": "3.12.2026",
+      "changes": [
+        "🐛 Zurück-Link und Rücksprung bei „Mitglieder übertragen“ zeigen nun „Mitglieder“, wenn die Seite aus dem Mitglieder-Tab geöffnet wurde",
+        "🐛 „Mitglieder weitergeben“ in „Mitglieder übertragen“ umbenannt",
+        "✨ Mehrfachauswahl unter Mitglieder per Gedrückthalten, mit Sektions-Auswahlboxen und heller Aktionsleiste (Übertragen, Archivieren, Weitere) neu gestaltet",
+        "🐛 Hinweis „Alle geantwortet“ auf Heute bei Terminen mit voreingestellter Anwesenheit ausgeblendet",
+        "✨ Verlauf eines Mitglieds: „Kommend | Vergangen“ wie bei den Terminen, nach Monaten, mit Uhrzeit und Status-Chips („Entschuldigt“, „Verspätet“ …); frühere Saisons mit eigener Quote und „Dabei seit …“ statt des Schalters „Seit Saisonbeginn | Alles“"
+      ]
+    },
+    {
       "version": "0.172.0",
       "date": "3.12.2026",
       "changes": [
