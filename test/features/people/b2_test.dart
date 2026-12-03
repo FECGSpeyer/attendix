@@ -9,7 +9,7 @@ import 'package:attendix/data/models/church/church.dart';
 import 'package:attendix/data/models/duty/person_unavailability.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/features/people/person_history_helpers.dart'
-    show HistoryFilter, filterHistory, historyFilterOf, historyWithoutEntry, splitHistoryBySeason;
+    show HistoryFilter, filterHistory, historyFilterOf, historyWithoutEntry, seasonStartDay, splitHistoryBySeason;
 import 'package:attendix/features/people/presentation/widgets/church_picker_sheet.dart';
 import 'package:attendix/features/duty/presentation/pages/unavailability_page.dart';
 import 'package:attendix/features/attendance/presentation/widgets/event/absence_sheet.dart';
@@ -48,6 +48,15 @@ void main() {
       expect([for (final s in split.earlier) s.years], ['2025/26', '2024/25']);
       expect(split.earlier.first.start, DateTime(2025, 9, 1));
       expect(splitHistoryBySeason(history, null).current.length, 3);
+    });
+
+    test('season start day is the same in every time zone', () {
+      expect(seasonStartDay('2026-09-01'), DateTime(2026, 9, 1));
+      expect(seasonStartDay('2026-09-01T00:00:00Z'), DateTime(2026, 9, 1));
+      // Midnight in Germany, and in Canada (UTC-5), stored as UTC.
+      expect(seasonStartDay('2026-08-31T22:00:00Z'), DateTime(2026, 9, 1));
+      expect(seasonStartDay('2026-09-01T05:00:00+00:00'), DateTime(2026, 9, 1));
+      expect(seasonStartDay('kein Datum'), isNull);
     });
 
     test('status chips: Entschuldigt, Verspätet (also entschuldigt), Gespräche', () {

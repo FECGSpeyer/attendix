@@ -31,6 +31,7 @@ import '../../person_history_helpers.dart'
         historyEntryTitle,
         historyFilterOf,
         historyWithoutEntry,
+        seasonStartDay,
         showOldHistoryNote,
         splitHistoryBySeason;
 import '../../person_stats.dart' show computePersonAttendanceStats;
@@ -263,7 +264,7 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
         if (history.isEmpty) {
           return [const SizedBox(height: 14), RdInfoCard(text: l10n.redesignHistoryEmpty, icon: Icons.history)];
         }
-        final seasonStart = DateTime.tryParse(ref.watch(currentTenantProvider)?.seasonStart ?? '')?.toLocal();
+        final seasonStart = seasonStartDay(ref.watch(currentTenantProvider)?.seasonStart);
         final split = splitHistoryBySeason(history, seasonStart);
         // Archived persons see everything at once (like before).
         final showEarlier = (_showEarlier || hasLeft) && split.earlier.isNotEmpty;

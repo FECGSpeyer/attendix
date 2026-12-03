@@ -55,7 +55,19 @@ class HistorySeason {
       : '${start.year}/${'${(start.year + 1) % 100}'.padLeft(2, '0')}';
 }
 
-/// Splits the newest-first [history] at the tenant's [seasonStart]: the
+/// The calendar day of the tenant's season start, the same everywhere: a
+/// plain date ("2026-09-01") is that day; a time with a zone (an older
+/// "2026-08-31T22:00:00Z", midnight where the Leitung picked it) is the
+/// nearest UTC day, so it stays 1 September in Germany and in Canada alike.
+DateTime? seasonStartDay(String? raw) {
+  final parsed = DateTime.tryParse(raw ?? '');
+  if (parsed == null) return null;
+  final day = parsed.isUtc ? parsed.add(const Duration(hours: 12)) : parsed;
+  return DateTime(day.year, day.month, day.day);
+}
+
+/// Splits the newest-first [history] at the tenant's [seasonStart] (a
+/// calendar day, see [seasonStartDay]): the
 /// entries of the current season (also those without a date), and the
 /// earlier seasons, newest first. The app only knows one season start, so
 /// every earlier season is one year, starting on the same day. Without a
@@ -65,9 +77,7 @@ class HistorySeason {
   DateTime? seasonStart,
 ) {
   if (seasonStart == null) return (current: history, earlier: const <HistorySeason>[]);
-  // The day of the season start where the user is (it is stored as UTC).
-  final local = seasonStart.toLocal();
-  final start = DateTime(local.year, local.month, local.day);
+  final start = DateTime(seasonStart.year, seasonStart.month, seasonStart.day);
   final current = <Map<String, dynamic>>[];
   final bySeason = <int, List<Map<String, dynamic>>>{};
   for (final item in history) {
