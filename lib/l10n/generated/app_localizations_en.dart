@@ -15967,7 +15967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get redesignFilesSibeliusPartNew => 'Nothing, add as new';
+  String get redesignFilesSibeliusPartNew => 'New';
 
   @override
   String get redesignFilesSibeliusPartNone => 'Not assigned';
