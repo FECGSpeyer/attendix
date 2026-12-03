@@ -86,7 +86,7 @@ findet sie und nennt den Ort.
 | Eintrag | Jetzt hier | Szenario |
 |---------|------------|----------|
 | „Freigaben“ | Reiter „Mitglieder“ › „Wartet“ | L-17 |
-| „Mehrere auswählen“ | Reiter „Mitglieder“ › ••• | L-26 |
+| „Mehrere auswählen“ | Reiter „Mitglieder“ › Person gedrückt halten | L-26 |
 | „Gespielte Werke“ | Reiter „Werke“ › ••• | L-38, H-14 |
 | „Werk-Kategorien“ | Reiter „Werke“ › ••• | L-36 |
 | „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Ich“ | H-15 |

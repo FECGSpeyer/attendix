@@ -115,7 +115,10 @@ class RdHandoverBottomBar extends StatelessWidget {
 /// Step 1 selects target group + whether members stay here too or leave;
 /// Step 2 selects from all members of the current instance (including main group).
 class RdHandoverPage extends ConsumerStatefulWidget {
-  const RdHandoverPage({super.key});
+  const RdHandoverPage({super.key, this.initialSelectedIds});
+
+  /// Optional member IDs pre-selected when launched from multiselect.
+  final List<int>? initialSelectedIds;
 
   @override
   ConsumerState<RdHandoverPage> createState() => _RdHandoverPageState();
@@ -134,6 +137,15 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
   bool? _keep;
 
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final initialIds = widget.initialSelectedIds;
+    if (initialIds != null && initialIds.isNotEmpty) {
+      selected.addAll(initialIds);
+    }
+  }
 
   @override
   void dispose() {

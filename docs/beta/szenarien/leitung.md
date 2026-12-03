@@ -375,15 +375,15 @@ die Leitung kann.
 
 ### L-26 Mehrere Personen auf einmal ändern
 
-- **Wo:** Mitglieder › ••• › „Mehrere auswählen“
+- **Wo:** Mitglieder › eine Person länger gedrückt halten
 - **Schritte:**
-  1. Tippe die Personen an. „Alle auswählen“ nimmt alle, die die Liste gerade
-     zeigt.
-  2. Wähle unten eine Aktion: Instrument ändern, „Pausieren“, „Feld“ setzen
-     oder „Archivieren“.
+  1. Wähle einzelne Personen oder ganze Bereiche über die Auswahlbox links an der
+     Überschrift.
+  2. Wähle unten eine Aktion: „Übertragen“, „Archivieren“ oder über ••• das
+     Instrument / die Stimme ändern bzw. „Feld setzen“.
   3. Bestätige.
-- **Ergebnis:** Die Änderung gilt für alle Ausgewählten. Eine Meldung nennt
-  die Zahl.
+- **Ergebnis:** Die Änderung gilt für alle Ausgewählten (bzw. übergibt die Auswahl
+  direkt in „Mitglieder übertragen“). Eine Meldung nennt die Zahl.
 
 ### L-27 Problemfälle ansehen und ein Gespräch eintragen
 

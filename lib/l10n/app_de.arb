@@ -17613,6 +17613,13 @@
   "@redesignBulkActionArchive": {
     "description": "redesign.bulk.actionArchive"
   },
+  "redesignBulkActionChangeGroup": "{kind, select, orchestra{Instrument ändern} choir{Stimme ändern} other{Untergruppe ändern}}",
+  "@redesignBulkActionChangeGroup": {
+    "description": "redesign.bulk.actionChangeGroup",
+    "placeholders": {
+      "kind": {}
+    }
+  },
   "redesignBulkActionField": "Feld",
   "@redesignBulkActionField": {
     "description": "redesign.bulk.actionField"
@@ -17620,6 +17627,10 @@
   "redesignBulkActionPause": "Pausieren",
   "@redesignBulkActionPause": {
     "description": "redesign.bulk.actionPause"
+  },
+  "redesignBulkActionTransfer": "Übertragen",
+  "@redesignBulkActionTransfer": {
+    "description": "redesign.bulk.actionTransfer"
   },
   "redesignBulkAllPaused": "Die Ausgewählten sind schon pausiert.",
   "@redesignBulkAllPaused": {
@@ -17723,6 +17734,13 @@
       "count": {
         "type": "num"
       }
+    }
+  },
+  "redesignBulkSelectedShort": "{count} gewählt",
+  "@redesignBulkSelectedShort": {
+    "description": "redesign.bulk.selectedShort",
+    "placeholders": {
+      "count": {}
     }
   },
   "redesignBulkTitle": "Mehrere auswählen",

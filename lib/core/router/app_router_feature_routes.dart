@@ -276,7 +276,10 @@ List<RouteBase> _featureShellRoutes(Ref ref) => [
       GoRoute(
         path: 'handover',
         name: 'handover',
-        builder: (context, state) => const RdHandoverPage(),
+        builder: (context, state) {
+          final ids = state.extra is List<int> ? state.extra as List<int> : null;
+          return RdHandoverPage(initialSelectedIds: ids);
+        },
         routes: [
           GoRoute(
             path: 'detail',

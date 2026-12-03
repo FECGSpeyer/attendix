@@ -359,69 +359,167 @@ mixin RdMemberBulkActions<T extends ConsumerStatefulWidget> on ConsumerState<T> 
   }
 }
 
-/// Dark bar with the selection count and the actions for the selection.
+/// Floating surface-card bar with selection count and bulk actions for members.
 class RdBulkActionBar extends StatelessWidget {
-  const RdBulkActionBar({super.key, required this.label, required this.busy, required this.actions});
+  const RdBulkActionBar({
+    super.key,
+    required this.label,
+    required this.busy,
+    required this.onClear,
+    required this.onMore,
+    required this.onArchive,
+    required this.archiveLabel,
+    required this.transferLabel,
+    required this.cancelTooltip,
+    required this.moreTooltip,
+    this.onTransfer,
+  });
 
   final String label;
   final bool busy;
-
-  /// Icon, label, action, destructive.
-  final List<(IconData, String, VoidCallback, bool)> actions;
+  final VoidCallback onClear;
+  final VoidCallback onMore;
+  final VoidCallback onArchive;
+  final VoidCallback? onTransfer;
+  final String archiveLabel;
+  final String transferLabel;
+  final String cancelTooltip;
+  final String moreTooltip;
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    // A red with contrast on the bar (dark bar in light mode, light bar in
-    // dark mode); the soft status red was barely visible on it.
-    final dangerColor = p.brightness == Brightness.dark ? const Color(0xFFB42318) : const Color(0xFFFCA5A5);
-    return Material(
-      color: p.text,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 6,
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 2),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(label, style: TextStyle(color: p.bg, fontSize: 13, fontWeight: FontWeight.w600)),
+    const radius = BorderRadius.all(Radius.circular(18));
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: radius,
+        border: Border.all(color: p.line),
+        boxShadow: [
+          BoxShadow(
+            color: p.text.withValues(alpha: p.brightness == Brightness.dark ? 0.35 : 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('rd-members-bulk-close'),
+                tooltip: cancelTooltip,
+                onPressed: busy ? null : onClear,
+                style: IconButton.styleFrom(
+                  foregroundColor: p.text2,
+                  minimumSize: const Size(34, 34),
+                  fixedSize: const Size(34, 34),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.close, size: 20),
               ),
-            ),
-            Row(
-              children: [
-                for (final (icon, text, onTap, danger) in actions)
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: busy ? null : onTap,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 56),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(height: 6),
-                            Icon(icon, size: 22, color: danger ? dangerColor : p.bg),
-                            const SizedBox(height: 3),
-                            Text(
-                              text,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: danger ? dangerColor : p.bg),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
-                        ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.text),
+                  ),
+                ),
+              ),
+              if (busy)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.2, color: p.primary),
+                  ),
+                )
+              else ...[
+                IconButton(
+                  key: const Key('rd-members-bulk-more'),
+                  tooltip: moreTooltip,
+                  onPressed: onMore,
+                  style: IconButton.styleFrom(
+                    backgroundColor: p.track,
+                    foregroundColor: p.text,
+                    minimumSize: const Size(38, 38),
+                    fixedSize: const Size(38, 38),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                  ),
+                  icon: const Icon(Icons.more_horiz, size: 20),
+                ),
+                const SizedBox(width: 6),
+                if (onTransfer != null) ...[
+                  IconButton(
+                    key: const Key('rd-members-bulk-archive'),
+                    tooltip: archiveLabel,
+                    onPressed: onArchive,
+                    style: IconButton.styleFrom(
+                      backgroundColor: p.absentSoft,
+                      foregroundColor: p.absent,
+                      minimumSize: const Size(38, 38),
+                      fixedSize: const Size(38, 38),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                    ),
+                    icon: const Icon(Icons.archive_outlined, size: 20),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.icon(
+                    key: const Key('rd-members-bulk-transfer'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.primary,
+                      foregroundColor: p.onPrimary,
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.buttonRadius)),
+                      textStyle: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    onPressed: onTransfer,
+                    icon: const Icon(Icons.swap_horiz, size: 18),
+                    label: Text(transferLabel),
+                  ),
+                ] else
+                  FilledButton.icon(
+                    key: const Key('rd-members-bulk-archive'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.absentSoft,
+                      foregroundColor: p.absent,
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.buttonRadius)),
+                      textStyle: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: onArchive,
+                    icon: const Icon(Icons.archive_outlined, size: 18),
+                    label: Text(archiveLabel),
                   ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

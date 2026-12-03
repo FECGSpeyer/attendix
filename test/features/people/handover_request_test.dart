@@ -49,6 +49,7 @@ Widget handoverApp({
   TextButtonThemeData? textButtons,
   MockPlayerRepository? playerRepo,
   String initialLocation = '/settings/handover',
+  List<int>? initialSelectedIds,
 }) {
   final target = TestFactories.createTenant(
     id: 8,
@@ -59,7 +60,13 @@ Widget handoverApp({
   final router = GoRouter(
     initialLocation: initialLocation,
     routes: [
-      GoRoute(path: '/settings/handover', builder: (_, __) => const RdHandoverPage()),
+      GoRoute(
+        path: '/settings/handover',
+        builder: (_, state) => RdHandoverPage(
+          initialSelectedIds:
+              initialSelectedIds ?? (state.extra is List<int> ? state.extra as List<int> : null),
+        ),
+      ),
       GoRoute(
         path: '/settings/handover/detail',
         builder: (_, state) {
@@ -346,6 +353,38 @@ void main() {
       await _settle(tester);
 
       expect(_opened?.doneRoute, RedesignRoutes.members);
+    },
+  );
+
+  testWidgets(
+    'pre-selected IDs from multiselect survive Step 1 -> Step 2 transition',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repo = MockPlayerRepository();
+      when(() => repo.getTargetTenantGroups(8)).thenAnswer(
+        (_) async => [TestFactories.createGroup(id: 10, name: 'Sopran')],
+      );
+
+      await tester.pumpWidget(
+        handoverApp(
+          roleInTarget: Role.admin,
+          playerRepo: repo,
+          initialLocation: '/settings/handover?from=mitglieder',
+          initialSelectedIds: const [31],
+        ),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('rd-handover-stay')));
+      await _settle(tester);
+      await tester.tap(find.byType(RdPrimaryButton));
+      await _settle(tester);
+
+      expect(find.text('Schritt 2 von 3'), findsOneWidget);
+      expect(find.text('1 ausgewählt'), findsOneWidget);
     },
   );
 }

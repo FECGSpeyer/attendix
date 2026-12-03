@@ -22710,6 +22710,12 @@ abstract class AppLocalizations {
   /// **'Archivieren'**
   String get redesignBulkActionArchive;
 
+  /// redesign.bulk.actionChangeGroup
+  ///
+  /// In de, this message translates to:
+  /// **'{kind, select, orchestra{Instrument ändern} choir{Stimme ändern} other{Untergruppe ändern}}'**
+  String redesignBulkActionChangeGroup(String kind);
+
   /// redesign.bulk.actionField
   ///
   /// In de, this message translates to:
@@ -22721,6 +22727,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pausieren'**
   String get redesignBulkActionPause;
+
+  /// redesign.bulk.actionTransfer
+  ///
+  /// In de, this message translates to:
+  /// **'Übertragen'**
+  String get redesignBulkActionTransfer;
 
   /// redesign.bulk.allPaused
   ///
@@ -22829,6 +22841,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =0 {Keine Auswahl} one {1 ausgewählt} other {{count} ausgewählt}}'**
   String redesignBulkSelected(num count);
+
+  /// redesign.bulk.selectedShort
+  ///
+  /// In de, this message translates to:
+  /// **'{count} gewählt'**
+  String redesignBulkSelectedShort(Object count);
 
   /// redesign.bulk.title
   ///

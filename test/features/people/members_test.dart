@@ -5,6 +5,7 @@ import 'package:attendix/core/providers/attendance_type_providers.dart';
 import 'package:attendix/data/models/attendance/attendance.dart' show AttendanceType;
 import 'package:attendix/core/providers/debug_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
+import 'package:attendix/core/providers/organisation_providers.dart';
 import 'package:attendix/core/providers/player_absence_providers.dart';
 import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/realtime_providers.dart';
@@ -15,8 +16,9 @@ import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/instrument/instrument.dart';
 import 'package:attendix/data/models/person/person.dart';
-import 'package:attendix/features/people/data/providers/members_view_providers.dart';
 import 'package:attendix/data/models/player_absence/player_absence.dart';
+import 'package:attendix/data/models/tenant/tenant.dart';
+import 'package:attendix/features/people/data/providers/members_view_providers.dart';
 import 'package:attendix/core/providers/person_detail_providers.dart'
     show personProvider, personAttendanceStatsProvider, personHistoryProvider;
 import 'package:attendix/features/people/data/members_list_filter.dart';
@@ -123,7 +125,14 @@ List<Override> _common(Role role, MockPlayerRepository repo) => [
           ]),
     ];
 
-Widget _membersApp(Role role, MockPlayerRepository repo, {List<Person>? people, bool criticalOnly = false}) {
+Widget _membersApp(
+  Role role,
+  MockPlayerRepository repo, {
+  List<Person>? people,
+  bool criticalOnly = false,
+  List<Tenant> linkedTenants = const [],
+  void Function(Object? extra)? onHandoverPush,
+}) {
   final router = GoRouter(
     initialLocation: '/mitglieder',
     routes: [
@@ -146,12 +155,20 @@ Widget _membersApp(Role role, MockPlayerRepository repo, {List<Person>? people, 
         builder: (_, state) => Scaffold(body: Text('page review ${state.pathParameters['id']}')),
       ),
       GoRoute(path: '/statistics', builder: (_, __) => const Scaffold(body: Text('page stats'))),
+      GoRoute(
+        path: '/settings/handover',
+        builder: (_, state) {
+          onHandoverPush?.call(state.extra);
+          return Scaffold(body: Text('page handover ${state.uri.queryParameters['from']} ${state.extra}'));
+        },
+      ),
     ],
   );
   return ProviderScope(
     overrides: [
       ..._common(role, repo),
       rdMembersCriticalOnlyProvider.overrideWith((ref) => criticalOnly),
+      linkedTenantsProvider.overrideWith((ref) async => linkedTenants),
       realtimePlayersProvider.overrideWith((ref) => Stream.value(people ?? [_anna, _ben, _clara, _dora])),
       realtimePendingPlayersProvider.overrideWith((ref) => Stream.value([_emil])),
       playerAttendancePercentagesProvider.overrideWith((ref) async => const {1: 90, 2: 40, 3: 80, 4: 70}),
@@ -669,37 +686,75 @@ void main() {
       await _settle(tester);
       verify(() => repo.checkAndUnpausePlayers()).called(1);
       expect(find.byType(FloatingActionButton), findsOneWidget);
-      // Auswertung and the other member tools sit behind "•••".
+      // Auswertung and the other member tools sit behind "•••" (no "Mehrere auswählen": long-press starts selection).
       await tester.tap(find.byKey(const Key('rd-members-more')));
       await _settle(tester);
-      for (final label in ['Auswertung', 'Mehrere auswählen', 'Instrumente', 'Problemfälle', 'Archiv', 'Export']) {
+      for (final label in ['Auswertung', 'Instrumente', 'Problemfälle', 'Archiv', 'Export']) {
         expect(find.text(label), findsWidgets, reason: label);
       }
+      expect(find.text('Mehrere auswählen'), findsNothing);
     });
 
-    testWidgets('"Mehrere auswählen": select in the list, actions at the bottom', (tester) async {
+    testWidgets('long-press starts multiselect with section checkboxes and light bottom bar', (tester) async {
       await tester.pumpWidget(_membersApp(Role.admin, _repo()));
       await _settle(tester);
-      await tester.tap(find.byKey(const Key('rd-members-more')));
-      await _settle(tester);
-      await tester.tap(find.text('Mehrere auswählen'));
+      await tester.longPress(find.text('Anna Berg'));
       await _settle(tester);
       // One action at a time: no "+", no Wartet while selecting.
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(find.text('Wartet · 1'), findsNothing);
-      expect(find.byKey(const Key('rd-members-bulk-bar')), findsNothing);
-      await tester.tap(find.text('Anna Berg'));
+      expect(find.byKey(const Key('rd-members-bulk-bar')), findsOneWidget);
+      expect(find.text('1 gewählt'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      // No org -> Archivieren carries label and Übertragen is hidden.
+      expect(find.text('Archivieren'), findsOneWidget);
+      expect(find.byKey(const Key('rd-members-bulk-transfer')), findsNothing);
+
+      // Section checkbox toggles all members in Violine.
+      await tester.tap(find.byKey(const Key('rd-members-section-check-Violine')));
       await tester.pump();
-      expect(find.text('1 ausgewählt'), findsOneWidget);
-      expect(find.text('Feld'), findsOneWidget);
-      await tester.tap(find.text('Alle in Violine'));
-      await tester.pump();
-      expect(find.text('2 ausgewählt'), findsOneWidget);
+      expect(find.text('2 gewählt'), findsOneWidget);
+      expect(find.text('2/2'), findsOneWidget);
+
+      // Overflow menu offers Instrument ändern & Feld setzen (no Pausieren).
+      await tester.tap(find.byKey(const Key('rd-members-bulk-more')));
+      await _settle(tester);
+      expect(find.text('Instrument ändern'), findsOneWidget);
+      expect(find.text('Feld setzen'), findsOneWidget);
+      expect(find.text('Pausieren'), findsNothing);
+      // Dismiss action sheet by tapping barrier.
+      await tester.tapAt(const Offset(10, 10));
+      await _settle(tester);
+
       await tester.tap(find.byKey(const Key('rd-members-select-done')));
       await _settle(tester);
       expect(find.byKey(const Key('rd-members-bulk-bar')), findsNothing);
       expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('multiselect Übertragen navigates to handover with selected member IDs', (tester) async {
+      Object? pushedExtra;
+      await tester.pumpWidget(
+        _membersApp(
+          Role.admin,
+          _repo(),
+          linkedTenants: [TestFactories.createTenant(id: 99, shortName: 'JO', longName: 'Jugendorchester')],
+          onHandoverPush: (extra) => pushedExtra = extra,
+        ),
+      );
+      await _settle(tester);
+      await tester.longPress(find.text('Anna Berg'));
+      await _settle(tester);
+
+      expect(find.byKey(const Key('rd-members-bulk-transfer')), findsOneWidget);
+      expect(find.text('Übertragen'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('rd-members-bulk-transfer')));
+      await _settle(tester);
+
+      expect(find.textContaining('page handover mitglieder'), findsOneWidget);
+      expect(pushedExtra, [1]);
     });
 
     testWidgets('Beobachter reads only: no add, no Auswertung, no Wartet', (tester) async {

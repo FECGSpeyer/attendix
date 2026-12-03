@@ -14517,10 +14517,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignBulkActionArchive => 'Archivieren';
 
   @override
+  String redesignBulkActionChangeGroup(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'Instrument ändern',
+      'choir': 'Stimme ändern',
+      'other': 'Untergruppe ändern',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get redesignBulkActionField => 'Feld';
 
   @override
   String get redesignBulkActionPause => 'Pausieren';
+
+  @override
+  String get redesignBulkActionTransfer => 'Übertragen';
 
   @override
   String get redesignBulkAllPaused => 'Die Ausgewählten sind schon pausiert.';
@@ -14621,6 +14634,11 @@ class AppLocalizationsDe extends AppLocalizations {
       zero: 'Keine Auswahl',
     );
     return '$_temp0';
+  }
+
+  @override
+  String redesignBulkSelectedShort(Object count) {
+    return '$count gewählt';
   }
 
   @override

@@ -123,13 +123,16 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
   HandoverView handoverView() {
     final tenantId = ref.watch(currentTenantIdProvider);
     if (tenantId != _viewTenantId) {
+      final switched = _viewTenantId != null;
       _viewTenantId = tenantId;
-      targetTenantId = null;
-      groupId = null;
-      selected.clear();
-      filters.clear();
-      searchQuery = '';
-      _noTenantsToastShown = false;
+      if (switched) {
+        targetTenantId = null;
+        groupId = null;
+        selected.clear();
+        filters.clear();
+        searchQuery = '';
+        _noTenantsToastShown = false;
+      }
     }
     final playersAsync = ref.watch(playersProvider);
     final groups = ref.watch(groupsProvider).valueOrNull ?? const <Group>[];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -106,6 +107,31 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
   void _toggleAll(List<Person> people) {
     final ids = people.map((p) => p.id).whereType<int>().toSet();
     setState(() => bulkSelected.containsAll(ids) ? bulkSelected.removeAll(ids) : bulkSelected.addAll(ids));
+  }
+
+  Future<void> _openBulkMore(List<Person> selection) async {
+    final l10n = context.l10n;
+    final action = await showAppActionSheet<String>(
+      context,
+      actions: [
+        AppActionSheetAction<String>(
+          value: 'group',
+          icon: Icons.swap_horiz,
+          label: l10n.redesignBulkActionChangeGroup(ref.read(rdGroupKindProvider)),
+        ),
+        AppActionSheetAction<String>(
+          value: 'field',
+          icon: Icons.edit_note,
+          label: l10n.redesignBulkPickField,
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    if (action == 'group') {
+      await bulkMoveToGroup(selection);
+    } else if (action == 'field') {
+      await bulkSetField(selection);
+    }
   }
 
   Future<void> _checkAndUnpause() async {
@@ -342,10 +368,6 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
           ],
         ],
       ),
-      if (selecting) ...[
-        const SizedBox(height: 4),
-        Text(l10n.redesignBulkHint, style: RdType.meta(p)),
-      ],
       const SizedBox(height: 12),
       _searchField(context),
       const SizedBox(height: 12),
@@ -503,6 +525,9 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
         if (s.title.isNotEmpty || selecting) {
           body.add(_SectionHeader(
             section: s,
+            selectedCount: selecting
+                ? s.people.where((p) => p.id != null && bulkSelected.contains(p.id)).length
+                : null,
             onSelectAll: selecting ? () => _toggleAll(s.people) : null,
           ));
         }
@@ -529,6 +554,13 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
                       : () => filter == RdMembersFilter.pending
                           ? context.push(RedesignRoutes.membersReview(person.id!))
                           : RdSplitScope.open(context, RedesignRoutes.person(person.id!)),
+              onLongPress: !selecting && canApprove && filter != RdMembersFilter.pending && person.id != null
+                  ? () {
+                      HapticFeedback.selectionClick();
+                      _setSelecting(true);
+                      setState(() => bulkSelected.add(person.id!));
+                    }
+                  : null,
             ),
         ]));
         body.add(const SizedBox(height: 18));
@@ -550,6 +582,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
         ? rawPeople.where((x) => x.id != null && bulkSelected.contains(x.id)).toList()
         : const <Person>[];
 
+    final hasOrgOthers = (ref.watch(linkedTenantsProvider).valueOrNull ?? const []).isNotEmpty;
     final showFab = (role.canEdit || canApprove) && !inSplit && !selecting;
     final page = RdPage(
       onRefresh: () async {
@@ -559,10 +592,9 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
         ref.invalidate(playerAbsencesProvider);
         if (canApprove) ref.invalidate(realtimePendingPlayersProvider);
       },
-      // Room for the action bar of "Auswählen".
-      // Room for the "+" button, so it does not cover the last row.
+      // Room for the action bar of "Auswählen" or the "+" button.
       padding: selecting
-          ? const EdgeInsets.fromLTRB(20, 12, 20, 160)
+          ? const EdgeInsets.fromLTRB(20, 12, 20, 108)
           : EdgeInsets.fromLTRB(20, 12, 20, showFab ? 96 : 32),
       // One "+" per screen: anlegen and einladen (UX D1) both sit behind
       // it, on the phone as the button below, on desktop in the header.
@@ -597,15 +629,22 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: RdBulkActionBar(
                   key: const Key('rd-members-bulk-bar'),
-                  label: l10n.redesignBulkSelected(selection.length),
+                  label: l10n.redesignBulkSelectedShort(selection.length),
                   busy: bulkBusy,
-                  actions: [
-                    (Icons.swap_horiz, l10n.rdWordsGroup(ref.watch(rdGroupKindProvider)), () => bulkMoveToGroup(selection), false),
-                    if (selection.any((x) => !x.paused))
-                      (Icons.pause_circle_outline, l10n.redesignBulkActionPause, () => bulkPause(selection), false),
-                    (Icons.edit_note, l10n.redesignBulkActionField, () => bulkSetField(selection), false),
-                    (Icons.archive_outlined, l10n.redesignBulkActionArchive, () => bulkArchive(selection), true),
-                  ],
+                  onClear: () => _setSelecting(false),
+                  onMore: () => _openBulkMore(selection),
+                  onArchive: () => bulkArchive(selection),
+                  onTransfer: hasOrgOthers
+                      ? () {
+                          final ids = selection.map((p) => p.id).whereType<int>().toList();
+                          _setSelecting(false);
+                          context.push('/settings/handover?from=mitglieder', extra: ids);
+                        }
+                      : null,
+                  archiveLabel: l10n.redesignBulkActionArchive,
+                  transferLabel: l10n.redesignBulkActionTransfer,
+                  cancelTooltip: l10n.redesignCommonCancel,
+                  moreTooltip: l10n.redesignWorksMore,
                 ),
               ),
             ),

@@ -1186,7 +1186,10 @@
         "fieldConfirmHint": "Neuer Wert: {value}. Der bisherige Wert wird überschrieben.",
         "fieldApply": "Setzen",
         "fieldEmpty": "leer",
-        "allPaused": "Die Ausgewählten sind schon pausiert."
+        "allPaused": "Die Ausgewählten sind schon pausiert.",
+        "selectedShort": "{count} gewählt",
+        "actionTransfer": "Übertragen",
+        "actionChangeGroup": "{kind, select, orchestra{Instrument ändern} choir{Stimme ändern} other{Untergruppe ändern}}"
       },
       "developerMode": {
         "on": "Entwicklermodus an",
@@ -2980,7 +2983,10 @@
         "fieldConfirmHint": "New value: {value}. The current value is overwritten.",
         "fieldApply": "Set",
         "fieldEmpty": "empty",
-        "allPaused": "The selected members are already paused."
+        "allPaused": "The selected members are already paused.",
+        "selectedShort": "{count} selected",
+        "actionTransfer": "Transfer",
+        "actionChangeGroup": "{kind, select, orchestra{Change instrument} choir{Change voice} other{Change subgroup}}"
       },
       "developerMode": {
         "on": "Developer mode on",

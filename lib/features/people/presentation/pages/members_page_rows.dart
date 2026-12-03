@@ -1,9 +1,12 @@
 part of 'members_page.dart';
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.section, this.onSelectAll});
+  const _SectionHeader({required this.section, this.selectedCount, this.onSelectAll});
 
   final RdMemberSection section;
+
+  /// Number of selected members in this section while selecting (`null` otherwise).
+  final int? selectedCount;
 
   /// "Auswählen": selects the whole section (or none when all are).
   final VoidCallback? onSelectAll;
@@ -12,6 +15,80 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
+    if (selectedCount != null && onSelectAll != null) {
+      final total = section.people.length;
+      final allSelected = total > 0 && selectedCount == total;
+      final someSelected = selectedCount! > 0 && !allSelected;
+      final titleText = section.title.isEmpty
+          ? l10n.redesignBulkSelectAll.toUpperCase()
+          : l10n.redesignMembersSection(section.title, total).toUpperCase();
+      final semanticsLabel = allSelected
+          ? l10n.redesignBulkClear
+          : (section.title.isEmpty ? l10n.redesignBulkSelectAll : l10n.redesignBulkSelectGroup(section.title));
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+        child: Semantics(
+          button: true,
+          checked: allSelected,
+          label: semanticsLabel,
+          child: InkWell(
+            key: Key('rd-members-section-check-${section.title}'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: onSelectAll,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 10, 4),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 120),
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: allSelected
+                          ? p.primary
+                          : (someSelected ? p.soft : p.surface),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: (allSelected || someSelected) ? p.primary : p.offBorder,
+                        width: someSelected ? 1.6 : 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: allSelected
+                        ? Icon(Icons.check, size: 14, color: p.onPrimary)
+                        : (someSelected ? Icon(Icons.remove, size: 14, color: p.primary) : null),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        titleText,
+                        style: RdType.eyebrow(p.text2),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  if (selectedCount! > 0) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '$selectedCount/$total',
+                      style: RdType.meta(p, size: 13).copyWith(
+                        color: p.primary,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Row(
@@ -27,14 +104,7 @@ class _SectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (onSelectAll != null)
-            RdTextLink(
-              label: section.title.isEmpty
-                  ? l10n.redesignBulkSelectAll
-                  : l10n.redesignBulkSelectGroup(section.title),
-              onTap: onSelectAll!,
-            )
-          else if (section.average != null)
+          if (section.average != null)
             Text(l10n.redesignMembersAverage(section.average!), style: RdType.meta(p, size: 13)),
         ],
       ),
@@ -75,6 +145,7 @@ class _MemberRow extends StatelessWidget {
     required this.percent,
     required this.absence,
     required this.onTap,
+    this.onLongPress,
     this.lastCounted,
     this.seasonRate = false,
     this.selected = false,
@@ -106,6 +177,7 @@ class _MemberRow extends StatelessWidget {
   final bool seasonRate;
   final PlayerAbsence? absence;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   /// Open on the right of the split view.
   final bool selected;
@@ -182,6 +254,7 @@ class _MemberRow extends StatelessWidget {
         color: selected || isChecked == true ? p.soft : Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
             child: Padding(
