@@ -108,7 +108,7 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         final email = (person.email ?? '').trim();
         await DialogHelper.showAlert(
           context,
-          title: copy ? l10n.personCopyNotPossible : l10n.personTransferNotPossible,
+          title: l10n.personTransferNotPossible,
           message: email.isNotEmpty
               ? l10n.personExistsWithEmail(target!.longName, email)
               : l10n.personExistsWithName(
@@ -122,18 +122,19 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         tenants: ref.read(userTenantsProvider).valueOrNull,
         targetTenantId: target!.id!,
       );
-      final question = copy ? l10n.personCopyConfirm : l10n.personTransferConfirm;
-      final requestNote = copy
-          ? l10n.peopleFlutterHandoverRequestNoteStay(target.longName)
-          : l10n.peopleFlutterHandoverRequestNoteMove(target.longName);
-      final confirmText = request ? '$question\n\n$requestNote' : question;
-      final confirmed = await showAppConfirm(
-        context,
-        title: copy ? l10n.personCopyPerson : l10n.personTransferPerson,
-        message: confirmText,
-        confirmText: l10n.commonYes,
-      );
-      if (confirmed != true || !mounted) return;
+      // The sheet already says what happens ("Und hier?"); only a request
+      // asks once more, because the other group's Leitung decides.
+      if (request) {
+        final confirmed = await showAppConfirm(
+          context,
+          title: l10n.personTransferPerson,
+          message: copy
+              ? l10n.peopleFlutterHandoverRequestNoteStay(target.longName)
+              : l10n.peopleFlutterHandoverRequestNoteMove(target.longName),
+          confirmText: l10n.commonYes,
+        );
+        if (confirmed != true || !mounted) return;
+      }
       if (ref.read(currentTenantIdProvider) != _sourceTenantId) {
         ToastHelper.showError(context, l10n.rdPeopleGroupSwitched);
         return;
@@ -163,13 +164,13 @@ class _PersonTransferSheetState extends ConsumerState<_PersonTransferSheet> {
         ToastHelper.showError(
           context,
           result == HandoverResult.duplicate
-              ? (copy ? l10n.personCopyNotPossible : l10n.personTransferNotPossible)
+              ? l10n.personTransferNotPossible
               : l10n.commonUnknownError,
         );
         return;
       }
       ref.invalidate(realtimePlayersProvider);
-      ToastHelper.showSuccess(context, copy ? l10n.personCopied : l10n.personTransferred);
+      ToastHelper.showSuccess(context, l10n.personTransferred);
       Navigator.pop(context, copy ? PersonTransferResult.stayed : PersonTransferResult.moved);
     } catch (e) {
       if (mounted) ToastHelper.showError(context, friendlyErrorMessage(e));

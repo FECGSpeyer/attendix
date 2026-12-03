@@ -15015,24 +15015,6 @@
   "@rdOrgWorksSearchInOrgHint": {
     "description": "rdOrg.worksSearchInOrgHint"
   },
-  "rdPeopleArchiveTitle": "{name} archivieren",
-  "@rdPeopleArchiveTitle": {
-    "description": "rdPeople.archiveTitle",
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "rdPeopleCopyHint": "Die Person wird in der Zielgruppe angelegt und bleibt hier aktiv.",
-  "@rdPeopleCopyHint": {
-    "description": "rdPeople.copyHint"
-  },
-  "rdPeopleCopyTitle": "{name} kopieren",
-  "@rdPeopleCopyTitle": {
-    "description": "rdPeople.copyTitle",
-    "placeholders": {
-      "name": {}
-    }
-  },
   "rdPeopleGroupSwitched": "Die Gruppe wurde gewechselt. Es wurde nichts gespeichert.",
   "@rdPeopleGroupSwitched": {
     "description": "rdPeople.groupSwitched"
@@ -15136,10 +15118,6 @@
   "rdPeopleTransferChoose": "Auswählen",
   "@rdPeopleTransferChoose": {
     "description": "rdPeople.transferChoose"
-  },
-  "rdPeopleTransferHint": "Die Person wird in der Zielgruppe angelegt und hier archiviert.",
-  "@rdPeopleTransferHint": {
-    "description": "rdPeople.transferHint"
   },
   "rdPeopleTransferNoGroups": "{kind, select, orchestra{Keine Instrumente} choir{Keine Stimmen} other{Keine Untergruppen}}",
   "@rdPeopleTransferNoGroups": {
@@ -15286,7 +15264,7 @@
   "@rdRolesAlways": {
     "description": "rdRoles.always"
   },
-  "rdRolesAssignNote": "Die Rolle einer Person änderst du bei der Person unter „Rolle“.",
+  "rdRolesAssignNote": "Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“.",
   "@rdRolesAssignNote": {
     "description": "rdRoles.assignNote"
   },
@@ -16634,10 +16612,6 @@
   "rdTeamWhoIsInHint": "Wer dabei ist, wird eingeladen und sieht Tagesordnung, Protokoll und Aufgaben.",
   "@rdTeamWhoIsInHint": {
     "description": "rdTeam.whoIsInHint"
-  },
-  "rdTextArchiveHint": "Die Person steht danach im Archiv. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.",
-  "@rdTextArchiveHint": {
-    "description": "rdText.archiveHint"
   },
   "rdTextCalendarAllEvents": "Du abonnierst alle Termine der Gruppe.",
   "@rdTextCalendarAllEvents": {
@@ -22258,10 +22232,6 @@
   "@redesignPersonAllTermine": {
     "description": "redesign.person.allTermine"
   },
-  "redesignPersonArchive": "Archivieren",
-  "@redesignPersonArchive": {
-    "description": "redesign.person.archive"
-  },
   "redesignPersonAttendance": "Anwesenheit",
   "@redesignPersonAttendance": {
     "description": "redesign.person.attendance"
@@ -22281,10 +22251,6 @@
   "redesignPersonFormContact": "Kontakt",
   "@redesignPersonFormContact": {
     "description": "redesign.personForm.contact"
-  },
-  "redesignPersonFormCopyOther": "In andere Gruppe kopieren",
-  "@redesignPersonFormCopyOther": {
-    "description": "redesign.personForm.copyOther"
   },
   "redesignPersonFormCreate": "Anlegen",
   "@redesignPersonFormCreate": {
@@ -22319,10 +22285,6 @@
   "redesignPersonFormExistingUserHint": "Gibt es für die E-Mail-Adresse schon ein Konto, wird es automatisch dieser Gruppe zugewiesen.",
   "@redesignPersonFormExistingUserHint": {
     "description": "redesign.personForm.existingUserHint"
-  },
-  "redesignPersonFormLiveHint": "Änderungen werden sofort gespeichert.",
-  "@redesignPersonFormLiveHint": {
-    "description": "redesign.personForm.liveHint"
   },
   "redesignPersonFormMatchDismiss": "Ausblenden",
   "@redesignPersonFormMatchDismiss": {

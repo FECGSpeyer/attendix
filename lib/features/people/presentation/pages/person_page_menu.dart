@@ -19,6 +19,9 @@ class _PersonMenuButton extends ConsumerWidget {
     final l10n = context.l10n;
     final role = ref.read(effectiveRoleProvider);
     final lead = role.isAdmin || role.isResponsible;
+    // Like "Person löschen": nobody ends their own membership here (it
+    // would take away their own access to the group).
+    final isSelf = rdIsOwnPerson(ref, person);
     final canTransfer = lead && await rdCanTransferPerson(ref);
     if (!context.mounted) return;
     final action = await showAppActionSheet<_PersonMenuAction>(
@@ -45,12 +48,13 @@ class _PersonMenuButton extends ConsumerWidget {
             icon: Icons.person_pin_outlined,
             label: l10n.personAssignMyUser,
           ),
-        AppActionSheetAction(
-          value: _PersonMenuAction.leave,
-          icon: Icons.archive_outlined,
-          label: l10n.rdPersonLeave,
-          subtitle: l10n.rdPersonLeaveHint,
-        ),
+        if (!isSelf)
+          AppActionSheetAction(
+            value: _PersonMenuAction.leave,
+            icon: Icons.archive_outlined,
+            label: l10n.rdPersonLeave,
+            subtitle: l10n.rdPersonLeaveHint,
+          ),
       ],
     );
     if (action == null || !context.mounted) return;
@@ -75,11 +79,11 @@ class _PersonMenuButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RdCircleButton(
-        key: const Key('rd-person-menu'),
-        icon: Icons.more_horiz,
-        label: context.l10n.redesignEventMenu,
-        onPressed: () => _open(context, ref),
-      );
+    key: const Key('rd-person-menu'),
+    icon: Icons.more_horiz,
+    label: context.l10n.redesignEventMenu,
+    onPressed: () => _open(context, ref),
+  );
 }
 
 /// Abwesenheiten (Dienstplan): the entered ones (tap to delete) and
@@ -108,35 +112,39 @@ class _AbsencesSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           RdGroupLabel(absences.isEmpty ? l10n.personAbsences : l10n.personAbsencesCount(absences.length)),
-          RdGroupedList(children: [
-            for (final a in absences)
+          RdGroupedList(
+            children: [
+              for (final a in absences)
+                RdListRow(
+                  title: '${_fmt(a.fromDate)} – ${_fmt(a.untilDate)}',
+                  subtitle: a.reason.isEmpty ? null : a.reason,
+                  trailing: Icon(Icons.delete_outline, color: p.absent),
+                  showChevron: false,
+                  onTap: () => deletePlannedAbsenceFlow(context, ref, a),
+                ),
               RdListRow(
-                title: '${_fmt(a.fromDate)} – ${_fmt(a.untilDate)}',
-                subtitle: a.reason.isEmpty ? null : a.reason,
-                trailing: Icon(Icons.delete_outline, color: p.absent),
-                showChevron: false,
-                onTap: () => deletePlannedAbsenceFlow(context, ref, a),
+                key: const Key('rd-person-add-absence'),
+                title: l10n.personAddAbsence,
+                leading: Icon(Icons.add_circle_outline, color: p.softText),
+                onTap:
+                    () => addPlannedAbsenceFlow(
+                      context,
+                      ref,
+                      personId: id,
+                      showLongAbsenceHint: true,
+                      forOther: true,
+                      firstName: person.firstName,
+                    ),
               ),
-            RdListRow(
-              key: const Key('rd-person-add-absence'),
-              title: l10n.personAddAbsence,
-              leading: Icon(Icons.add_circle_outline, color: p.softText),
-              onTap: () => addPlannedAbsenceFlow(
-                context,
-                ref,
-                personId: id,
-                showLongAbsenceHint: true,
-                forOther: true,
-                firstName: person.firstName,
-              ),
-            ),
-            if (ref.watch(hasDutyTypesProvider))
-              RdListRow(
-                title: l10n.signoutRegularlyUnavailable,
-                leading: Icon(Icons.event_busy_outlined, color: p.softText),
-                onTap: () => openUnavailabilityPage(context, personId: id, personName: person.fullName, forOther: true),
-              ),
-          ]),
+              if (ref.watch(hasDutyTypesProvider))
+                RdListRow(
+                  title: l10n.signoutRegularlyUnavailable,
+                  leading: Icon(Icons.event_busy_outlined, color: p.softText),
+                  onTap:
+                      () => openUnavailabilityPage(context, personId: id, personName: person.fullName, forOther: true),
+                ),
+            ],
+          ),
         ],
       ),
     );

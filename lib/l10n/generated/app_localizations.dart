@@ -19429,24 +19429,6 @@ abstract class AppLocalizations {
   /// **'Kein Treffer in dieser Gruppe. Du kannst direkt in den anderen Gruppen deiner Organisation suchen.'**
   String get rdOrgWorksSearchInOrgHint;
 
-  /// rdPeople.archiveTitle
-  ///
-  /// In de, this message translates to:
-  /// **'{name} archivieren'**
-  String rdPeopleArchiveTitle(Object name);
-
-  /// rdPeople.copyHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person wird in der Zielgruppe angelegt und bleibt hier aktiv.'**
-  String get rdPeopleCopyHint;
-
-  /// rdPeople.copyTitle
-  ///
-  /// In de, this message translates to:
-  /// **'{name} kopieren'**
-  String rdPeopleCopyTitle(Object name);
-
   /// rdPeople.groupSwitched
   ///
   /// In de, this message translates to:
@@ -19584,12 +19566,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Auswählen'**
   String get rdPeopleTransferChoose;
-
-  /// rdPeople.transferHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person wird in der Zielgruppe angelegt und hier archiviert.'**
-  String get rdPeopleTransferHint;
 
   /// rdPeople.transferNoGroups
   ///
@@ -19780,7 +19756,7 @@ abstract class AppLocalizations {
   /// rdRoles.assignNote
   ///
   /// In de, this message translates to:
-  /// **'Die Rolle einer Person änderst du bei der Person unter „Rolle“.'**
+  /// **'Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“.'**
   String get rdRolesAssignNote;
 
   /// rdRoles.count
@@ -21539,12 +21515,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wer dabei ist, wird eingeladen und sieht Tagesordnung, Protokoll und Aufgaben.'**
   String get rdTeamWhoIsInHint;
-
-  /// rdText.archiveHint
-  ///
-  /// In de, this message translates to:
-  /// **'Die Person steht danach im Archiv. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.'**
-  String get rdTextArchiveHint;
 
   /// rdText.calendarAllEvents
   ///
@@ -28308,12 +28278,6 @@ abstract class AppLocalizations {
   /// **'Alle Termine ansehen'**
   String get redesignPersonAllTermine;
 
-  /// redesign.person.archive
-  ///
-  /// In de, this message translates to:
-  /// **'Archivieren'**
-  String get redesignPersonArchive;
-
   /// redesign.person.attendance
   ///
   /// In de, this message translates to:
@@ -28343,12 +28307,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kontakt'**
   String get redesignPersonFormContact;
-
-  /// redesign.personForm.copyOther
-  ///
-  /// In de, this message translates to:
-  /// **'In andere Gruppe kopieren'**
-  String get redesignPersonFormCopyOther;
 
   /// redesign.personForm.create
   ///
@@ -28391,12 +28349,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gibt es für die E-Mail-Adresse schon ein Konto, wird es automatisch dieser Gruppe zugewiesen.'**
   String get redesignPersonFormExistingUserHint;
-
-  /// redesign.personForm.liveHint
-  ///
-  /// In de, this message translates to:
-  /// **'Änderungen werden sofort gespeichert.'**
-  String get redesignPersonFormLiveHint;
 
   /// redesign.personForm.matchDismiss
   ///

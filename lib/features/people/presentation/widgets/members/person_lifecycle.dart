@@ -70,8 +70,11 @@ Future<bool> rdLeavePerson(BuildContext context, WidgetRef ref, Person person) a
   final result = await showRdArchiveSheet(context, name: '${person.firstName} ${person.lastName}'.trim());
   if (result == null || !context.mounted) return false;
   try {
+    // The Austritt is added to the Verlauf as stored (not a copy loaded
+    // earlier that misses a note written meanwhile).
+    final stored = person.id == null ? null : await repo.getPlayerById(person.id!);
     await repo.archivePlayer(
-      person,
+      stored ?? person,
       result.date.toIso8601String(),
       result.note.trim().isEmpty ? null : result.note.trim(),
     );
@@ -112,6 +115,10 @@ Future<PersonTransferResult> rdTransferPerson(BuildContext context, WidgetRef re
   return result;
 }
 
+/// The signed-in user's own member in this group.
+bool rdIsOwnPerson(WidgetRef ref, Person person) =>
+    person.appId != null && person.appId == ref.read(currentAuthUserIdProvider);
+
 /// Only while the signed-in user has no member of their own in this group
 /// (one login, one member) and [person] has no account.
 bool rdCanAssignMyAccount(WidgetRef ref, Person person) {
@@ -125,11 +132,12 @@ Future<void> rdAssignMyAccount(BuildContext context, WidgetRef ref, Person perso
   final container = ProviderScope.containerOf(context, listen: false);
   final user = ref.read(supabaseClientProvider).auth.currentUser;
   if (person.id == null || user == null) return;
+  // Read before the first await: the page may close meanwhile.
+  final accounts = ref.read(accountCreationNotifierProvider.notifier);
+  final tenantUserFuture = ref.read(currentTenantUserProvider.future);
   try {
-    final tenantUser = await ref.read(currentTenantUserProvider.future);
-    await ref
-        .read(accountCreationNotifierProvider.notifier)
-        .createAccount(person.copyWith(email: tenantUser?.email ?? user.email));
+    final tenantUser = await tenantUserFuture;
+    await accounts.createAccount(person.copyWith(email: tenantUser?.email ?? user.email));
     container.invalidate(personProvider(person.id!));
     container.invalidate(realtimePlayersProvider);
     container.invalidate(currentTenantUserProvider);

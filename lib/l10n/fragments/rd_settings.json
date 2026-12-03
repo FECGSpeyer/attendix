@@ -131,7 +131,7 @@
       "neverAdminsHint": "Nur Admins",
       "leaderOwnAlready": "Helfer tragen schon nur die Anwesenheit {kind, select, orchestra{des eigenen Instruments} choir{der eigenen Stimme} other{der eigenen Untergruppe}} ein. Das gilt auch für Stimmführer.",
       "leaderNote": "Wer Stimmführer ist, legst du bei der Person fest.",
-      "assignNote": "Die Rolle einer Person änderst du bei der Person unter „Rolle“."
+      "assignNote": "Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“."
     }
   },
   "en": {
@@ -266,7 +266,7 @@
       "neverAdminsHint": "Admins only",
       "leaderOwnAlready": "Helpers already record only the attendance of {kind, select, orchestra{their own instrument} choir{their own voice} other{their own subgroup}}. That also applies to section leaders.",
       "leaderNote": "Who is a section leader is set at the person.",
-      "assignNote": "You change a person’s role at the person under “Role”."
+      "assignNote": "You change a person’s role at the person under “Account” › “Role”."
     }
   }
 }

@@ -43,7 +43,7 @@ import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../person_write.dart';
 import '../widgets/email_taken_dialog.dart' show showEmailTakenDialog;
 import '../widgets/person_detail/person_photo_actions.dart';
-import '../widgets/members/person_lifecycle.dart' show rdLeavePerson;
+import '../widgets/members/person_lifecycle.dart' show rdLeavePerson, rdRefreshPerson;
 import '../../../attendance/presentation/widgets/event/form_widgets.dart';
 import '../widgets/members/person_form.dart';
 import '../../../../shared/widgets/components/components.dart';

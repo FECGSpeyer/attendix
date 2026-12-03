@@ -838,6 +838,7 @@ void main() {
 
     testWidgets('Austritt eintragen asks for date and reason, then archives and goes back', (tester) async {
       final repo = _repo();
+      when(() => repo.getPlayerById(any())).thenAnswer((_) async => anna);
       await tester.pumpWidget(_personApp(Role.admin, repo, person: anna));
       await _settle(tester);
       await tester.tap(find.byKey(const Key('rd-person-menu')));

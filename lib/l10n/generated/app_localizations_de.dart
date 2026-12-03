@@ -12243,20 +12243,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Treffer in dieser Gruppe. Du kannst direkt in den anderen Gruppen deiner Organisation suchen.';
 
   @override
-  String rdPeopleArchiveTitle(Object name) {
-    return '$name archivieren';
-  }
-
-  @override
-  String get rdPeopleCopyHint =>
-      'Die Person wird in der Zielgruppe angelegt und bleibt hier aktiv.';
-
-  @override
-  String rdPeopleCopyTitle(Object name) {
-    return '$name kopieren';
-  }
-
-  @override
   String get rdPeopleGroupSwitched =>
       'Die Gruppe wurde gewechselt. Es wurde nichts gespeichert.';
 
@@ -12343,10 +12329,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdPeopleTransferChoose => 'Auswählen';
-
-  @override
-  String get rdPeopleTransferHint =>
-      'Die Person wird in der Zielgruppe angelegt und hier archiviert.';
 
   @override
   String rdPeopleTransferNoGroups(String kind) {
@@ -12467,7 +12449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdRolesAssignNote =>
-      'Die Rolle einer Person änderst du bei der Person unter „Rolle“.';
+      'Die Rolle einer Person änderst du bei der Person unter „Account“ › „Rolle“.';
 
   @override
   String rdRolesCount(num count) {
@@ -13609,10 +13591,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rdTeamWhoIsInHint =>
       'Wer dabei ist, wird eingeladen und sieht Tagesordnung, Protokoll und Aufgaben.';
-
-  @override
-  String get rdTextArchiveHint =>
-      'Die Person steht danach im Archiv. Unter Mitglieder › ••• › Archiv kannst du sie jederzeit wiederherstellen.';
 
   @override
   String get rdTextCalendarAllEvents =>
@@ -18602,9 +18580,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignPersonAllTermine => 'Alle Termine ansehen';
 
   @override
-  String get redesignPersonArchive => 'Archivieren';
-
-  @override
   String get redesignPersonAttendance => 'Anwesenheit';
 
   @override
@@ -18618,9 +18593,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignPersonFormContact => 'Kontakt';
-
-  @override
-  String get redesignPersonFormCopyOther => 'In andere Gruppe kopieren';
 
   @override
   String get redesignPersonFormCreate => 'Anlegen';
@@ -18648,10 +18620,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get redesignPersonFormExistingUserHint =>
       'Gibt es für die E-Mail-Adresse schon ein Konto, wird es automatisch dieser Gruppe zugewiesen.';
-
-  @override
-  String get redesignPersonFormLiveHint =>
-      'Änderungen werden sofort gespeichert.';
 
   @override
   String get redesignPersonFormMatchDismiss => 'Ausblenden';

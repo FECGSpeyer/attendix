@@ -199,11 +199,13 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
         content: Text(l10n.rdPersonDeleteMessage),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.commonCancel)),
-          TextButton(
-            key: const Key('rd-person-delete-leave'),
-            onPressed: () => Navigator.pop(ctx, 'leave'),
-            child: Text(l10n.rdPersonDeleteInsteadLeave),
-          ),
+          // An applicant is not a member yet: no Austritt.
+          if (!person.pending)
+            TextButton(
+              key: const Key('rd-person-delete-leave'),
+              onPressed: () => Navigator.pop(ctx, 'leave'),
+              child: Text(l10n.rdPersonDeleteInsteadLeave),
+            ),
           TextButton(
             key: const Key('rd-person-delete-confirm'),
             onPressed: () => Navigator.pop(ctx, 'delete'),
@@ -214,6 +216,7 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
       ),
     );
     if (choice == null || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
     if (choice == 'leave') {
       _saveTyped();
       await _settle();
@@ -227,6 +230,7 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
     try {
       await ref.read(playerNotifierProvider.notifier).deletePlayer(_personId, appId: person.appId);
       _deleted = true;
+      rdRefreshPerson(container, person);
       if (!mounted) return;
       ToastHelper.showSuccess(context, l10n.rdPersonDeleted);
       context.go(RedesignRoutes.members);
