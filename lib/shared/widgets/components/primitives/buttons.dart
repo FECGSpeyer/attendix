@@ -310,7 +310,7 @@ bool rdIsPushed(BuildContext context) =>
     GoRouter.of(context).routerDelegate.currentConfiguration.lastOrNull is ImperativeRouteMatch;
 
 /// Label of the back link on a page that is opened from several places:
-/// the opener names itself in `?from=` (heute, ich, werke), so the link
+/// the opener names itself in `?from=` (heute, ich, werke, mitglieder), so the link
 /// says where it really leads; without it [fallback] (the parent route).
 String rdBackLabel(BuildContext context, {required String fallback}) {
   final l10n = context.l10n;
@@ -325,6 +325,7 @@ String rdBackLabel(BuildContext context, {required String fallback}) {
     'heute' => l10n.redesignTabToday,
     'ich' => l10n.redesignTabMe,
     'werke' => l10n.redesignTabWorks,
+    'mitglieder' => l10n.redesignTabMembers,
     _ => fallback,
   };
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/logic/words.dart';
 import '../../../../core/providers/tenant_providers.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/handover_request.dart';
@@ -145,13 +146,22 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
         stayInInstance = value;
       });
 
+  bool _fromMembers(BuildContext context) {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['from'] == 'mitglieder';
+    } on GoError {
+      return false;
+    }
+  }
+
+  String _fallbackRoute(BuildContext context) =>
+      _fromMembers(context) ? RedesignRoutes.members : '/settings/org-settings';
+
   void _back() {
     if (_step > 0) {
       setState(() => _step = 0);
-    } else if (context.canPop()) {
-      context.pop();
     } else {
-      context.go('/settings/org-settings');
+      rdBack(context, _fallbackRoute(context));
     }
   }
 
@@ -388,7 +398,7 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
       ),
       children: [
         RdHandoverStepHeader(
-          backLabel: l10n.rdOrgBack,
+          backLabel: rdBackLabel(context, fallback: l10n.rdOrgBack),
           onBack: _back,
           stepLabel: l10n.rdOrgStepOf(1, 3),
         ),
@@ -486,7 +496,11 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
                 label: l10n.rdOrgHandoverContinue,
                 onPressed: view.tenants.isEmpty || count == 0
                     ? null
-                    : () => openHandoverDetail(view, '/settings/handover/detail'),
+                    : () => openHandoverDetail(
+                          view,
+                          '/settings/handover/detail',
+                          doneRoute: _fallbackRoute(context),
+                        ),
               ),
             ),
           ],

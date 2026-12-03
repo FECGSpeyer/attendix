@@ -30,6 +30,7 @@ class HandoverData {
     required this.stayInInstance,
     this.sourceTenantId,
     this.sourceTenantName,
+    this.doneRoute,
   });
 
   final List<Person> persons;
@@ -40,6 +41,9 @@ class HandoverData {
   /// still the current group.
   final int? sourceTenantId;
   final String? sourceTenantName;
+
+  /// Route to return to once the handover finishes.
+  final String? doneRoute;
 }
 
 typedef HandoverView = ({
@@ -185,7 +189,7 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
   }
 
   /// Opens step 3 with the selected people.
-  void openHandoverDetail(HandoverView view, String route) {
+  void openHandoverDetail(HandoverView view, String route, {String? doneRoute}) {
     final tenant = view.tenants.firstWhere((t) => t.id == targetTenantId);
     final source = ref.read(currentTenantProvider);
     final sourceName = (source?.longName ?? '').trim().isNotEmpty
@@ -201,6 +205,7 @@ mixin HandoverSelectionLogic<T extends ConsumerStatefulWidget> on ConsumerState<
         stayInInstance: stayInInstance,
         sourceTenantId: _viewTenantId,
         sourceTenantName: sourceName,
+        doneRoute: doneRoute,
       ),
     );
   }

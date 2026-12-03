@@ -30,7 +30,7 @@ class _RdHandoverDetailPageState extends ConsumerState<RdHandoverDetailPage> wit
   HandoverData? get handoverData => widget.data;
 
   @override
-  String get handoverDoneRoute => '/settings/org-settings';
+  String get handoverDoneRoute => widget.data?.doneRoute ?? '/settings/org-settings';
 
   @override
   String handoverConfirmMessage(HandoverData data) => context.l10n.rdOrgHandoverConfirm(

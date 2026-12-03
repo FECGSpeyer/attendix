@@ -6,6 +6,7 @@ import 'package:attendix/core/providers/group_providers.dart';
 import 'package:attendix/core/providers/organisation_providers.dart';
 import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
+import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/features/people/presentation/pages/handover_detail_page.dart';
@@ -47,6 +48,7 @@ Widget handoverApp({
   Role? roleInTarget,
   TextButtonThemeData? textButtons,
   MockPlayerRepository? playerRepo,
+  String initialLocation = '/settings/handover',
 }) {
   final target = TestFactories.createTenant(
     id: 8,
@@ -55,7 +57,7 @@ Widget handoverApp({
     type: 'choir',
   );
   final router = GoRouter(
-    initialLocation: '/settings/handover',
+    initialLocation: initialLocation,
     routes: [
       GoRoute(path: '/settings/handover', builder: (_, __) => const RdHandoverPage()),
       GoRoute(
@@ -304,6 +306,46 @@ void main() {
       );
       final btn = tester.widget<RdPrimaryButton>(find.byType(RdPrimaryButton));
       expect(btn.label, '1 Mitglied übertragen');
+      expect(_opened?.doneRoute, '/settings/org-settings');
+    },
+  );
+
+  testWidgets(
+    'opened from Mitglieder tab: back link reads "Mitglieder" and doneRoute returns to members tab',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final repo = MockPlayerRepository();
+      when(() => repo.getTargetTenantGroups(8)).thenAnswer(
+        (_) async => [TestFactories.createGroup(id: 10, name: 'Sopran')],
+      );
+
+      _opened = null;
+      await tester.pumpWidget(
+        handoverApp(
+          roleInTarget: Role.admin,
+          playerRepo: repo,
+          initialLocation: '/settings/handover?from=mitglieder',
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.text('Mitglieder'), findsOneWidget);
+      expect(find.text('Organisation'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-handover-stay')));
+      await _settle(tester);
+      await tester.tap(find.byType(RdPrimaryButton));
+      await _settle(tester);
+
+      await tester.tap(find.text('Anna Berg'));
+      await _settle(tester);
+      await tester.tap(find.byType(RdPrimaryButton));
+      await _settle(tester);
+
+      expect(_opened?.doneRoute, RedesignRoutes.members);
     },
   );
 }

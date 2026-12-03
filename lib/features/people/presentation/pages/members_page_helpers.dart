@@ -102,7 +102,7 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
     );
     if (entry == null || !mounted) return;
     if (entry == 'handover') {
-      await context.push('/settings/handover');
+      await context.push('/settings/handover?from=mitglieder');
     } else if (entry == RdManageEntry.bulkMembers) {
       _setSelecting(true);
     } else if (entry == RdManageEntry.archive) {
