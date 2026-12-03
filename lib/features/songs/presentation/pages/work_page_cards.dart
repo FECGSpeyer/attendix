@@ -234,16 +234,26 @@ class _AddLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    return TextButton.icon(
-      style: TextButton.styleFrom(
-        foregroundColor: p.link,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add, size: 20, color: p.link),
+                const SizedBox(width: 4),
+                Text(label, style: TextStyle(fontSize: 17, color: p.link)),
+              ],
+            ),
+          ),
+        ),
       ),
-      onPressed: onTap,
-      icon: const Icon(Icons.add, size: 20),
-      label: Text(label),
     );
   }
 }

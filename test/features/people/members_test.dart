@@ -726,11 +726,56 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await _settle(tester);
 
-      await tester.tap(find.byKey(const Key('rd-members-select-done')));
+      // Unticking the last selected section automatically exits selection mode.
+      await tester.tap(find.byKey(const Key('rd-members-section-check-Violine')));
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-members-bulk-bar')), findsNothing);
+      expect(find.byKey(const Key('rd-members-select-done')), findsNothing);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+
+      // Re-enter via long-press, then untick single row -> auto-exits too.
+      await tester.longPress(find.text('Anna Berg'));
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-members-bulk-bar')), findsOneWidget);
+      await tester.tap(find.text('Anna Berg'));
       await _settle(tester);
       expect(find.byKey(const Key('rd-members-bulk-bar')), findsNothing);
       expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('multiselect enter/exit causes zero horizontal or vertical layout shift', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_membersApp(Role.admin, _repo()));
+      await _settle(tester);
+
+      final violineBefore = tester.getRect(find.text('VIOLINE · 2'));
+      final floeteBefore = tester.getRect(find.text('FLÖTE · 1'));
+      final annaBefore = tester.getRect(find.text('Anna Berg'));
+      final benBefore = tester.getRect(find.text('Ben Clas'));
+      final claraBefore = tester.getRect(find.text('Clara Dorn'));
+
+      await tester.longPress(find.text('Anna Berg'));
+      await _settle(tester);
+
+      expect(tester.getRect(find.text('VIOLINE · 2')).top, violineBefore.top);
+      expect(tester.getRect(find.text('FLÖTE · 1')).top, floeteBefore.top);
+      expect(tester.getRect(find.text('Anna Berg')), annaBefore);
+      expect(tester.getRect(find.text('Ben Clas')), benBefore);
+      expect(tester.getRect(find.text('Clara Dorn')), claraBefore);
+
+      // Unticking the last selected person auto-exits with zero shift.
+      await tester.tap(find.text('Anna Berg'));
+      await _settle(tester);
+
+      expect(tester.getRect(find.text('VIOLINE · 2')), violineBefore);
+      expect(tester.getRect(find.text('FLÖTE · 1')), floeteBefore);
+      expect(tester.getRect(find.text('Anna Berg')), annaBefore);
+      expect(tester.getRect(find.text('Ben Clas')), benBefore);
+      expect(tester.getRect(find.text('Clara Dorn')), claraBefore);
     });
 
     testWidgets('multiselect Übertragen navigates to handover with selected member IDs', (tester) async {

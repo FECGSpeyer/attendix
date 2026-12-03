@@ -1448,10 +1448,24 @@ void main() {
       final pdfTextAfter = tester.getRect(pdfText);
       final sibTextAfter = tester.getRect(sibText);
 
+      expect(pdfRowAfter.top, pdfRowBefore.top);
       expect(pdfRowAfter.height, pdfRowBefore.height);
+      expect(sibRowAfter.top, sibRowBefore.top);
       expect(sibRowAfter.height, sibRowBefore.height);
       expect(pdfTextAfter.left, pdfTextBefore.left);
+      expect(pdfTextAfter.top, pdfTextBefore.top);
       expect(sibTextAfter.left, sibTextBefore.left);
+      expect(sibTextAfter.top, sibTextBefore.top);
+
+      // Unticking the last file auto-exits selection mode with zero layout shift.
+      await tester.tap(sibText);
+      await _settle(tester);
+
+      expect(find.byKey(const Key('rd-work-files-bar')), findsNothing);
+      expect(tester.getRect(pdfRow), pdfRowBefore);
+      expect(tester.getRect(sibRow), sibRowBefore);
+      expect(tester.getRect(pdfText), pdfTextBefore);
+      expect(tester.getRect(sibText), sibTextBefore);
     });
 
     testWidgets('admin: Bearbeiten opens "Werk bearbeiten"', (tester) async {

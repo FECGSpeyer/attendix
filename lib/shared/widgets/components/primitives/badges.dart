@@ -117,13 +117,16 @@ class RdEyebrow extends StatelessWidget {
 
 /// Section heading with an optional action on the right ("Alle").
 class RdSectionHeader extends StatelessWidget {
-  const RdSectionHeader(this.title, {super.key, this.action, this.trailing});
+  const RdSectionHeader(this.title, {super.key, this.action, this.trailing, this.singleLine = false});
 
   final String title;
   final Widget? action;
 
   /// Grey text on the right ("Geburtstag: Lea (Sa)").
   final String? trailing;
+
+  /// Truncates instead of wrapping when [action] width changes dynamically.
+  final bool singleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +139,12 @@ class RdSectionHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: RdType.section(p)),
+              child: Text(
+                title,
+                style: RdType.section(p),
+                maxLines: singleLine ? 1 : null,
+                overflow: singleLine ? TextOverflow.ellipsis : null,
+              ),
             ),
           ),
           if (trailing != null)

@@ -27,61 +27,64 @@ class _SectionHeader extends StatelessWidget {
           : (section.title.isEmpty ? l10n.redesignBulkSelectAll : l10n.redesignBulkSelectGroup(section.title));
       return Padding(
         padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-        child: Semantics(
-          button: true,
-          checked: allSelected,
-          label: semanticsLabel,
-          child: InkWell(
-            key: Key('rd-members-section-check-${section.title}'),
-            borderRadius: BorderRadius.circular(8),
-            onTap: onSelectAll,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 10, 4),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 120),
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: allSelected
-                          ? p.primary
-                          : (someSelected ? p.soft : p.surface),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: (allSelected || someSelected) ? p.primary : p.offBorder,
-                        width: someSelected ? 1.6 : 1.5,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 28),
+          child: Semantics(
+            button: true,
+            checked: allSelected,
+            label: semanticsLabel,
+            child: InkWell(
+              key: Key('rd-members-section-check-${section.title}'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: onSelectAll,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 10, 4),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 120),
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: allSelected
+                            ? p.primary
+                            : (someSelected ? p.soft : p.surface),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: (allSelected || someSelected) ? p.primary : p.offBorder,
+                          width: someSelected ? 1.6 : 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: allSelected
+                          ? Icon(Icons.check, size: 14, color: p.onPrimary)
+                          : (someSelected ? Icon(Icons.remove, size: 14, color: p.primary) : null),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          titleText,
+                          style: RdType.eyebrow(p.text2),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                    alignment: Alignment.center,
-                    child: allSelected
-                        ? Icon(Icons.check, size: 14, color: p.onPrimary)
-                        : (someSelected ? Icon(Icons.remove, size: 14, color: p.primary) : null),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        titleText,
-                        style: RdType.eyebrow(p.text2),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    if (selectedCount! > 0) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '$selectedCount/$total',
+                        style: RdType.meta(p, size: 13).copyWith(
+                          color: p.primary,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
-                  ),
-                  if (selectedCount! > 0) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      '$selectedCount/$total',
-                      style: RdType.meta(p, size: 13).copyWith(
-                        color: p.primary,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -91,22 +94,25 @@ class _SectionHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                section.title.isEmpty
-                    ? ''
-                    : l10n.redesignMembersSection(section.title, section.people.length).toUpperCase(),
-                style: RdType.eyebrow(p.text2),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 28),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  section.title.isEmpty
+                      ? ''
+                      : l10n.redesignMembersSection(section.title, section.people.length).toUpperCase(),
+                  style: RdType.eyebrow(p.text2),
+                ),
               ),
             ),
-          ),
-          if (section.average != null)
-            Text(l10n.redesignMembersAverage(section.average!), style: RdType.meta(p, size: 13)),
-        ],
+            if (section.average != null)
+              Text(l10n.redesignMembersAverage(section.average!), style: RdType.meta(p, size: 13)),
+          ],
+        ),
       ),
     );
   }
@@ -271,8 +277,8 @@ class _MemberRow extends StatelessWidget {
                   return Row(
                     children: [
                       if (isChecked != null)
-                        SizedBox(
-                          width: 36,
+                        SizedBox.square(
+                          dimension: 40,
                           child: Icon(
                             isChecked ? Icons.check_circle : Icons.radio_button_unchecked,
                             color: isChecked ? p.primary : p.text2,
@@ -354,9 +360,12 @@ class _MemberRow extends StatelessWidget {
                           ),
                         ),
                       ],
-                      if (onTap != null && isChecked == null) ...[
+                      if (onTap != null) ...[
                         const SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 20, color: p.text2),
+                        if (isChecked == null)
+                          Icon(Icons.chevron_right, size: 20, color: p.text2)
+                        else
+                          const SizedBox.square(dimension: 20),
                       ],
                     ],
                   );
