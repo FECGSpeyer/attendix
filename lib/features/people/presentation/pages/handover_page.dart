@@ -556,6 +556,7 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
             suffixIcon: searchQuery.isNotEmpty
                 ? IconButton(
                     icon: Icon(Icons.close, size: 18, color: p.text2),
+                    tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                     onPressed: () {
                       _searchController.clear();
                       setState(() => searchQuery = '');
