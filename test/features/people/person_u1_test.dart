@@ -110,6 +110,12 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Zugesagt'), findsNothing);
       expect(find.text('Noch keine Einträge.'), findsOneWidget);
+
+      // Swiping right goes back to "Kommend".
+      await tester.fling(find.text('Noch keine Einträge.'), const Offset(300, 0), 1000);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Zugesagt'), findsOneWidget);
     });
 
     testWidgets('history: status pills, ⋯ deletes changes of the person', (tester) async {
