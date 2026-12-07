@@ -15229,6 +15229,162 @@ abstract class AppLocalizations {
   /// **'Notiz geändert am {date}'**
   String personNoteChangedAt(Object date);
 
+  /// personNotes.all
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {count} Notizen'**
+  String personNotesAll(Object count);
+
+  /// personNotes.bulkAdd
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz hinzufügen'**
+  String get personNotesBulkAdd;
+
+  /// personNotes.copied
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz kopiert'**
+  String get personNotesCopied;
+
+  /// personNotes.copy
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get personNotesCopy;
+
+  /// personNotes.deleteFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Notiz konnte nicht gelöscht werden.'**
+  String get personNotesDeleteFailed;
+
+  /// personNotes.deleteMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Die Notiz ist danach für alle weg.'**
+  String get personNotesDeleteMessage;
+
+  /// personNotes.deleteTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz löschen?'**
+  String get personNotesDeleteTitle;
+
+  /// personNotes.edited
+  ///
+  /// In de, this message translates to:
+  /// **'bearbeitet'**
+  String get personNotesEdited;
+
+  /// personNotes.editing
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz bearbeiten'**
+  String get personNotesEditing;
+
+  /// personNotes.empty
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Notizen. Was ihr hier schreibt, sieht nur die Leitung.'**
+  String get personNotesEmpty;
+
+  /// personNotes.inputHint
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz schreiben …'**
+  String get personNotesInputHint;
+
+  /// personNotes.leadsOnly
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Admins und Verantwortliche sehen sie'**
+  String get personNotesLeadsOnly;
+
+  /// personNotes.legacy
+  ///
+  /// In de, this message translates to:
+  /// **'Bisherige Notiz'**
+  String get personNotesLegacy;
+
+  /// personNotes.legacyOldApp
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der alten App'**
+  String get personNotesLegacyOldApp;
+
+  /// personNotes.loadFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Notizen konnten nicht geladen werden.'**
+  String get personNotesLoadFailed;
+
+  /// personNotes.otherTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz von {name}'**
+  String personNotesOtherTitle(Object name);
+
+  /// personNotes.ownOnlyHint
+  ///
+  /// In de, this message translates to:
+  /// **'Nur deine eigenen Notizen kannst du ändern.'**
+  String get personNotesOwnOnlyHint;
+
+  /// personNotes.ownTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Notiz vom {date}'**
+  String personNotesOwnTitle(Object date);
+
+  /// personNotes.saveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Notiz konnte nicht gespeichert werden.'**
+  String get personNotesSaveFailed;
+
+  /// personNotes.section
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen · nur Leitung'**
+  String get personNotesSection;
+
+  /// personNotes.send
+  ///
+  /// In de, this message translates to:
+  /// **'Senden'**
+  String get personNotesSend;
+
+  /// personNotes.talk
+  ///
+  /// In de, this message translates to:
+  /// **'Gespräch'**
+  String get personNotesTalk;
+
+  /// personNotes.title
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get personNotesTitle;
+
+  /// personNotes.unknownAuthor
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannt'**
+  String get personNotesUnknownAuthor;
+
+  /// personNotes.write
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz schreiben'**
+  String get personNotesWrite;
+
+  /// personNotes.you
+  ///
+  /// In de, this message translates to:
+  /// **'Du'**
+  String get personNotesYou;
+
   /// person.oldNote
   ///
   /// In de, this message translates to:
@@ -18568,7 +18724,7 @@ abstract class AppLocalizations {
   /// rdCritical.talkHint
   ///
   /// In de, this message translates to:
-  /// **'Ab heute zählt {name} wieder von vorn. Die Notiz steht im Verlauf.'**
+  /// **'Ab heute zählt {name} wieder von vorn. Die Notiz steht bei den Notizen.'**
   String rdCriticalTalkHint(Object name);
 
   /// rdCritical.talkNote
@@ -19644,12 +19800,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'In der Gruppe'**
   String get rdPersonEditInGroup;
-
-  /// rdPerson.editNotesLabel
-  ///
-  /// In de, this message translates to:
-  /// **'Notiz · nur Leitung'**
-  String get rdPersonEditNotesLabel;
 
   /// rdPerson.editPersonal
   ///

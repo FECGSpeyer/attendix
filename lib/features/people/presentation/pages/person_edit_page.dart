@@ -81,12 +81,10 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
   final _last = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
-  final _notes = TextEditingController();
   final _firstFocus = FocusNode();
   final _lastFocus = FocusNode();
   final _emailFocus = FocusNode();
   final _phoneFocus = FocusNode();
-  final _notesFocus = FocusNode();
 
   /// The person as last written (null until loaded).
   Person? _person;
@@ -163,7 +161,6 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
       (_firstFocus, () => _saveText('firstName', _first.text)),
       (_lastFocus, () => _saveText('lastName', _last.text)),
       (_phoneFocus, () => _saveText('phone', _phone.text)),
-      (_notesFocus, () => _saveText('notes', _notes.text)),
       (_emailFocus, _saveEmail),
     ]) {
       focus.addListener(() {
@@ -194,7 +191,7 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
   }
 
   List<(String, TextEditingController)> get _textFields =>
-      [('firstName', _first), ('lastName', _last), ('phone', _phone), ('notes', _notes)];
+      [('firstName', _first), ('lastName', _last), ('phone', _phone)];
 
   /// Something is not written yet: back goes through [_done], which waits
   /// for it (and shows a failure while the page is still open).
@@ -213,10 +210,10 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
     _saveTyped();
     _typingTimer?.cancel();
     _savedTimer?.cancel();
-    for (final c in [_first, _last, _email, _phone, _notes]) {
+    for (final c in [_first, _last, _email, _phone]) {
       c.dispose();
     }
-    for (final f in [_firstFocus, _lastFocus, _emailFocus, _phoneFocus, _notesFocus]) {
+    for (final f in [_firstFocus, _lastFocus, _emailFocus, _phoneFocus]) {
       f.dispose();
     }
     super.dispose();
@@ -247,7 +244,6 @@ class _RdPersonEditPageState extends ConsumerState<RdPersonEditPage> {
     _last.text = person.lastName;
     _email.text = person.email ?? '';
     _phone.text = person.phone ?? '';
-    _notes.text = person.notes ?? '';
     // Compared trimmed: opening and closing the page writes nothing (e.g. a
     // stored note "abc\n").
     for (final (column, c) in _textFields) {

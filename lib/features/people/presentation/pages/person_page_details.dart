@@ -18,7 +18,6 @@ class _LeftDetails extends ConsumerWidget {
       for (final c in churches)
         if (c.id != null) c.id!: c.name,
     };
-    final role = ref.watch(effectiveRoleProvider);
     final long = DateFormat.yMMMd(currentIntlLocale());
 
     String? text(String? s) => (s ?? '').trim().isEmpty ? null : s!.trim();
@@ -54,8 +53,6 @@ class _LeftDetails extends ConsumerWidget {
         if (f.isOrganisationField) f.id,
     };
     final pausedUntil = DateTime.tryParse(person.pausedUntil ?? '');
-    // Internal note: only Admins and Verantwortliche (like _InfoList).
-    final notes = role.isAdmin || role.isResponsible ? text(person.notes) : null;
     final rows = <Widget>[
       if (text(group) case final v?) info(groupLabel(tenant?.type), v),
       // Archiving keeps a pause; restoring brings it back.
@@ -86,7 +83,6 @@ class _LeftDetails extends ConsumerWidget {
                     showChevron: false,
                   )
                 : info(f.name, v),
-      if (notes != null) block(l10n.redesignPersonNotes, notes),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -178,7 +174,7 @@ class _ContactTile extends StatelessWidget {
   }
 }
 
-/// Geburtstag, Dabei seit, Abwesenheit, Pause, Notiz.
+/// Geburtstag, Dabei seit, Abwesenheit, Pause.
 class _InfoList extends ConsumerWidget {
   const _InfoList({required this.person});
 
@@ -186,7 +182,6 @@ class _InfoList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.rd;
     final l10n = context.l10n;
     final locale = currentIntlLocale();
     final long = DateFormat.yMMMd(locale);
@@ -243,28 +238,11 @@ class _InfoList extends ConsumerWidget {
         ));
       }
     }
-    // Internal note and the rest of the data: only Admins and
-    // Verantwortliche (they also see it in "Bearbeiten").
+    // The rest of the data: only Admins and Verantwortliche (they also see
+    // it in "Bearbeiten"). Their notes have their own section.
     final role = ref.watch(effectiveRoleProvider);
     final lead = role.isAdmin || role.isResponsible;
     if (lead) rows.addAll(_leadRows(context, ref));
-    final notes = lead ? (person.notes ?? '').trim() : '';
-    if (notes.isNotEmpty) {
-      rows.add(SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.redesignPersonNotes, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: p.text)),
-              const SizedBox(height: 2),
-              Text(notes, style: RdType.meta(p, size: 14)),
-            ],
-          ),
-        ),
-      ));
-    }
     if (rows.isEmpty) return const SizedBox.shrink();
     if (helperUntil(person) == null) return RdGroupedList(children: rows);
     return Column(

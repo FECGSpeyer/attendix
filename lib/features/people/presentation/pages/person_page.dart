@@ -41,6 +41,8 @@ import '../../person_write.dart' show organisationPersonKey;
 import '../../../settings/data/left_players_actions.dart' show reactivatePersonWithConfirmation;
 import '../../data/members_logic.dart';
 import '../widgets/members/critical_talk.dart' show RdCriticalTalkCard, rdCanRecordTalk;
+import '../widgets/members/person_notes.dart' show RdPersonNotesSection, rdCanSeePersonNotes;
+import '../../../../core/providers/person_note_providers.dart' show personNotesProvider;
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../../attendance/presentation/widgets/event/record_widgets.dart' show rdStatusLook;
 import '../../../../shared/widgets/components/split_view.dart';
@@ -132,6 +134,7 @@ class RdPersonPage extends ConsumerWidget {
         ref.invalidate(personAttendanceStatsRowsProvider(personId));
         ref.invalidate(personHistoryProvider(personId));
         ref.invalidate(playerAbsencesByPersonIdProvider(personId));
+        ref.invalidate(personNotesProvider(personId));
       },
       children: [
         header,
@@ -190,6 +193,8 @@ class RdPersonPage extends ConsumerWidget {
           _AttendanceCard(personId: personId, person: person),
           const SizedBox(height: 12),
         ],
+        // Notes as a history, only for the leads (person_notes).
+        if (!person.pending && rdCanSeePersonNotes(role)) RdPersonNotesSection(person: person),
         // The full data to read only for the leads (they would see it in
         // Bearbeiten); others keep the usual info rows.
         if (left && (role.isAdmin || role.isResponsible))

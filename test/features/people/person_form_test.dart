@@ -221,31 +221,6 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('Person bearbeiten: a changed note adds to the stored history, not the one loaded with the page',
-      (tester) async {
-    PlayerHistoryEntry entry(String text) => PlayerHistoryEntry(date: '2026-01-01T00:00:00.000Z', text: text, type: 1);
-    // Loaded with A and B; meanwhile A was deleted in "Verlauf" and C added
-    // by "In andere Gruppe kopieren".
-    final repo = await _pump(
-      tester,
-      const RdPersonEditPage(personId: 1),
-      person: _person.copyWith(notes: 'alt', history: [entry('A'), entry('B')]),
-      stored: _person.copyWith(notes: 'alt', history: [entry('B'), entry('C')]),
-    );
-
-    await tester.enterText(find.byKey(const Key('rd-person-notes')), 'neu');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    final columns =
-        verify(() => repo.updatePlayerFields(1, captureAny())).captured.single as Map<String, dynamic>;
-    expect(columns['notes'], 'neu');
-    final history = (columns['history'] as List).cast<Map<String, dynamic>>();
-    expect(history.map((h) => h['text']), ['B', 'C', 'alt']);
-    await tester.pump(const Duration(seconds: 3));
-  });
-
   testWidgets('Person bearbeiten: a failed write is written again on the next focus loss', (tester) async {
     final repo = await _pump(tester, const RdPersonEditPage(personId: 1));
     var fail = true;
@@ -277,27 +252,12 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('Person bearbeiten: a note is not written when the stored history cannot be loaded',
-      (tester) async {
-    final repo = await _pump(tester, const RdPersonEditPage(personId: 1), person: _person.copyWith(notes: 'alt'));
-    when(() => repo.getPlayerById(any())).thenAnswer((_) async => throw Exception('offline'));
-
-    await tester.enterText(find.byKey(const Key('rd-person-notes')), 'neu');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    verifyNever(() => repo.updatePlayerFields(any(), any()));
-    final field = tester.widget<TextField>(find.byKey(const Key('rd-person-notes')));
-    expect(field.controller!.text, 'alt');
-    await tester.pump(const Duration(seconds: 10));
-  });
-
   testWidgets('Person bearbeiten: opening and closing writes nothing (stored note with a line break)',
       (tester) async {
     final repo = await _pump(tester, const RdPersonEditPage(personId: 1),
         person: _person.copyWith(notes: 'abc\n', phone: ' 0176 1234567 '));
-    expect(find.byKey(const Key('rd-person-notes')), findsOneWidget);
+    // Notes are no field here any more (person page › Notizen).
+    expect(find.byKey(const Key('rd-person-notes')), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 100));

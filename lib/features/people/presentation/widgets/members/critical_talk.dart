@@ -5,12 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/constants/enums.dart';
 import '../../../../../core/providers/person_detail_providers.dart' show personProvider;
+import '../../../../../core/providers/person_note_providers.dart';
 import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/realtime_providers.dart';
 import '../../../../../core/theme/design_theme.dart';
 import '../../../../../core/utils/error_message.dart';
 import '../../../../../core/utils/toast_helper.dart';
 import '../../../../../data/models/person/person.dart';
+import '../../../../../data/models/person_note/person_note.dart' show PersonNoteKind;
+import '../../../../../data/repositories/person_note_repository.dart';
 import '../../../../../data/repositories/player_repository.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../person_write.dart' show personProblemSolvedColumns, personProblemSolvedEntry;
@@ -146,6 +149,7 @@ Future<void> rdRecordTalk(
   // TENANT: the group's repository, bound before the first await.
   final repo = ref.read(playerRepositoryWithTenantProvider);
   if (!repo.hasTenantId) return;
+  final notesRepo = ref.read(personNoteRepositoryWithTenantProvider);
   final container = ProviderScope.containerOf(context, listen: false);
   // The toasts outlive the button: on the person page the card goes away
   // with the Problemfall.
@@ -161,7 +165,7 @@ Future<void> rdRecordTalk(
   Object? error;
   Future<void> write() async {
     try {
-      done = await _solve(repo, id, note.trim());
+      done = await _solve(repo, notesRepo, id, note.trim());
     } catch (e) {
       error = e;
     }
@@ -187,25 +191,35 @@ Future<void> rdRecordTalk(
     duration: const Duration(seconds: 6),
     action: ToastAction(
       label: l10n.redesignEventUndo,
-      onPressed: () => unawaited(_undoTalk(toastContext, repo, container, talk, onHidden: onHidden)),
+      onPressed: () => unawaited(_undoTalk(toastContext, repo, notesRepo, container, talk, onHidden: onHidden)),
     ),
   );
 }
 
 /// What a saved conversation changed, to put it back.
 class _RdTalk {
-  const _RdTalk({required this.id, required this.wasCritical, required this.lastSolve, required this.entry});
+  const _RdTalk({
+    required this.id,
+    required this.wasCritical,
+    required this.lastSolve,
+    required this.entry,
+    this.noteId,
+  });
 
   final int id;
   final bool wasCritical;
   final String? lastSolve;
   final Map<String, dynamic> entry;
+
+  /// The entry in "Notizen" (null without a note or when it failed).
+  final int? noteId;
 }
 
 /// Writes the conversation (id + tenantId). The history is the stored one,
 /// not a shown copy: entries deleted in "Verlauf" stay deleted, entries
-/// added elsewhere stay. Null when the person is gone.
-Future<_RdTalk?> _solve(PlayerRepository repo, int id, String note) async {
+/// added elsewhere stay. A note also goes to "Notizen" as a "Gespräch"
+/// (best effort: the talk itself is stored). Null when the person is gone.
+Future<_RdTalk?> _solve(PlayerRepository repo, PersonNoteRepository notesRepo, int id, String note) async {
   final stored = await repo.getPlayerById(id);
   if (stored == null) return null;
   final entry = personProblemSolvedEntry(note);
@@ -213,7 +227,15 @@ Future<_RdTalk?> _solve(PlayerRepository repo, int id, String note) async {
     ...personProblemSolvedColumns(),
     'history': [for (final h in stored.history) h.toJson(), entry],
   });
-  return _RdTalk(id: id, wasCritical: stored.isCritical, lastSolve: stored.lastSolve, entry: entry);
+  int? noteId;
+  if (note.isNotEmpty && notesRepo.hasTenantId) {
+    try {
+      noteId = (await notesRepo.create(id, note, kind: PersonNoteKind.talk)).id;
+    } catch (_) {
+      // The Gespräch is in the Verlauf; the note shows there.
+    }
+  }
+  return _RdTalk(id: id, wasCritical: stored.isCritical, lastSolve: stored.lastSolve, entry: entry, noteId: noteId);
 }
 
 /// "Rückgängig": Problemfall and last conversation as before, the Verlauf
@@ -221,6 +243,7 @@ Future<_RdTalk?> _solve(PlayerRepository repo, int id, String note) async {
 Future<void> _undoTalk(
   BuildContext context,
   PlayerRepository repo,
+  PersonNoteRepository notesRepo,
   ProviderContainer container,
   _RdTalk talk, {
   ValueChanged<bool>? onHidden,
@@ -238,6 +261,8 @@ Future<void> _undoTalk(
         'lastSolve': talk.lastSolve,
         'history': history,
       });
+      final noteId = talk.noteId;
+      if (noteId != null) await notesRepo.delete(noteId);
       ok = true;
     }
   } catch (e) {
@@ -262,7 +287,8 @@ void _refresh(ProviderContainer container, int id) {
     ..invalidate(realtimePlayersProvider)
     ..invalidate(criticalPlayersProvider)
     ..invalidate(playersProvider)
-    ..invalidate(personProvider(id));
+    ..invalidate(personProvider(id))
+    ..invalidate(personNotesProvider(id));
 }
 
 /// "Mit Anna Berg gesprochen": the reason, an optional note and
