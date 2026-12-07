@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.176.0",
+      "date": "7.12.2026",
+      "changes": [
+        "🐛 Abwesenheits-Dialog verschiebt sich beim Auswählen von Daten oder Wechseln des Monats nicht mehr",
+        "✨ Neuer Bereich „Mein Orchester“ / „Mein Chor“ / „Meine Gruppe“ mit Schnellzugriffen, 1-Tap-Einstieg auf Heute und klarer Trennung in „Ich“"
+      ]
+    },
+    {
       "version": "0.175.0",
       "date": "7.12.2026",
       "changes": [
