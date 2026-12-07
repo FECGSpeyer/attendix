@@ -47,19 +47,21 @@ Future<PauseInput?> showPauseSheet(BuildContext context, Person person) {
   );
 }
 
-/// Full pause flow: sheet → pause → optionally
-/// pause in other linked instances where the person's account is active.
+/// Full pause flow: sheet (skipped with [input], e.g. from the
+/// "Abwesenheit" sheet) → pause → optionally pause in other linked
+/// instances where the person's account is active.
 /// Returns true when the person was paused.
 Future<bool> pausePersonFlow(
   BuildContext context,
   WidgetRef ref,
   Person person, {
   bool showSuccessToast = true,
+  PauseInput? input,
 }) async {
   final repo = ref.read(playerRepositoryWithTenantProvider);
   final crossRepo = ref.read(crossTenantPersonRepositoryWithTenantProvider);
   final tenantId = ref.read(currentTenantIdProvider);
-  final input = await showPauseSheet(context, person);
+  input ??= await showPauseSheet(context, person);
   if (input == null || !context.mounted) return false;
   // The group changed while the sheet was open, so write nothing.
   if (ref.read(currentTenantIdProvider) != tenantId) {

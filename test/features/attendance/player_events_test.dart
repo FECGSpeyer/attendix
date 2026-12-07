@@ -397,8 +397,8 @@ void main() {
     await tester.tap(find.text('open'));
     await _settle(tester);
 
-    expect(find.text('Zeitraum abwesend'), findsOneWidget);
-    expect(find.text('Pausieren'), findsOneWidget);
+    expect(find.text('Einmal'), findsOneWidget);
+    expect(find.text('Jede Woche'), findsOneWidget);
     await tester.tap(find.byTooltip('Nächster Monat'));
     await _settle(tester);
     await tester.tap(find.text('10'));
@@ -408,7 +408,11 @@ void main() {
 
     await tester.tap(find.text('Urlaub'));
     await _settle(tester);
-    await tester.tap(find.text('Abwesenheit eintragen'));
+    // Short absence: counted as Entschuldigt unless the person picks Pausieren.
+    expect(find.byKey(const Key('rd-absence-as-pause')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('rd-absence-submit')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('rd-absence-submit')));
     await _settle(tester);
     expect(calls, ['3 ${_iso(DateTime(next.year, next.month, 10))} ${_iso(DateTime(next.year, next.month, 12))} Urlaub']);
     expect(tester.takeException(), isNull);

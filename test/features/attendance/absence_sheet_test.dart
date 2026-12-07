@@ -93,7 +93,7 @@ Future<void> _openInputSheet(
                   context,
                   personId: 1,
                   title: 'Abwesenheit für Eric',
-                  hint: context.l10n.personLongAbsenceHint,
+                  firstName: 'Eric',
                 ),
                 child: const Text('open'),
               ),

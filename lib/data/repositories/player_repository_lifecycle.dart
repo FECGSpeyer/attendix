@@ -433,10 +433,12 @@ mixin _PlayerLifecycleMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin
     return archived;
   }
 
-  /// Check for players whose pause period has ended and unpause them
-  Future<void> checkAndUnpausePlayers() async {
+  /// Check for players whose pause period has ended and unpause them.
+  /// Returns how many were unpaused.
+  Future<int> checkAndUnpausePlayers() async {
     // Skip if tenant is not set yet
-    if (!hasTenantId) return;
+    if (!hasTenantId) return 0;
+    var unpaused = 0;
 
     try {
       final today = DateTime.now().toIso8601String().substring(0, 10);
@@ -481,6 +483,7 @@ mixin _PlayerLifecycleMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin
               })
               .eq('id', player.id!)
               .eq('tenantId', currentTenantId);
+          unpaused++;
         } catch (e, stack) {
           if (e is DemoModeException) rethrow;
           if (kDebugMode) {
@@ -508,6 +511,7 @@ mixin _PlayerLifecycleMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin
         where: 'PlayerRepository.checkAndUnpausePlayers',
       );
     }
+    return unpaused;
   }
 
   /// Approve a pending player. [extra]: further columns written in the

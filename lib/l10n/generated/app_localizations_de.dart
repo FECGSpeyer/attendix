@@ -14276,10 +14276,44 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignAbsenceAllTermine => 'alle Termine';
+
+  @override
+  String get redesignAbsenceAnd => 'und';
+
+  @override
   String get redesignAbsenceChooseEnd => 'Tippe auf den letzten Tag.';
 
   @override
   String get redesignAbsenceChooseStart => 'Tippe auf den ersten Tag.';
+
+  @override
+  String get redesignAbsenceCounts => 'Wie zählt das?';
+
+  @override
+  String get redesignAbsenceEnd => 'Beenden';
+
+  @override
+  String redesignAbsenceEndPauseTitle(Object name) {
+    return 'Pause von $name beenden?';
+  }
+
+  @override
+  String redesignAbsenceEvery(Object days) {
+    return 'Jeden $days';
+  }
+
+  @override
+  String get redesignAbsenceExcused => 'Entschuldigt';
+
+  @override
+  String redesignAbsenceExcusedOther(Object name) {
+    return '$name steht in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.';
+  }
+
+  @override
+  String get redesignAbsenceExcusedSelf =>
+      'Du stehst in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.';
 
   @override
   String redesignAbsenceForOther(Object name) {
@@ -14287,26 +14321,54 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String redesignAbsenceFrom(Object date) {
+    return 'ab $date';
+  }
+
+  @override
+  String get redesignAbsenceMeHint => 'Urlaub, Schicht oder eine Pause';
+
+  @override
+  String get redesignAbsenceNeedsEnd => 'Geht nur mit Enddatum.';
+
+  @override
   String get redesignAbsenceNextMonth => 'Nächster Monat';
+
+  @override
+  String get redesignAbsenceOnce => 'Einmal';
+
+  @override
+  String get redesignAbsenceOpenEnd => 'Ohne Enddatum';
 
   @override
   String get redesignAbsencePause => 'Pausieren';
 
   @override
-  String get redesignAbsencePauseButton => 'Pausieren …';
+  String get redesignAbsencePauseNotLater =>
+      'Eine Pause beginnt heute oder früher.';
 
   @override
-  String get redesignAbsencePauseHint =>
-      'Wenn du länger nicht kannst, kannst du dich pausieren. Die Leitung sieht dann, dass du gerade nicht dabei bist.';
+  String redesignAbsencePauseOther(Object name) {
+    return '$name steht in keinem Termin und zählt nicht mit.';
+  }
+
+  @override
+  String get redesignAbsencePauseSelf =>
+      'Du stehst in keinem Termin und zählst nicht mit.';
+
+  @override
+  String get redesignAbsencePauseToday => 'Eine Pause beginnt heute.';
+
+  @override
+  String redesignAbsencePausedSince(Object date) {
+    return 'Pausiert seit $date';
+  }
 
   @override
   String get redesignAbsencePeriod => 'Zeitraum';
 
   @override
   String get redesignAbsencePrevMonth => 'Voriger Monat';
-
-  @override
-  String get redesignAbsenceRange => 'Zeitraum abwesend';
 
   @override
   String get redesignAbsenceReason => 'Grund';
@@ -14322,6 +14384,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignAbsenceTitle => 'Abwesenheit';
+
+  @override
+  String get redesignAbsenceUnlimited => 'unbefristet';
+
+  @override
+  String redesignAbsenceUntil(Object date) {
+    return 'bis $date';
+  }
+
+  @override
+  String get redesignAbsenceWeekdays => 'An welchen Tagen?';
+
+  @override
+  String get redesignAbsenceWeekly => 'Jede Woche';
+
+  @override
+  String redesignAbsenceWeeklyInfoOther(Object name) {
+    return '$name steht an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.';
+  }
+
+  @override
+  String get redesignAbsenceWeeklyInfoSelf =>
+      'Du stehst an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.';
+
+  @override
+  String get redesignAbsenceWeeklyTermine => 'Welche Termine?';
 
   @override
   String get redesignAccountsAdd => 'Konto hinzufügen';

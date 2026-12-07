@@ -177,6 +177,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Pultmodus | H-08 |
 | Rechte der Rollen | L-53, [Rollen](rollen.md) |
 | Rolle ändern | L-21 |
+| Schicht, feste Wochentage | M-14, L-24 |
 | Serie von Terminen | L-04 |
 | Später kommen | M-03 |
 | Sprache | M-30 |

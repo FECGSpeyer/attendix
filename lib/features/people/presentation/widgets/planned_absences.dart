@@ -10,7 +10,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/dialog_helper.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/player_absence/player_absence.dart';
-import '../../../attendance/presentation/widgets/event/absence_sheet.dart' show showRdAbsenceInputSheet;
+import '../../../../data/models/person/person.dart';
+import '../../../attendance/presentation/widgets/event/absence_sheet.dart' show WeeklyAbsenceInput, showRdAbsenceInputSheet;
+import '../../../duty/presentation/pages/unavailability_page.dart' show saveWeeklyAbsence;
+import 'members/person_lifecycle.dart' show rdPausePerson;
+import 'pause_person_sheet.dart' show PauseInput;
 import '../../../../l10n/l10n.dart';
 import 'ion/ion_widgets.dart';
 
@@ -44,47 +48,57 @@ class AbsenceInput {
   final String untilDate;
 }
 
-/// Opens the sheet, stores the absence, excuses upcoming attendances and
-/// shows the result toast. Returns true on success.
+/// "Abwesenheit eintragen" for someone else: opens the sheet and saves
+/// what it returns: a period as Entschuldigt (excuses the coming Termine,
+/// toast with the count), a pause ([allowPause], needs [person]) or a rule
+/// for fixed weekdays. [allowExcuse]: the right to enter absences (also
+/// for "Jede Woche"). Returns true on success.
 Future<bool> addPlannedAbsenceFlow(
   BuildContext context,
   WidgetRef ref, {
   required int personId,
-  bool showLongAbsenceHint = false,
-  bool forOther = false,
   String? firstName,
+  Person? person,
+  bool allowExcuse = true,
+  bool allowPause = false,
 }) async {
   // The person belongs to this group: nothing is saved after a switch.
   final tenantId = ref.read(currentTenantIdProvider);
   final l10n = context.l10n;
   final name = (firstName ?? ref.read(personProvider(personId)).valueOrNull?.firstName ?? '').trim();
-  final input = await showRdAbsenceInputSheet(
+  final result = await showRdAbsenceInputSheet(
     context,
     personId: personId,
-    title: forOther && name.isNotEmpty ? l10n.redesignAbsenceForOther(name) : l10n.redesignAbsenceTitle,
-    hint: !showLongAbsenceHint
-        ? null
-        : forOther
-            ? l10n.personLongAbsenceHint
-            : l10n.signoutLongAbsenceHint,
+    title: name.isNotEmpty ? l10n.redesignAbsenceForOther(name) : l10n.redesignAbsenceTitle,
+    firstName: name,
+    allowExcuse: allowExcuse,
+    allowPause: allowPause && person != null,
   );
-  if (input == null || !context.mounted) return false;
+  if (result == null || !context.mounted) return false;
   if (ref.read(currentTenantIdProvider) != tenantId) return false;
 
-  final count = await ref.read(playerAbsenceNotifierProvider.notifier).addAbsence(
-        personId: personId,
-        fromDate: input.fromDate,
-        untilDate: input.untilDate,
-        reason: input.reason,
-      );
-  if (!context.mounted) return count != null;
-  if (count == null) {
-    ToastHelper.showError(context, context.l10n.personFlutterAbsenceSaveFailed);
-    return false;
+  switch (result) {
+    case PauseInput input:
+      return rdPausePerson(context, ref, person!, input);
+    case WeeklyAbsenceInput input:
+      return saveWeeklyAbsence(context, ref, personId: personId, input: input, firstName: name);
+    case AbsenceInput input:
+      final count = await ref.read(playerAbsenceNotifierProvider.notifier).addAbsence(
+            personId: personId,
+            fromDate: input.fromDate,
+            untilDate: input.untilDate,
+            reason: input.reason,
+          );
+      if (!context.mounted) return count != null;
+      if (count == null) {
+        ToastHelper.showError(context, context.l10n.personFlutterAbsenceSaveFailed);
+        return false;
+      }
+      ref.invalidate(upcomingAttendancesProvider(personId));
+      ToastHelper.showSuccess(context, absenceEnteredMessage(count));
+      return true;
   }
-  ref.invalidate(upcomingAttendancesProvider(personId));
-  ToastHelper.showSuccess(context, absenceEnteredMessage(count));
-  return true;
+  return false;
 }
 
 /// Confirms and deletes an absence (resets excused attendances).
@@ -222,13 +236,7 @@ class _PlannedAbsencesAccordionState
                 context.l10n.personAddAbsence,
                 style: const TextStyle(color: AppColors.primary),
               ),
-              onTap: () => addPlannedAbsenceFlow(
-                context,
-                ref,
-                personId: widget.personId,
-                showLongAbsenceHint: true,
-                forOther: true,
-              ),
+              onTap: () => addPlannedAbsenceFlow(context, ref, personId: widget.personId),
             ),
             ...widget.extra,
           ],

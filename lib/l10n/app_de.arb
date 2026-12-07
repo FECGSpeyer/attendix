@@ -17307,6 +17307,14 @@
       }
     }
   },
+  "redesignAbsenceAllTermine": "alle Termine",
+  "@redesignAbsenceAllTermine": {
+    "description": "redesign.absence.allTermine"
+  },
+  "redesignAbsenceAnd": "und",
+  "@redesignAbsenceAnd": {
+    "description": "redesign.absence.and"
+  },
   "redesignAbsenceChooseEnd": "Tippe auf den letzten Tag.",
   "@redesignAbsenceChooseEnd": {
     "description": "redesign.absence.chooseEnd"
@@ -17315,6 +17323,43 @@
   "@redesignAbsenceChooseStart": {
     "description": "redesign.absence.chooseStart"
   },
+  "redesignAbsenceCounts": "Wie zählt das?",
+  "@redesignAbsenceCounts": {
+    "description": "redesign.absence.counts"
+  },
+  "redesignAbsenceEnd": "Beenden",
+  "@redesignAbsenceEnd": {
+    "description": "redesign.absence.end"
+  },
+  "redesignAbsenceEndPauseTitle": "Pause von {name} beenden?",
+  "@redesignAbsenceEndPauseTitle": {
+    "description": "redesign.absence.endPauseTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignAbsenceEvery": "Jeden {days}",
+  "@redesignAbsenceEvery": {
+    "description": "redesign.absence.every",
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "redesignAbsenceExcused": "Entschuldigt",
+  "@redesignAbsenceExcused": {
+    "description": "redesign.absence.excused"
+  },
+  "redesignAbsenceExcusedOther": "{name} steht in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.",
+  "@redesignAbsenceExcusedOther": {
+    "description": "redesign.absence.excusedOther",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignAbsenceExcusedSelf": "Du stehst in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.",
+  "@redesignAbsenceExcusedSelf": {
+    "description": "redesign.absence.excusedSelf"
+  },
   "redesignAbsenceForOther": "Abwesenheit für {name}",
   "@redesignAbsenceForOther": {
     "description": "redesign.absence.forOther",
@@ -17322,21 +17367,62 @@
       "name": {}
     }
   },
+  "redesignAbsenceFrom": "ab {date}",
+  "@redesignAbsenceFrom": {
+    "description": "redesign.absence.from",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "redesignAbsenceMeHint": "Urlaub, Schicht oder eine Pause",
+  "@redesignAbsenceMeHint": {
+    "description": "redesign.absence.meHint"
+  },
+  "redesignAbsenceNeedsEnd": "Geht nur mit Enddatum.",
+  "@redesignAbsenceNeedsEnd": {
+    "description": "redesign.absence.needsEnd"
+  },
   "redesignAbsenceNextMonth": "Nächster Monat",
   "@redesignAbsenceNextMonth": {
     "description": "redesign.absence.nextMonth"
+  },
+  "redesignAbsenceOnce": "Einmal",
+  "@redesignAbsenceOnce": {
+    "description": "redesign.absence.once"
+  },
+  "redesignAbsenceOpenEnd": "Ohne Enddatum",
+  "@redesignAbsenceOpenEnd": {
+    "description": "redesign.absence.openEnd"
   },
   "redesignAbsencePause": "Pausieren",
   "@redesignAbsencePause": {
     "description": "redesign.absence.pause"
   },
-  "redesignAbsencePauseButton": "Pausieren …",
-  "@redesignAbsencePauseButton": {
-    "description": "redesign.absence.pauseButton"
+  "redesignAbsencePauseNotLater": "Eine Pause beginnt heute oder früher.",
+  "@redesignAbsencePauseNotLater": {
+    "description": "redesign.absence.pauseNotLater"
   },
-  "redesignAbsencePauseHint": "Wenn du länger nicht kannst, kannst du dich pausieren. Die Leitung sieht dann, dass du gerade nicht dabei bist.",
-  "@redesignAbsencePauseHint": {
-    "description": "redesign.absence.pauseHint"
+  "redesignAbsencePauseOther": "{name} steht in keinem Termin und zählt nicht mit.",
+  "@redesignAbsencePauseOther": {
+    "description": "redesign.absence.pauseOther",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignAbsencePauseSelf": "Du stehst in keinem Termin und zählst nicht mit.",
+  "@redesignAbsencePauseSelf": {
+    "description": "redesign.absence.pauseSelf"
+  },
+  "redesignAbsencePauseToday": "Eine Pause beginnt heute.",
+  "@redesignAbsencePauseToday": {
+    "description": "redesign.absence.pauseToday"
+  },
+  "redesignAbsencePausedSince": "Pausiert seit {date}",
+  "@redesignAbsencePausedSince": {
+    "description": "redesign.absence.pausedSince",
+    "placeholders": {
+      "date": {}
+    }
   },
   "redesignAbsencePeriod": "Zeitraum",
   "@redesignAbsencePeriod": {
@@ -17345,10 +17431,6 @@
   "redesignAbsencePrevMonth": "Voriger Monat",
   "@redesignAbsencePrevMonth": {
     "description": "redesign.absence.prevMonth"
-  },
-  "redesignAbsenceRange": "Zeitraum abwesend",
-  "@redesignAbsenceRange": {
-    "description": "redesign.absence.range"
   },
   "redesignAbsenceReason": "Grund",
   "@redesignAbsenceReason": {
@@ -17369,6 +17451,40 @@
   "redesignAbsenceTitle": "Abwesenheit",
   "@redesignAbsenceTitle": {
     "description": "redesign.absence.title"
+  },
+  "redesignAbsenceUnlimited": "unbefristet",
+  "@redesignAbsenceUnlimited": {
+    "description": "redesign.absence.unlimited"
+  },
+  "redesignAbsenceUntil": "bis {date}",
+  "@redesignAbsenceUntil": {
+    "description": "redesign.absence.until",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "redesignAbsenceWeekdays": "An welchen Tagen?",
+  "@redesignAbsenceWeekdays": {
+    "description": "redesign.absence.weekdays"
+  },
+  "redesignAbsenceWeekly": "Jede Woche",
+  "@redesignAbsenceWeekly": {
+    "description": "redesign.absence.weekly"
+  },
+  "redesignAbsenceWeeklyInfoOther": "{name} steht an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.",
+  "@redesignAbsenceWeeklyInfoOther": {
+    "description": "redesign.absence.weeklyInfoOther",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignAbsenceWeeklyInfoSelf": "Du stehst an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.",
+  "@redesignAbsenceWeeklyInfoSelf": {
+    "description": "redesign.absence.weeklyInfoSelf"
+  },
+  "redesignAbsenceWeeklyTermine": "Welche Termine?",
+  "@redesignAbsenceWeeklyTermine": {
+    "description": "redesign.absence.weeklyTermine"
   },
   "redesignAccountsAdd": "Konto hinzufügen",
   "@redesignAccountsAdd": {

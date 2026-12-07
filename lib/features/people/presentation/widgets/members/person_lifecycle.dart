@@ -17,7 +17,8 @@ import '../../../../../core/utils/toast_helper.dart';
 import '../../../../../data/models/person/person.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../settings/data/left_players_actions.dart' show leftPlayersProvider;
-import '../pause_person_sheet.dart' show pausePersonFlow;
+import '../../../../../shared/widgets/adaptive/adaptive.dart' show showAppConfirm;
+import '../pause_person_sheet.dart' show PauseInput, pausePersonFlow;
 import '../person_transfer_sheet.dart';
 import 'pause_sheets.dart' show showRdArchiveSheet;
 
@@ -38,17 +39,31 @@ void rdRefreshPerson(ProviderContainer container, Person person) {
   container.invalidate(archivedPlayersProvider);
 }
 
-/// Pausieren (with "Ab", "Bis" and the other groups) or "Wieder aktiv".
-Future<void> rdTogglePause(BuildContext context, WidgetRef ref, Person person) async {
+/// Pausieren from the "Abwesenheit" sheet ([input]): the person leaves
+/// the coming Termine, optionally also in the other groups. True when
+/// paused.
+Future<bool> rdPausePerson(BuildContext context, WidgetRef ref, Person person, PauseInput input) async {
+  if (DemoGuard.blocked()) return false; // DEMO_GUARD
+  final container = ProviderScope.containerOf(context, listen: false);
+  final paused = await pausePersonFlow(context, ref, person, input: input);
+  if (paused) rdRefreshPerson(container, person);
+  return paused;
+}
+
+/// "Beenden" of a running pause: asks, then the person is back in the
+/// coming Termine.
+Future<void> rdResumePerson(BuildContext context, WidgetRef ref, Person person) async {
   if (DemoGuard.blocked()) return; // DEMO_GUARD
   final container = ProviderScope.containerOf(context, listen: false);
   final repo = ref.read(playerRepositoryWithTenantProvider);
-  if (!person.paused) {
-    final paused = await pausePersonFlow(context, ref, person);
-    if (paused) rdRefreshPerson(container, person);
-    return;
-  }
   final l10n = context.l10n;
+  final confirmed = await showAppConfirm(
+    context,
+    title: l10n.redesignAbsenceEndPauseTitle(person.firstName),
+    message: l10n.rdPersonResumeHint,
+    confirmText: l10n.redesignAbsenceEnd,
+  );
+  if (!confirmed || !context.mounted) return;
   try {
     await repo.unpausePlayer(person, historyText: l10n.peopleActiveAgain);
     rdRefreshPerson(container, person);

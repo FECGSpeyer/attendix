@@ -147,6 +147,14 @@ int? rdDaysToBirthday(String? birthday, {DateTime? now}) {
   return rdDaysBetween(today, next);
 }
 
+/// When the running pause of [person] started (its last "paused" Verlauf
+/// entry); null when unknown.
+DateTime? rdPauseSince(Person person) {
+  final entries = person.history.where((e) => e.type == PlayerHistoryType.paused.value);
+  if (entries.isEmpty) return null;
+  return DateTime.tryParse(entries.last.date ?? '')?.toLocal();
+}
+
 /// The planned absence of [personId] running today, else the next one
 /// starting within [aheadDays].
 PlayerAbsence? rdCurrentAbsence(

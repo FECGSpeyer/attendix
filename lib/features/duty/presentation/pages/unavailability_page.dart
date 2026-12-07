@@ -12,6 +12,7 @@ import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/duty/person_unavailability.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart' show showAppConfirm, showAppDatePicker;
+import '../../../attendance/presentation/widgets/event/absence_sheet.dart' show WeeklyAbsenceInput;
 import '../../../attendance/presentation/widgets/event/form_widgets.dart';
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart';
 import '../../../../shared/widgets/components/components.dart';
@@ -27,6 +28,92 @@ Future<void> openUnavailabilityPage(
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
       builder: (_) => RdUnavailabilityPage(personId: personId, personName: personName, forOther: forOther),
     ));
+
+/// After a rule ("Regelmäßig verhindert" / "Jede Woche") was saved: when
+/// planned Termine match it, asks whether they are excused too and does it
+/// (same question as always); else only "Gespeichert". [firstName] is set
+/// when the leadership saved it for someone else.
+Future<void> offerUnavailabilityForPlanned(
+  BuildContext context,
+  WidgetRef ref,
+  PersonUnavailability rule, {
+  required List<AttendanceType> types,
+  String? firstName,
+}) async {
+  final l10n = context.l10n;
+  final notifier = ref.read(dutyNotifierProvider.notifier);
+  final repo = ref.read(dutyRepositoryWithTenantProvider);
+  // P10_SELF_PLAN: Ionic passes the visible types.
+  final (:count, :dates) = await repo.countFutureMatches(rule, types);
+  if (!context.mounted) return;
+  if (count == 0) {
+    ToastHelper.showSuccess(context, l10n.dutySaved);
+    return;
+  }
+  final preview =
+      dates
+          .take(4)
+          .map((d) {
+            final date = DateTime.tryParse(d)?.toLocal();
+            return date == null ? d : DateFormat(dateFmt(DateFmtKind.dayMonth)).format(date);
+          })
+          .join(', ') +
+      (count > 4 ? ' …' : '');
+  final apply = await showAppConfirm(
+    context,
+    title: l10n.dutyAlsoPlanned,
+    message:
+        firstName != null
+            ? l10n.dutyAlsoPlannedOther(count, preview, firstName)
+            : l10n.dutyAlsoPlannedSelf(count, preview),
+    confirmText: l10n.dutyAlsoPlannedButton,
+    cancelText: l10n.dutyOnlyNew,
+  );
+  if (!apply || !context.mounted) return;
+  final adjusted = await notifier.applyUnavailabilityToFuture(rule);
+  if (!context.mounted) return;
+  if (adjusted == null) {
+    ToastHelper.showError(context, l10n.svcApplyToPlannedFailed);
+  } else {
+    ToastHelper.showSuccess(context, l10n.dutyEventsAdjusted(adjusted));
+  }
+}
+
+/// Saves a new "Jede Woche" rule from the "Abwesenheit" sheet for
+/// [personId] in the current group, then offers the planned Termine.
+/// [firstName] when the leadership saves it for someone else. True when
+/// saved.
+Future<bool> saveWeeklyAbsence(
+  BuildContext context,
+  WidgetRef ref, {
+  required int personId,
+  required WeeklyAbsenceInput input,
+  String? firstName,
+}) async {
+  final l10n = context.l10n;
+  final tenantId = ref.read(currentTenantIdProvider);
+  if (tenantId == null) return false;
+  final saved = await ref.read(dutyNotifierProvider.notifier).saveUnavailability(
+    PersonUnavailability(
+      tenantId: tenantId,
+      personId: personId,
+      weekdays: input.weekdays,
+      typeIds: input.typeIds,
+      reason: input.reason,
+      validUntil: input.validUntil,
+    ),
+  );
+  if (!context.mounted) return saved != null;
+  if (saved == null) {
+    ToastHelper.showError(context, l10n.extraFieldsSaveFailed);
+    return false;
+  }
+  // The group may have changed meanwhile: then the Termine are not offered.
+  if (ref.read(currentTenantIdProvider) != tenantId) return true;
+  final types = (ref.read(attendanceTypesProvider).valueOrNull ?? const <AttendanceType>[]).where((t) => t.visible).toList();
+  await offerUnavailabilityForPlanned(context, ref, saved, types: types, firstName: firstName);
+  return true;
+}
 
 /// A rule being edited and how it was loaded (null: new, not saved yet).
 class _Draft {
@@ -198,7 +285,6 @@ class _RdUnavailabilityPageState extends ConsumerState<RdUnavailabilityPage> {
       return;
     }
     final notifier = ref.read(dutyNotifierProvider.notifier);
-    final repo = ref.read(dutyRepositoryWithTenantProvider);
     final types = _types;
     setState(() => _saving = true);
     for (final draft in changed) {
@@ -221,40 +307,13 @@ class _RdUnavailabilityPageState extends ConsumerState<RdUnavailabilityPage> {
     while (_toOffer.isNotEmpty) {
       if (!mounted || !_sameGroup) break;
       final rule = _toOffer.removeAt(0);
-      // P10_SELF_PLAN: Ionic passes the visible types.
-      final (:count, :dates) = await repo.countFutureMatches(rule, types);
-      if (!mounted) return;
-      if (count == 0) {
-        ToastHelper.showSuccess(context, l10n.dutySaved);
-        continue;
-      }
-      final preview =
-          dates
-              .take(4)
-              .map((d) {
-                final date = DateTime.tryParse(d)?.toLocal();
-                return date == null ? d : DateFormat(dateFmt(DateFmtKind.dayMonth)).format(date);
-              })
-              .join(', ') +
-          (count > 4 ? ' …' : '');
-      final apply = await showAppConfirm(
+      await offerUnavailabilityForPlanned(
         context,
-        title: l10n.dutyAlsoPlanned,
-        message:
-            widget.forOther
-                ? l10n.dutyAlsoPlannedOther(count, preview, widget.personName.split(' ').first)
-                : l10n.dutyAlsoPlannedSelf(count, preview),
-        confirmText: l10n.dutyAlsoPlannedButton,
-        cancelText: l10n.dutyOnlyNew,
+        ref,
+        rule,
+        types: types,
+        firstName: widget.forOther ? widget.personName.split(' ').first : null,
       );
-      if (!apply || !mounted || !_sameGroup) continue;
-      final adjusted = await notifier.applyUnavailabilityToFuture(rule);
-      if (!mounted) return;
-      if (adjusted == null) {
-        ToastHelper.showError(context, l10n.svcApplyToPlannedFailed);
-      } else {
-        ToastHelper.showSuccess(context, l10n.dutyEventsAdjusted(adjusted));
-      }
     }
     if (!mounted) return;
     setState(() => _saving = false);

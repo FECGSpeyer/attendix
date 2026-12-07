@@ -32,6 +32,22 @@ import 'remind_open_sheet.dart';
 import 'today_common.dart';
 import 'duty_section.dart';
 
+/// Ends pauses whose end date has come and Aushilfen whose last day has
+/// passed, once per group when "Heute" opens for the leadership (before
+/// only when the Mitglieder tab opened; there is no job on the server).
+final rdLeadHousekeepingProvider = FutureProvider<void>((ref) async {
+  ref.watch(currentTenantIdProvider);
+  final repo = ref.watch(playerRepositoryWithTenantProvider);
+  if (!repo.hasTenantId) return;
+  try {
+    final changed = await repo.checkAndUnpausePlayers() + await repo.archiveExpiredHelpers();
+    // Only reload the member list when someone actually changed.
+    if (changed > 0) ref.invalidate(realtimePlayersProvider);
+  } catch (_) {
+    return; // Background check: the next opening tries again.
+  }
+});
+
 /// REDESIGN: "Heute" of Dirigent, Verantwortlich, Beobachter and Helfer
 /// (canvas D1, R3): next Termin with its answers, what needs attention,
 /// upcoming birthdays.
@@ -58,6 +74,7 @@ class RdLeaderToday extends ConsumerWidget {
     final l10n = context.l10n;
     final listAsync = ref.watch(realtimeAttendanceListProvider);
     final isLead = role.isAdmin || role.isResponsible;
+    if (isLead) ref.watch(rdLeadHousekeepingProvider);
 
     final all = listAsync.valueOrNull;
     if (all == null) {

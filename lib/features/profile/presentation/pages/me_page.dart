@@ -42,6 +42,8 @@ import '../../../../shared/widgets/components/actions.dart';
 import '../../../settings/presentation/widgets/manage/manage_entries.dart';
 import '../../../../shared/widgets/components/account_switch.dart';
 import '../../../attendance/presentation/widgets/event/absence_sheet.dart';
+import '../../../people/data/members_logic.dart' show rdPauseSince;
+import 'package:intl/intl.dart';
 import '../../../../shared/widgets/components/group_switch.dart';
 import '../../../../shared/widgets/components/logo.dart';
 import '../../../../shared/widgets/components/components.dart';
@@ -146,24 +148,43 @@ class RdMePage extends ConsumerWidget {
         RdGroupLabel(l10n.redesignMeForMe),
         RdGroupedList(
           children: [
-            if (canReportAbsence)
+            // A running pause first, with "Beenden" (Pausierung beenden).
+            if (player != null && player.paused)
               RdListRow(
+                key: const Key('rd-me-pause'),
+                leading: const RdRowIcon(Icons.pause),
+                title: switch (rdPauseSince(player)) {
+                  final since? => l10n.redesignAbsencePausedSince(DateFormat.yMMMd(currentIntlLocale()).format(since)),
+                  null => l10n.redesignPersonPaused,
+                },
+                subtitle: switch (DateTime.tryParse(player.pausedUntil ?? '')) {
+                  final until? => l10n.redesignAbsenceUntil(DateFormat.yMMMd(currentIntlLocale()).format(until)),
+                  null => l10n.redesignPersonPausedOpen,
+                },
+                showChevron: false,
+                trailing:
+                    canPause
+                        ? TextButton(
+                          onPressed: () => selfServiceUnpause(context, ref, player),
+                          child: Text(l10n.redesignAbsenceEnd),
+                        )
+                        : null,
+              ),
+            // One way for every absence: a period (Entschuldigt or
+            // Pausieren) or fixed weekdays.
+            if (player != null && (canReportAbsence || (canPause && !player.paused)))
+              RdListRow(
+                key: const Key('rd-me-absence'),
                 leading: const RdRowIcon(Icons.event_busy_outlined),
                 title: l10n.redesignMeAbsence,
+                subtitle: canReportAbsence && canPause ? l10n.redesignAbsenceMeHint : null,
                 onTap: () => showRdAbsenceSheet(
                   context,
                   ref,
                   player,
-                  canSelfPause: ref.read(canSelfPauseProvider),
+                  canSelfPause: canPause && !player.paused,
+                  canReport: canReportAbsence,
                 ),
-              ),
-            if (canPause)
-              RdListRow(
-                leading: RdRowIcon(player.paused ? Icons.play_circle_outline : Icons.pause_circle_outline),
-                title: player.paused ? l10n.signoutEndPause : l10n.signoutPause,
-                onTap: () => player.paused
-                    ? selfServiceUnpause(context, ref, player)
-                    : selfServicePause(context, ref, player),
               ),
             // Everyone who had the old settings page (incl. parents and
             // viewers) keeps the notification settings.

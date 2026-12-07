@@ -309,8 +309,9 @@ die Leitung kann.
   Zusatzfelder, den „Account“ mit Rolle und deine Notiz. Ist die Person auch in
   anderen deiner Gruppen, steht unter der Anwesenheit „Andere Gruppen“ mit der
   Quote je Gruppe.
-- **Gut zu wissen:** Was mit der Person als Ganzes passiert (Pausieren,
-  Übertragen, Austritt), steht oben neben „Bearbeiten“ unter •••.
+- **Gut zu wissen:** Übertragen und Austritt stehen oben neben „Bearbeiten“
+  unter •••. Abwesenheiten, feste Wochentage und eine Pause stehen zusammen
+  unter „Abwesenheiten“ (L-23, L-24).
   „Alle Termine ansehen“ öffnet den „Verlauf“. Oben
   wechselst du zwischen „Kommend“ und „Vergangen“, die Termine stehen nach
   Monaten. Bei „Vergangen“ zeigt ein Chip wie „Entschuldigt · 2“ nur diese
@@ -365,25 +366,39 @@ die Leitung kann.
 
 ### L-23 Eine Person pausieren oder wieder aktiv machen
 
-- **Wo:** Mitglieder › eine Person › ••• › „Pausieren“
+- **Wo:** Mitglieder › eine Person › „Abwesenheiten“ › „Abwesenheit eintragen“
 - **Schritte:**
-  1. Tippe oben auf ••• und dann auf „Pausieren“, gib einen Grund ein und wähle „Ab“ und „Bis“ oder
-     „Ohne Ende“.
-  2. Zum Beenden tippst du unter ••• auf „Wieder aktiv“.
-- **Ergebnis:** Die Person steht unter „Pausiert“ und kommt in keinen neuen
-  Termin.
+  1. Wähle unter „Einmal“ den Zeitraum oder schalte „Ohne Enddatum“ ein. Der
+     Beginn darf auch schon vorbei sein.
+  2. Gib einen Grund ein.
+  3. Wähle bei „Wie zählt das?“ „Pausieren“. Ohne Enddatum oder bei mehr als
+     vier Wochen ist das schon vorgewählt.
+  4. Tippe auf „… pausieren“.
+  5. Zum Beenden tippst du unter „Abwesenheiten“ in der Zeile „Pausiert seit …“
+     auf „Beenden“ und bestätigst.
+- **Ergebnis:** Oben steht „Pausiert“, unter „Abwesenheiten“ die Pause mit
+  ihrem Ende. Die Person kommt in keinen neuen Termin und zählt in der
+  Anwesenheit nicht mit. Mit Enddatum ist sie danach von selbst wieder dabei;
+  das prüft die App, sobald die Leitung „Heute“ oder Mitglieder öffnet.
 - **Gut zu wissen:** Ist die Person auch in anderen deiner Gruppen, fragt die
-  App, ob die Pause dort ebenfalls gelten soll.
+  App, ob die Pause dort ebenfalls gelten soll. Eine Pause beginnt nicht erst
+  später; für einen geplanten Urlaub nimm „Entschuldigt“ (L-24).
 
 ### L-24 Eine Abwesenheit für eine Person eintragen
 
-- **Wo:** Mitglieder › eine Person › „Abwesenheiten“
+- **Wo:** Mitglieder › eine Person › „Abwesenheiten“ › „Abwesenheit eintragen“
 - **Schritte:**
-  1. Tippe auf „Abwesenheit hinzufügen“ und wähle Zeitraum und Grund.
-  2. Für feste Wochentage tippst du auf „Regelmäßig verhindert“ und legst eine
-     Regel an.
-- **Ergebnis:** Die Person ist in den betroffenen Terminen entschuldigt.
-- **Gut zu wissen:** Zum Löschen tippst du auf die eingetragene Abwesenheit.
+  1. Für einen Urlaub bleibt oben „Einmal“: wähle Zeitraum und Grund, bei
+     „Wie zählt das?“ bleibt „Entschuldigt“. Tippe auf „Abwesenheit eintragen“.
+  2. Für feste Wochentage, etwa Schicht, tippst du oben auf „Jede Woche“,
+     wählst die Tage, auf Wunsch die Termine und „Gilt bis“, und tippst auf
+     „Abwesenheit eintragen“.
+- **Ergebnis:** Die Person ist in den betroffenen Terminen entschuldigt, auch
+  in Terminen, die später angelegt werden. Beides steht danach unter
+  „Abwesenheiten“.
+- **Gut zu wissen:** Zum Löschen tippst du auf die eingetragene Abwesenheit,
+  eine Wochenregel öffnest du mit einem Tipp. Entschuldigt zählt in der
+  Anwesenheit als nicht da; wer lange fehlt, pausiert besser (L-23).
 
 ### L-25 Einen Austritt eintragen und die Person wiederherstellen
 
