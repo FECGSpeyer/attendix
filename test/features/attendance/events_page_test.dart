@@ -656,6 +656,7 @@ void main() {
     final before = tester.getSize(card).height;
 
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 200)); // fade
     expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
     expect(_semantics('Wird geladen …'), findsNothing);
     expect(tester.getSize(card).height, before);

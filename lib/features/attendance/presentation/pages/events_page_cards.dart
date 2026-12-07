@@ -119,18 +119,25 @@ class _LeaderEventCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (!past && c != null && c.total > 0) ...[
+                if (!past && ((c != null && c.total > 0) || countsLoading)) ...[
                   const SizedBox(height: 8),
                   // Compact number-and-word pairs below the event details.
-                  RdStatusCounters(
-                    inline: true,
-                    counters: rdAnswerCounters(context, c),
-                    semanticLabel: _countsLine(l10n, c),
+                  // They fade in over the placeholder of the same height.
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 150),
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [...previous, if (current != null) current],
+                    ),
+                    child: c != null && c.total > 0
+                        ? RdStatusCounters(
+                            key: const ValueKey('counts'),
+                            inline: true,
+                            counters: rdAnswerCounters(context, c),
+                            semanticLabel: _countsLine(l10n, c),
+                          )
+                        : const _CountsPlaceholder(key: ValueKey('loading')),
                   ),
-                ],
-                if (!past && c == null && countsLoading) ...[
-                  const SizedBox(height: 8),
-                  const _CountsPlaceholder(),
                 ],
                 if (past && percentage != null) ...[
                   const SizedBox(height: 4),
@@ -160,10 +167,34 @@ class _LeaderEventCard extends StatelessWidget {
   ].join(' · ');
 }
 
-/// Shimmering bars in the place of the answers while they load, exactly as
-/// high as the numbers (an invisible counter row sets the height).
-class _CountsPlaceholder extends StatelessWidget {
-  const _CountsPlaceholder();
+/// Bars in the place of the answers while they load, exactly as high as
+/// the numbers (an invisible counter row sets the height). They appear only
+/// after a moment, so a fast load does not flash them, and shimmer unless
+/// the device asks for less motion.
+class _CountsPlaceholder extends StatefulWidget {
+  const _CountsPlaceholder({super.key});
+
+  @override
+  State<_CountsPlaceholder> createState() => _CountsPlaceholderState();
+}
+
+class _CountsPlaceholderState extends State<_CountsPlaceholder> {
+  Timer? _delay;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _delay = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +204,10 @@ class _CountsPlaceholder extends StatelessWidget {
       height: 10,
       decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(5)),
     );
+    final bars = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [Flexible(child: bar(84)), const SizedBox(width: 13), Flexible(child: bar(104))],
+    );
     return Semantics(
       label: context.l10n.redesignTodayLoading,
       child: ExcludeSemantics(
@@ -180,29 +215,25 @@ class _CountsPlaceholder extends StatelessWidget {
         child: SizedBox(
           width: double.infinity,
           child: Stack(
-          children: [
-            Opacity(
-              opacity: 0,
-              child: RdStatusCounters(
-                inline: true,
-                counters: [RdCounter(0, context.l10n.redesignCountersYes, p.present, always: true)],
-                semanticLabel: '',
-              ),
-            ),
-            Positioned.fill(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Shimmer.fromColors(
-                  baseColor: p.track,
-                  highlightColor: p.surface,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [Flexible(child: bar(84)), const SizedBox(width: 13), Flexible(child: bar(104))],
-                  ),
+            children: [
+              Opacity(
+                opacity: 0,
+                child: RdStatusCounters(
+                  inline: true,
+                  counters: [RdCounter(0, context.l10n.redesignCountersYes, p.present, always: true)],
+                  semanticLabel: '',
                 ),
               ),
-            ),
-          ],
+              if (_visible)
+                Positioned.fill(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MediaQuery.disableAnimationsOf(context)
+                        ? bars
+                        : Shimmer.fromColors(baseColor: p.track, highlightColor: p.surface, child: bars),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
