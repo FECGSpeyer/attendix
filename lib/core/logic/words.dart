@@ -27,3 +27,13 @@ bool rdOffersCategories(String kind, Iterable<Object?> categories) => kind != 'c
 /// (read once: the kind of a group does not change while they are open).
 String rdGroupKindOf(BuildContext context) =>
     ProviderScope.containerOf(context, listen: false).read(rdGroupKindProvider);
+
+/// Like [rdGroupKindOf], returning `''` when no [ProviderScope] is above
+/// [context] (e.g. standalone widget tests).
+String rdGroupKindMaybeOf(BuildContext context) {
+  try {
+    return ProviderScope.containerOf(context, listen: false).read(rdGroupKindProvider);
+  } on StateError {
+    return '';
+  }
+}

@@ -11094,6 +11094,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAdminPickHint => 'Pick an entry on the left, it opens here.';
 
   @override
+  String get rdAdminQuickMessagesHint => 'Send message';
+
+  @override
+  String get rdAdminQuickStatsHint => 'Statistics & export';
+
+  @override
   String get rdAdminReasons => 'Reasons';
 
   @override
@@ -11165,6 +11171,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdAdminTypes => 'Event types';
+
+  @override
+  String rdAdminTypesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count types',
+      one: '1 type',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get rdAdminTypesHint =>
@@ -14025,6 +14042,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': 'subgroups',
     });
     return 'Applies only to people from the selected $_temp0.';
+  }
+
+  @override
+  String rdWordsMyGroup(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'My orchestra',
+      'choir': 'My choir',
+      'other': 'My group',
+    });
+    return '$_temp0';
   }
 
   @override

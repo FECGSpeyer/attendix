@@ -1,0 +1,253 @@
+import 'package:attendix/core/constants/enums.dart';
+import 'package:attendix/core/providers/account_switch_providers.dart';
+import 'package:attendix/core/providers/appearance_providers.dart';
+import 'package:attendix/core/providers/attendance_type_providers.dart';
+import 'package:attendix/core/providers/dashboard_providers.dart';
+import 'package:attendix/core/providers/debug_providers.dart';
+import 'package:attendix/core/providers/group_providers.dart';
+import 'package:attendix/core/providers/message_providers.dart';
+import 'package:attendix/core/providers/organisation_providers.dart';
+import 'package:attendix/core/providers/player_absence_providers.dart';
+import 'package:attendix/core/providers/player_providers.dart';
+import 'package:attendix/core/providers/realtime_providers.dart';
+import 'package:attendix/core/providers/role_permission_providers.dart';
+import 'package:attendix/core/providers/self_service_providers.dart';
+import 'package:attendix/core/providers/signout_providers.dart';
+import 'package:attendix/core/providers/team_org_providers.dart';
+import 'package:attendix/core/providers/tenant_providers.dart';
+import 'package:attendix/core/services/account_switch/saved_account.dart';
+import 'package:attendix/core/services/app_update_service.dart';
+import 'package:attendix/core/theme/app_palette.dart';
+import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/data/models/tenant/tenant.dart';
+import 'package:attendix/features/profile/presentation/pages/me_page.dart';
+import 'package:attendix/features/settings/data/left_players_actions.dart';
+import 'package:attendix/features/settings/data/manage_logic.dart';
+import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
+import 'package:attendix/features/settings/presentation/widgets/manage/manage_entries.dart';
+import 'package:attendix/features/today/data/providers/today_providers.dart';
+import 'package:attendix/features/today/presentation/pages/today_page.dart';
+import 'package:attendix/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import '../../factories/test_factories.dart';
+
+class _TenantNotifier extends CurrentTenantNotifier {
+  _TenantNotifier(super.ref, Tenant tenant) {
+    state = tenant;
+  }
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Widget _app({
+  required Widget page,
+  required String path,
+  required List<Override> overrides,
+}) {
+  final router = GoRouter(
+    initialLocation: path,
+    routes: [
+      GoRoute(path: path, builder: (_, __) => page),
+      GoRoute(path: '/:rest(.*)', builder: (_, state) => Scaffold(body: Text('route:${state.uri}'))),
+    ],
+  );
+  return ProviderScope(
+    overrides: [
+      initialRedesignSettingsProvider.overrideWithValue(const RedesignSettings()),
+      savedAccountsProvider.overrideWith((ref) => Stream.value(const <SavedAccount>[])),
+      appUpdateAvailableProvider.overrideWith((ref) => false),
+      isSuperDeveloperProvider.overrideWithValue(false),
+      currentOrganisationProvider.overrideWith((ref) async => null),
+      userNotificationsRealtimeProvider.overrideWith((ref) => const Stream<void>.empty()),
+      unreadNotificationCountProvider.overrideWith((ref) async => 0),
+      myTasksProvider.overrideWith((ref) async => const []),
+      ...overrides,
+    ],
+    child: MaterialApp.router(
+      locale: const Locale('de'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+      routerConfig: router,
+    ),
+  );
+}
+
+List<Override> _baseOverrides({required Role role, required String tenantType, bool showTeam = false}) {
+  final tenant = TestFactories.createTenant(
+    id: 7,
+    shortName: 'SO',
+    longName: 'Stadtorchester',
+    type: tenantType,
+  );
+  return [
+    currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref, tenant)),
+    userTenantsProvider.overrideWith((ref) async => [tenant]),
+    effectiveRoleProvider.overrideWithValue(role),
+    isApplicantProvider.overrideWithValue(false),
+    currentSelfServicePlayerProvider.overrideWith(
+      (ref) async => TestFactories.createPerson(id: 1, firstName: 'Anna', lastName: 'Berg', tenantId: 7),
+    ),
+    canSelfReportAbsenceProvider.overrideWithValue(true),
+    canSelfPauseProvider.overrideWithValue(false),
+    canAccessFilesProvider.overrideWithValue(false),
+    rdManageAccessProvider.overrideWithValue(
+      RdManageAccess(
+        isAdmin: role.isAdmin || role.isResponsible,
+        isSuperAdmin: role.isAdmin,
+        isGeneral: tenantType == 'general',
+        isOrchestra: tenantType == 'orchestra',
+        showTeam: showTeam,
+      ),
+    ),
+    playersProvider.overrideWith((ref) async => TestFactories.createPersonList(10, tenantId: 7)),
+    groupsProvider.overrideWith((ref) async => [
+      TestFactories.createGroup(id: 1, tenantId: 7, name: 'Violine', index: 0),
+      TestFactories.createGroup(id: 2, tenantId: 7, name: 'Flöte', index: 1),
+    ]),
+    attendanceTypesProvider.overrideWith((ref) async => [
+      TestFactories.createAttendanceType(id: '1', name: 'Probe'),
+      TestFactories.createAttendanceType(id: '2', name: 'Konzert'),
+    ]),
+    leftPlayersProvider.overrideWith((ref) async => const []),
+    realtimeAttendanceListProvider.overrideWith((ref) async => const []),
+    realtimePlayersProvider.overrideWith((ref) => Stream.value(const [])),
+    realtimePendingPlayersProvider.overrideWith((ref) => Stream.value(const [])),
+    rdSignoutDataProvider.overrideWith((ref) async => const SignoutData()),
+    signoutDataProvider.overrideWith((ref) async => const SignoutData()),
+  ];
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('de_DE');
+    await initializeDateFormatting('de');
+  });
+
+  group('Mein Orchester / Mein Chor / Meine Gruppe hub', () {
+    for (final entry in <(String, String)>[
+      ('orchestra', 'Mein Orchester'),
+      ('choir', 'Mein Chor'),
+      ('general', 'Meine Gruppe'),
+    ]) {
+      testWidgets('RdManagePage uses dynamic title "${entry.$2}" for ${entry.$1}', (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _app(
+            page: const RdManagePage(),
+            path: '/ich/verwaltung',
+            overrides: _baseOverrides(role: Role.admin, tenantType: entry.$1),
+          ),
+        );
+        await _settle(tester);
+
+        expect(find.text(entry.$2), findsOneWidget);
+        expect(find.text('Terminarten'), findsOneWidget);
+        expect(find.text('Auswertung'), findsOneWidget);
+        expect(find.text('Mitteilungen'), findsOneWidget);
+        // Data area is folded into quick-hub tiles on phone, no duplicate section.
+        expect(find.text('AUSWERTUNG UND MITTEILUNGEN'), findsNothing);
+      });
+    }
+
+    testWidgets('RdTodayPage shows 1-tap button on phone for admin, hides for player and desktop', (tester) async {
+      // 1. Phone + Admin -> visible.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdTodayPage(),
+          path: '/heute',
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-today-my-group')), findsOneWidget);
+
+      // 2. Desktop + Admin -> hidden (sidebar already has the entry).
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        _app(
+          page: const RdTodayPage(),
+          path: '/heute',
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-today-my-group')), findsNothing);
+
+      // 3. Phone + Player -> hidden.
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpWidget(
+        _app(
+          page: const RdTodayPage(),
+          path: '/heute',
+          overrides: _baseOverrides(role: Role.player, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-today-my-group')), findsNothing);
+    });
+
+    testWidgets('RdMePage separates MEIN ORCHESTER from FÜR MICH by role', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      // Admin: sees MEIN ORCHESTER with hub row; Meine Gruppen stays under FÜR MICH.
+      await tester.pumpWidget(
+        _app(
+          page: const RdMePage(),
+          path: '/ich',
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra', showTeam: true),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('MEIN ORCHESTER'), findsOneWidget);
+      expect(find.text('Mein Orchester'), findsOneWidget);
+      expect(find.text('Team'), findsOneWidget);
+      final forMeTop = tester.getTopLeft(find.text('FÜR MICH')).dy;
+      final myGroupsTop = tester.getTopLeft(find.text('Meine Gruppen')).dy;
+      expect(myGroupsTop, greaterThan(forMeTop));
+
+      // Voice leader: sees MEIN ORCHESTER with Meine Stimme, no admin hub row.
+      await tester.pumpWidget(
+        _app(
+          page: const RdMePage(),
+          path: '/ich',
+          overrides: _baseOverrides(role: Role.voiceLeader, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('MEIN ORCHESTER'), findsOneWidget);
+      expect(find.text('Meine Stimme'), findsOneWidget);
+      expect(find.text('Mein Orchester'), findsNothing);
+
+      // Normal player: no MEIN ORCHESTER section at all.
+      await tester.pumpWidget(
+        _app(
+          page: const RdMePage(),
+          path: '/ich',
+          overrides: _baseOverrides(role: Role.player, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('MEIN ORCHESTER'), findsNothing);
+      expect(find.text('FÜR MICH'), findsOneWidget);
+    });
+  });
+}

@@ -13802,6 +13802,14 @@
   "@rdAdminPickHint": {
     "description": "rdAdminPickHint"
   },
+  "rdAdminQuickMessagesHint": "Nachricht senden",
+  "@rdAdminQuickMessagesHint": {
+    "description": "rdAdmin.quickMessagesHint"
+  },
+  "rdAdminQuickStatsHint": "Statistik & Export",
+  "@rdAdminQuickStatsHint": {
+    "description": "rdAdmin.quickStatsHint"
+  },
   "rdAdminReasons": "Abmeldegründe",
   "@rdAdminReasons": {
     "description": "rdAdmin.reasons"
@@ -13887,6 +13895,15 @@
   "rdAdminTypes": "Terminarten",
   "@rdAdminTypes": {
     "description": "rdAdmin.types"
+  },
+  "rdAdminTypesCount": "{count, plural, one {1 Art} other {{count} Arten}}",
+  "@rdAdminTypesCount": {
+    "description": "rdAdmin.typesCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "rdAdminTypesHint": "Vorgaben für neue Termine wie Zeit und Status",
   "@rdAdminTypesHint": {
@@ -17211,6 +17228,13 @@
   "rdWordsGroupsSome": "Gilt nur für Personen aus den ausgewählten {kind, select, orchestra{Instrumenten} choir{Stimmen} other{Untergruppen}}.",
   "@rdWordsGroupsSome": {
     "description": "rdWords.groupsSome",
+    "placeholders": {
+      "kind": {}
+    }
+  },
+  "rdWordsMyGroup": "{kind, select, orchestra{Mein Orchester} choir{Mein Chor} other{Meine Gruppe}}",
+  "@rdWordsMyGroup": {
+    "description": "rdWords.myGroup",
     "placeholders": {
       "kind": {}
     }
