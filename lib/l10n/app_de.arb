@@ -22561,6 +22561,40 @@
       "date": {}
     }
   },
+  "redesignPlanCopyFrom": "Ablauf von anderem Termin übernehmen",
+  "@redesignPlanCopyFrom": {
+    "description": "redesign.plan.copyFrom"
+  },
+  "redesignPlanCopyFromHint": "Zum Beispiel von der letzten Probe",
+  "@redesignPlanCopyFromHint": {
+    "description": "redesign.plan.copyFromHint"
+  },
+  "redesignPlanCopyFromNone": "Kein früherer Termin dieser Art hat einen Ablauf.",
+  "@redesignPlanCopyFromNone": {
+    "description": "redesign.plan.copyFromNone"
+  },
+  "redesignPlanCopyFromReplace": "Ersetzen",
+  "@redesignPlanCopyFromReplace": {
+    "description": "redesign.plan.copyFromReplace"
+  },
+  "redesignPlanCopyFromReplaceMessage": "Der aktuelle Ablauf ({count, plural, one {{count} Punkt} other {{count} Punkte}}) wird durch den Ablauf vom {date} ersetzt.",
+  "@redesignPlanCopyFromReplaceMessage": {
+    "description": "redesign.plan.copyFromReplaceMessage",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "date": {}
+    }
+  },
+  "redesignPlanCopyFromReplaceTitle": "Ablauf ersetzen?",
+  "@redesignPlanCopyFromReplaceTitle": {
+    "description": "redesign.plan.copyFromReplaceTitle"
+  },
+  "redesignPlanCopyFromTitle": "Ablauf übernehmen von",
+  "@redesignPlanCopyFromTitle": {
+    "description": "redesign.plan.copyFromTitle"
+  },
   "redesignPlanCopyOf": "Kopie von „{name}“",
   "@redesignPlanCopyOf": {
     "description": "redesign.plan.copyOf",

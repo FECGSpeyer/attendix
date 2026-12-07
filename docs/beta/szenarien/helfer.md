@@ -198,6 +198,10 @@ sieht.
   Über „Hinzufügen“ › „Programmpunkt“ fügst du mehrere Punkte nacheinander
   hinzu: Das Blatt bleibt offen, bis du auf „Fertig“ tippst. „Programmblock“
   legt im selben Blatt einen Block an, in den die nächsten Punkte kommen.
+  Läuft der Termin meist gleich ab, tippe im Editor auf ••• und dann auf
+  „Ablauf von anderem Termin übernehmen“. Wähle einen früheren Termin
+  derselben Art, der neueste steht oben. Hat der Termin schon einen Ablauf,
+  fragt die App „Ablauf ersetzen?“. Danach änderst du nur, was anders ist.
   Ein Organisationsplan kann auch in der Gemeinde App bearbeitet werden.
   Ändert ihn dort jemand, während du ihn offen hast, lädt er sich neu und du
   siehst „Der Plan wurde gerade an anderer Stelle geändert und ist
