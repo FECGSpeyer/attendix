@@ -239,7 +239,7 @@ Widget _personApp(Role role, MockPlayerRepository repo, {Person? person, int id 
 MockPlayerRepository _repo({bool hasTenant = true}) {
   final repo = MockPlayerRepository();
   when(() => repo.hasTenantId).thenReturn(hasTenant);
-  when(() => repo.checkAndUnpausePlayers()).thenAnswer((_) async {});
+  when(() => repo.checkAndUnpausePlayers()).thenAnswer((_) async => 0);
   when(() => repo.unpausePlayer(any(), historyText: any(named: 'historyText'))).thenAnswer((_) async {});
   when(() => repo.archivePlayer(any(), any(), any())).thenAnswer((_) async {});
   return repo;
@@ -842,14 +842,13 @@ void main() {
       expect(find.text('Notiz'), findsOneWidget);
     });
 
-    testWidgets('admin: ••• holds Pausieren and Austritt, Bearbeiten opens the edit page', (tester) async {
+    testWidgets('admin: ••• holds Austritt (Pausieren lives in Abwesenheiten), Bearbeiten opens the edit page', (tester) async {
       await tester.pumpWidget(_personApp(Role.admin, _repo(), person: anna));
       await _settle(tester);
-      // No buttons at the end of the page any more.
       expect(find.text('Pausieren'), findsNothing);
       await tester.tap(find.byKey(const Key('rd-person-menu')));
       await _settle(tester);
-      expect(find.text('Pausieren'), findsOneWidget);
+      expect(find.text('Pausieren'), findsNothing);
       expect(find.text('Austritt eintragen'), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await _settle(tester);
@@ -868,15 +867,15 @@ void main() {
       expect(find.byKey(const Key('rd-person-menu')), findsNothing);
     });
 
-    testWidgets('paused person: Wieder aktiv unpauses via the tenant repository', (tester) async {
+    testWidgets('paused person: Beenden in Abwesenheiten unpauses via the tenant repository', (tester) async {
       final repo = _repo();
       final paused = _dora.copyWith(id: 1);
       await tester.pumpWidget(_personApp(Role.admin, repo, person: paused));
       await _settle(tester);
-      expect(find.text('Pausiert'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rd-person-menu')));
+      await _tapVisible(tester, find.byKey(const Key('rd-person-resume')));
       await _settle(tester);
-      await tester.tap(find.text('Wieder aktiv'));
+      expect(find.text('Pause von Dora beenden?'), findsOneWidget);
+      await tester.tap(find.text('Beenden').last);
       await _settle(tester);
       verify(() => repo.unpausePlayer(paused, historyText: any(named: 'historyText'))).called(1);
     });

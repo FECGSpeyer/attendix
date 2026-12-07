@@ -22266,6 +22266,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0 {In diesem Zeitraum stehen keine Termine an.} one {Das betrifft 1 Termin} other {Das betrifft {count} Termine}}'**
   String redesignAbsenceAffectsOther(num count);
 
+  /// redesign.absence.allTermine
+  ///
+  /// In de, this message translates to:
+  /// **'alle Termine'**
+  String get redesignAbsenceAllTermine;
+
+  /// redesign.absence.and
+  ///
+  /// In de, this message translates to:
+  /// **'und'**
+  String get redesignAbsenceAnd;
+
   /// redesign.absence.chooseEnd
   ///
   /// In de, this message translates to:
@@ -22278,11 +22290,71 @@ abstract class AppLocalizations {
   /// **'Tippe auf den ersten Tag.'**
   String get redesignAbsenceChooseStart;
 
+  /// redesign.absence.counts
+  ///
+  /// In de, this message translates to:
+  /// **'Wie zählt das?'**
+  String get redesignAbsenceCounts;
+
+  /// redesign.absence.end
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get redesignAbsenceEnd;
+
+  /// redesign.absence.endPauseTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Pause von {name} beenden?'**
+  String redesignAbsenceEndPauseTitle(Object name);
+
+  /// redesign.absence.every
+  ///
+  /// In de, this message translates to:
+  /// **'Jeden {days}'**
+  String redesignAbsenceEvery(Object days);
+
+  /// redesign.absence.excused
+  ///
+  /// In de, this message translates to:
+  /// **'Entschuldigt'**
+  String get redesignAbsenceExcused;
+
+  /// redesign.absence.excusedOther
+  ///
+  /// In de, this message translates to:
+  /// **'{name} steht in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.'**
+  String redesignAbsenceExcusedOther(Object name);
+
+  /// redesign.absence.excusedSelf
+  ///
+  /// In de, this message translates to:
+  /// **'Du stehst in den Terminen als entschuldigt. Das zählt in der Anwesenheit als nicht da.'**
+  String get redesignAbsenceExcusedSelf;
+
   /// redesign.absence.forOther
   ///
   /// In de, this message translates to:
   /// **'Abwesenheit für {name}'**
   String redesignAbsenceForOther(Object name);
+
+  /// redesign.absence.from
+  ///
+  /// In de, this message translates to:
+  /// **'ab {date}'**
+  String redesignAbsenceFrom(Object date);
+
+  /// redesign.absence.meHint
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub, Schicht oder eine Pause'**
+  String get redesignAbsenceMeHint;
+
+  /// redesign.absence.needsEnd
+  ///
+  /// In de, this message translates to:
+  /// **'Geht nur mit Enddatum.'**
+  String get redesignAbsenceNeedsEnd;
 
   /// redesign.absence.nextMonth
   ///
@@ -22290,23 +22362,53 @@ abstract class AppLocalizations {
   /// **'Nächster Monat'**
   String get redesignAbsenceNextMonth;
 
+  /// redesign.absence.once
+  ///
+  /// In de, this message translates to:
+  /// **'Einmal'**
+  String get redesignAbsenceOnce;
+
+  /// redesign.absence.openEnd
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Enddatum'**
+  String get redesignAbsenceOpenEnd;
+
   /// redesign.absence.pause
   ///
   /// In de, this message translates to:
   /// **'Pausieren'**
   String get redesignAbsencePause;
 
-  /// redesign.absence.pauseButton
+  /// redesign.absence.pauseNotLater
   ///
   /// In de, this message translates to:
-  /// **'Pausieren …'**
-  String get redesignAbsencePauseButton;
+  /// **'Eine Pause beginnt heute oder früher.'**
+  String get redesignAbsencePauseNotLater;
 
-  /// redesign.absence.pauseHint
+  /// redesign.absence.pauseOther
   ///
   /// In de, this message translates to:
-  /// **'Wenn du länger nicht kannst, kannst du dich pausieren. Die Leitung sieht dann, dass du gerade nicht dabei bist.'**
-  String get redesignAbsencePauseHint;
+  /// **'{name} steht in keinem Termin und zählt nicht mit.'**
+  String redesignAbsencePauseOther(Object name);
+
+  /// redesign.absence.pauseSelf
+  ///
+  /// In de, this message translates to:
+  /// **'Du stehst in keinem Termin und zählst nicht mit.'**
+  String get redesignAbsencePauseSelf;
+
+  /// redesign.absence.pauseToday
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Pause beginnt heute.'**
+  String get redesignAbsencePauseToday;
+
+  /// redesign.absence.pausedSince
+  ///
+  /// In de, this message translates to:
+  /// **'Pausiert seit {date}'**
+  String redesignAbsencePausedSince(Object date);
 
   /// redesign.absence.period
   ///
@@ -22319,12 +22421,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Voriger Monat'**
   String get redesignAbsencePrevMonth;
-
-  /// redesign.absence.range
-  ///
-  /// In de, this message translates to:
-  /// **'Zeitraum abwesend'**
-  String get redesignAbsenceRange;
 
   /// redesign.absence.reason
   ///
@@ -22355,6 +22451,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Abwesenheit'**
   String get redesignAbsenceTitle;
+
+  /// redesign.absence.unlimited
+  ///
+  /// In de, this message translates to:
+  /// **'unbefristet'**
+  String get redesignAbsenceUnlimited;
+
+  /// redesign.absence.until
+  ///
+  /// In de, this message translates to:
+  /// **'bis {date}'**
+  String redesignAbsenceUntil(Object date);
+
+  /// redesign.absence.weekdays
+  ///
+  /// In de, this message translates to:
+  /// **'An welchen Tagen?'**
+  String get redesignAbsenceWeekdays;
+
+  /// redesign.absence.weekly
+  ///
+  /// In de, this message translates to:
+  /// **'Jede Woche'**
+  String get redesignAbsenceWeekly;
+
+  /// redesign.absence.weeklyInfoOther
+  ///
+  /// In de, this message translates to:
+  /// **'{name} steht an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.'**
+  String redesignAbsenceWeeklyInfoOther(Object name);
+
+  /// redesign.absence.weeklyInfoSelf
+  ///
+  /// In de, this message translates to:
+  /// **'Du stehst an diesen Tagen automatisch auf „Entschuldigt“, auch in Terminen, die erst später angelegt werden.'**
+  String get redesignAbsenceWeeklyInfoSelf;
+
+  /// redesign.absence.weeklyTermine
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Termine?'**
+  String get redesignAbsenceWeeklyTermine;
 
   /// redesign.accounts.add
   ///

@@ -221,15 +221,16 @@ class _InfoList extends ConsumerWidget {
         showChevron: false,
       ));
     }
-    if (person.paused) {
+    // Who may enter absences or pause sees both in the section above.
+    final section = rdShowsAbsences(ref, person);
+    if (person.paused && !section) {
       final until = DateTime.tryParse(person.pausedUntil ?? '');
       rows.add(RdListRow(
         title: l10n.redesignPersonPaused,
         value: until == null ? l10n.redesignPersonPausedOpen : l10n.redesignMembersPausedUntil(long.format(until)),
         showChevron: false,
       ));
-    } else if (person.id != null && !(ref.watch(canManagePlannedAbsencesProvider) && !person.pending)) {
-      // The leads see every Abwesenheit in their own section above.
+    } else if (person.id != null && !person.paused && !section) {
       final absences = ref.watch(playerAbsencesByPersonIdProvider(person.id!)).valueOrNull ?? const [];
       final absence = rdCurrentAbsence(absences, person.id!);
       final from = DateTime.tryParse(absence?.fromDate ?? '');

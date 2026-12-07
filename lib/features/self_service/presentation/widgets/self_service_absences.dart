@@ -18,6 +18,7 @@ import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../people/presentation/widgets/planned_absences.dart';
 import '../../../people/presentation/widgets/members/pause_sheets.dart';
+import '../../../people/presentation/widgets/pause_person_sheet.dart' show PauseInput;
 
 /// Self-service planned absences and self pause actions.
 
@@ -77,11 +78,12 @@ Future<void> saveSelfServiceAbsence(
   ToastHelper.showSuccess(context, absenceEnteredMessage(count));
 }
 
-/// "Pausieren" sheet + save.
-Future<void> selfServicePause(BuildContext context, WidgetRef ref, Person player) async {
+/// "Pausieren" sheet + save; with [input] (from the "Abwesenheit" sheet)
+/// without the sheet.
+Future<void> selfServicePause(BuildContext context, WidgetRef ref, Person player, {PauseInput? input}) async {
   final repo = ref.read(playerRepositoryWithTenantProvider);
   final boundTenantId = ref.read(currentTenantIdProvider);
-  final input = await showRdPauseSheet(
+  input ??= await showRdPauseSheet(
     context,
     title: context.l10n.signoutPause,
     hint: context.l10n.rdPeoplePauseSelfHint,

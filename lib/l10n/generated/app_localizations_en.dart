@@ -14122,10 +14122,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redesignAbsenceAllTermine => 'all events';
+
+  @override
+  String get redesignAbsenceAnd => 'and';
+
+  @override
   String get redesignAbsenceChooseEnd => 'Tap the last day.';
 
   @override
   String get redesignAbsenceChooseStart => 'Tap the first day.';
+
+  @override
+  String get redesignAbsenceCounts => 'How does it count?';
+
+  @override
+  String get redesignAbsenceEnd => 'End';
+
+  @override
+  String redesignAbsenceEndPauseTitle(Object name) {
+    return 'End the pause of $name?';
+  }
+
+  @override
+  String redesignAbsenceEvery(Object days) {
+    return 'Every $days';
+  }
+
+  @override
+  String get redesignAbsenceExcused => 'Excused';
+
+  @override
+  String redesignAbsenceExcusedOther(Object name) {
+    return '$name is marked excused in the events. This counts as not there in the attendance.';
+  }
+
+  @override
+  String get redesignAbsenceExcusedSelf =>
+      'You are marked excused in the events. This counts as not there in the attendance.';
 
   @override
   String redesignAbsenceForOther(Object name) {
@@ -14133,26 +14167,53 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String redesignAbsenceFrom(Object date) {
+    return 'from $date';
+  }
+
+  @override
+  String get redesignAbsenceMeHint => 'Holiday, shift or a break';
+
+  @override
+  String get redesignAbsenceNeedsEnd => 'Only with an end date.';
+
+  @override
   String get redesignAbsenceNextMonth => 'Next month';
+
+  @override
+  String get redesignAbsenceOnce => 'Once';
+
+  @override
+  String get redesignAbsenceOpenEnd => 'No end date';
 
   @override
   String get redesignAbsencePause => 'Pause';
 
   @override
-  String get redesignAbsencePauseButton => 'Pause …';
+  String get redesignAbsencePauseNotLater => 'A pause starts today or earlier.';
 
   @override
-  String get redesignAbsencePauseHint =>
-      'If you can\'t come for a longer time, you can pause yourself. The leaders then see that you are currently not taking part.';
+  String redesignAbsencePauseOther(Object name) {
+    return '$name is in no event and is not counted.';
+  }
+
+  @override
+  String get redesignAbsencePauseSelf =>
+      'You are in no event and are not counted.';
+
+  @override
+  String get redesignAbsencePauseToday => 'A pause starts today.';
+
+  @override
+  String redesignAbsencePausedSince(Object date) {
+    return 'Paused since $date';
+  }
 
   @override
   String get redesignAbsencePeriod => 'Period';
 
   @override
   String get redesignAbsencePrevMonth => 'Previous month';
-
-  @override
-  String get redesignAbsenceRange => 'Away for a period';
 
   @override
   String get redesignAbsenceReason => 'Reason';
@@ -14168,6 +14229,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignAbsenceTitle => 'Absence';
+
+  @override
+  String get redesignAbsenceUnlimited => 'no end';
+
+  @override
+  String redesignAbsenceUntil(Object date) {
+    return 'until $date';
+  }
+
+  @override
+  String get redesignAbsenceWeekdays => 'On which days?';
+
+  @override
+  String get redesignAbsenceWeekly => 'Every week';
+
+  @override
+  String redesignAbsenceWeeklyInfoOther(Object name) {
+    return '$name is excused automatically on these days, also in events created later.';
+  }
+
+  @override
+  String get redesignAbsenceWeeklyInfoSelf =>
+      'You are excused automatically on these days, also in events created later.';
+
+  @override
+  String get redesignAbsenceWeeklyTermine => 'Which events?';
 
   @override
   String get redesignAccountsAdd => 'Add account';

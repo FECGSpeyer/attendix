@@ -170,41 +170,49 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 - **Wo:** Ich › „Abwesenheit eintragen“, oder Termine › „Abwesend …“
 - **Voraussetzung:** Die Leitung hat „Abwesenheit selbst eintragen“ erlaubt.
 - **Schritte:**
-  1. Tippe im Kalender auf den ersten und dann auf den letzten Tag.
+  1. Oben steht „Einmal“. Tippe im Kalender auf den ersten und dann auf den
+     letzten Tag.
   2. Trag einen Grund ein, zum Beispiel Urlaub.
   3. Die Seite zeigt, wie viele Termine das betrifft.
   4. Tippe auf „Abwesenheit eintragen“.
 - **Ergebnis:** Du bist für alle Termine in dem Zeitraum entschuldigt, auch für
   solche, die später noch angelegt werden.
-- **Gut zu wissen:** Fehlt der Eintrag, hat die Leitung ihn nicht erlaubt.
+- **Gut zu wissen:** Fehlt der Eintrag, hat die Leitung ihn nicht erlaubt. Für
+  feste Wochentage, etwa wegen Schicht, siehe M-14.
 
 ### M-13 Mich pausieren und wieder zurückkommen
 
-- **Wo:** Ich › „Pausieren“
+- **Wo:** Ich › „Abwesenheit eintragen“
 - **Voraussetzung:** Die Leitung hat „Sich selbst pausieren“ erlaubt.
 - **Schritte:**
-  1. Tippe auf „Pausieren“.
-  2. Gib einen Grund ein. Ein Enddatum ist freiwillig.
-  3. Bestätige.
-  4. Zum Zurückkommen tippst du unter „Ich“ auf „Pausierung beenden“.
-- **Ergebnis:** Solange du pausierst, stehst du in keinem neuen Termin. Mit
-  Enddatum bist du danach von selbst wieder dabei.
+  1. Wähle unter „Einmal“ das Enddatum oder schalte „Ohne Enddatum“ ein.
+  2. Gib einen Grund ein.
+  3. Wähle bei „Wie zählt das?“ „Pausieren“. Ohne Enddatum oder bei mehr als
+     vier Wochen ist das schon vorgewählt.
+  4. Tippe auf „Pausieren“.
+  5. Zum Zurückkommen tippst du unter „Ich“ in der Zeile „Pausiert seit …“ auf
+     „Beenden“.
+- **Ergebnis:** Solange du pausierst, stehst du in keinem neuen Termin und
+  zählst in der Anwesenheit nicht mit. Mit Enddatum bist du danach von selbst
+  wieder dabei.
+- **Gut zu wissen:** Eine Pause beginnt immer heute. Für einen Urlaub später
+  nimmst du „Entschuldigt“ (M-12).
 
 ### M-14 Eintragen, dass ich an einem Wochentag nie kann
 
-- **Wo:** Termine › „Offene Dienste“ › „Regelmäßig verhindert“
-- **Voraussetzung:** Die Gruppe nutzt den Dienstplan und du gehörst zum
-  Dienstkreis.
+- **Wo:** Ich › „Abwesenheit eintragen“ › „Jede Woche“
+- **Voraussetzung:** Die Leitung hat „Abwesenheit selbst eintragen“ erlaubt.
 - **Schritte:**
-  1. Tippe auf „Regel hinzufügen“.
-  2. Wähle die Wochentage. Auf Wunsch schränkst du die Regel auf bestimmte
-     Termine ein.
-  3. Trag einen Grund ein. „Gilt bis“ ist freiwillig.
-  4. Tippe auf „Fertig“.
-- **Ergebnis:** Du wirst an diesen Tagen nicht für Dienste vorgeschlagen und
-  bei neuen Terminen automatisch entschuldigt.
+  1. Tippe oben auf „Jede Woche“.
+  2. Wähle bei „An welchen Tagen?“ die Wochentage. Unter „Welche Termine?“
+     schränkst du das auf Wunsch auf bestimmte Termine ein.
+  3. Trag einen Grund ein, zum Beispiel Schicht. „Gilt bis“ ist freiwillig.
+  4. Tippe auf „Abwesenheit eintragen“.
+- **Ergebnis:** Du bist an diesen Tagen bei neuen Terminen automatisch
+  entschuldigt und wirst nicht für Dienste vorgeschlagen.
 - **Gut zu wissen:** Passen schon geplante Termine zur Regel, fragt die App, ob
-  du auch dort entschuldigt werden sollst.
+  du auch dort entschuldigt werden sollst. In Gruppen mit Dienstplan findest du
+  die Regeln auch unter Termine › „Offene Dienste“ › „Regelmäßig verhindert“.
 
 ---
 

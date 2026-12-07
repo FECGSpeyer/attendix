@@ -29,7 +29,11 @@ import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import 'person_edit_page.dart' show rdRoleLabel;
-import '../../../../core/providers/duty_providers.dart' show hasDutyTypesProvider;
+import '../../../../core/providers/attendance_type_providers.dart' show attendanceTypesProvider;
+import '../../../../core/providers/duty_providers.dart' show unavailabilityByPersonProvider;
+import '../../../../core/utils/duty_utils.dart' show weekdayLongNames;
+import '../../../../data/models/attendance/attendance.dart' show AttendanceType;
+import '../../../../data/models/duty/person_unavailability.dart';
 import '../../../../data/models/player_absence/player_absence.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart' show AppActionSheetAction, showAppActionSheet;
 import '../../../duty/presentation/pages/unavailability_page.dart' show openUnavailabilityPage;
@@ -121,6 +125,7 @@ class RdPersonPage extends ConsumerWidget {
     final joined = DateTime.tryParse(person.joined ?? '');
     final meta = [
       if ((person.groupName ?? '').isNotEmpty) person.groupName!,
+      if (person.paused && !left) l10n.redesignPersonPaused,
       if (person.isLeader) l10n.redesignMembersLeader,
       if (joined != null) l10n.redesignPersonSince('${joined.year}'),
     ].join(' · ');
@@ -197,13 +202,23 @@ class RdPersonPage extends ConsumerWidget {
         else if (left)
           _InfoList(person: person)
         else ...[
-          if (!person.pending && ref.watch(canManagePlannedAbsencesProvider)) _AbsencesSection(person: person),
+          if (rdShowsAbsences(ref, person))
+            _AbsencesSection(
+              person: person,
+              canAbsence: ref.watch(canManagePlannedAbsencesProvider),
+              canPause: role.canEdit,
+            ),
           _InfoList(person: person),
         ],
       ],
     );
   }
 }
+
+/// The section "Abwesenheiten" (with the pause) shows for whoever may
+/// enter absences or pause people, not for a pending person.
+bool rdShowsAbsences(WidgetRef ref, Person person) =>
+    !person.pending && (ref.watch(canManagePlannedAbsencesProvider) || ref.watch(effectiveRoleProvider).canEdit);
 
 /// "Ausgetreten am …" like the old archive list.
 String _formatLeft(String left) {
