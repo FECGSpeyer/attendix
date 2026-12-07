@@ -25,4 +25,62 @@ void main() {
       expect(canSendToGemeindeApp(null, Role.admin), isFalse);
     });
   });
+
+  group('preselectGemeindeAppChat', () {
+    const chats = [GemeindeAppChat(id: 'a', title: 'Alle'), GemeindeAppChat(id: 'v', title: 'Verantwortliche')];
+
+    test('the last used chat when it is still offered', () {
+      expect(preselectGemeindeAppChat(chats, 'v'), 'v');
+    });
+
+    test('otherwise the first chat', () {
+      expect(preselectGemeindeAppChat(chats, 'weg'), 'a');
+      expect(preselectGemeindeAppChat(chats, null), 'a');
+    });
+
+    test('no chat: nothing', () {
+      expect(preselectGemeindeAppChat(const [], 'a'), isNull);
+    });
+  });
+
+  group('formatGemeindeAppCode', () {
+    test('six digits in two blocks', () {
+      expect(formatGemeindeAppCode('482917'), '482 917');
+      expect(formatGemeindeAppCode('482 917'), '482 917');
+    });
+
+    test('anything else unchanged (digits only)', () {
+      expect(formatGemeindeAppCode('12345'), '12345');
+      expect(formatGemeindeAppCode(null), '');
+    });
+  });
+
+  group('GemeindeAppConnect.fromJson', () {
+    test('reads code, link and expiry', () {
+      final c = GemeindeAppConnect.fromJson({
+        'linked': false,
+        'code': '482917',
+        'url': 'https://app.example/my-profile?attendix=t',
+        'expiresAt': '2026-12-07T10:10:00Z',
+      });
+      expect(c.linked, isFalse);
+      expect(c.code, '482917');
+      expect(c.url, 'https://app.example/my-profile?attendix=t');
+      expect(c.expiredAt(DateTime.utc(2026, 12, 7, 10, 5)), isFalse);
+      expect(c.expiredAt(DateTime.utc(2026, 12, 7, 10, 11)), isTrue);
+    });
+
+    test('linked with name; tolerates a missing body', () {
+      final c = GemeindeAppConnect.fromJson({'linked': true, 'name': 'Max Muster'});
+      expect(c.linked, isTrue);
+      expect(c.name, 'Max Muster');
+      expect(c.expiredAt(DateTime.now()), isFalse);
+      expect(GemeindeAppConnect.fromJson(null).linked, isFalse);
+    });
+  });
+
+  test('no_account marks the exception', () {
+    expect(const GemeindeAppChatException(null, code: 'no_account').noAccount, isTrue);
+    expect(const GemeindeAppChatException('x', code: 'failed').noAccount, isFalse);
+  });
 }

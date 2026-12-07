@@ -25,6 +25,7 @@ import '../../../../core/providers/team_org_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/utils/archived_attendance.dart';
 import '../../../../core/services/plan_export_service.dart';
+import '../../../../core/services/gemeinde_app_chat_service.dart' show canSendToGemeindeApp;
 import '../../../../core/utils/plan_utils.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/plan/plan.dart';

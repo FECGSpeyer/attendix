@@ -9357,11 +9357,65 @@ abstract class AppLocalizations {
   /// **'In welchen Chat?'**
   String get gemeindeAppChatChooseChat;
 
+  /// gemeindeAppChat.codeCopied
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopiert'**
+  String get gemeindeAppChatCodeCopied;
+
+  /// gemeindeAppChat.confirmInApp
+  ///
+  /// In de, this message translates to:
+  /// **'In der Gemeinde App bestätigen'**
+  String get gemeindeAppChatConfirmInApp;
+
+  /// gemeindeAppChat.connectCodeHint
+  ///
+  /// In de, this message translates to:
+  /// **'Am PC? Scanne den Code mit dem Handy oder gib in der Gemeinde App unter „Mein Profil › Verknüpfte Konten“ diesen Code ein:'**
+  String get gemeindeAppChatConnectCodeHint;
+
+  /// gemeindeAppChat.connectExpired
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code ist abgelaufen. Tippe hier für einen neuen.'**
+  String get gemeindeAppChatConnectExpired;
+
+  /// gemeindeAppChat.connectText
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben dein Konto in der Gemeinde App nicht gefunden. Verbinde es einmal, danach geht das Senden direkt.'**
+  String get gemeindeAppChatConnectText;
+
+  /// gemeindeAppChat.connectTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Mit der Gemeinde App verbinden'**
+  String get gemeindeAppChatConnectTitle;
+
+  /// gemeindeAppChat.connectValid
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt 10 Minuten.'**
+  String get gemeindeAppChatConnectValid;
+
+  /// gemeindeAppChat.connectedAs
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden als {name}'**
+  String gemeindeAppChatConnectedAs(Object name);
+
   /// gemeindeAppChat.failed
   ///
   /// In de, this message translates to:
   /// **'Senden an die Gemeinde App fehlgeschlagen'**
   String get gemeindeAppChatFailed;
+
+  /// gemeindeAppChat.file
+  ///
+  /// In de, this message translates to:
+  /// **'Datei'**
+  String get gemeindeAppChatFile;
 
   /// gemeindeAppChat.image
   ///
@@ -9369,10 +9423,40 @@ abstract class AppLocalizations {
   /// **'Ablaufplan (Bild)'**
   String get gemeindeAppChatImage;
 
+  /// gemeindeAppChat.imageShort
+  ///
+  /// In de, this message translates to:
+  /// **'Bild'**
+  String get gemeindeAppChatImageShort;
+
+  /// gemeindeAppChat.link
+  ///
+  /// In de, this message translates to:
+  /// **'Link'**
+  String get gemeindeAppChatLink;
+
+  /// gemeindeAppChat.message
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht (optional)'**
+  String get gemeindeAppChatMessage;
+
+  /// gemeindeAppChat.messageAbove
+  ///
+  /// In de, this message translates to:
+  /// **'Text davor (optional)'**
+  String get gemeindeAppChatMessageAbove;
+
+  /// gemeindeAppChat.messagePlaceholder
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Bitte bis Sonntag anschauen'**
+  String get gemeindeAppChatMessagePlaceholder;
+
   /// gemeindeAppChat.noChats
   ///
   /// In de, this message translates to:
-  /// **'Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.'**
+  /// **'Du darfst in keinem Chat der verknüpften Gruppe schreiben.'**
   String get gemeindeAppChatNoChats;
 
   /// gemeindeAppChat.notLinked
@@ -9381,11 +9465,77 @@ abstract class AppLocalizations {
   /// **'Diese Gruppe ist in der Gemeinde App mit keiner Gruppe verknüpft.'**
   String get gemeindeAppChatNotLinked;
 
+  /// gemeindeAppChat.notLinkedText
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Gruppe ist in der Gemeinde App noch mit keiner Gruppe verknüpft. Das stellt die Leitung der Gruppe in der Gemeinde App ein.'**
+  String get gemeindeAppChatNotLinkedText;
+
+  /// gemeindeAppChat.notLinkedTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht verknüpft'**
+  String get gemeindeAppChatNotLinkedTitle;
+
   /// gemeindeAppChat.pdf
   ///
   /// In de, this message translates to:
   /// **'Ablaufplan (PDF)'**
   String get gemeindeAppChatPdf;
+
+  /// gemeindeAppChat.pdfA5
+  ///
+  /// In de, this message translates to:
+  /// **'PDF A5'**
+  String get gemeindeAppChatPdfA5;
+
+  /// gemeindeAppChat.pdfShort
+  ///
+  /// In de, this message translates to:
+  /// **'PDF'**
+  String get gemeindeAppChatPdfShort;
+
+  /// gemeindeAppChat.profileConnect
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get gemeindeAppChatProfileConnect;
+
+  /// gemeindeAppChat.profileConnected
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden als {name}'**
+  String gemeindeAppChatProfileConnected(Object name);
+
+  /// gemeindeAppChat.profileHint
+  ///
+  /// In de, this message translates to:
+  /// **'Damit erkennt dich die Gemeinde App, wenn du Karten, Ablaufpläne oder Dateien in ihre Chats schickst.'**
+  String get gemeindeAppChatProfileHint;
+
+  /// gemeindeAppChat.profileNotConnected
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht verbunden'**
+  String get gemeindeAppChatProfileNotConnected;
+
+  /// gemeindeAppChat.profileTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinde App'**
+  String get gemeindeAppChatProfileTitle;
+
+  /// gemeindeAppChat.retry
+  ///
+  /// In de, this message translates to:
+  /// **'Noch einmal versuchen'**
+  String get gemeindeAppChatRetry;
+
+  /// gemeindeAppChat.send
+  ///
+  /// In de, this message translates to:
+  /// **'Senden'**
+  String get gemeindeAppChatSend;
 
   /// gemeindeAppChat.sendTo
   ///
@@ -9405,11 +9555,23 @@ abstract class AppLocalizations {
   /// **'In die Gemeinde App gesendet'**
   String get gemeindeAppChatSent;
 
+  /// gemeindeAppChat.waitingForConfirm
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf die Bestätigung …'**
+  String get gemeindeAppChatWaitingForConfirm;
+
   /// gemeindeAppChat.what
   ///
   /// In de, this message translates to:
   /// **'Was möchtest du senden?'**
   String get gemeindeAppChatWhat;
+
+  /// gemeindeAppChat.yourAccount
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Attendix-Konto:'**
+  String get gemeindeAppChatYourAccount;
 
   /// generalSettings.absenceReasons
   ///
