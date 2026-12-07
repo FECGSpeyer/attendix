@@ -257,7 +257,9 @@ class PlanExportService {
         0: pw.FixedColumnWidth((small ? 20 : 28) * PdfPageFormat.mm),
         1: const pw.FlexColumnWidth(3),
         if (hasConductors) 2: const pw.FlexColumnWidth(2),
-        (hasConductors ? 3 : 2): pw.FixedColumnWidth(small ? 36 : 50),
+        // Sized to its widest cell (header "Dauer", "120 min", …) so neither
+        // the header nor a value wraps onto a second line.
+        (hasConductors ? 3 : 2): const pw.IntrinsicColumnWidth(),
       },
       children: rows,
     );
