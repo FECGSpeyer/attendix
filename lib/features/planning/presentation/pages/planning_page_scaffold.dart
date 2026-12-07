@@ -18,7 +18,7 @@ extension _PlanningScaffold on _PlanningPageState {
           Expanded(
             child: RdBackLink(
               // From a Termin back to it; otherwise from Verwaltung › Ablaufpläne.
-              label: _rdFromTermin ? l10n.redesignPlanBack : l10n.redesignAdminTitle,
+              label: _rdFromTermin ? l10n.redesignPlanBack : l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)),
               onTap: () => Navigator.of(context).maybePop(),
             ),
           ),

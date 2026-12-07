@@ -63,7 +63,7 @@ Dazu gilt:
 | Dateiablage lesen | Leitung, Helfer. Alle anderen außer Bewerbern nur mit „Dateiablage für alle lesbar“. |
 | In die Dateiablage hochladen | Leitung |
 | „Meine Stimme“ ansehen | Stimmführer, Stimmführer-Helfer (nicht in allgemeinen Gruppen) |
-| Einstellungen der Gruppe ändern („Verwaltung“) | Leitung |
+| Einstellungen der Gruppe ändern („Mein Orchester“ / „Mein Chor“ / „Meine Gruppe“) | Leitung |
 | Admins verwalten | nur Administrator |
 | Benachrichtigungen einstellen, Kalender abonnieren | alle außer Bewerbern |
 | „Team“ (Besprechungen und Aufgaben) | Leitung immer. Andere, wenn die Teamorganisation an ist und sie zum Team gehören oder Aufgaben haben. |
@@ -71,7 +71,7 @@ Dazu gilt:
 
 ## Schalter der Gruppe
 
-Unter „Ich“ › „Verwaltung“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
+Unter „Ich“ › „Mein Orchester“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
 mit der Zahl ihrer Personen: „Leitung“ (Admin, Verantwortliche), „Mitglieder
 und Helfer“ (Helfer, Stimmführer, Mitglied) und „Weitere Zugänge“ (Eltern,
 Beobachter).

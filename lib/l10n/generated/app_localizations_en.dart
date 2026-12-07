@@ -11182,6 +11182,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAdminPickHint => 'Pick an entry on the left, it opens here.';
 
   @override
+  String get rdAdminQuickMessagesHint => 'Send message';
+
+  @override
+  String get rdAdminQuickStatsHint => 'Statistics & export';
+
+  @override
   String get rdAdminReasons => 'Reasons';
 
   @override
@@ -11253,6 +11259,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdAdminTypes => 'Event types';
+
+  @override
+  String rdAdminTypesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count types',
+      one: '1 type',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get rdAdminTypesHint =>
@@ -14110,6 +14127,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': 'subgroups',
     });
     return 'Applies only to people from the selected $_temp0.';
+  }
+
+  @override
+  String rdWordsMyGroup(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'My orchestra',
+      'choir': 'My choir',
+      'other': 'My group',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -18755,6 +18782,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String redesignPlanCopied(Object date) {
     return 'Run sheet of $date copied';
   }
+
+  @override
+  String get redesignPlanCopyFrom => 'Copy run sheet from another event';
+
+  @override
+  String get redesignPlanCopyFromHint => 'For example from the last rehearsal';
+
+  @override
+  String get redesignPlanCopyFromNone =>
+      'No earlier event of this type has a run sheet.';
+
+  @override
+  String get redesignPlanCopyFromReplace => 'Replace';
+
+  @override
+  String redesignPlanCopyFromReplaceMessage(num count, Object date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'The current run sheet ($_temp0) will be replaced by the one from $date.';
+  }
+
+  @override
+  String get redesignPlanCopyFromReplaceTitle => 'Replace run sheet?';
+
+  @override
+  String get redesignPlanCopyFromTitle => 'Copy run sheet from';
 
   @override
   String redesignPlanCopyOf(Object name) {

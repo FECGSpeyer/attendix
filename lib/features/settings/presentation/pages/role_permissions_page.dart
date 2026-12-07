@@ -305,7 +305,7 @@ class _RdRolePermissionsPageState extends ConsumerState<RdRolePermissionsPage> {
     final header = <Widget>[
       if (view == RdRoleView.list)
         RdManageBackLink(
-          label: rdBackLabel(context, fallback: l10n.redesignMeAdmin),
+          label: rdBackLabel(context, fallback: l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider))),
           onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.manage),
         )
       else

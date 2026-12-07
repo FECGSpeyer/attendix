@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/logic/words.dart';
 import '../../core/providers/organisation_providers.dart';
 import '../../core/providers/tenant_providers.dart';
 import '../../core/router/app_routes.dart';
@@ -153,9 +154,9 @@ class RdSidebar extends ConsumerWidget {
                       ),
                     item(
                       RdSideExtra.manage,
-                      Icons.settings_outlined,
-                      Icons.settings,
-                      l10n.redesignAdminTitle,
+                      Icons.tune,
+                      Icons.tune,
+                      l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)),
                       RedesignRoutes.manage,
                     ),
                   ],

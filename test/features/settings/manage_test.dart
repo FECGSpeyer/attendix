@@ -357,13 +357,13 @@ void main() {
       // Nothing chosen: the group on the right, all entries on the left.
       expect(find.text('Attendix Test'), findsOneWidget);
       expect(find.text('Wähle links einen Eintrag, er öffnet sich hier.'), findsOneWidget);
-      expect(find.text('Terminarten'), findsOneWidget);
+      expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Terminarten')), findsOneWidget);
       expect(find.text('Rollen und Rechte'), findsOneWidget);
 
       // The first page keeps the search of the overview's list.
       await tester.enterText(find.byType(TextField), 'regist');
       await _settle(tester);
-      await tester.tap(find.text('Instrumente'));
+      await tester.tap(find.descendant(of: find.byType(RdManagePage), matching: find.text('Instrumente')));
       await _settle(tester);
       expect(find.text('page groups'), findsOneWidget);
       expect(find.text('Attendix Test'), findsNothing);

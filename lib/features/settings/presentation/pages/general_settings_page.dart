@@ -99,7 +99,7 @@ class RdGeneralSettingsPage extends StatelessWidget {
     final intro = rdTenantSettingsIntro(l10n, section);
     return RdPage(
       children: [
-        RdManageBackLink(label: l10n.redesignMeAdmin, onTap: () => _back(context)),
+        RdManageBackLink(label: l10n.rdWordsMyGroup(rdGroupKindMaybeOf(context)), onTap: () => _back(context)),
         const SizedBox(height: 4),
         Semantics(header: true, child: Text(rdTenantSettingsTitle(l10n, section), style: RdType.largeTitle(p))),
         if (intro != null) ...[

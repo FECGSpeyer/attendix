@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
+import '../../../../core/logic/words.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/providers/dashboard_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/message_providers.dart';
@@ -81,14 +84,28 @@ class RdTodayPage extends ConsumerWidget {
     // already sits at the top of the sidebar.
     final columns = !role.isParent && role.canSeeAttendanceTab && rdTodayColumns(context);
     final sidebar = MediaQuery.sizeOf(context).width >= rdSidebarBreakpoint;
+    final showManage = role.isAdmin || role.isResponsible;
+    final kind = ref.watch(rdGroupKindProvider);
     return RdPage(
       onRefresh: () => _refresh(ref, role),
       maxWidth: columns ? 1240 : 720,
       children: [
         Row(
           children: [
-            if (sidebar) const Spacer() else const Flexible(child: Align(alignment: Alignment.centerLeft, child: RdGroupChip())),
-            const SizedBox(width: 12),
+            if (sidebar)
+              const Spacer()
+            else
+              const Flexible(child: Align(alignment: Alignment.centerLeft, child: RdGroupChip())),
+            const SizedBox(width: 8),
+            if (!sidebar && showManage) ...[
+              RdCircleButton(
+                key: const Key('rd-today-my-group'),
+                icon: Icons.tune,
+                label: l10n.rdWordsMyGroup(kind),
+                onPressed: () => context.push('${RedesignRoutes.manage}?from=heute'),
+              ),
+              const SizedBox(width: 8),
+            ],
             const _RdBell(),
           ],
         ),

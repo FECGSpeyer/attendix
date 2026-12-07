@@ -241,7 +241,7 @@ void main() {
     await _settle(tester);
 
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('Verwaltung'), findsOneWidget);
+    expect(find.text('Mein Orchester'), findsOneWidget);
     expect(find.text('LEITUNG'), findsOneWidget);
     expect(find.text('Auswertung'), findsOneWidget);
     expect(find.text('Hilfe'), findsOneWidget);

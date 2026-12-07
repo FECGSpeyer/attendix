@@ -406,7 +406,7 @@ void main() {
           path: '/ich',
           overrides: _populatedBase(role: Role.admin),
         );
-        expect(find.text('Verwaltung'), findsOneWidget);
+        expect(find.text('Mein Orchester'), findsOneWidget);
       });
     });
 
@@ -466,7 +466,8 @@ void main() {
           path: '/ich',
           overrides: _populatedBase(role: Role.helper),
         );
-        expect(find.text('Verwaltung'), findsNothing);
+        expect(find.text('Mein Orchester'), findsNothing);
+        expect(find.text('MEIN ORCHESTER'), findsNothing);
       });
     });
 
@@ -521,7 +522,8 @@ void main() {
           path: '/ich',
           overrides: _populatedBase(role: Role.player),
         );
-        expect(find.text('Verwaltung'), findsNothing);
+        expect(find.text('Mein Orchester'), findsNothing);
+        expect(find.text('MEIN ORCHESTER'), findsNothing);
       });
     });
 

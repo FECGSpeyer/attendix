@@ -65,7 +65,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Verwaltung'), findsOneWidget);
+      expect(find.text('Meine Gruppe'), findsOneWidget);
       expect(find.text('Gruppen'), findsOneWidget);
       expect(find.text('Gruppen ordnen die Mitglieder.'), findsOneWidget);
       // Sections with the number of entries behind the name.

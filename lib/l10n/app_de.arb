@@ -13918,6 +13918,14 @@
   "@rdAdminPickHint": {
     "description": "rdAdminPickHint"
   },
+  "rdAdminQuickMessagesHint": "Nachricht senden",
+  "@rdAdminQuickMessagesHint": {
+    "description": "rdAdmin.quickMessagesHint"
+  },
+  "rdAdminQuickStatsHint": "Statistik & Export",
+  "@rdAdminQuickStatsHint": {
+    "description": "rdAdmin.quickStatsHint"
+  },
   "rdAdminReasons": "Abmeldegründe",
   "@rdAdminReasons": {
     "description": "rdAdmin.reasons"
@@ -14003,6 +14011,15 @@
   "rdAdminTypes": "Terminarten",
   "@rdAdminTypes": {
     "description": "rdAdmin.types"
+  },
+  "rdAdminTypesCount": "{count, plural, one {1 Art} other {{count} Arten}}",
+  "@rdAdminTypesCount": {
+    "description": "rdAdmin.typesCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
   },
   "rdAdminTypesHint": "Vorgaben für neue Termine wie Zeit und Status",
   "@rdAdminTypesHint": {
@@ -17323,6 +17340,13 @@
   "rdWordsGroupsSome": "Gilt nur für Personen aus den ausgewählten {kind, select, orchestra{Instrumenten} choir{Stimmen} other{Untergruppen}}.",
   "@rdWordsGroupsSome": {
     "description": "rdWords.groupsSome",
+    "placeholders": {
+      "kind": {}
+    }
+  },
+  "rdWordsMyGroup": "{kind, select, orchestra{Mein Orchester} choir{Mein Chor} other{Meine Gruppe}}",
+  "@rdWordsMyGroup": {
+    "description": "rdWords.myGroup",
     "placeholders": {
       "kind": {}
     }
@@ -22672,6 +22696,40 @@
     "placeholders": {
       "date": {}
     }
+  },
+  "redesignPlanCopyFrom": "Ablauf von anderem Termin übernehmen",
+  "@redesignPlanCopyFrom": {
+    "description": "redesign.plan.copyFrom"
+  },
+  "redesignPlanCopyFromHint": "Zum Beispiel von der letzten Probe",
+  "@redesignPlanCopyFromHint": {
+    "description": "redesign.plan.copyFromHint"
+  },
+  "redesignPlanCopyFromNone": "Kein früherer Termin dieser Art hat einen Ablauf.",
+  "@redesignPlanCopyFromNone": {
+    "description": "redesign.plan.copyFromNone"
+  },
+  "redesignPlanCopyFromReplace": "Ersetzen",
+  "@redesignPlanCopyFromReplace": {
+    "description": "redesign.plan.copyFromReplace"
+  },
+  "redesignPlanCopyFromReplaceMessage": "Der aktuelle Ablauf ({count, plural, one {{count} Punkt} other {{count} Punkte}}) wird durch den Ablauf vom {date} ersetzt.",
+  "@redesignPlanCopyFromReplaceMessage": {
+    "description": "redesign.plan.copyFromReplaceMessage",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "date": {}
+    }
+  },
+  "redesignPlanCopyFromReplaceTitle": "Ablauf ersetzen?",
+  "@redesignPlanCopyFromReplaceTitle": {
+    "description": "redesign.plan.copyFromReplaceTitle"
+  },
+  "redesignPlanCopyFromTitle": "Ablauf übernehmen von",
+  "@redesignPlanCopyFromTitle": {
+    "description": "redesign.plan.copyFromTitle"
   },
   "redesignPlanCopyOf": "Kopie von „{name}“",
   "@redesignPlanCopyOf": {

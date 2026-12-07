@@ -178,6 +178,14 @@ extension _PlanningEditor on _PlanningPageState {
             RdGroupLabel(l10n.redesignPlanOther),
             RdGroupedList(
               children: [
+                if (rdCopySources(att, _attendances, limit: 1).isNotEmpty)
+                  _rdSheetRow(
+                    Icons.copy_all_outlined,
+                    l10n.redesignPlanCopyFrom,
+                    l10n.redesignPlanCopyFromHint,
+                    () => pop('copyFrom'),
+                    key: const Key('rd-plan-copy-from'),
+                  ),
                 if (type != null && _fields.isNotEmpty)
                   _rdSheetRow(
                     Icons.content_copy_outlined,
@@ -200,6 +208,8 @@ extension _PlanningEditor on _PlanningPageState {
         await _showPlanOptions(preset: action);
       case 'reset':
         await _resetPlan();
+      case 'copyFrom':
+        await _rdCopyFromOther();
       case 'takeOver':
         if (type != null) await rdTakeOverPlanForType(context, ref, type, [for (final f in _fields) f.toJson()]);
     }
@@ -280,6 +290,77 @@ extension _PlanningEditor on _PlanningPageState {
     ];
     if (rows.isEmpty) return const [];
     return [RdGroupLabel(l10n.redesignPlanEmptyTitle), RdGroupedList(children: rows)];
+  }
+
+  /// "Ablauf von anderem Termin übernehmen": an earlier Termin of the same
+  /// Terminart (newest first), then its Ablauf replaces this one after a
+  /// confirmation when this one has items.
+  Future<void> _rdCopyFromOther() async {
+    final att = _att;
+    if (att == null) return;
+    final loadGen = _loadGen;
+    final sources = rdCopySources(att, _attendances);
+    if (sources.isEmpty) {
+      ToastHelper.showWarning(context, context.l10n.redesignPlanCopyFromNone);
+      return;
+    }
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.rd.bg,
+      builder:
+          (ctx) => SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.75),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Text(ctx.l10n.redesignPlanCopyFromTitle, style: RdType.cardTitle(ctx.rd)),
+                  ),
+                  Flexible(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      itemCount: sources.length,
+                      itemBuilder: (_, i) {
+                        final s = sources[i];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 1),
+                          child: RdCard(
+                            padding: EdgeInsets.zero,
+                            child: RdListRow(
+                              key: Key('rd-plan-copy-from-$i'),
+                              title: _rdAttLabel(s.att),
+                              subtitle: ctx.l10n.redesignPlanItemCount(s.plan.fields.length),
+                              onTap: () => Navigator.of(ctx).pop(i),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
+    if (picked == null || !mounted || loadGen != _loadGen) return;
+    final source = sources[picked];
+    if (_fields.isNotEmpty) {
+      final l10n = context.l10n;
+      final ok = await showPlanConfirm(
+        context,
+        title: l10n.redesignPlanCopyFromReplaceTitle,
+        message: l10n.redesignPlanCopyFromReplaceMessage(_fields.length, _rdDate(source.att)),
+        confirmText: l10n.redesignPlanCopyFromReplace,
+      );
+      if (!ok || !mounted || loadGen != _loadGen) return;
+    }
+    _rdCopyPrevious(source.att, source.plan);
   }
 
   void _rdCopyPrevious(PlanAttendance from, Plan plan) {

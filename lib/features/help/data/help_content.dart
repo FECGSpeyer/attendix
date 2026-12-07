@@ -223,6 +223,13 @@ const List<HelpArticle> helpArticles = [
     body: "Unter \"Planung\" wählst du einen Termin aus und erstellst einen [[Ablaufplan]]: eine Abfolge von Programmpunkten (Werke, Ansprachen, Pausen) mit jeweiliger Dauer und Startzeit. Die Endzeit wird automatisch anhand der Dauer aller Punkte berechnet.\n\n**Punkt hinzufügen:** Tippe beim Ablauf auf **+** und dann auf **Feld hinzufügen**. Neben Name, Ausführung und Dauer kannst du gleich einen optionalen **Info-Text** eingeben, zum Beispiel einen Liedtitel oder einen Hinweis. Der Info-Text erscheint klein unter dem Programmpunkt. Später änderst du ihn, indem du auf den Punkt tippst.\n\n**Aktuelle Werke:** Über **+** und **Aktuelle Werke hinzufügen** kommen alle Werke der kommenden Termine in den Ablauf. Werke, die schon im geöffneten Plan stehen, werden übersprungen. Sind bereits alle drin, fragt die App, ob du sie noch einmal hinzufügen möchtest. Andere Pläne desselben Termins spielen dabei keine Rolle.\n\nÜber \"Zurücksetzen\" kannst du jederzeit zu den hinterlegten Standard-Programmpunkten des Termin-Typs zurückkehren — bereits vorgenommene Änderungen gehen dabei verloren.",
   ),
   HelpArticle(
+    id: "plan-copy-from-event",
+    title: "Ablauf von einem früheren Termin übernehmen",
+    categoryId: "planning",
+    keywords: ["kopieren", "übernehmen", "letzte probe", "letztes mal", "wie letzte woche", "vorheriger termin", "ablauf kopieren", "plan kopieren", "duplizieren", "wiederverwenden", "einsingen"],
+    body: "Läuft eine Probe meistens gleich ab, musst du den [[Ablaufplan]] nicht jedes Mal neu bauen. Du übernimmst einfach den Ablauf eines früheren Termins und änderst danach nur, was anders ist, zum Beispiel wer das Einsingen macht.\n\n**So geht's:** Öffne unter \"Planung\" den Termin, für den du planst. Tippe beim Ablauf auf **+** und dann auf **Ablauf von anderem Termin übernehmen**. Du siehst die früheren Termine derselben Art, die schon einen Ablauf haben, der neueste ist vorausgewählt. Tippe auf **Übernehmen**.\n\n**Was übernommen wird:** alle Programmpunkte mit Dauer, Ausführung, Info-Text, Werken und Programmblöcken sowie die Startzeit. Themen der Tagesordnung (TOPs) gehören zu ihrem Termin und werden nicht kopiert.\n\n**Vorhandener Ablauf:** Steht im Termin schon etwas, fragt die App vorher, ob der Ablauf ersetzt werden soll. Der frühere Termin bleibt unverändert.\n\nDanach ist der Ablauf ganz normal bearbeitbar: Tippe auf einen Punkt, um zum Beispiel die Ausführung zu ändern.",
+  ),
+  HelpArticle(
     id: "plan-multiple",
     title: "Mehrere Ablaufpläne für einen Termin",
     categoryId: "planning",

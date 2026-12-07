@@ -77,7 +77,10 @@
       "manageTypes": "Terminarten verwalten",
       "manageGroups": "{kind, select, orchestra{Instrumente} choir{Stimmen} other{Untergruppen}} verwalten",
       "showHolidays": "Ferien und Feiertage einblenden",
-      "missingBanner": "{count, plural, one {1 Mitglied hat eine E-Mail, aber noch keinen Zugang zur App.} other {{count} Mitglieder haben eine E-Mail, aber noch keinen Zugang zur App.}}"
+      "missingBanner": "{count, plural, one {1 Mitglied hat eine E-Mail, aber noch keinen Zugang zur App.} other {{count} Mitglieder haben eine E-Mail, aber noch keinen Zugang zur App.}}",
+      "typesCount": "{count, plural, one {1 Art} other {{count} Arten}}",
+      "quickStatsHint": "Statistik & Export",
+      "quickMessagesHint": "Nachricht senden"
     },
     "rdTeacherNew": {
       "title": "Neuer Lehrer",
@@ -170,7 +173,10 @@
       "manageTypes": "Manage event types",
       "manageGroups": "Manage {kind, select, orchestra{instruments} choir{voices} other{subgroups}}",
       "showHolidays": "Show holidays",
-      "missingBanner": "{count, plural, one {1 member has an e-mail address but no app account yet.} other {{count} members have an e-mail address but no app account yet.}}"
+      "missingBanner": "{count, plural, one {1 member has an e-mail address but no app account yet.} other {{count} members have an e-mail address but no app account yet.}}",
+      "typesCount": "{count, plural, one {1 type} other {{count} types}}",
+      "quickStatsHint": "Statistics & export",
+      "quickMessagesHint": "Send message"
     },
     "rdTeacherNew": {
       "title": "New teacher",
