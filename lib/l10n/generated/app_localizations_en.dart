@@ -18672,6 +18672,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redesignPlanCopyFrom => 'Copy run sheet from another event';
+
+  @override
+  String get redesignPlanCopyFromHint => 'For example from the last rehearsal';
+
+  @override
+  String get redesignPlanCopyFromNone =>
+      'No earlier event of this type has a run sheet.';
+
+  @override
+  String get redesignPlanCopyFromReplace => 'Replace';
+
+  @override
+  String redesignPlanCopyFromReplaceMessage(num count, Object date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'The current run sheet ($_temp0) will be replaced by the one from $date.';
+  }
+
+  @override
+  String get redesignPlanCopyFromReplaceTitle => 'Replace run sheet?';
+
+  @override
+  String get redesignPlanCopyFromTitle => 'Copy run sheet from';
+
+  @override
   String redesignPlanCopyOf(Object name) {
     return 'Copy of “$name”';
   }

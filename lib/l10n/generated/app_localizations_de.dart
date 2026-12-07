@@ -18831,6 +18831,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignPlanCopyFrom => 'Ablauf von anderem Termin übernehmen';
+
+  @override
+  String get redesignPlanCopyFromHint => 'Zum Beispiel von der letzten Probe';
+
+  @override
+  String get redesignPlanCopyFromNone =>
+      'Kein früherer Termin dieser Art hat einen Ablauf.';
+
+  @override
+  String get redesignPlanCopyFromReplace => 'Ersetzen';
+
+  @override
+  String redesignPlanCopyFromReplaceMessage(num count, Object date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte',
+      one: '$count Punkt',
+    );
+    return 'Der aktuelle Ablauf ($_temp0) wird durch den Ablauf vom $date ersetzt.';
+  }
+
+  @override
+  String get redesignPlanCopyFromReplaceTitle => 'Ablauf ersetzen?';
+
+  @override
+  String get redesignPlanCopyFromTitle => 'Ablauf übernehmen von';
+
+  @override
   String redesignPlanCopyOf(Object name) {
     return 'Kopie von „$name“';
   }

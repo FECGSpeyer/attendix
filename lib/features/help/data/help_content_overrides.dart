@@ -7,6 +7,11 @@ import 'help_models.dart';
 
 /// Redesign overrides (German) by article id.
 const Map<String, HelpArticleTranslation> redesignHelpArticles = {
+  "plan-copy-from-event": HelpArticleTranslation(
+    title: "Ablauf von einem früheren Termin übernehmen",
+    keywords: ["kopieren", "übernehmen", "letzte probe", "letztes mal", "wie letzte woche", "vorheriger termin", "ablauf kopieren", "plan kopieren", "duplizieren", "wiederverwenden", "einsingen"],
+    body: "Läuft eine Probe meistens gleich ab, musst du den [[Ablaufplan]] nicht jedes Mal neu bauen. Du übernimmst einfach den Ablauf eines früheren Termins und änderst danach nur, was anders ist, zum Beispiel wer das Einsingen macht.\n\n**So geht's:** Öffne unter „Termine“ den Termin, für den du planst, und dort den Reiter „Programm“. Tippe neben „Ablauf“ auf „Bearbeiten“, dann oben auf ••• und auf **„Ablauf von anderem Termin übernehmen“**. Du siehst die früheren Termine derselben Art, die schon einen Ablauf haben, der neueste steht oben. Tippe auf einen davon.\n\nIst der Ablauf noch leer, bietet der Reiter „Programm“ den letzten Termin auch direkt an („Wie Termin am …“).\n\n**Was übernommen wird:** alle Programmpunkte mit Dauer, Ausführung, Info-Text, Werken und Programmblöcken sowie die Startzeit. Themen der Tagesordnung (TOPs) gehören zu ihrem Termin und werden nicht kopiert.\n\n**Vorhandener Ablauf:** Steht im Termin schon etwas, fragt die App vorher, ob der Ablauf ersetzt werden soll. Der frühere Termin bleibt unverändert.\n\nDanach ist der Ablauf ganz normal bearbeitbar: Tippe auf einen Punkt, um zum Beispiel die Ausführung zu ändern.",
+  ),
   "gs-navigation": HelpArticleTranslation(
     title: "Wie ist die App aufgebaut?",
     keywords: ["tabs", "navigation", "menü", "übersicht", "reiter", "heute", "ich", "verwaltung", "wo finde ich", "einstellungen"],
@@ -36,6 +41,11 @@ const Map<String, HelpArticleTranslation> redesignHelpArticles = {
 
 /// Redesign overrides (English) by article id.
 const Map<String, HelpArticleTranslation> redesignHelpArticlesEn = {
+  "plan-copy-from-event": HelpArticleTranslation(
+    title: "Copy the run sheet from an earlier event",
+    keywords: ["copy", "take over", "last rehearsal", "last time", "like last week", "previous event", "copy run sheet", "copy plan", "duplicate", "reuse", "warm-up"],
+    body: "If a rehearsal usually runs the same way, you don't have to build the [[Run sheet|run sheet]] from scratch each time. Just copy the schedule of an earlier event and then change only what is different, for example who leads the warm-up.\n\n**How it works:** Under \"Events\", open the event you are planning and its \"Program\" tab. Tap \"Edit\" next to the schedule, then ••• at the top and **\"Copy run sheet from another event\"**. You see the earlier events of the same type that already have a run sheet, with the newest one at the top. Tap one of them.\n\nIf the run sheet is still empty, the \"Program\" tab also offers the last event directly.\n\n**What is copied:** all programme items with duration, leader, info text, pieces and programme blocks, plus the start time. Agenda topics belong to their event and are not copied.\n\n**Existing run sheet:** If the event already has items, the app asks first whether to replace them. The earlier event stays unchanged.\n\nAfterwards the run sheet can be edited as usual: tap an item to change its leader, for example.",
+  ),
   "gs-navigation": HelpArticleTranslation(
     title: "How is the app structured?",
     keywords: ["tabs", "navigation", "menu", "overview", "today", "me", "administration", "where do i find", "settings"],
