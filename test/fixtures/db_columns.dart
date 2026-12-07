@@ -370,6 +370,17 @@ const Map<String, Set<String>> kDbColumns = {
     'registration_answers',
     'status',
   },
+  'person_notes': {
+    'author_id',
+    'author_name',
+    'created_at',
+    'edited_at',
+    'id',
+    'kind',
+    'person_id',
+    'tenant_id',
+    'text',
+  },
   'person_unavailability': {
     'created_at',
     'created_by',
