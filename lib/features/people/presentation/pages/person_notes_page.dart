@@ -302,7 +302,8 @@ class _Bubble extends StatelessWidget {
     final note = item.note;
     final at = note.createdAt?.toLocal();
     final foot = [
-      if (at != null) DateFormat.Hm(currentIntlLocale()).format(at),
+      // The copied former note has no real time.
+      if (at != null && note.kind != PersonNoteKind.legacy) DateFormat.Hm(currentIntlLocale()).format(at),
       if (note.isEdited) l10n.personNotesEdited,
     ].join(' · ');
     const r = Radius.circular(18);
