@@ -107,7 +107,9 @@ class _RdPersonNotesPageState extends ConsumerState<RdPersonNotesPage> {
       context,
       title: own && date != null
           ? l10n.personNotesOwnTitle(rdNoteDate(date))
-          : l10n.personNotesOtherTitle(rdNoteAuthor(context, note, null)),
+          : rdNoteAuthor(context, note, null).isEmpty
+              ? l10n.personNotesTalk
+              : l10n.personNotesOtherTitle(rdNoteAuthor(context, note, null)),
       message: item.stored && !own ? l10n.personNotesOwnOnlyHint : null,
       actions: [
         if (canChange) AppActionSheetAction(label: l10n.commonEdit, value: _NoteAction.edit, icon: Icons.edit_outlined),
@@ -338,8 +340,9 @@ class _Bubble extends StatelessWidget {
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(author, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.softText)),
-                          if (note.kind != PersonNoteKind.note) RdNoteKindPill(item),
+                          if (author.isNotEmpty)
+                            Text(author, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.softText)),
+                          if (note.kind == PersonNoteKind.talk) RdNoteKindPill(item),
                         ],
                       ),
                       const SizedBox(height: 2),

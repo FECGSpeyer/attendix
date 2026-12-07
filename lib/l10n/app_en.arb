@@ -2528,7 +2528,6 @@
   "personNotesInputHint": "Write a note …",
   "personNotesLeadsOnly": "Only admins and responsible persons see them",
   "personNotesLegacy": "Previous note",
-  "personNotesLegacyOldApp": "From the old app",
   "personNotesLoadFailed": "The notes could not be loaded.",
   "personNotesOtherTitle": "Note by {name}",
   "personNotesOwnOnlyHint": "You can only change your own notes.",

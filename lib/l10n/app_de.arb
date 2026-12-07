@@ -11779,10 +11779,6 @@
   "@personNotesLegacy": {
     "description": "personNotes.legacy"
   },
-  "personNotesLegacyOldApp": "Aus der alten App",
-  "@personNotesLegacyOldApp": {
-    "description": "personNotes.legacyOldApp"
-  },
   "personNotesLoadFailed": "Die Notizen konnten nicht geladen werden.",
   "@personNotesLoadFailed": {
     "description": "personNotes.loadFailed"

@@ -47,7 +47,8 @@ List<RdNoteItem> rdNoteItems(List<PersonNote> notes, Person person) {
   ];
 }
 
-/// "Du", the author's name, or what the entry is when nobody is known.
+/// "Du", the author's name, or what the entry is when nobody is known
+/// (empty for a copied Gespräch, which has its label).
 String rdNoteAuthor(BuildContext context, PersonNote note, String? me) {
   final l10n = context.l10n;
   if (me != null && note.authorId == me) return l10n.personNotesYou;
@@ -55,7 +56,8 @@ String rdNoteAuthor(BuildContext context, PersonNote note, String? me) {
   if (name.isNotEmpty) return name;
   return switch (note.kind) {
     PersonNoteKind.legacy => l10n.personNotesLegacy,
-    PersonNoteKind.talk => l10n.personNotesTalk,
+    // The "Gespräch" label says what it is.
+    PersonNoteKind.talk => '',
     PersonNoteKind.note => l10n.personNotesUnknownAuthor,
   };
 }
@@ -69,21 +71,17 @@ String rdNoteDate(DateTime date) {
       : DateFormat.yMMMd(locale).format(local);
 }
 
-/// Small label of a talk or the former note ("Gespräch", "Bisherige Notiz").
+/// Small label "Gespräch" of a talk note (the former note says so in its
+/// author line).
 class RdNoteKindPill extends StatelessWidget {
   const RdNoteKindPill(this.item, {super.key});
 
   final RdNoteItem item;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return switch (item.note.kind) {
-      PersonNoteKind.talk => RdPill(l10n.personNotesTalk, tone: RdTone.primary),
-      PersonNoteKind.legacy => RdPill(item.oldApp ? l10n.personNotesLegacyOldApp : l10n.personNotesLegacy),
-      PersonNoteKind.note => const SizedBox.shrink(),
-    };
-  }
+  Widget build(BuildContext context) => item.note.kind == PersonNoteKind.talk
+      ? RdPill(context.l10n.personNotesTalk, tone: RdTone.primary)
+      : const SizedBox.shrink();
 }
 
 /// "Notizen · nur Leitung" on the person page: the two newest entries,
@@ -163,7 +161,7 @@ class _NoteRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.rd;
     final date = item.note.createdAt;
-    final meta = [author, if (date != null) rdNoteDate(date)].join(' · ');
+    final meta = [if (author.isNotEmpty) author, if (date != null) rdNoteDate(date)].join(' · ');
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -174,7 +172,7 @@ class _NoteRow extends StatelessWidget {
             Row(
               children: [
                 Flexible(child: Text(meta, style: RdType.meta(p, size: 13), overflow: TextOverflow.ellipsis)),
-                if (item.note.kind != PersonNoteKind.note) ...[
+                if (item.note.kind == PersonNoteKind.talk) ...[
                   const SizedBox(width: 6),
                   RdNoteKindPill(item),
                 ],

@@ -15307,12 +15307,6 @@ abstract class AppLocalizations {
   /// **'Bisherige Notiz'**
   String get personNotesLegacy;
 
-  /// personNotes.legacyOldApp
-  ///
-  /// In de, this message translates to:
-  /// **'Aus der alten App'**
-  String get personNotesLegacyOldApp;
-
   /// personNotes.loadFailed
   ///
   /// In de, this message translates to:

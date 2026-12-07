@@ -34,7 +34,7 @@ class PersonNoteRepository extends BaseRepository with TenantAwareRepository {
 
   /// Adds an entry. Author, name and time are set by the database.
   Future<PersonNote> create(int personId, String text, {PersonNoteKind kind = PersonNoteKind.note}) async {
-    ensureNotDemo('createPersonNote'); // DEMO_GUARD
+    ensureNotDemo('create'); // DEMO_GUARD
     try {
       final response = await supabase
           .from('person_notes')
@@ -55,7 +55,7 @@ class PersonNoteRepository extends BaseRepository with TenantAwareRepository {
 
   /// Changes the text of an own entry (id AND tenant_id).
   Future<PersonNote> update(int id, String text) async {
-    ensureNotDemo('updatePersonNote'); // DEMO_GUARD
+    ensureNotDemo('update'); // DEMO_GUARD
     try {
       final response = await supabase
           .from('person_notes')
@@ -73,7 +73,7 @@ class PersonNoteRepository extends BaseRepository with TenantAwareRepository {
 
   /// Deletes an entry (id AND tenant_id).
   Future<void> delete(int id) async {
-    ensureNotDemo('deletePersonNote'); // DEMO_GUARD
+    ensureNotDemo('delete'); // DEMO_GUARD
     try {
       await supabase.from('person_notes').delete().eq('id', id).eq('tenant_id', currentTenantId);
     } catch (e, stack) {

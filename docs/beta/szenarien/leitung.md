@@ -306,7 +306,8 @@ die Leitung kann.
      „E-Mail“, je nachdem, was hinterlegt ist.
 - **Ergebnis:** Die Seite zeigt „Anwesenheit“ mit Prozent und den letzten
   Terminen, „Abwesenheiten“, Geburtstag, „Dabei seit“, „Spielt auf dem Instrument seit“, ausgefüllte
-  Zusatzfelder, den „Account“ mit Rolle und deine Notiz. Ist die Person auch in
+  Zusatzfelder und den „Account“ mit Rolle. Darüber stehen die neuesten
+  „Notizen“ der Leitung (L-70). Ist die Person auch in
   anderen deiner Gruppen, steht unter der Anwesenheit „Andere Gruppen“ mit der
   Quote je Gruppe.
 - **Gut zu wissen:** Was mit der Person als Ganzes passiert (Pausieren,
@@ -323,9 +324,10 @@ die Leitung kann.
 
 - **Wo:** Mitglieder › eine Person › „Bearbeiten“
 - **Schritte:**
-  1. Ändere Name, Kontakt oder Notiz. Die Seite ist in „In der Gruppe“
-     (Instrument, Stimmführer, „Dabei seit“, Lehrer …), Kontakt, „Persönlich“
-     und „Notiz · nur Leitung“ gegliedert.
+  1. Ändere Name oder Kontakt. Die Seite ist in „In der Gruppe“
+     (Instrument, Stimmführer, „Dabei seit“, Lehrer …), Kontakt und
+     „Persönlich“ gegliedert. Notizen schreibst du auf der Seite der Person
+     (L-70).
   2. Für ein anderes Instrument tippst du auf die erste Zeile unter „In der
      Gruppe“ und wählst eines.
 - **Ergebnis:** Jede Änderung wird sofort gespeichert, die Seite zeigt
@@ -407,7 +409,8 @@ die Leitung kann.
   1. Wähle einzelne Personen oder ganze Bereiche über die Auswahlbox links an der
      Überschrift.
   2. Wähle unten eine Aktion: „Übertragen“, „Archivieren“ oder über ••• das
-     Instrument / die Stimme ändern bzw. „Feld setzen“.
+     Instrument / die Stimme ändern bzw. „Feld setzen“. Dort hängt „Notiz
+     hinzufügen“ bei allen Ausgewählten eine Notiz an.
   3. Bestätige.
 - **Ergebnis:** Die Änderung gilt für alle Ausgewählten (bzw. übergibt die Auswahl
   direkt in „Mitglieder übertragen“). Eine Meldung nennt die Zahl.
@@ -422,9 +425,27 @@ die Leitung kann.
   2. Tippe nach dem Gespräch bei der Person auf „Gespräch eintragen“.
   3. Schreibe auf Wunsch eine Notiz und tippe auf „Gespräch speichern“.
 - **Ergebnis:** Die Person zählt ab heute wieder von vorn und verschwindet aus
-  der Liste. Die Notiz steht in ihrem Verlauf.
+  der Liste. Die Notiz steht in ihren „Notizen“ mit dem Zeichen „Gespräch“
+  (L-70).
 - **Gut zu wissen:** Direkt danach gibt es „Rückgängig“. „Regeln bearbeiten“
   führt zu den Regeln.
+
+### L-70 Notizen zu einer Person schreiben und nachlesen
+
+- **Wo:** Mitglieder › eine Person › „Notizen · nur Leitung“
+- **Schritte:**
+  1. Tippe auf „Notiz schreiben“.
+  2. Schreib die Notiz und tippe auf den runden Knopf rechts.
+  3. Eine eigene Notiz hältst du gedrückt, um sie zu bearbeiten, zu kopieren
+     oder zu löschen.
+- **Ergebnis:** Die Notizen stehen wie in einem Chat untereinander, die
+  neueste unten, jede mit Name, Datum und Uhrzeit. Deine eigenen stehen
+  rechts. Auf der Seite der Person stehen die zwei neuesten, „Alle … Notizen“
+  öffnet den ganzen Verlauf.
+- **Gut zu wissen:** Nur Admins und Verantwortliche sehen und schreiben
+  Notizen. Ändern kannst du nur deine eigenen, ein Admin kann jede löschen.
+  Notizen aus „Gespräch eintragen“ tragen das Zeichen „Gespräch“. Die frühere
+  einzelne Notiz steht ganz oben als „Bisherige Notiz“.
 
 ### L-28 Eine Person in eine andere Gruppe übertragen
 

@@ -9481,9 +9481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personNotesLegacy => 'Previous note';
 
   @override
-  String get personNotesLegacyOldApp => 'From the old app';
-
-  @override
   String get personNotesLoadFailed => 'The notes could not be loaded.';
 
   @override

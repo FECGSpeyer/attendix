@@ -9588,9 +9588,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get personNotesLegacy => 'Bisherige Notiz';
 
   @override
-  String get personNotesLegacyOldApp => 'Aus der alten App';
-
-  @override
   String get personNotesLoadFailed =>
       'Die Notizen konnten nicht geladen werden.';
 
