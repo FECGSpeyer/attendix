@@ -11724,7 +11724,7 @@
       "date": {}
     }
   },
-  "personNotesAll": "Alle {count} Notizen",
+  "personNotesAll": "Alle {count}",
   "@personNotesAll": {
     "description": "personNotes.all",
     "placeholders": {
@@ -11808,6 +11808,13 @@
   "personNotesSection": "Notizen · nur Leitung",
   "@personNotesSection": {
     "description": "personNotes.section"
+  },
+  "personNotesSectionCount": "Notizen ({count}) · nur Leitung",
+  "@personNotesSectionCount": {
+    "description": "personNotes.sectionCount",
+    "placeholders": {
+      "count": {}
+    }
   },
   "personNotesSend": "Senden",
   "@personNotesSend": {

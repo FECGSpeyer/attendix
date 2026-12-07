@@ -9439,7 +9439,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String personNotesAll(Object count) {
-    return 'All $count notes';
+    return 'All $count';
   }
 
   @override
@@ -9501,6 +9501,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get personNotesSection => 'Notes · leads only';
+
+  @override
+  String personNotesSectionCount(Object count) {
+    return 'Notes ($count) · leads only';
+  }
 
   @override
   String get personNotesSend => 'Send';

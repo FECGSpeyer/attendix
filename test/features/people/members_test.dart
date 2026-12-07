@@ -842,7 +842,7 @@ void main() {
       expect(find.textContaining('heute'), findsWidgets);
       expect(find.text('Dabei seit'), findsOneWidget);
       // The old single note heads the leads' "Notizen".
-      expect(find.text('NOTIZEN · NUR LEITUNG'), findsOneWidget);
+      expect(find.text('NOTIZEN (1) · NUR LEITUNG'), findsOneWidget);
       expect(find.text('Bisherige Notiz'), findsOneWidget);
       expect(find.text('Notiz schreiben'), findsOneWidget);
     });

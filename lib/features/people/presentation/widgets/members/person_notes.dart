@@ -84,14 +84,13 @@ class RdNoteKindPill extends StatelessWidget {
       : const SizedBox.shrink();
 }
 
-/// "Notizen · nur Leitung" on the person page: the two newest entries,
-/// "Alle N Notizen" and "Notiz schreiben". Every row opens the page.
+/// "Notizen (N) · nur Leitung" on the person page: the newest entry (tap:
+/// all of them) and one row "Notiz schreiben" with "Alle N" on the right
+/// (opens the page with the keyboard).
 class RdPersonNotesSection extends ConsumerWidget {
   const RdPersonNotesSection({super.key, required this.person});
 
   final Person person;
-
-  static const _preview = 2;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,7 +101,7 @@ class RdPersonNotesSection extends ConsumerWidget {
     final async = ref.watch(personNotesProvider(id));
     final me = ref.watch(currentAuthUserIdProvider);
     final items = rdNoteItems(async.valueOrNull ?? const [], person);
-    final newest = items.reversed.take(_preview).toList();
+    final newest = items.isEmpty ? null : items.last;
     void open({bool write = false}) => context.push(RedesignRoutes.personNotes(id, write: write));
 
     return Padding(
@@ -110,13 +109,13 @@ class RdPersonNotesSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RdGroupLabel(l10n.personNotesSection),
+          RdGroupLabel(items.isEmpty ? l10n.personNotesSection : l10n.personNotesSectionCount(items.length)),
           RdGroupedList(
             children: [
-              for (final item in newest)
+              if (newest != null)
                 _NoteRow(
-                  item: item,
-                  author: rdNoteAuthor(context, item.note, me),
+                  item: newest,
+                  author: rdNoteAuthor(context, newest.note, me),
                   onTap: open,
                 ),
               if (async.hasError && !async.hasValue)
@@ -127,17 +126,11 @@ class RdPersonNotesSection extends ConsumerWidget {
                   showChevron: false,
                   onTap: () => ref.invalidate(personNotesProvider(id)),
                 ),
-              if (items.length > _preview)
-                RdListRow(
-                  key: const Key('person-notes-all'),
-                  title: l10n.personNotesAll(items.length),
-                  leading: Icon(Icons.forum_outlined, color: p.softText),
-                  onTap: open,
-                ),
               RdListRow(
                 key: const Key('person-notes-write'),
                 title: l10n.personNotesWrite,
                 leading: Icon(Icons.add_circle_outline, color: p.softText),
+                value: items.length > 1 ? l10n.personNotesAll(items.length) : null,
                 onTap: () => open(write: true),
               ),
             ],

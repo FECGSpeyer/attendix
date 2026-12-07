@@ -15232,7 +15232,7 @@ abstract class AppLocalizations {
   /// personNotes.all
   ///
   /// In de, this message translates to:
-  /// **'Alle {count} Notizen'**
+  /// **'Alle {count}'**
   String personNotesAll(Object count);
 
   /// personNotes.bulkAdd
@@ -15342,6 +15342,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Notizen · nur Leitung'**
   String get personNotesSection;
+
+  /// personNotes.sectionCount
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen ({count}) · nur Leitung'**
+  String personNotesSectionCount(Object count);
 
   /// personNotes.send
   ///

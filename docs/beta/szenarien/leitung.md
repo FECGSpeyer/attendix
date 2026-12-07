@@ -440,8 +440,8 @@ die Leitung kann.
      oder zu löschen.
 - **Ergebnis:** Die Notizen stehen wie in einem Chat untereinander, die
   neueste unten, jede mit Name, Datum und Uhrzeit. Deine eigenen stehen
-  rechts. Auf der Seite der Person stehen die zwei neuesten, „Alle … Notizen“
-  öffnet den ganzen Verlauf.
+  rechts. Auf der Seite der Person steht die neueste; tippst du sie an,
+  siehst du alle.
 - **Gut zu wissen:** Nur Admins und Verantwortliche sehen und schreiben
   Notizen. Ändern kannst du nur deine eigenen, ein Admin kann jede löschen.
   Notizen aus „Gespräch eintragen“ tragen das Zeichen „Gespräch“. Die frühere
