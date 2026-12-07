@@ -1,1 +1,1 @@
-{"bump": "patch", "changes": ["🐛 Termine: Karten erscheinen zusammen mit den Zahlen (zugesagt, entschuldigt …), die Liste ruckelt beim Öffnen nicht mehr"]}
+{"bump": "patch", "changes": ["🐛 Termine: Solange die Zahlen (zugesagt, entschuldigt …) laden, zeigen die Karten Lade-Balken in deren Höhe, die Liste ruckelt nicht mehr"]}

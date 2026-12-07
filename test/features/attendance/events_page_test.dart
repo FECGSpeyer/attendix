@@ -646,29 +646,19 @@ void main() {
     expect(find.text('page termin 23'), findsOneWidget);
   });
 
-  testWidgets('Dirigent: the cards wait for their answers, so nothing jumps', (tester) async {
+  testWidgets('Dirigent: a placeholder holds the answers\' place, so no card grows', (tester) async {
     _size(tester, const Size(393, 852));
     await tester.pumpWidget(_app(Role.admin, countsDelay: const Duration(milliseconds: 500)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Gesamtprobe'), findsNothing);
-    expect(find.text('Wird geladen …'), findsOneWidget);
+    expect(find.text('Gesamtprobe'), findsOneWidget);
+    expect(_semantics('Wird geladen …'), findsWidgets);
+    final card = find.ancestor(of: find.text('Gesamtprobe'), matching: find.byType(RdCard));
+    final before = tester.getSize(card).height;
 
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Gesamtprobe'), findsOneWidget);
     expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
-  });
-
-  testWidgets('Dirigent: slow answers do not hold the list back for long', (tester) async {
-    _size(tester, const Size(393, 852));
-    await tester.pumpWidget(_app(Role.admin, countsDelay: const Duration(seconds: 5)));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Gesamtprobe'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1600));
-    expect(find.text('Gesamtprobe'), findsOneWidget);
-    expect(_answers(RegExp('zugesagt')), findsNothing);
-
-    await tester.pump(const Duration(seconds: 4));
-    expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
+    expect(_semantics('Wird geladen …'), findsNothing);
+    expect(tester.getSize(card).height, before);
   });
 
   testWidgets('Dirigent: swiping the list switches Kommend and Vergangen', (tester) async {

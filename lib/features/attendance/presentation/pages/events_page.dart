@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
@@ -105,35 +104,12 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
 
   @override
   void dispose() {
-    _countsWait?.cancel();
     _search.dispose();
     _swipePos.dispose();
     super.dispose();
   }
 
   void _update(VoidCallback fn) => setState(fn);
-
-  /// Longest wait for the answers of the upcoming Termine before the list
-  /// shows without them (slow or no network).
-  static const _countsWaitLimit = Duration(milliseconds: 1500);
-  Timer? _countsWait;
-  bool _countsWaitOver = false;
-
-  /// True while the answers of the upcoming Termine load for the first
-  /// time. A reload keeps the numbers already shown, an error or the time
-  /// limit shows the list without them.
-  bool _waitForCounts(AsyncValue<Map<int, RdStatusCounts>> counts) {
-    if (_countsWaitOver || counts.hasError) return false;
-    if (!counts.isLoading || (counts.valueOrNull?.isNotEmpty ?? false)) {
-      _countsWaitOver = true;
-      _countsWait?.cancel();
-      return false;
-    }
-    _countsWait ??= Timer(_countsWaitLimit, () {
-      if (mounted) setState(() => _countsWaitOver = true);
-    });
-    return true;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -260,12 +236,6 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
     // Watched on every segment, so swiping back to Kommend does not load
     // the answers again.
     final countsAsync = ref.watch(rdUpcomingCountsProvider);
-    // The answers come with a second query after the list. The first time,
-    // wait for them (at most [_countsWaitLimit]) instead of showing the
-    // cards without numbers and letting every card grow a moment later.
-    if (!isPast && !isOrgTab && list.isNotEmpty && _waitForCounts(countsAsync)) {
-      return RdInfoCard(text: l10n.redesignTodayLoading, loading: true);
-    }
     final counts = isPast || isOrgTab
         ? const <int, RdStatusCounts>{}
         : (countsAsync.valueOrNull ?? const {});
@@ -313,6 +283,12 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
                       attendance: a,
                       type: typeById[a.typeId],
                       counts: a.id == null ? null : counts[a.id],
+                      // The answers come with a second query after the list:
+                      // until then a placeholder of their height, so the card
+                      // does not grow when they arrive.
+                      countsLoading: !isPast &&
+                          countsAsync.isLoading &&
+                          !(countsAsync.valueOrNull?.containsKey(a.id) ?? false),
                       own: a.id == null ? null : own[a.id],
                       past: isPast,
                       orgName: org?.name,

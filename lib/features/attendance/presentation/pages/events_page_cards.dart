@@ -23,6 +23,7 @@ class _LeaderEventCard extends StatelessWidget {
     required this.attendance,
     required this.type,
     required this.counts,
+    this.countsLoading = false,
     required this.past,
     required this.onTap,
     this.own,
@@ -33,6 +34,9 @@ class _LeaderEventCard extends StatelessWidget {
   final Attendance attendance;
   final AttendanceType? type;
   final RdStatusCounts? counts;
+
+  /// The answers are still loading: a placeholder keeps their row.
+  final bool countsLoading;
 
   /// The Helfer's own answer for this Termin (chip opens the answer sheet).
   final CrossTenantPersonAttendance? own;
@@ -124,6 +128,10 @@ class _LeaderEventCard extends StatelessWidget {
                     semanticLabel: _countsLine(l10n, c),
                   ),
                 ],
+                if (!past && c == null && countsLoading) ...[
+                  const SizedBox(height: 8),
+                  const _CountsPlaceholder(),
+                ],
                 if (past && percentage != null) ...[
                   const SizedBox(height: 4),
                   Text(
@@ -150,6 +158,56 @@ class _LeaderEventCard extends StatelessWidget {
     if (c.absent > 0) l10n.redesignTodayCountAbsent(c.absent),
     if (c.open > 0) l10n.redesignTodayCountOpen(c.open),
   ].join(' · ');
+}
+
+/// Shimmering bars in the place of the answers while they load, exactly as
+/// high as the numbers (an invisible counter row sets the height).
+class _CountsPlaceholder extends StatelessWidget {
+  const _CountsPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 10,
+      decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(5)),
+    );
+    return Semantics(
+      label: context.l10n.redesignTodayLoading,
+      child: ExcludeSemantics(
+        // Full width, so the bars beside the invisible row have room.
+        child: SizedBox(
+          width: double.infinity,
+          child: Stack(
+          children: [
+            Opacity(
+              opacity: 0,
+              child: RdStatusCounters(
+                inline: true,
+                counters: [RdCounter(0, context.l10n.redesignCountersYes, p.present, always: true)],
+                semanticLabel: '',
+              ),
+            ),
+            Positioned.fill(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Shimmer.fromColors(
+                  baseColor: p.track,
+                  highlightColor: p.surface,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Flexible(child: bar(84)), const SizedBox(width: 13), Flexible(child: bar(104))],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "Heute" / "Morgen" in the meta line, nothing for later days (the date
