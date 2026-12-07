@@ -13,12 +13,16 @@ deiner Rolle ab (siehe [Rollen](rollen.md)).
 | **Termine** | Alle Termine, geteilt in „Kommend“ und „Vergangen“. Mitglieder sehen ihre eigenen Termine und antworten direkt in der Liste. Die Leitung sieht alle Termine der Gruppe, legt neue an und erfasst die Anwesenheit. Eltern sehen die Termine ihrer Kinder. |
 | **Mitglieder** | Die Personen der Gruppe. Die Leitung sieht die volle Liste mit Stammdaten. Andere sehen eine einfache Liste, wenn die Gruppe das erlaubt. |
 | **Werke** | Die Notenbibliothek: suchen, die eigene Stimme öffnen, Aufnahmen anhören. Fehlt in allgemeinen Gruppen ohne Noten. |
-| **Ich** | Alles zu dir: Stammdaten, Abwesenheit, Benachrichtigungen, Darstellung, Sprache, Hilfe und dein Konto. Admins und Verantwortliche finden hier die „Verwaltung“. |
+| **Ich** | Alles zu dir: Stammdaten, Abwesenheit, Benachrichtigungen, Darstellung, Sprache, Hilfe und dein Konto. Admins und Verantwortliche finden hier den Bereich „Mein Orchester“ (im Chor „Mein Chor“, sonst „Meine Gruppe“). |
 
-## Die Verwaltung
+## Mein Orchester (früher Verwaltung)
 
-Die Einstellungen der Gruppe stehen unter „Ich“ › „Verwaltung“. Nur Admins und
-Verantwortliche sehen sie. Die Verwaltung hat ein Suchfeld und fünf Bereiche:
+Die Einstellungen der Gruppe stehen unter „Ich“ › „Mein Orchester“ (im Chor
+„Mein Chor“, in allgemeinen Gruppen „Meine Gruppe“) sowie auf dem Handy direkt
+über das Regler-Symbol oben rechts auf „Heute“. Nur Admins und Verantwortliche
+sehen diesen Bereich. Oben stehen eine Suche und vier Schnellzugriffe
+(„Instrumente“, „Terminarten“, „Auswertung“, „Mitteilungen“), darunter die
+übrigen Bereiche:
 
 | Bereich | Beispiele |
 |---------|-----------|
@@ -51,7 +55,7 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 - **Tablet hochkant:** eine schmale Leiste mit Symbolen am linken Rand.
 - **Tablet quer und Computer:** eine Seitenleiste links. Oben steht die Gruppe,
   darunter „Übersicht“ (Heute, Termine, Mitglieder, Werke), „Leitung“
-  (Auswertung, Mitteilungen, Verwaltung) und „Persönlich“ (Ich, Team, Hilfe).
+  (Auswertung, Mitteilungen, „Mein Orchester“) und „Persönlich“ (Ich, Team, Hilfe).
 - Auf breiten Bildschirmen zeigen Listen und Detail nebeneinander: links die
   Liste, rechts der gewählte Termin oder Eintrag.
 - „Auswertung“ und „Mitteilungen“ aus der Seitenleiste nutzen den gesamten
@@ -67,6 +71,7 @@ Wort für Orchester und meint die anderen mit.
 
 | Gemeint ist | Orchester | Chor | Allgemeine Gruppe |
 |-------------|-----------|------|-------------------|
+| der Verwaltungsbereich | Mein Orchester | Mein Chor | Meine Gruppe |
 | die Einteilung der Mitglieder | Instrument | Stimme | Untergruppe |
 | die Ebene darüber | Register | (keine) | Kategorie |
 

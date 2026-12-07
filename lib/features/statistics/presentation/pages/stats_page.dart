@@ -172,7 +172,7 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
         Align(
           alignment: Alignment.centerLeft,
           child: RdManageBackLink(
-            label: l10n.redesignAdminTitle,
+            label: l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)),
             onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.manage),
           ),
         ),

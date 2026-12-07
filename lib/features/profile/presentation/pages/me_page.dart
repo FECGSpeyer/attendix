@@ -76,6 +76,11 @@ class RdMePage extends ConsumerWidget {
     final isLead = role.isAdmin || role.isResponsible;
     final access = ref.watch(rdManageAccessProvider);
     final showManage = rdShowsManage(access);
+    final kind = ref.watch(rdGroupKindProvider);
+    final myGroupTitle = l10n.rdWordsMyGroup(kind);
+    final tenantLogo = tenant == null
+        ? ''
+        : (tenant.shortName.isNotEmpty ? tenant.shortName : tenant.longName);
     // What other roles had in the Verwaltung sits here now (canvas
     // "Nachher · Ich"): Meine Stimme, Team and, without a Werke tab, Dateien.
     final showVoice = role.canSeeVoiceLeaderSettings && tenant?.type != 'general';
@@ -83,6 +88,7 @@ class RdMePage extends ConsumerWidget {
       canAccessFiles: ref.watch(canAccessFilesProvider),
       hasWorksTab: canOpenSongsTab(role) && tenant?.type != 'general',
     );
+    final hasGroupSection = showManage || showVoice || access.showTeam || showFiles;
     final canReportAbsence = player != null && ref.watch(canSelfReportAbsenceProvider);
     final canPause = player != null && ref.watch(canSelfPauseProvider);
     final language = ref.watch(localeProvider).languageCode;
@@ -102,16 +108,39 @@ class RdMePage extends ConsumerWidget {
         const _ProfileCard(),
         // Chat-Assistent: coloured card right under the profile.
         const AssistantEntryCard(margin: EdgeInsets.only(top: 16)),
-        if (showManage) ...[
+        if (hasGroupSection) ...[
           const SizedBox(height: 20),
+          RdGroupLabel(myGroupTitle),
           RdGroupedList(
             children: [
-              RdListRow(
-                leading: const RdRowIcon(Icons.admin_panel_settings_outlined),
-                title: l10n.redesignMeAdmin,
-                subtitle: l10n.redesignMeAdminHint(ref.watch(rdGroupKindProvider)),
-                onTap: () => context.push(RedesignRoutes.manage),
-              ),
+              if (showManage)
+                RdListRow(
+                  leading: tenantLogo.isNotEmpty
+                      ? RdInitials(rdInitialsOf(tenantLogo), size: 32, square: true)
+                      : const RdRowIcon(Icons.tune),
+                  title: myGroupTitle,
+                  subtitle: l10n.redesignMeAdminHint(kind),
+                  onTap: () => context.push(RedesignRoutes.manage),
+                ),
+              if (showVoice)
+                RdListRow(
+                  leading: const RdRowIcon(Icons.people_outline),
+                  title: l10n.settingsMyVoice,
+                  onTap: () => context.push('/settings/voice-leader?from=ich'),
+                ),
+              if (access.showTeam)
+                RdListRow(
+                  leading: const RdRowIcon(Icons.supervised_user_circle_outlined),
+                  title: l10n.rdAdminTeam,
+                  subtitle: l10n.rdAdminTeamHint,
+                  onTap: () => context.push(rdTeamRoute),
+                ),
+              if (showFiles)
+                RdListRow(
+                  leading: const RdRowIcon(Icons.folder_outlined),
+                  title: l10n.rdAdminFiles,
+                  onTap: () => context.push('/settings/files'),
+                ),
             ],
           ),
         ],
@@ -157,33 +186,6 @@ class RdMePage extends ConsumerWidget {
                   canReport: canReportAbsence,
                 ),
               ),
-            if (showVoice)
-              RdListRow(
-                leading: const RdRowIcon(Icons.people_outline),
-                title: l10n.settingsMyVoice,
-                onTap: () => context.push('/settings/voice-leader?from=ich'),
-              ),
-            if (access.showTeam)
-              RdListRow(
-                leading: const RdRowIcon(Icons.supervised_user_circle_outlined),
-                title: l10n.rdAdminTeam,
-                subtitle: l10n.rdAdminTeamHint,
-                onTap: () => context.push(rdTeamRoute),
-              ),
-            if (showFiles)
-              RdListRow(
-                leading: const RdRowIcon(Icons.folder_outlined),
-                title: l10n.rdAdminFiles,
-                onTap: () => context.push('/settings/files'),
-              ),
-            RdListRow(
-              leading: const RdRowIcon(Icons.apps),
-              title: l10n.redesignMeGroups,
-              value: tenants.length > 1
-                  ? l10n.redesignMeGroupsCount(tenants.length)
-                  : (tenant?.shortName ?? ''),
-              onTap: () => showRdGroupSwitchSheet(context),
-            ),
             // Everyone who had the old settings page (incl. parents and
             // viewers) keeps the notification settings.
             if (!role.isApplicant)
@@ -198,6 +200,14 @@ class RdMePage extends ConsumerWidget {
                 title: l10n.redesignMeCalendar,
                 onTap: () => showCalendarSubscriptionDialog(context, ref),
               ),
+            RdListRow(
+              leading: const RdRowIcon(Icons.apps),
+              title: l10n.redesignMeGroups,
+              value: tenants.length > 1
+                  ? l10n.redesignMeGroupsCount(tenants.length)
+                  : (tenant?.shortName ?? ''),
+              onTap: () => showRdGroupSwitchSheet(context),
+            ),
           ],
         ),
         const SizedBox(height: 20),

@@ -17965,6 +17965,18 @@ abstract class AppLocalizations {
   /// **'Wähle links einen Eintrag, er öffnet sich hier.'**
   String get rdAdminPickHint;
 
+  /// rdAdmin.quickMessagesHint
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht senden'**
+  String get rdAdminQuickMessagesHint;
+
+  /// rdAdmin.quickStatsHint
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik & Export'**
+  String get rdAdminQuickStatsHint;
+
   /// rdAdmin.reasons
   ///
   /// In de, this message translates to:
@@ -18084,6 +18096,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Terminarten'**
   String get rdAdminTypes;
+
+  /// rdAdmin.typesCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {1 Art} other {{count} Arten}}'**
+  String rdAdminTypesCount(num count);
 
   /// rdAdmin.typesHint
   ///
@@ -22211,6 +22229,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gilt nur für Personen aus den ausgewählten {kind, select, orchestra{Instrumenten} choir{Stimmen} other{Untergruppen}}.'**
   String rdWordsGroupsSome(String kind);
+
+  /// rdWords.myGroup
+  ///
+  /// In de, this message translates to:
+  /// **'{kind, select, orchestra{Mein Orchester} choir{Mein Chor} other{Meine Gruppe}}'**
+  String rdWordsMyGroup(String kind);
 
   /// rdWords.newGroup
   ///
@@ -28853,6 +28877,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ablauf vom {date} übernommen'**
   String redesignPlanCopied(Object date);
+
+  /// redesign.plan.copyFrom
+  ///
+  /// In de, this message translates to:
+  /// **'Ablauf von anderem Termin übernehmen'**
+  String get redesignPlanCopyFrom;
+
+  /// redesign.plan.copyFromHint
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Beispiel von der letzten Probe'**
+  String get redesignPlanCopyFromHint;
+
+  /// redesign.plan.copyFromNone
+  ///
+  /// In de, this message translates to:
+  /// **'Kein früherer Termin dieser Art hat einen Ablauf.'**
+  String get redesignPlanCopyFromNone;
+
+  /// redesign.plan.copyFromReplace
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzen'**
+  String get redesignPlanCopyFromReplace;
+
+  /// redesign.plan.copyFromReplaceMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Der aktuelle Ablauf ({count, plural, one {{count} Punkt} other {{count} Punkte}}) wird durch den Ablauf vom {date} ersetzt.'**
+  String redesignPlanCopyFromReplaceMessage(num count, Object date);
+
+  /// redesign.plan.copyFromReplaceTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Ablauf ersetzen?'**
+  String get redesignPlanCopyFromReplaceTitle;
+
+  /// redesign.plan.copyFromTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Ablauf übernehmen von'**
+  String get redesignPlanCopyFromTitle;
 
   /// redesign.plan.copyOf
   ///

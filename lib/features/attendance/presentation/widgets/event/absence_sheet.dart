@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -249,28 +251,38 @@ class _AbsenceSheetState extends ConsumerState<_AbsenceSheet> {
     final tenant = ref.watch(currentTenantProvider);
     final reasons = EventListUtils.absenceReasonsOf(tenant?.absenceReasons);
     final showTabs = widget.allowWeekly && (widget.allowExcuse || widget.allowPause);
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(header: true, child: Text(widget.title ?? l10n.redesignAbsenceTitle, style: RdType.cardTitle(p))),
-            if (showTabs) ...[
-              const SizedBox(height: 14),
-              RdSegmented<bool>(
-                values: const [false, true],
-                selected: _weekly,
-                labelOf: (weekly) => weekly ? l10n.redesignAbsenceWeekly : l10n.redesignAbsenceOnce,
-                onChanged: (v) => setState(() => _weekly = v),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxHeight = constraints.maxHeight;
+        final height = maxHeight.isFinite ? math.min(maxHeight, 820.0) : null;
+        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+        return SizedBox(
+          height: height,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: height == null ? bottomInset : math.min(bottomInset, height)),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(header: true, child: Text(widget.title ?? l10n.redesignAbsenceTitle, style: RdType.cardTitle(p))),
+                  if (showTabs) ...[
+                    const SizedBox(height: 14),
+                    RdSegmented<bool>(
+                      values: const [false, true],
+                      selected: _weekly,
+                      labelOf: (weekly) => weekly ? l10n.redesignAbsenceWeekly : l10n.redesignAbsenceOnce,
+                      onChanged: (v) => setState(() => _weekly = v),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  if (_weekly) ..._weeklyChildren(context, reasons) else ..._onceChildren(context, reasons),
+                ],
               ),
-            ],
-            const SizedBox(height: 16),
-            if (_weekly) ..._weeklyChildren(context, reasons) else ..._onceChildren(context, reasons),
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -308,7 +320,6 @@ class _AbsenceSheetState extends ConsumerState<_AbsenceSheet> {
   }
 
   List<Widget> _onceChildren(BuildContext context, List<String> reasons) {
-    final p = context.rd;
     final l10n = context.l10n;
     final locale = currentIntlLocale();
     final from = _from;
@@ -357,22 +368,17 @@ class _AbsenceSheetState extends ConsumerState<_AbsenceSheet> {
       const SizedBox(height: 14),
       RdGroupedList(
         children: [
-          RdListRow(
-            title: l10n.redesignAbsencePeriod,
-            value: period,
-            showChevron: false,
-            trailing:
+          _PeriodRow(
+            label: l10n.redesignAbsencePeriod,
+            period: period,
+            resetTooltip: l10n.redesignAbsenceReset,
+            onReset:
                 from == null
                     ? null
-                    : IconButton(
-                      tooltip: l10n.redesignAbsenceReset,
-                      icon: Icon(Icons.cancel_outlined, color: p.text2),
-                      onPressed:
-                          () => setState(() {
-                            _from = null;
-                            _until = null;
-                          }),
-                    ),
+                    : () => setState(() {
+                      _from = null;
+                      _until = null;
+                    }),
           ),
           if (widget.allowPause)
             RdSwitchRow(
@@ -670,7 +676,16 @@ class _MonthGrid extends StatelessWidget {
               onPressed: month.isAfter(thisMonth) ? () => onMonth(DateTime(month.year, month.month - 1)) : null,
               icon: const Icon(Icons.chevron_left),
             ),
-            Expanded(child: Center(child: Text(DateFormat.yMMMM(locale).format(month), style: RdType.section(p)))),
+            Expanded(
+              child: Center(
+                child: Text(
+                  DateFormat.yMMMM(locale).format(month),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RdType.section(p),
+                ),
+              ),
+            ),
             IconButton(
               tooltip: l10n.redesignAbsenceNextMonth,
               onPressed: () => onMonth(DateTime(month.year, month.month + 1)),
@@ -695,7 +710,7 @@ class _MonthGrid extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        for (var week = 0; week * 7 < lead + days; week++)
+        for (var week = 0; week < 6; week++)
           Row(
             children: [
               for (var i = 0; i < 7; i++)
@@ -703,7 +718,7 @@ class _MonthGrid extends StatelessWidget {
                   child: Builder(
                     builder: (context) {
                       final n = week * 7 + i - lead + 1;
-                      if (n < 1 || n > days) return const SizedBox(height: 40);
+                      if (n < 1 || n > days) return const SizedBox(height: 42);
                       final d = DateTime(month.year, month.month, n);
                       final past = d.isBefore(first);
                       final selected = inRange(d);
@@ -747,6 +762,72 @@ class _MonthGrid extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+/// Fixed-height row for the selected absence period so [label] stays on one
+/// line and toggling the reset button never shifts surrounding widgets.
+class _PeriodRow extends StatelessWidget {
+  const _PeriodRow({required this.label, required this.period, required this.resetTooltip, this.onReset});
+
+  final String label;
+  final String period;
+  final String resetTooltip;
+  final VoidCallback? onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final reserved = onReset != null ? 60.0 : 12.0;
+            final maxLabelWidth = math.max(0.0, constraints.maxWidth - reserved);
+            return Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxLabelWidth),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: p.text),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    period,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: RdType.meta(p, size: 15),
+                  ),
+                ),
+                if (onReset != null) ...[
+                  const SizedBox(width: 4),
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: IconButton(
+                      tooltip: resetTooltip,
+                      padding: EdgeInsets.zero,
+                      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                      icon: Icon(Icons.cancel_outlined, color: p.text2),
+                      onPressed: onReset,
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

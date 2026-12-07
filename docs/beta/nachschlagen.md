@@ -14,8 +14,10 @@ Szenario ein Stichwort beschrieben ist.
 
 ## Alle Einträge der Verwaltung
 
-„Ich“ › „Verwaltung“. Nur für die Leitung. Die Suche oben auf der Seite findet
-jeden Eintrag, auch die umgezogenen.
+„Ich“ › „Mein Orchester“ (im Chor „Mein Chor“, sonst „Meine Gruppe“) oder auf
+dem Handy direkt über das Regler-Symbol oben rechts auf „Heute“. Nur für die
+Leitung. Die Suche oben auf der Seite findet jeden Eintrag, auch die
+umgezogenen.
 
 ### Mitglieder
 

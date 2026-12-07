@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValue, AsyncValueX;
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/logic/words.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/theme/design_theme.dart';
 import '../../../../../l10n/l10n.dart';
@@ -257,8 +258,8 @@ class _RdManageListPageState extends State<RdManageListPage> {
         else
           Expanded(
             child: widget.backInSplit
-                ? RdBackLink(label: widget.backLabel ?? l10n.redesignMeAdmin, onTap: _back)
-                : RdManageBackLink(label: widget.backLabel ?? l10n.redesignMeAdmin, onTap: _back),
+                ? RdBackLink(label: widget.backLabel ?? l10n.rdWordsMyGroup(rdGroupKindMaybeOf(context)), onTap: _back)
+                : RdManageBackLink(label: widget.backLabel ?? l10n.rdWordsMyGroup(rdGroupKindMaybeOf(context)), onTap: _back),
           ),
         if (sorting != null) ...[
           const Spacer(),

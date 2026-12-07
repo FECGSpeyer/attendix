@@ -289,7 +289,7 @@ void main() {
             path: '/ich/verwaltung',
             overrides: _leaderOverrides(),
           );
-          final heading = _pageHeading('Verwaltung');
+          final heading = _pageHeading('Mein Orchester');
           expectWithinViewport(tester, heading, profile.size);
           if (profile.size.width < 840) {
             final back = find.byType(RdBackLink);

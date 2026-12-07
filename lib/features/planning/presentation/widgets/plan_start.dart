@@ -63,6 +63,27 @@ List<RdPlanTemplate> rdPlanTemplates({
   ];
 }
 
+/// Earlier Termine of the same Terminart whose main plan has items to copy,
+/// newest first ("Ablauf von anderem Termin übernehmen"). At most [limit].
+List<({PlanAttendance att, Plan plan})> rdCopySources(
+  PlanAttendance att,
+  List<PlanAttendance> attendances, {
+  int limit = 20,
+}) {
+  final date = DateTime.tryParse(att.date);
+  if (date == null) return const [];
+  final found = <({PlanAttendance att, Plan plan, DateTime day})>[];
+  for (final a in attendances) {
+    final d = DateTime.tryParse(a.date);
+    if (a.id == att.id || d == null || !d.isBefore(date) || a.typeId != att.typeId) continue;
+    final plan = a.plan;
+    if (plan == null || !plan.fields.any((f) => f.agendaItemId == null && !PlanUtils.isAgendaPlaceholder(f))) continue;
+    found.add((att: a, plan: plan, day: d));
+  }
+  found.sort((x, y) => y.day.compareTo(x.day));
+  return [for (final e in found.take(limit)) (att: e.att, plan: e.plan)];
+}
+
 /// Main plan of the newest earlier Termin of the same Terminart that has
 /// items ("Wie die Probe vom 26.11.").
 ({PlanAttendance att, Plan plan})? rdPreviousPlan(PlanAttendance att, List<PlanAttendance> attendances) {

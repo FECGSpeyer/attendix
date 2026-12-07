@@ -57,7 +57,7 @@ void main() {
   patrolTest('L-46 Ein Instrument aus der Sammlung hinzufügen', ($) async {
     await startApp($);
     await signInAs($, 'admin');
-    await tapOn($, 'Verwaltung');
+    await tapOn($, 'Mein Orchester');
     await tapOn($, 'Instrumente');
     await pressAddButton($, const Key('rd-manage-list-add'));
     await see($, 'Instrumente auswählen');

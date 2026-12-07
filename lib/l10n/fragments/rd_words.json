@@ -16,7 +16,8 @@
       "groupFilter": "{kind, select, orchestra{Spielt das Instrument...} choir{Singt in der Stimme...} other{Ist in der Untergruppe...}}",
       "newGroupFailed": "{kind, select, orchestra{Das Instrument „{name}“ konnte nicht angelegt werden} choir{Die Stimme „{name}“ konnte nicht angelegt werden} other{Die Untergruppe „{name}“ konnte nicht angelegt werden}}",
       "severalGroups": "{kind, select, orchestra{Geht an jedes dieser Instrumente} choir{Geht an jede dieser Stimmen} other{Geht an jede dieser Untergruppen}}",
-      "printGroupPdfs": "{kind, select, orchestra{PDFs je Instrument drucken} choir{PDFs je Stimme drucken} other{PDFs je Untergruppe drucken}}"
+      "printGroupPdfs": "{kind, select, orchestra{PDFs je Instrument drucken} choir{PDFs je Stimme drucken} other{PDFs je Untergruppe drucken}}",
+      "myGroup": "{kind, select, orchestra{Mein Orchester} choir{Mein Chor} other{Meine Gruppe}}"
     }
   },
   "en": {
@@ -36,7 +37,8 @@
       "groupFilter": "{kind, select, orchestra{Plays the instrument...} choir{Sings in the voice...} other{Is in the subgroup...}}",
       "newGroupFailed": "The {kind, select, orchestra{instrument} choir{voice} other{subgroup}} \"{name}\" could not be created",
       "severalGroups": "Goes to each of these {kind, select, orchestra{instruments} choir{voices} other{subgroups}}",
-      "printGroupPdfs": "Print PDFs per {kind, select, orchestra{instrument} choir{voice} other{subgroup}}"
+      "printGroupPdfs": "Print PDFs per {kind, select, orchestra{instrument} choir{voice} other{subgroup}}",
+      "myGroup": "{kind, select, orchestra{My orchestra} choir{My choir} other{My group}}"
     }
   }
 }

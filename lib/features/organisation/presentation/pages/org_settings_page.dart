@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/enums.dart';
+import '../../../../core/logic/words.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/plan_providers.dart';
@@ -139,7 +140,7 @@ class _RdOrgSettingsPageState extends ConsumerState<RdOrgSettingsPage> {
     final p = context.rd;
     final l10n = context.l10n;
     return [
-      RdManageBackLink(label: l10n.redesignMeAdmin, onTap: _back),
+      RdManageBackLink(label: l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)), onTap: _back),
       const SizedBox(height: 4),
       Row(
         children: [

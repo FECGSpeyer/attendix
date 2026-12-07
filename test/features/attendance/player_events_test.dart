@@ -410,6 +410,8 @@ void main() {
     await _settle(tester);
     // Short absence: counted as Entschuldigt unless the person picks Pausieren.
     expect(find.byKey(const Key('rd-absence-as-pause')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('rd-absence-submit')));
+    await _settle(tester);
     await tester.tap(find.byKey(const Key('rd-absence-submit')));
     await _settle(tester);
     expect(calls, ['3 ${_iso(DateTime(next.year, next.month, 10))} ${_iso(DateTime(next.year, next.month, 12))} Urlaub']);

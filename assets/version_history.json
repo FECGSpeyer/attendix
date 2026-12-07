@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "version": "0.176.1",
+      "date": "7.12.2026",
+      "changes": [
+        "🐛 Ablauf-PDF: Spalte „Dauer“ ist breit genug, Überschrift und Minuten brechen nicht mehr um"
+      ]
+    },
+    {
+      "version": "0.176.0",
+      "date": "7.12.2026",
+      "changes": [
+        "🐛 Abwesenheits-Dialog verschiebt sich beim Auswählen von Daten oder Wechseln des Monats nicht mehr",
+        "✨ Neuer Bereich „Mein Orchester“ / „Mein Chor“ / „Meine Gruppe“ mit Schnellzugriffen, 1-Tap-Einstieg auf Heute und klarer Trennung in „Ich“"
+      ]
+    },
+    {
+      "version": "0.175.0",
+      "date": "7.12.2026",
+      "changes": [
+        "📋 Ablauf von einem früheren Termin übernehmen: Im Ablauf-Editor über ••• › „Ablauf von anderem Termin übernehmen“ eine frühere Probe derselben Art wählen (die neueste steht oben). Alle Punkte mit Zeiten, Ausführung und Werken werden kopiert, ein vorhandener Ablauf wird erst nach Rückfrage ersetzt."
+      ]
+    },
+    {
       "version": "0.174.0",
       "date": "3.12.2026",
       "changes": [

@@ -11216,6 +11216,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle links einen Eintrag, er öffnet sich hier.';
 
   @override
+  String get rdAdminQuickMessagesHint => 'Nachricht senden';
+
+  @override
+  String get rdAdminQuickStatsHint => 'Statistik & Export';
+
+  @override
   String get rdAdminReasons => 'Abmeldegründe';
 
   @override
@@ -11288,6 +11294,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdAdminTypes => 'Terminarten';
+
+  @override
+  String rdAdminTypesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Arten',
+      one: '1 Art',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get rdAdminTypesHint =>
@@ -14149,6 +14166,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'other': 'Untergruppen',
     });
     return 'Gilt nur für Personen aus den ausgewählten $_temp0.';
+  }
+
+  @override
+  String rdWordsMyGroup(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'orchestra': 'Mein Orchester',
+      'choir': 'Mein Chor',
+      'other': 'Meine Gruppe',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -18917,6 +18944,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String redesignPlanCopied(Object date) {
     return 'Ablauf vom $date übernommen';
   }
+
+  @override
+  String get redesignPlanCopyFrom => 'Ablauf von anderem Termin übernehmen';
+
+  @override
+  String get redesignPlanCopyFromHint => 'Zum Beispiel von der letzten Probe';
+
+  @override
+  String get redesignPlanCopyFromNone =>
+      'Kein früherer Termin dieser Art hat einen Ablauf.';
+
+  @override
+  String get redesignPlanCopyFromReplace => 'Ersetzen';
+
+  @override
+  String redesignPlanCopyFromReplaceMessage(num count, Object date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte',
+      one: '$count Punkt',
+    );
+    return 'Der aktuelle Ablauf ($_temp0) wird durch den Ablauf vom $date ersetzt.';
+  }
+
+  @override
+  String get redesignPlanCopyFromReplaceTitle => 'Ablauf ersetzen?';
+
+  @override
+  String get redesignPlanCopyFromTitle => 'Ablauf übernehmen von';
 
   @override
   String redesignPlanCopyOf(Object name) {

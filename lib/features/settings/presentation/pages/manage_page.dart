@@ -24,12 +24,19 @@ import '../widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 
-/// REDESIGN: Ich › Verwaltung (canvas "Beta: Verwaltung neu gedacht"): only
-/// for Dirigent and Verantwortliche. The group on top, a search that also
-/// finds what moved into the tabs, then five sections on one page. On wide
-/// screens this is the list on the left: every entry, the chosen page opens
-/// on the right ([RdManageSplit]); the group and the unused features move
-/// to the overview there.
+const _quickHubEntries = <RdManageEntry>[
+  RdManageEntry.groups,
+  RdManageEntry.attendanceTypes,
+  RdManageEntry.statistics,
+  RdManageEntry.announcements,
+];
+
+/// REDESIGN: Ich › Mein Orchester / Mein Chor / Meine Gruppe: only for
+/// Dirigent and Verantwortliche. The group on top, a search that also finds
+/// what moved into the tabs, four quick-access tiles, then the remaining
+/// sections on one page. On wide screens this is the list on the left: every
+/// entry, the chosen page opens on the right ([RdManageSplit]); the group,
+/// quick-access tiles and unused features move to the overview there.
 class RdManagePage extends ConsumerStatefulWidget {
   const RdManagePage({super.key, this.pushed = false});
 
@@ -133,7 +140,7 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
           const SizedBox(height: 44)
         else
           RdBackLink(
-            label: l10n.redesignTabMe,
+            label: rdBackLabel(context, fallback: l10n.redesignTabMe),
             // In the split, a section route sits on top of /verwaltung:
             // popping would land on the Verwaltung again instead of "Ich".
             onTap: () => split == null && context.canPop() ? context.pop() : context.go(RedesignRoutes.me),
@@ -141,7 +148,7 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
         const SizedBox(height: 4),
         Semantics(
           header: true,
-          child: Text(l10n.redesignMeAdmin, style: RdType.largeTitle(p)),
+          child: Text(l10n.rdWordsMyGroup(kind), style: RdType.largeTitle(p)),
         ),
         const SizedBox(height: 14),
         if (split == null) ...[
@@ -196,10 +203,17 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
             ),
             const SizedBox(height: 20),
           ],
-          for (final (i, area) in areas.indexed) ...[
+          if (split == null) ...[
+            _QuickHubGrid(access: access, inSplit: false),
+            const SizedBox(height: 20),
+          ],
+          for (final (i, area) in [
+            for (final a in areas)
+              if (split != null || rdManageEntries(access, area: a).any((e) => !_quickHubEntries.contains(e))) a,
+          ].indexed) ...[
             if (i > 0) const SizedBox(height: 20),
             RdGroupLabel(rdManageAreaName(l10n, area)),
-            _AreaList(area: area, access: access, inSplit: split != null),
+            _AreaList(area: area, access: access, inSplit: split != null, excludeQuickHub: split == null),
           ],
           // On wide screens in the overview on the right.
           if (split == null && unused.isNotEmpty) ...[
@@ -283,18 +297,28 @@ class _GroupHero extends ConsumerWidget {
 
 /// The rows of one section with their hint and counts.
 class _AreaList extends ConsumerWidget {
-  const _AreaList({required this.area, required this.access, this.inSplit = false});
+  const _AreaList({
+    required this.area,
+    required this.access,
+    this.inSplit = false,
+    this.excludeQuickHub = false,
+  });
 
   final RdManageArea area;
   final RdManageAccess access;
   final bool inSplit;
+  final bool excludeQuickHub;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final entries = [
+      for (final e in rdManageEntries(access, area: area))
+        if (!excludeQuickHub || !_quickHubEntries.contains(e)) e,
+    ];
     return RdGroupedList(
       children: [
-        for (final e in rdManageEntries(access, area: area))
+        for (final e in entries)
           _EntryRow(
             entry: e,
             // Next to a page the list is a compact sidebar: title, count or
@@ -304,6 +328,104 @@ class _AreaList extends ConsumerWidget {
             inSplit: inSplit,
           ),
       ],
+    );
+  }
+}
+
+/// 2×2 quick-access tile grid for the four most used group areas.
+class _QuickHubGrid extends ConsumerWidget {
+  const _QuickHubGrid({required this.access, required this.inSplit});
+
+  final RdManageAccess access;
+  final bool inSplit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unused = rdManageUnused(access);
+    final entries = [
+      for (final e in _quickHubEntries)
+        if (rdManageVisible(e, access) && !unused.contains(e)) e,
+    ];
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    final rows = <Widget>[];
+    for (var i = 0; i < entries.length; i += 2) {
+      final first = entries[i];
+      final second = i + 1 < entries.length ? entries[i + 1] : null;
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _QuickHubTile(entry: first, access: access, inSplit: inSplit)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: second == null
+                    ? const SizedBox.shrink()
+                    : _QuickHubTile(entry: second, access: access, inSplit: inSplit),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+class _QuickHubTile extends ConsumerWidget {
+  const _QuickHubTile({required this.entry, required this.access, required this.inSplit});
+
+  final RdManageEntry entry;
+  final RdManageAccess access;
+  final bool inSplit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final kind = ref.watch(rdGroupKindProvider);
+    final title = rdManageTitle(l10n, entry, kind: kind);
+    final subtitle = switch (entry) {
+      RdManageEntry.groups => () {
+        final count = ref.watch(groupsProvider).valueOrNull?.length ?? 0;
+        return count > 0 ? l10n.rdWordsGroupCount(kind, count) : rdManageHint(l10n, entry, access, kind: kind);
+      }(),
+      RdManageEntry.attendanceTypes => () {
+        final count = ref.watch(attendanceTypesProvider).valueOrNull?.length ?? 0;
+        return count > 0 ? l10n.rdAdminTypesCount(count) : rdManageHint(l10n, entry, access, kind: kind);
+      }(),
+      RdManageEntry.statistics => l10n.rdAdminQuickStatsHint,
+      RdManageEntry.announcements => l10n.rdAdminQuickMessagesHint,
+      _ => rdManageHint(l10n, entry, access, kind: kind),
+    };
+    return RdCard(
+      padding: const EdgeInsets.all(14),
+      onTap: () => rdOpenManageEntry(context, ref, entry, inSplit: inSplit),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RdRowIcon(rdManageIcon(entry), color: p.primary, background: p.soft),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.text),
+          ),
+          if (subtitle.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: RdType.meta(p, size: 12),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -389,6 +511,8 @@ class _ManageOverview extends ConsumerWidget {
       children: [
         const SizedBox(height: 44),
         const _GroupHero(),
+        const SizedBox(height: 16),
+        _QuickHubGrid(access: access, inSplit: true),
         const SizedBox(height: 24),
         if (recent.isEmpty)
           RdInfoCard(icon: Icons.touch_app_outlined, text: l10n.rdAdminPickHint)
@@ -434,7 +558,7 @@ class RdManageAreaPage extends ConsumerWidget {
     return RdPage(
       children: [
         RdBackLink(
-          label: l10n.redesignMeAdmin,
+          label: l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)),
           onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.manage),
         ),
         const SizedBox(height: 4),
