@@ -59,10 +59,6 @@ Map<String, dynamic> personGroupChangeEntry(Map<int, String> groups, int? oldGro
       '${groups[oldGroupId] ?? 'Unbekannt'} -> ${groups[newGroupId] ?? 'Unbekannt'}',
     );
 
-/// Ionic: the previous note goes to the history when the note changes.
-Map<String, dynamic> personNotesChangeEntry(String? oldNotes) =>
-    personHistoryEntry(PlayerHistoryType.notes, oldNotes ?? 'Keine Notiz');
-
 /// Ionic: "Mit Person gesprochen" solves a Problemfall.
 Map<String, dynamic> personProblemSolvedEntry(String remarks) =>
     personHistoryEntry(PlayerHistoryType.criticalPerson, remarks);

@@ -11724,6 +11724,122 @@
       "date": {}
     }
   },
+  "personNotesAll": "Alle {count}",
+  "@personNotesAll": {
+    "description": "personNotes.all",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "personNotesBulkAdd": "Notiz hinzufügen",
+  "@personNotesBulkAdd": {
+    "description": "personNotes.bulkAdd"
+  },
+  "personNotesCopied": "Notiz kopiert",
+  "@personNotesCopied": {
+    "description": "personNotes.copied"
+  },
+  "personNotesCopy": "Kopieren",
+  "@personNotesCopy": {
+    "description": "personNotes.copy"
+  },
+  "personNotesDeleteFailed": "Die Notiz konnte nicht gelöscht werden.",
+  "@personNotesDeleteFailed": {
+    "description": "personNotes.deleteFailed"
+  },
+  "personNotesDeleteMessage": "Die Notiz ist danach für alle weg.",
+  "@personNotesDeleteMessage": {
+    "description": "personNotes.deleteMessage"
+  },
+  "personNotesDeleteTitle": "Notiz löschen?",
+  "@personNotesDeleteTitle": {
+    "description": "personNotes.deleteTitle"
+  },
+  "personNotesEdited": "bearbeitet",
+  "@personNotesEdited": {
+    "description": "personNotes.edited"
+  },
+  "personNotesEditing": "Notiz bearbeiten",
+  "@personNotesEditing": {
+    "description": "personNotes.editing"
+  },
+  "personNotesEmpty": "Noch keine Notizen. Was ihr hier schreibt, sieht nur die Leitung.",
+  "@personNotesEmpty": {
+    "description": "personNotes.empty"
+  },
+  "personNotesInputHint": "Notiz schreiben …",
+  "@personNotesInputHint": {
+    "description": "personNotes.inputHint"
+  },
+  "personNotesLeadsOnly": "Nur Admins und Verantwortliche sehen sie",
+  "@personNotesLeadsOnly": {
+    "description": "personNotes.leadsOnly"
+  },
+  "personNotesLegacy": "Bisherige Notiz",
+  "@personNotesLegacy": {
+    "description": "personNotes.legacy"
+  },
+  "personNotesLoadFailed": "Die Notizen konnten nicht geladen werden.",
+  "@personNotesLoadFailed": {
+    "description": "personNotes.loadFailed"
+  },
+  "personNotesOtherTitle": "Notiz von {name}",
+  "@personNotesOtherTitle": {
+    "description": "personNotes.otherTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "personNotesOwnOnlyHint": "Nur deine eigenen Notizen kannst du ändern.",
+  "@personNotesOwnOnlyHint": {
+    "description": "personNotes.ownOnlyHint"
+  },
+  "personNotesOwnTitle": "Deine Notiz vom {date}",
+  "@personNotesOwnTitle": {
+    "description": "personNotes.ownTitle",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "personNotesSaveFailed": "Die Notiz konnte nicht gespeichert werden.",
+  "@personNotesSaveFailed": {
+    "description": "personNotes.saveFailed"
+  },
+  "personNotesSection": "Notizen · nur Leitung",
+  "@personNotesSection": {
+    "description": "personNotes.section"
+  },
+  "personNotesSectionCount": "Notizen ({count}) · nur Leitung",
+  "@personNotesSectionCount": {
+    "description": "personNotes.sectionCount",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "personNotesSend": "Senden",
+  "@personNotesSend": {
+    "description": "personNotes.send"
+  },
+  "personNotesTalk": "Gespräch",
+  "@personNotesTalk": {
+    "description": "personNotes.talk"
+  },
+  "personNotesTitle": "Notizen",
+  "@personNotesTitle": {
+    "description": "personNotes.title"
+  },
+  "personNotesUnknownAuthor": "Unbekannt",
+  "@personNotesUnknownAuthor": {
+    "description": "personNotes.unknownAuthor"
+  },
+  "personNotesWrite": "Notiz schreiben",
+  "@personNotesWrite": {
+    "description": "personNotes.write"
+  },
+  "personNotesYou": "Du",
+  "@personNotesYou": {
+    "description": "personNotes.you"
+  },
   "personOldNote": "Alte Notiz: {note}",
   "@personOldNote": {
     "description": "person.oldNote",
@@ -14298,7 +14414,7 @@
       "name": {}
     }
   },
-  "rdCriticalTalkHint": "Ab heute zählt {name} wieder von vorn. Die Notiz steht im Verlauf.",
+  "rdCriticalTalkHint": "Ab heute zählt {name} wieder von vorn. Die Notiz steht bei den Notizen.",
   "@rdCriticalTalkHint": {
     "description": "rdCritical.talkHint",
     "placeholders": {
@@ -15199,10 +15315,6 @@
   "rdPersonEditInGroup": "In der Gruppe",
   "@rdPersonEditInGroup": {
     "description": "rdPerson.editInGroup"
-  },
-  "rdPersonEditNotesLabel": "Notiz · nur Leitung",
-  "@rdPersonEditNotesLabel": {
-    "description": "rdPerson.editNotesLabel"
   },
   "rdPersonEditPersonal": "Persönlich",
   "@rdPersonEditPersonal": {

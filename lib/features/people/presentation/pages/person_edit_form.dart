@@ -4,8 +4,6 @@ extension _RdPersonEditForm on _RdPersonEditPageState {
   Widget _form(BuildContext context, Person person) {
     final p = context.rd;
     final l10n = context.l10n;
-    final role = ref.watch(currentRoleProvider);
-    final isAdmin = role.isAdmin || role.isResponsible;
     final main = ref.watch(mainGroupProvider).valueOrNull;
     final isMainGroup = main?.id != null && main!.id == person.instrument;
     final textStyle = TextStyle(fontSize: 17, color: p.text);
@@ -112,15 +110,7 @@ extension _RdPersonEditForm on _RdPersonEditPageState {
         const SizedBox(height: 20),
         RdGroupLabel(l10n.rdPersonEditPersonal),
         fields(RdPersonFieldsPart.personal),
-        // Ionic: "Notizen" for Admins and Verantwortliche.
-        if (isAdmin) ...[
-          const SizedBox(height: 20),
-          RdGroupLabel(l10n.rdPersonEditNotesLabel),
-          RdGroupedList(children: [
-            field(l10n.peopleNotes, _notes, _notesFocus, const Key('rd-person-notes'),
-                maxLines: 6, caps: TextCapitalization.sentences),
-          ]),
-        ],
+        // Notes are a history of their own (person page › Notizen).
         fields(RdPersonFieldsPart.extra),
 
         // Account: one row; role, help and unlinking in its sheet.

@@ -1,0 +1,62 @@
+{
+  "de": {
+    "personNotes": {
+      "title": "Notizen",
+      "section": "Notizen · nur Leitung",
+      "leadsOnly": "Nur Admins und Verantwortliche sehen sie",
+      "write": "Notiz schreiben",
+      "inputHint": "Notiz schreiben …",
+      "all": "Alle {count}",
+      "sectionCount": "Notizen ({count}) · nur Leitung",
+      "you": "Du",
+      "unknownAuthor": "Unbekannt",
+      "talk": "Gespräch",
+      "legacy": "Bisherige Notiz",
+      "edited": "bearbeitet",
+      "empty": "Noch keine Notizen. Was ihr hier schreibt, sieht nur die Leitung.",
+      "ownTitle": "Deine Notiz vom {date}",
+      "otherTitle": "Notiz von {name}",
+      "ownOnlyHint": "Nur deine eigenen Notizen kannst du ändern.",
+      "copy": "Kopieren",
+      "copied": "Notiz kopiert",
+      "editing": "Notiz bearbeiten",
+      "deleteTitle": "Notiz löschen?",
+      "deleteMessage": "Die Notiz ist danach für alle weg.",
+      "saveFailed": "Die Notiz konnte nicht gespeichert werden.",
+      "deleteFailed": "Die Notiz konnte nicht gelöscht werden.",
+      "loadFailed": "Die Notizen konnten nicht geladen werden.",
+      "send": "Senden",
+      "bulkAdd": "Notiz hinzufügen"
+    }
+  },
+  "en": {
+    "personNotes": {
+      "title": "Notes",
+      "section": "Notes · leads only",
+      "leadsOnly": "Only admins and responsible persons see them",
+      "write": "Write a note",
+      "inputHint": "Write a note …",
+      "all": "All {count}",
+      "sectionCount": "Notes ({count}) · leads only",
+      "you": "You",
+      "unknownAuthor": "Unknown",
+      "talk": "Talk",
+      "legacy": "Previous note",
+      "edited": "edited",
+      "empty": "No notes yet. Only the leads see what you write here.",
+      "ownTitle": "Your note from {date}",
+      "otherTitle": "Note by {name}",
+      "ownOnlyHint": "You can only change your own notes.",
+      "copy": "Copy",
+      "copied": "Note copied",
+      "editing": "Edit note",
+      "deleteTitle": "Delete note?",
+      "deleteMessage": "The note will be gone for everyone.",
+      "saveFailed": "The note could not be saved.",
+      "deleteFailed": "The note could not be deleted.",
+      "loadFailed": "The notes could not be loaded.",
+      "send": "Send",
+      "bulkAdd": "Add a note"
+    }
+  }
+}

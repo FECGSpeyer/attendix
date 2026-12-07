@@ -1,5 +1,6 @@
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/attendance_providers.dart';
+import 'package:attendix/core/providers/person_note_providers.dart';
 import 'package:attendix/core/providers/attendance_rate_filter_providers.dart';
 import 'package:attendix/core/providers/attendance_type_providers.dart';
 import 'package:attendix/data/models/attendance/attendance.dart' show AttendanceType;
@@ -220,6 +221,7 @@ Widget _personApp(Role role, MockPlayerRepository repo, {Person? person, int id 
     overrides: [
       ..._common(role, repo),
       personProvider(id).overrideWith((ref) async => person),
+      personNotesProvider(id).overrideWith((ref) async => const []),
       personAttendanceStatsProvider(id).overrideWith(
         (ref) async => {'total': 10, 'attended': 8, 'percentage': 80, 'lateCount': 1, 'lateStatuses': const []},
       ),
@@ -839,7 +841,10 @@ void main() {
       expect(find.text('Geburtstag'), findsOneWidget);
       expect(find.textContaining('heute'), findsWidgets);
       expect(find.text('Dabei seit'), findsOneWidget);
-      expect(find.text('Notiz'), findsOneWidget);
+      // The old single note heads the leads' "Notizen".
+      expect(find.text('NOTIZEN (1) · NUR LEITUNG'), findsOneWidget);
+      expect(find.text('Bisherige Notiz'), findsOneWidget);
+      expect(find.text('Notiz schreiben'), findsOneWidget);
     });
 
     testWidgets('admin: ••• holds Pausieren and Austritt, Bearbeiten opens the edit page', (tester) async {
@@ -862,8 +867,8 @@ void main() {
       await tester.pumpWidget(_personApp(Role.viewer, _repo(), person: anna));
       await _settle(tester);
       expect(find.text('Bearbeiten'), findsNothing);
-      // The internal note stays with Admins and Verantwortliche.
-      expect(find.text('Notiz'), findsNothing);
+      // The notes stay with Admins and Verantwortliche.
+      expect(find.text('NOTIZEN · NUR LEITUNG'), findsNothing);
       expect(find.text('Spielt auch Bratsche'), findsNothing);
       expect(find.byKey(const Key('rd-person-menu')), findsNothing);
     });

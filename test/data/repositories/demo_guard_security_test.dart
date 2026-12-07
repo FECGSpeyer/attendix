@@ -71,6 +71,7 @@ void main() {
     ],
     'user_registration': ['registerUser', 'createPlayerAccount'],
     'role_permission': ['updateFilesShared'],
+    'person_note': ['create', 'update', 'delete'],
   };
 
   // Ionic leaves these open for the demo account (no checkDemoRestriction):

@@ -9438,6 +9438,94 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String personNotesAll(Object count) {
+    return 'All $count';
+  }
+
+  @override
+  String get personNotesBulkAdd => 'Add a note';
+
+  @override
+  String get personNotesCopied => 'Note copied';
+
+  @override
+  String get personNotesCopy => 'Copy';
+
+  @override
+  String get personNotesDeleteFailed => 'The note could not be deleted.';
+
+  @override
+  String get personNotesDeleteMessage => 'The note will be gone for everyone.';
+
+  @override
+  String get personNotesDeleteTitle => 'Delete note?';
+
+  @override
+  String get personNotesEdited => 'edited';
+
+  @override
+  String get personNotesEditing => 'Edit note';
+
+  @override
+  String get personNotesEmpty =>
+      'No notes yet. Only the leads see what you write here.';
+
+  @override
+  String get personNotesInputHint => 'Write a note …';
+
+  @override
+  String get personNotesLeadsOnly =>
+      'Only admins and responsible persons see them';
+
+  @override
+  String get personNotesLegacy => 'Previous note';
+
+  @override
+  String get personNotesLoadFailed => 'The notes could not be loaded.';
+
+  @override
+  String personNotesOtherTitle(Object name) {
+    return 'Note by $name';
+  }
+
+  @override
+  String get personNotesOwnOnlyHint => 'You can only change your own notes.';
+
+  @override
+  String personNotesOwnTitle(Object date) {
+    return 'Your note from $date';
+  }
+
+  @override
+  String get personNotesSaveFailed => 'The note could not be saved.';
+
+  @override
+  String get personNotesSection => 'Notes · leads only';
+
+  @override
+  String personNotesSectionCount(Object count) {
+    return 'Notes ($count) · leads only';
+  }
+
+  @override
+  String get personNotesSend => 'Send';
+
+  @override
+  String get personNotesTalk => 'Talk';
+
+  @override
+  String get personNotesTitle => 'Notes';
+
+  @override
+  String get personNotesUnknownAuthor => 'Unknown';
+
+  @override
+  String get personNotesWrite => 'Write a note';
+
+  @override
+  String get personNotesYou => 'You';
+
+  @override
   String personOldNote(Object note) {
     return 'Old note: $note';
   }
@@ -11519,7 +11607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rdCriticalTalkHint(Object name) {
-    return 'From today on, $name starts counting again from zero. The note appears in the history.';
+    return 'From today on, $name starts counting again from zero. The note appears in the notes.';
   }
 
   @override
@@ -12275,9 +12363,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdPersonEditInGroup => 'In the group';
-
-  @override
-  String get rdPersonEditNotesLabel => 'Note · leads only';
 
   @override
   String get rdPersonEditPersonal => 'Personal';

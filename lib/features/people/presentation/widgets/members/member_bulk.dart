@@ -9,6 +9,8 @@ import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/profile_providers.dart';
 import '../../../../../core/providers/realtime_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
+import '../../../../../core/providers/person_note_providers.dart' show personNoteRepositoryWithTenantProvider;
+import '../../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../../../../../core/providers/user_registration_providers.dart';
 import '../../../../../core/services/error_reporter.dart';
 import '../../../../../core/theme/design_theme.dart';
@@ -23,6 +25,7 @@ import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../person_write.dart' show organisationPersonKey, personUtcMidnightIso;
 import '../church_picker_sheet.dart';
+import 'person_notes.dart' show rdCanSeePersonNotes;
 import '../pause_person_sheet.dart' show buildPauseHistoryText;
 import '../../../../settings/data/left_players_actions.dart' show leftPlayersProvider;
 import '../../../../../core/logic/words.dart';
@@ -239,6 +242,9 @@ mixin RdMemberBulkActions<T extends ConsumerStatefulWidget> on ConsumerState<T> 
     // Bound before the first await (tenant switch safety).
     final repo = ref.read(playerRepositoryWithTenantProvider);
     final profileRepo = ref.read(profileRepositoryWithTenantProvider);
+    final notesRepo = ref.read(personNoteRepositoryWithTenantProvider);
+    // Notes are only for Admins and Verantwortliche (person_notes).
+    final canNote = rdCanSeePersonNotes(ref.read(effectiveRoleProvider));
     final List<ProfileExtraField> fields;
     try {
       fields = await ref.read(personExtraFieldsProvider.future);
@@ -252,13 +258,13 @@ mixin RdMemberBulkActions<T extends ConsumerStatefulWidget> on ConsumerState<T> 
       context,
       title: l10n.redesignBulkPickField,
       options: [
-        (notesKey, l10n.peopleNotes),
+        if (canNote) (notesKey, l10n.personNotesBulkAdd),
         for (final f in fields) (f.id, f.name),
       ],
     );
     if (key == null || !mounted) return;
     final field = key == notesKey ? null : fields.where((f) => f.id == key).firstOrNull;
-    final name = field?.name ?? l10n.peopleNotes;
+    final name = field?.name ?? l10n.personNotesBulkAdd;
     final picked = await _pickValue(field, name);
     if (picked == null || !mounted) return;
     final value = picked.value;
@@ -271,7 +277,10 @@ mixin RdMemberBulkActions<T extends ConsumerStatefulWidget> on ConsumerState<T> 
     if (!confirmed || !mounted) return;
 
     if (field == null) {
-      await _bulkRun(boundRepo: repo, persons, (repo, p) => repo.updatePlayerFields(p.id!, {'notes': value}));
+      // A new entry in every person's "Notizen".
+      final text = (value as String? ?? '').trim();
+      if (text.isEmpty) return;
+      await _bulkRun(boundRepo: repo, persons, (repo, p) => notesRepo.create(p.id!, text));
       return;
     }
     int? orgId;

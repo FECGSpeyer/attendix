@@ -52,6 +52,9 @@ class RedesignRoutes {
   /// "Verlauf" of a person (coming Termine and history).
   static String personHistory(int id) => '$members/$id/verlauf';
 
+  /// "Notizen" of a person; [write] opens the keyboard at once.
+  static String personNotes(int id, {bool write = false}) => '$members/$id/notizen${write ? '?schreiben=1' : ''}';
+
   /// Tab "Werke" of the new design.
   static const String works = '/werke';
 

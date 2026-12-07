@@ -9545,6 +9545,97 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String personNotesAll(Object count) {
+    return 'Alle $count';
+  }
+
+  @override
+  String get personNotesBulkAdd => 'Notiz hinzufügen';
+
+  @override
+  String get personNotesCopied => 'Notiz kopiert';
+
+  @override
+  String get personNotesCopy => 'Kopieren';
+
+  @override
+  String get personNotesDeleteFailed =>
+      'Die Notiz konnte nicht gelöscht werden.';
+
+  @override
+  String get personNotesDeleteMessage => 'Die Notiz ist danach für alle weg.';
+
+  @override
+  String get personNotesDeleteTitle => 'Notiz löschen?';
+
+  @override
+  String get personNotesEdited => 'bearbeitet';
+
+  @override
+  String get personNotesEditing => 'Notiz bearbeiten';
+
+  @override
+  String get personNotesEmpty =>
+      'Noch keine Notizen. Was ihr hier schreibt, sieht nur die Leitung.';
+
+  @override
+  String get personNotesInputHint => 'Notiz schreiben …';
+
+  @override
+  String get personNotesLeadsOnly => 'Nur Admins und Verantwortliche sehen sie';
+
+  @override
+  String get personNotesLegacy => 'Bisherige Notiz';
+
+  @override
+  String get personNotesLoadFailed =>
+      'Die Notizen konnten nicht geladen werden.';
+
+  @override
+  String personNotesOtherTitle(Object name) {
+    return 'Notiz von $name';
+  }
+
+  @override
+  String get personNotesOwnOnlyHint =>
+      'Nur deine eigenen Notizen kannst du ändern.';
+
+  @override
+  String personNotesOwnTitle(Object date) {
+    return 'Deine Notiz vom $date';
+  }
+
+  @override
+  String get personNotesSaveFailed =>
+      'Die Notiz konnte nicht gespeichert werden.';
+
+  @override
+  String get personNotesSection => 'Notizen · nur Leitung';
+
+  @override
+  String personNotesSectionCount(Object count) {
+    return 'Notizen ($count) · nur Leitung';
+  }
+
+  @override
+  String get personNotesSend => 'Senden';
+
+  @override
+  String get personNotesTalk => 'Gespräch';
+
+  @override
+  String get personNotesTitle => 'Notizen';
+
+  @override
+  String get personNotesUnknownAuthor => 'Unbekannt';
+
+  @override
+  String get personNotesWrite => 'Notiz schreiben';
+
+  @override
+  String get personNotesYou => 'Du';
+
+  @override
   String personOldNote(Object note) {
     return 'Alte Notiz: $note';
   }
@@ -11643,7 +11734,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String rdCriticalTalkHint(Object name) {
-    return 'Ab heute zählt $name wieder von vorn. Die Notiz steht im Verlauf.';
+    return 'Ab heute zählt $name wieder von vorn. Die Notiz steht bei den Notizen.';
   }
 
   @override
@@ -12400,9 +12491,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdPersonEditInGroup => 'In der Gruppe';
-
-  @override
-  String get rdPersonEditNotesLabel => 'Notiz · nur Leitung';
 
   @override
   String get rdPersonEditPersonal => 'Persönlich';

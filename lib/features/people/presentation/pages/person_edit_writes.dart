@@ -225,9 +225,9 @@ extension _RdPersonEditWrites on _RdPersonEditPageState {
     });
   }
 
-  /// Names, phone and notes: written when the text differs from the stored
-  /// one ([_confirmed]) and from the one already queued. Names are never
-  /// emptied. Ionic: the previous note goes to the history.
+  /// Names and phone: written when the text differs from the stored one
+  /// ([_confirmed]) and from the one already queued. Names are never
+  /// emptied.
   void _saveText(String column, String text) {
     final value = text.trim();
     final confirmed = _confirmed[column];
@@ -238,21 +238,7 @@ extension _RdPersonEditWrites on _RdPersonEditPageState {
     _apply({column: stored});
     _requested[column] = value;
     _enqueue(() async {
-      final bool ok;
-      if (column == 'notes') {
-        ok = await _storeWithHistory(
-          {'notes': stored},
-          (s) => personNotesChangeEntry(s.notes),
-          revert: () {
-            if (_requested['notes'] != value) return; // a newer note is queued
-            final back = _confirmed['notes'] ?? '';
-            _apply({'notes': back.isEmpty ? null : back});
-            if (!_disposing && _notes.text.trim() == value) _notes.text = back;
-          },
-        );
-      } else {
-        ok = await _store({column: stored});
-      }
+      final ok = await _store({column: stored});
       if (ok) _confirmed[column] = value;
       if (_requested[column] == value) _requested.remove(column);
     });

@@ -101,6 +101,7 @@ import '../../features/people/presentation/pages/person_page.dart';
 import '../../features/people/presentation/pages/person_create_page.dart';
 import '../../features/people/presentation/pages/person_edit_page.dart';
 import '../../features/people/presentation/pages/person_history_page.dart';
+import '../../features/people/presentation/pages/person_notes_page.dart';
 import '../../features/profile/presentation/pages/appearance_page.dart';
 import '../../features/messages/presentation/pages/message_compose_page.dart';
 import '../../features/profile/presentation/pages/notifications_page.dart';

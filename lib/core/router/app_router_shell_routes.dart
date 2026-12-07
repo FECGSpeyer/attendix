@@ -159,6 +159,19 @@ List<RouteBase> _redesignShellRoutes(Ref ref) => [
               );
             },
           ),
+          GoRoute(
+            path: 'notizen',
+            name: 'personNotes',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              return MaterialPage<void>(
+                key: state.pageKey,
+                child: id == null
+                    ? const RdMembersPage()
+                    : RdPersonNotesPage(personId: id, write: state.uri.queryParameters['schreiben'] == '1'),
+              );
+            },
+          ),
         ],
       ),
     ],
