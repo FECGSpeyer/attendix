@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.176.1",
+      "date": "7.12.2026",
+      "changes": [
+        "🐛 Ablauf-PDF: Spalte „Dauer“ ist breit genug, Überschrift und Minuten brechen nicht mehr um"
+      ]
+    },
+    {
       "version": "0.176.0",
       "date": "7.12.2026",
       "changes": [
