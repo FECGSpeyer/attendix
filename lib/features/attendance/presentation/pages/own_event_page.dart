@@ -42,19 +42,30 @@ bool rdIsPastOwnEvent(SignoutData data, CrossTenantPersonAttendance att) =>
 /// action sheet there and nowhere else).
 /// [onCard]: what the card at the top offers instead (default: the answer
 /// card's "Bin dabei" / "Komme später" / "Kann nicht").
+bool _isInfoAction(SelfServiceActionType type) => switch (type) {
+      SelfServiceActionType.showSongs ||
+      SelfServiceActionType.showPlan ||
+      SelfServiceActionType.showDescription ||
+      SelfServiceActionType.openAttachment ||
+      SelfServiceActionType.openNavigation ||
+      SelfServiceActionType.openFiles =>
+        true,
+      SelfServiceActionType.signIn ||
+      SelfServiceActionType.undoSignout ||
+      SelfServiceActionType.signInWithNote ||
+      SelfServiceActionType.signOut ||
+      SelfServiceActionType.enterLate ||
+      SelfServiceActionType.editRegistrationFields ||
+      SelfServiceActionType.editNote =>
+        false,
+    };
+
 ({List<SelfServiceActionType> answer, List<SelfServiceActionType> info}) rdOwnEventActions(
   SelfServiceEventActions actions,
   CrossTenantPersonAttendance att, {
   bool past = false,
   Set<SelfServiceActionType>? onCard,
 }) {
-  const infoTypes = {
-    SelfServiceActionType.showPlan,
-    SelfServiceActionType.showDescription,
-    SelfServiceActionType.openAttachment,
-    SelfServiceActionType.openNavigation,
-    SelfServiceActionType.openFiles,
-  };
   const cardTypes = {
     SelfServiceActionType.signIn,
     SelfServiceActionType.undoSignout,
@@ -69,9 +80,9 @@ bool rdIsPastOwnEvent(SignoutData data, CrossTenantPersonAttendance att) =>
     answer: [
       if (canAnswer)
         for (final t in all)
-          if (!infoTypes.contains(t) && !shown.contains(t)) t,
+          if (!_isInfoAction(t) && !shown.contains(t)) t,
     ],
-    info: [for (final t in all) if (infoTypes.contains(t)) t],
+    info: [for (final t in all) if (_isInfoAction(t)) t],
   );
 }
 
@@ -163,6 +174,7 @@ class RdOwnEventPage extends ConsumerWidget {
     final infoRows = [
       for (final t in split.info)
         if (!(plan != null && t == SelfServiceActionType.showPlan) &&
+            !(att.attendanceId != null && t == SelfServiceActionType.showSongs) &&
             !(ended && t == SelfServiceActionType.openNavigation))
           t,
     ];

@@ -8,7 +8,13 @@ import 'package:attendix/core/providers/signout_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/core/utils/attendance_songs.dart' show AttendanceSong;
 import 'package:attendix/data/models/attendance/attendance.dart';
+import 'package:attendix/data/models/song/song.dart';
+import 'package:attendix/features/attendance/data/event_details_logic.dart';
+import 'package:attendix/features/attendance/data/providers/event_details_providers.dart';
+import 'package:attendix/features/self_service/data/providers/upcoming_songs_provider.dart'
+    show signoutAttendanceSongsProvider;
 import 'package:attendix/features/today/data/providers/today_providers.dart';
 import 'package:attendix/features/attendance/presentation/pages/own_event_page.dart';
 import 'package:attendix/features/attendance/presentation/widgets/event/absence_sheet.dart';
@@ -134,6 +140,21 @@ void main() {
       expect(split.answer, isNot(contains(SelfServiceActionType.signOut)));
       expect(split.answer, contains(SelfServiceActionType.signInWithNote));
       expect(split.info, [SelfServiceActionType.openNavigation]);
+    });
+
+    test('showSongs is classified as info, never under Mehr (answer)', () {
+      final actions = SelfServiceEventActions(
+        absenceReasons: const ['Krank'],
+        lateReasons: const ['Stau'],
+        signIn: (att, note) async => true,
+        signOut: (att, reason, isLate) async => true,
+        updateNote: (att, note) async => true,
+        songCountOf: (_) => 2,
+        openSongs: (_) async {},
+      );
+      final split = rdOwnEventActions(actions, _own('1', _day(2), AttendanceStatus.present));
+      expect(split.answer, isNot(contains(SelfServiceActionType.showSongs)));
+      expect(split.info, contains(SelfServiceActionType.showSongs));
     });
   });
 
@@ -460,6 +481,76 @@ void main() {
     expect(find.text('INFOS ZUM TERMIN'), findsOneWidget);
     expect(find.text('Stadthalle'), findsOneWidget);
     expect(find.text('Mehr zum Termin'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('own Termin page hides duplicate "Werke anzeigen" when inline program is shown', (tester) async {
+    tester.view.physicalSize = const Size(393, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const song = Song(id: 1, tenantId: 7, number: 1, prefix: '', name: 'Ode an die Freude');
+    final router = GoRouter(
+      initialLocation: '/termine/meine/30',
+      routes: [
+        GoRoute(
+          path: '/termine',
+          builder: (_, __) => const Scaffold(body: Text('page termine')),
+          routes: [
+            GoRoute(
+              path: 'meine/:paId',
+              builder: (_, state) => RdOwnEventPage(
+                personAttendanceId: state.pathParameters['paId']!,
+                now: DateTime(2026, 12, 10, 10, 0),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        initialRedesignSettingsProvider.overrideWithValue(const RedesignSettings()),
+        currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
+        currentSelfServicePlayerProvider.overrideWith(
+          (ref) async => TestFactories.createPerson(id: 3, firstName: 'Lea', tenantId: 7),
+        ),
+        signoutDataProvider.overrideWith((ref) async => SignoutData(
+              upcoming: [_own('30', '2026-12-19', AttendanceStatus.present)],
+            )),
+        signoutAttendanceSongsProvider.overrideWith(
+          (ref) async => const {
+            30: [AttendanceSong(songId: 1, song: song, name: '1. Ode an die Freude')],
+          },
+        ),
+        rdOwnProgramProvider((tenantId: 7, attendanceId: 30, personId: null)).overrideWith(
+          (ref) async => const RdOwnProgram(
+            tenantType: 'orchestra',
+            items: [RdProgramItem(songId: 1, song: song)],
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Pre-warm so `ref.read(signoutAttendanceSongsProvider).valueOrNull` is
+    // already resolved on the first build (no implicit rebuild timing).
+    await container.read(signoutAttendanceSongsProvider.future);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+        routerConfig: router,
+      ),
+    ));
+    await _settle(tester);
+
+    expect(find.text('1. Ode an die Freude'), findsOneWidget);
+    expect(find.text('Werke anzeigen'), findsNothing);
+    expect(find.text('MEHR'), findsNothing);
+    expect(find.text('INFOS ZUM TERMIN'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
