@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.177.0",
+      "date": "10.12.2026",
+      "changes": [
+        "🐛 Terminseite für Mitglieder: doppelten Eintrag „Werke anzeigen“ unter „Mehr“ entfernt, wenn das Programm bereits auf der Seite steht",
+        "✨ Mein Orchester: „Name und Kürzel“ und „Organisation“ direkt über die Gruppen-Karte oben erreichbar",
+        "🎛️ Ablaufplan: Plus/Minus bei der Dauer ändern jetzt um 1 Minute (5, 10, 15 … weiter über die Schnellauswahl)",
+        "✨ Meine Stimme: aufgeräumte Liste mit „Du“-Markierung, kompakten Kontakt-Buttons, Detail-Blatt beim Antippen und „Anschreiben“ im Kopfbereich",
+        "✨ Auswertung rundum erneuert: ruhiger Kopfbereich mit Zeitraum-Dropdown & „•••“-Menü (Export, Zählweise, Struktur), ungekürzte Tabs, Hero-KPI-Karte inkl. Statusverteilung, Diagramm mit 100 %/50 %/Ø-Linie, direkte Sortier-Links bei Terminen & Personen, Instrumente mit Ø-Referenzbalken & Trend sowie Personensuche und „Struktur, Alter & Felder“-Übersicht",
+        "✨ Lehrer: Schalter „Lehrer erfassen“ entfernt – das Lehrer-Feld erscheint beim Bearbeiten einer Person automatisch, sobald mindestens ein Lehrer angelegt ist"
+      ]
+    },
+    {
       "version": "0.176.1",
       "date": "7.12.2026",
       "changes": [
