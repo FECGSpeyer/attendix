@@ -29040,6 +29040,12 @@ abstract class AppLocalizations {
   /// **'5 Minuten weniger'**
   String get redesignPlanLess;
 
+  /// redesign.plan.less1
+  ///
+  /// In de, this message translates to:
+  /// **'1 Minute weniger'**
+  String get redesignPlanLess1;
+
   /// redesign.plan.minUnit
   ///
   /// In de, this message translates to:
@@ -29057,6 +29063,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weitere Aktionen'**
   String get redesignPlanMore;
+
+  /// redesign.plan.more1
+  ///
+  /// In de, this message translates to:
+  /// **'1 Minute mehr'**
+  String get redesignPlanMore1;
 
   /// redesign.plan.more5
   ///
