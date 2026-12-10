@@ -20328,6 +20328,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignViewersListRemove => 'Remove observer';
 
   @override
+  String get redesignVoiceCallAction => 'Call';
+
+  @override
+  String get redesignVoiceCopied => 'Copied';
+
+  @override
+  String get redesignVoiceMailAction => 'Send e-mail';
+
+  @override
+  String get redesignVoiceMailAll => 'Message all';
+
+  @override
+  String get redesignVoiceTapHint =>
+      'Tap a member for contact details and absences.';
+
+  @override
   String get redesignWorkAbout => 'About this work';
 
   @override

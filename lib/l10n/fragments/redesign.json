@@ -953,6 +953,13 @@
         "addFirst": "Ersten Lehrer anlegen",
         "addFailed": "Der Lehrer konnte nicht angelegt werden."
       },
+      "voice": {
+        "mailAll": "Anschreiben",
+        "tapHint": "Tippe auf ein Mitglied für Kontaktdaten und Abwesenheiten.",
+        "callAction": "Anrufen",
+        "mailAction": "E-Mail schreiben",
+        "copied": "Kopiert"
+      },
       "teacherEdit": {
         "title": "Lehrer bearbeiten",
         "name": "Name",
@@ -2761,6 +2768,13 @@
         "add": "Add teacher",
         "addFirst": "Add first teacher",
         "addFailed": "The teacher could not be added."
+      },
+      "voice": {
+        "mailAll": "Message all",
+        "tapHint": "Tap a member for contact details and absences.",
+        "callAction": "Call",
+        "mailAction": "Send e-mail",
+        "copied": "Copied"
       },
       "teacherEdit": {
         "title": "Edit teacher",

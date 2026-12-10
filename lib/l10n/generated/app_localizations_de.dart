@@ -20500,6 +20500,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignViewersListRemove => 'Beobachter entfernen';
 
   @override
+  String get redesignVoiceCallAction => 'Anrufen';
+
+  @override
+  String get redesignVoiceCopied => 'Kopiert';
+
+  @override
+  String get redesignVoiceMailAction => 'E-Mail schreiben';
+
+  @override
+  String get redesignVoiceMailAll => 'Anschreiben';
+
+  @override
+  String get redesignVoiceTapHint =>
+      'Tippe auf ein Mitglied für Kontaktdaten und Abwesenheiten.';
+
+  @override
   String get redesignWorkAbout => 'Über das Werk';
 
   @override

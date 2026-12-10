@@ -31218,6 +31218,36 @@ abstract class AppLocalizations {
   /// **'Beobachter entfernen'**
   String get redesignViewersListRemove;
 
+  /// redesign.voice.callAction
+  ///
+  /// In de, this message translates to:
+  /// **'Anrufen'**
+  String get redesignVoiceCallAction;
+
+  /// redesign.voice.copied
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert'**
+  String get redesignVoiceCopied;
+
+  /// redesign.voice.mailAction
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail schreiben'**
+  String get redesignVoiceMailAction;
+
+  /// redesign.voice.mailAll
+  ///
+  /// In de, this message translates to:
+  /// **'Anschreiben'**
+  String get redesignVoiceMailAll;
+
+  /// redesign.voice.tapHint
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf ein Mitglied für Kontaktdaten und Abwesenheiten.'**
+  String get redesignVoiceTapHint;
+
   /// redesign.work.about
   ///
   /// In de, this message translates to:

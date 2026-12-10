@@ -24561,6 +24561,26 @@
   "@redesignViewersListRemove": {
     "description": "redesign.viewersList.remove"
   },
+  "redesignVoiceCallAction": "Anrufen",
+  "@redesignVoiceCallAction": {
+    "description": "redesign.voice.callAction"
+  },
+  "redesignVoiceCopied": "Kopiert",
+  "@redesignVoiceCopied": {
+    "description": "redesign.voice.copied"
+  },
+  "redesignVoiceMailAction": "E-Mail schreiben",
+  "@redesignVoiceMailAction": {
+    "description": "redesign.voice.mailAction"
+  },
+  "redesignVoiceMailAll": "Anschreiben",
+  "@redesignVoiceMailAll": {
+    "description": "redesign.voice.mailAll"
+  },
+  "redesignVoiceTapHint": "Tippe auf ein Mitglied für Kontaktdaten und Abwesenheiten.",
+  "@redesignVoiceTapHint": {
+    "description": "redesign.voice.tapHint"
+  },
   "redesignWorkAbout": "Über das Werk",
   "@redesignWorkAbout": {
     "description": "redesign.work.about"

@@ -44,7 +44,9 @@ void main() {
     await signInAs($, 'stimmfuehrer');
     await tapOn($, 'Meine Stimme');
     await see($, 'Trompete · 2 Mitglieder');
+    await see($, 'Du');
     await see($, 'Sina Stimmhelfer');
+    await tapOn($, 'Sina Stimmhelfer');
     await see($, 'stimmhelfer@attendix.test');
   });
 }
