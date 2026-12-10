@@ -15,15 +15,13 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/instrument/instrument.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/adaptive/adaptive.dart'
-    show AppActionSheetAction, showAppActionSheet, showAppDatePicker;
+import '../../../../shared/widgets/adaptive/adaptive.dart' show showAppDatePicker;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../../today/data/providers/today_providers.dart' show rdEventInfo;
 import '../../data/providers/stats_providers.dart';
 import '../../data/stats_logic.dart';
 import 'stats_figures.dart';
-import 'stats_rows.dart' show rdStatsPersonSortLabel, rdStatsSortLabel;
 
 /// Sheet of one Termin: how the people split up and who was missing, by
 /// status, with the reason. One action: "Termin öffnen".
@@ -108,17 +106,12 @@ class _EventSheet extends StatelessWidget {
   }
 }
 
-/// Which list the "Sortieren" row of the filter sheet orders.
-enum RdStatsSortFor { events, people }
-
-/// "Filter" of the Auswertung: Terminarten and Register, with [sort] also
-/// the order of the Termine or the Personen ("Sortieren & Filtern").
+/// "Filter" of the Auswertung: Terminarten and Register.
 /// Changes apply at once; the button shows how many Termine are left.
 Future<void> showRdStatsFilterSheet(
   BuildContext context, {
   required List<AttendanceType> types,
   required List<Group> groups,
-  RdStatsSortFor? sort,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -131,37 +124,17 @@ Future<void> showRdStatsFilterSheet(
       expand: false,
       initialChildSize: 0.7,
       maxChildSize: 0.95,
-      builder: (sheet, controller) => _FilterSheet(controller: controller, types: types, groups: groups, sort: sort),
+      builder: (sheet, controller) => _FilterSheet(controller: controller, types: types, groups: groups),
     ),
   );
 }
 
 class _FilterSheet extends ConsumerWidget {
-  const _FilterSheet({required this.controller, required this.types, required this.groups, required this.sort});
+  const _FilterSheet({required this.controller, required this.types, required this.groups});
 
   final ScrollController controller;
   final List<AttendanceType> types;
   final List<Group> groups;
-  final RdStatsSortFor? sort;
-
-  Future<void> _pickSort<T>(
-    BuildContext context,
-    WidgetRef ref,
-    StateProvider<T> provider,
-    List<T> values,
-    String Function(T) label,
-  ) async {
-    final current = ref.read(provider);
-    final choice = await showAppActionSheet<T>(
-      context,
-      title: context.l10n.redesignWorksSort,
-      actions: [
-        for (final s in values)
-          AppActionSheetAction(value: s, icon: s == current ? Icons.check : null, label: label(s)),
-      ],
-    );
-    if (choice != null) ref.read(provider.notifier).state = choice;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,44 +164,16 @@ class _FilterSheet extends ConsumerWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(sort != null ? l10n.redesignWorksFilterTitle : l10n.redesignWorksFilter, style: RdType.section(p)),
+                child: Text(l10n.redesignWorksFilter, style: RdType.section(p)),
               ),
             ),
             RdTextLink(
               label: l10n.redesignWorksFilterReset,
-              onTap: () {
-                set(const RdStatsFilter());
-                switch (sort) {
-                  case RdStatsSortFor.events:
-                    ref.read(rdStatsEventSortProvider.notifier).state = RdStatsEventSort.newest;
-                  case RdStatsSortFor.people:
-                    ref.read(rdStatsPersonSortProvider.notifier).state = RdStatsPersonSort.fewest;
-                  case null:
-                }
-              },
+              onTap: () => set(const RdStatsFilter()),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        if (sort != null) ...[
-          RdGroupedList(
-            children: [
-              RdListRow(
-                key: const Key('rd-stats-sort'),
-                title: l10n.redesignWorksSort,
-                value: sort == RdStatsSortFor.events
-                    ? rdStatsSortLabel(l10n, ref.watch(rdStatsEventSortProvider))
-                    : rdStatsPersonSortLabel(l10n, ref.watch(rdStatsPersonSortProvider)),
-                onTap: () => sort == RdStatsSortFor.events
-                    ? _pickSort(context, ref, rdStatsEventSortProvider, RdStatsEventSort.values,
-                        (s) => rdStatsSortLabel(l10n, s))
-                    : _pickSort(context, ref, rdStatsPersonSortProvider, RdStatsPersonSort.values,
-                        (s) => rdStatsPersonSortLabel(l10n, s)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-        ],
         RdGroupLabel(l10n.rdStatsFilterTypes),
         Wrap(
           spacing: 8,

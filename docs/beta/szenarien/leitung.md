@@ -652,26 +652,27 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 - **Wo:** Ich › Verwaltung › „Auswertung“
 - **Schritte:**
-  1. Wähle den Zeitraum: „Saison“, „3 Monate“, „12 Monate“ oder „Eigener …“.
+  1. Wähle oben im „Zeitraum“-Menü: „Saison“, „3 Monate“, „12 Monate“ oder „Eigener …“.
   2. „Filter“ grenzt auf Terminarten und Instrumente ein.
   3. Wechsle die Ansicht: „Überblick“, „Termine“, Instrumente oder „Personen“.
-- **Ergebnis:** Der Überblick zeigt „Ø Anwesenheit“, die Zahl der Termine und
-  der Aktiven und die „Anwesenheit je Termin“. Ein Tipp auf einen Balken
-  zeigt, wer fehlte.
+  4. Unter „Termine“ und „Personen“ sortierst du direkt über der Liste; unter „Personen“ kannst du zusätzlich nach Namen, Instrumenten und Registern suchen.
+  5. Mitgliederstand, Alter, eigene Felder und Gruppen der Organisation findest du unter „Struktur, Alter & Felder“ (unten unter „Personen“ oder oben unter •••).
+- **Ergebnis:** Der Überblick zeigt „Ø Anwesenheit“ samt Statusverteilung, die Zahl der Termine und der Aktiven und die „Anwesenheit je Termin“ mit Durchschnitts-Linie. Ein Tipp auf einen Balken zeigt, wer fehlte.
 
 ### L-44 Festlegen, was zur Anwesenheitsquote zählt
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › „Was zur Anwesenheitsquote zählt“
+- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Was zur Anwesenheitsquote zählt“
 - **Schritte:**
   1. Setze den „Saisonbeginn“.
   2. Entscheide, ob Arbeit und Schicht als anwesend zählen.
+  3. Schalte bei Bedarf direkt darunter einzelne „Terminarten“ ein oder aus.
 - **Ergebnis:** Alle Prozente in der App rechnen danach.
-- **Gut zu wissen:** Ob eine Terminart überhaupt zählt, stellst du bei der
-  Terminart ein (L-50).
+- **Gut zu wissen:** Die Einstellung je Terminart lässt sich auch direkt bei der
+  Terminart ändern (L-50).
 
 ### L-45 Mitgliederliste oder Anwesenheit als Datei exportieren
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › „Export“
+- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Export“
 - **Schritte:**
   1. Wähle bei „Was“ die „Mitgliederliste“ oder die „Anwesenheit“.
   2. Lege unter „Spalten“ fest, welche Spalten in welcher Reihenfolge

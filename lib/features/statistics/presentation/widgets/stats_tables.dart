@@ -105,7 +105,7 @@ Widget _num(BuildContext context, int value) => Text(
     );
 
 /// Personen as a table: name, Register, quote, counts and the dots of the
-/// newest Termine. The headers sort (also in the filter sheet).
+/// newest Termine. The headers sort (also via the inline sort link).
 class RdStatsPeopleTable extends ConsumerWidget {
   const RdStatsPeopleTable({
     super.key,
@@ -183,7 +183,7 @@ class RdStatsPeopleTable extends ConsumerWidget {
 }
 
 /// Termine as a table: date, Termin, quote, counts and the split bar. The
-/// headers sort (also in the filter sheet).
+/// headers sort (also via the inline sort link).
 class RdStatsEventsTable extends StatelessWidget {
   const RdStatsEventsTable({
     super.key,

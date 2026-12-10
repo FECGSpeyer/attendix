@@ -44,7 +44,7 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 | Gespielte Werke, Werk-Kategorien, Dateiablage, Werke öffentlich teilen, Werke der Organisation | im Reiter „Werke“ unter ••• |
 | Ablaufpläne | im Termin unter „Programm“ |
 | Org-Pläne | im Reiter „Termine“ unter „Org-Pläne“, am Tag auf „Heute“ und in der Seitenleiste |
-| Export, Urkunden | in der Auswertung |
+| Export, Urkunden | in der Auswertung unter ••• |
 | Branding, Planvorlagen & Felder | in „Organisation“ |
 | Admins, Eltern, Beobachter | in „Rollen und Rechte“ |
 | Kalender abonnieren, Team | unter „Ich“ |

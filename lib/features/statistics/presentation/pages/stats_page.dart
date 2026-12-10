@@ -13,13 +13,14 @@ import '../../../../core/services/certificate_service.dart' show isVorkursTenant
 import '../../../../core/theme/design_theme.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/instrument/instrument.dart';
+import '../../../../data/models/tenant/tenant.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/adaptive/adaptive.dart' show AppActionSheetAction, showAppActionSheet;
 import '../../../export/presentation/export_logic.dart' show showExportModal;
 import '../../data/providers/stats_providers.dart';
 import '../../data/stats_logic.dart';
 import '../../../../core/logic/words.dart';
 import '../../../settings/presentation/widgets/manage/data_sheets.dart' show rdGenerateCertificates;
-import '../widgets/stats_fields.dart';
 import '../widgets/stats_levels.dart';
 import '../widgets/stats_widgets.dart';
 import '../../../settings/presentation/pages/general_settings_page.dart' show RdTenantSettings, RdTenantSettingsBlock;
@@ -27,13 +28,13 @@ import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../shared/widgets/components/split_view.dart' show RdManageBackLink;
 
-/// REDESIGN: Verwaltung › Auswertung (canvas "Auswertung neu gedacht",
-/// variant B): period (presets or Von / Bis) and filter (Terminart,
-/// Register) on top, then the levels Überblick (figures with the change
-/// against the period before, Verlauf, "Fällt auf", status split, Register,
-/// Terminarten) and Termine (every Termin, sortable; a tap shows who was
-/// missing). Everything is counted one way ([rdComputeStats]); the Termine
-/// come from the providers of the old statistics page.
+/// REDESIGN: Verwaltung › Auswertung: period dropdown, active filter chips and
+/// Filter link on top, unified "•••" menu (Export, Zählweise, Struktur, Urkunden),
+/// then the 4 levels Überblick (hero KPI + status split, Verlauf with 100%/50%/Ø
+/// lines, "Fällt auf", Terminarten), Termine (direct inline sort link),
+/// Instrumente (progress bars with Ø reference line, sparkline & delta), and
+/// Personen (search, direct inline sort link, Structure/Age/Fields sheet).
+/// Everything is counted one way ([rdComputeStats]).
 class RdStatsPage extends ConsumerStatefulWidget {
   const RdStatsPage({super.key});
 
@@ -49,6 +50,9 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
 
   _Level _level = _Level.overview;
   final _swipePos = ValueNotifier<double?>(null);
+  final _scroll = ScrollController();
+  final _search = TextEditingController();
+  String _query = '';
 
   /// While pulled to refresh the shown numbers stay until the new ones are
   /// there; otherwise a reload (other group, other period) shows loading.
@@ -87,6 +91,8 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
   @override
   void dispose() {
     _swipePos.dispose();
+    _scroll.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -106,6 +112,118 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     _stopRefreshing();
     ref.read(rdStatsRangeProvider.notifier).state = RdStatsRange.custom;
     ref.read(statisticsDateRangeProvider.notifier).setRange(picked.start, picked.end);
+  }
+
+  String _rangeLabel(AppLocalizations l10n, RdStatsRange range, StatisticsDateRange dates, DateFormat shortDate) =>
+      switch (range) {
+        RdStatsRange.season => l10n.redesignStatsRangeSeason,
+        RdStatsRange.threeMonths => l10n.redesignStatsRange3m,
+        RdStatsRange.twelveMonths => l10n.redesignStatsRange12m,
+        RdStatsRange.custom => '${shortDate.format(dates.start)} – ${shortDate.format(dates.end)}',
+      };
+
+  Future<void> _pickRange(BuildContext context, RdStatsRange current) async {
+    final l10n = context.l10n;
+    final picked = await showAppActionSheet<RdStatsRange>(
+      context,
+      title: l10n.rdStatsRangeSelectTitle,
+      actions: [
+        for (final r in RdStatsRange.values)
+          AppActionSheetAction(
+            value: r,
+            icon: r == current ? Icons.check : null,
+            label: switch (r) {
+              RdStatsRange.season => l10n.redesignStatsRangeSeason,
+              RdStatsRange.threeMonths => l10n.redesignStatsRange3m,
+              RdStatsRange.twelveMonths => l10n.redesignStatsRange12m,
+              RdStatsRange.custom => l10n.rdStatsRangeCustom,
+            },
+          ),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    if (picked == RdStatsRange.custom) {
+      await _pickCustom();
+    } else {
+      _setRange(picked);
+    }
+  }
+
+  Future<void> _pickEventSort(BuildContext context) async {
+    final l10n = context.l10n;
+    final current = ref.read(rdStatsEventSortProvider);
+    final choice = await showAppActionSheet<RdStatsEventSort>(
+      context,
+      title: l10n.redesignWorksSort,
+      actions: [
+        for (final s in RdStatsEventSort.values)
+          AppActionSheetAction(value: s, icon: s == current ? Icons.check : null, label: rdStatsSortLabel(l10n, s)),
+      ],
+    );
+    if (choice != null && mounted) ref.read(rdStatsEventSortProvider.notifier).state = choice;
+  }
+
+  Future<void> _pickPersonSort(BuildContext context) async {
+    final l10n = context.l10n;
+    final current = ref.read(rdStatsPersonSortProvider);
+    final choice = await showAppActionSheet<RdStatsPersonSort>(
+      context,
+      title: l10n.redesignWorksSort,
+      actions: [
+        for (final s in RdStatsPersonSort.values)
+          AppActionSheetAction(
+            value: s,
+            icon: s == current ? Icons.check : null,
+            label: rdStatsPersonSortLabel(l10n, s),
+          ),
+      ],
+    );
+    if (choice != null && mounted) ref.read(rdStatsPersonSortProvider.notifier).state = choice;
+  }
+
+  Future<void> _openMoreMenu(BuildContext context, Tenant? tenant, RdStatsFilter filter) async {
+    final l10n = context.l10n;
+    final hasCertificates = isVorkursTenantName(tenant?.shortName, tenant?.longName);
+    final action = await showAppActionSheet<String>(
+      context,
+      actions: [
+        AppActionSheetAction(value: 'export', icon: Icons.download_outlined, label: l10n.settingsExport),
+        AppActionSheetAction(value: 'counting', icon: Icons.tune, label: l10n.rdAdminCounting),
+        AppActionSheetAction(value: 'structure', icon: Icons.pie_chart_outline, label: l10n.rdStatsStructure),
+        if (hasCertificates)
+          AppActionSheetAction(
+            value: 'certificates',
+            icon: Icons.workspace_premium_outlined,
+            label: l10n.rdAdminCertificates,
+          ),
+      ],
+    );
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case 'export':
+        await showExportModal(context);
+      case 'counting':
+        await showRdSheet<void>(
+          context,
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                RdSheetTitle(l10n.rdAdminCounting),
+                const RdTenantSettingsBlock(sections: [RdTenantSettings.counting]),
+                const SizedBox(height: 12),
+                const RdStatsCountedTypes(),
+              ],
+            ),
+          ),
+        );
+      case 'structure':
+        await showRdStatsStructureSheet(context, filter: filter);
+      case 'certificates':
+        await rdGenerateCertificates(context, ref);
+    }
   }
 
   Future<void> _refresh() async {
@@ -133,12 +251,18 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
 
   void _setFilter(RdStatsFilter next) => ref.read(rdStatsFilterProvider.notifier).state = next;
 
-  void _setLevel(_Level level) => setState(() => _level = level);
+  void _setLevel(_Level level, {bool scrollToTop = false}) {
+    setState(() => _level = level);
+    if (scrollToTop && _scroll.hasClients && _scroll.offset > 0) {
+      _scroll.jumpTo(0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
+    final groupKind = ref.watch(rdGroupKindProvider);
     final range = ref.watch(rdStatsRangeProvider);
     // A new Saisonbeginn (changed below) moves the range "Saison".
     ref.listen(currentTenantProvider.select((t) => t?.seasonStart), (before, now) {
@@ -150,7 +274,13 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     final filter = ref.watch(rdStatsFilterProvider);
     // Another group shows loading, not the numbers kept while refreshing.
     ref.listen(currentTenantIdProvider, (before, now) {
-      if (before != now) _stopRefreshing();
+      if (before != now) {
+        _stopRefreshing();
+        if (_query.isNotEmpty) {
+          _search.clear();
+          setState(() => _query = '');
+        }
+      }
     });
     final tenantId = ref.watch(currentTenantIdProvider);
     final types = rdStatsTypesOf(ref.watch(attendanceTypesProvider), tenantId);
@@ -167,19 +297,32 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     final shortDate = DateFormat(dateFmt(DateFmtKind.short));
 
     return RdPage(
+      controller: _scroll,
       onRefresh: _refresh,
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: RdManageBackLink(
-            label: l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider)),
+            label: l10n.rdWordsMyGroup(groupKind),
             onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.manage),
           ),
         ),
         const SizedBox(height: 4),
-        Semantics(header: true, child: Text(l10n.redesignStatsTitle, style: RdType.largeTitle(p))),
-        const SizedBox(height: 14),
-        // Period and "Filter" in one line, the active filters below.
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(header: true, child: Text(l10n.redesignStatsTitle, style: RdType.largeTitle(p))),
+            ),
+            RdCircleButton(
+              key: const Key('rd-stats-more'),
+              icon: Icons.more_horiz,
+              label: l10n.redesignManageListMore,
+              onPressed: () => _openMoreMenu(context, tenant, filter),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Calm single control row: light neutral period dropdown + active filter chips + Filter link.
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -187,46 +330,26 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  for (final r in RdStatsRange.values)
-                    RdChoiceChip(
-                      label: switch (r) {
-                        RdStatsRange.season => l10n.redesignStatsRangeSeason,
-                        RdStatsRange.threeMonths => l10n.redesignStatsRange3m,
-                        RdStatsRange.twelveMonths => l10n.redesignStatsRange12m,
-                        RdStatsRange.custom =>
-                          range == RdStatsRange.custom
-                              ? '${shortDate.format(dates.start)} – ${shortDate.format(dates.end)}'
-                              : l10n.rdStatsRangeCustom,
-                      },
-                      selected: r == range,
-                      onTap: () => r == RdStatsRange.custom ? _pickCustom() : _setRange(r),
-                    ),
+                  _RangeDropdownPill(
+                    key: const Key('rd-stats-range'),
+                    label: _rangeLabel(l10n, range, dates, shortDate),
+                    onTap: () => _pickRange(context, range),
+                  ),
+                  if (filter.count > 0) ..._buildFilterChipWidgets(context, filter, types, groups),
                 ],
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             RdFilterLink(
               key: const Key('rd-stats-filter'),
               label: filter.count > 0 ? '${l10n.redesignWorksFilter} · ${filter.count}' : l10n.redesignWorksFilter,
-              onTap: () => showRdStatsFilterSheet(
-                context,
-                types: types,
-                groups: groups,
-                sort: switch (_level) {
-                  _Level.events => RdStatsSortFor.events,
-                  _Level.people => RdStatsSortFor.people,
-                  _ => null,
-                },
-              ),
+              onTap: () => showRdStatsFilterSheet(context, types: types, groups: groups),
             ),
           ],
         ),
-        if (filter.count > 0) ...[
-          const SizedBox(height: 8),
-          _FilterChips(filter: filter, types: types, groups: groups),
-        ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         ValueListenableBuilder<double?>(
           valueListenable: _swipePos,
           builder:
@@ -239,7 +362,7 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
                     (level) => switch (level) {
                       _Level.overview => l10n.rdStatsTabOverview,
                       _Level.events => l10n.rdStatsTabEvents,
-                      _Level.register => l10n.rdWordsGroups(ref.watch(rdGroupKindProvider)),
+                      _Level.register => l10n.rdWordsGroups(groupKind),
                       _Level.people => l10n.rdStatsTabPeople,
                     },
                 onChanged: _setLevel,
@@ -271,48 +394,12 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
                 ...switch (_level) {
                   _Level.overview => _overview(context, result, previous, filter, types, groups),
                   _Level.events => _events(context, result, groups),
-                  _Level.register => _register(context, result, filter),
-                  _Level.people => _people(context, result, groups),
+                  _Level.register => _register(context, result, previous, filter),
+                  _Level.people => _people(context, result, groups, filter),
                 },
-              if (_level == _Level.people && !loading && !attendancesAsync.hasError) ...[
-                // Ionic stats: Mitglieder and Alter (all Register),
-                // Zusatzfelder and the organisation.
-                const SizedBox(height: 24),
-                const RdStatsMembersCard(),
-                const SizedBox(height: 12),
-                const RdStatsAgeCard(),
-                const SizedBox(height: 24),
-                RdStatsFieldsCard(filter: filter),
-                const SizedBox(height: 24),
-                const RdStatsOrganisationCard(),
-              ],
-              if (_level == _Level.overview) ...[
-                // Saison and Zählweise (from the old "Allgemein"), which
-                // Terminarten count, Export and Urkunden (Vorkurs).
-                const SizedBox(height: 24),
-                // One section: since when, Arbeit/Schicht and which Terminarten.
-                RdTenantSettingsBlock(sections: const [RdTenantSettings.counting], label: l10n.rdAdminCounting),
-                const SizedBox(height: 8),
-                const RdStatsCountedTypes(),
-                const SizedBox(height: 24),
-                RdGroupLabel(l10n.rdAdminData),
-                RdGroupedList(
-                  children: [
-                    RdListRow(
-                      leading: const RdRowIcon(Icons.download_outlined),
-                      title: l10n.settingsExport,
-                      subtitle: l10n.rdAdminExportHint,
-                      onTap: () => showExportModal(context),
-                    ),
-                    if (isVorkursTenantName(tenant?.shortName, tenant?.longName))
-                      RdListRow(
-                        leading: const RdRowIcon(Icons.workspace_premium_outlined),
-                        title: l10n.rdAdminCertificates,
-                        subtitle: l10n.rdAdminCertificatesHint,
-                        onTap: () => rdGenerateCertificates(context, ref),
-                      ),
-                  ],
-                ),
+              if (_level == _Level.people && !loading && !attendancesAsync.hasError && result.events.isEmpty) ...[
+                const SizedBox(height: 16),
+                RdStatsStructureRow(filter: filter),
               ],
             ],
           ),
@@ -321,8 +408,8 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     );
   }
 
-  /// Überblick: figures, Verlauf, "Fällt auf", status split, Register and
-  /// Terminarten (a tap on those narrows the filter).
+  /// Überblick: hero KPI + status split, Verlauf chart, "Fällt auf", and
+  /// Terminarten (a tap narrows the filter).
   List<Widget> _overview(
     BuildContext context,
     RdStatsResult result,
@@ -345,32 +432,20 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     // Personen level, weakest first.
     void onGroup(Group g) {
       _setFilter(filter.withGroups({g.id!}));
-      _setLevel(_Level.people);
+      _setLevel(_Level.people, scrollToTop: true);
     }
 
     void onLow() {
       ref.read(rdStatsPersonSortProvider.notifier).state = RdStatsPersonSort.fewest;
-      _setLevel(_Level.people);
+      _setLevel(_Level.people, scrollToTop: true);
     }
     return [
-      // Same height for all three, also with "ggü. davor" under the Ø.
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: RdStatsFigure(
-                label: l10n.redesignStatsAvg,
-                value: rdPercent(result.average),
-                delta: previous == null ? null : result.average - previous.average,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: RdStatsFigure(label: l10n.redesignStatsEvents, value: '${result.events.length}')),
-            const SizedBox(width: 8),
-            Expanded(child: RdStatsFigure(label: l10n.redesignStatsMembers, value: '$active')),
-          ],
-        ),
+      RdStatsHeroCard(
+        average: result.average,
+        delta: previous == null ? null : result.average - previous.average,
+        eventCount: result.events.length,
+        activeCount: active,
+        counts: result.counts,
       ),
       const SizedBox(height: 12),
       RdCard(
@@ -378,21 +453,28 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 2,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(child: Text(l10n.redesignStatsPerEvent, style: RdType.section(p))),
+                Text(l10n.redesignStatsPerEvent, style: RdType.section(p)),
                 RdTextLink(label: l10n.redesignTodayAllEvents, onTap: () => _setLevel(_Level.events)),
               ],
             ),
             Text(l10n.rdStatsBarsHint(bars.length), style: RdType.meta(p, size: 13)),
             const SizedBox(height: 14),
-            RdStatsBars(events: bars, onTap: (e) => showRdStatsEventSheet(context, e, groups)),
+            RdStatsBars(
+              events: bars,
+              average: result.average,
+              onTap: (e) => showRdStatsEventSheet(context, e, groups),
+            ),
           ],
         ),
       ),
       const SizedBox(height: 20),
       RdStatsNotable(result: result, previous: previous, groups: groups, onGroup: onGroup, onLow: onLow),
-      if (result.counts.total > 0) ...[const SizedBox(height: 12), RdStatsSplitCard(counts: result.counts)],
       if (byType.length > 1) ...[
         const SizedBox(height: 12),
         RdCard(
@@ -433,10 +515,20 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     );
     final children = <Widget>[
       Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-        child: Text(
-          '${l10n.rdStatsEvents(events.length)} · ${rdStatsSortLabel(l10n, sort)}',
-          style: RdType.meta(p, size: 13),
+        padding: const EdgeInsets.fromLTRB(4, 0, 2, 10),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.rdStatsEvents(events.length), style: RdType.meta(p, size: 13.5)),
+            _SortLink(
+              key: const Key('rd-stats-event-sort'),
+              label: rdStatsSortLabel(l10n, sort),
+              onTap: () => _pickEventSort(context),
+            ),
+          ],
         ),
       ),
     ];
@@ -472,16 +564,40 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     return children;
   }
 
-  /// Register: each Register with people, curve per month and quote; a
-  /// tap shows its people.
-  List<Widget> _register(BuildContext context, RdStatsResult result, RdStatsFilter filter) {
+  /// Register: each Register with people, curve per month, quote + delta, and
+  /// a progress bar with the orchestra average reference line; a tap shows its
+  /// people.
+  List<Widget> _register(
+    BuildContext context,
+    RdStatsResult result,
+    RdStatsResult? previous,
+    RdStatsFilter filter,
+  ) {
     final p = context.rd;
     final l10n = context.l10n;
     if (result.groups.isEmpty) return [RdCard(child: Text(l10n.redesignStatsEmpty, style: RdType.body(p)))];
+    final prevById = {
+      if (previous != null)
+        for (final g in previous.groups)
+          if (g.group.id != null) g.group.id!: g.percent,
+    };
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-        child: Text(l10n.rdStatsGroupHint(ref.watch(rdGroupKindProvider)), style: RdType.meta(p, size: 13)),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.rdStatsGroupHint(ref.watch(rdGroupKindProvider)), style: RdType.meta(p, size: 13)),
+            if (result.groups.length > 1)
+              Text(
+                l10n.rdStatsAvgLine(rdPercent(result.average)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p.text2),
+              ),
+          ],
+        ),
       ),
       RdGroupedList(
         children: [
@@ -489,9 +605,11 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
             RdStatsRegisterRow(
               key: ValueKey('rd-stats-register-${g.group.id}'),
               group: g,
+              average: result.groups.length > 1 ? result.average : null,
+              delta: prevById[g.group.id] == null ? null : g.percent - prevById[g.group.id]!,
               onTap: () {
                 _setFilter(filter.withGroups({g.group.id!}));
-                _setLevel(_Level.people);
+                _setLevel(_Level.people, scrollToTop: true);
               },
             ),
         ],
@@ -499,45 +617,231 @@ class _RdStatsPageState extends ConsumerState<RdStatsPage> {
     ];
   }
 
-  /// Personen: every active person with counted Termine in the chosen
-  /// order; a tap opens the person sheet.
-  List<Widget> _people(BuildContext context, RdStatsResult result, List<Group> groups) {
+  /// Personen: search, sort link, active persons with counted Termine, and
+  /// compact entry card for structure, age, extra fields & organisation.
+  List<Widget> _people(
+    BuildContext context,
+    RdStatsResult result,
+    List<Group> groups,
+    RdStatsFilter filter,
+  ) {
     final p = context.rd;
     final l10n = context.l10n;
     final sort = ref.watch(rdStatsPersonSortProvider);
-    final people = rdSortStatsPeople(result.people, sort);
+    final allPeople = rdSortStatsPeople(result.people, sort);
+    final groupById = {for (final g in groups) if (g.id != null) g.id!: g};
     final groupName = {for (final g in groups) if (g.id != null) g.id!: g.name};
+    final needle = _query.trim().toLowerCase();
+    final people = needle.isEmpty
+        ? allPeople
+        : [
+            for (final person in allPeople)
+              if (rdPersonName(person.person).toLowerCase().contains(needle) ||
+                  (groupById[person.person.instrument]?.name.toLowerCase().contains(needle) ?? false) ||
+                  (groupById[person.person.instrument]?.categoryData?.name.toLowerCase().contains(needle) ?? false))
+                person,
+          ];
     return [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-        child: Text(
-          '${l10n.commonPersons(people.length)} · ${rdStatsPersonSortLabel(l10n, sort)}',
-          style: RdType.meta(p, size: 13),
-        ),
-      ),
-      _ByWidth(
-        wide: () => RdStatsPeopleTable(
-          result: result,
-          people: people,
-          groups: groups,
-          sort: sort,
-          onSort: (s) => ref.read(rdStatsPersonSortProvider.notifier).state = s,
-        ),
-        narrow: () => [
-          RdGroupedList(
-            children: [
-              for (final person in people)
-                RdStatsPersonRow(
-                  key: ValueKey('rd-stats-person-${person.person.id}'),
-                  person: person,
-                  groupName: groupName,
-                  onTap: () => showRdStatsPersonSheet(context, result, person, groups),
+      TextField(
+        key: const Key('rd-stats-person-search'),
+        controller: _search,
+        onChanged: (v) => setState(() => _query = v),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: l10n.redesignMembersSearch(ref.watch(rdGroupKindProvider)),
+          prefixIcon: Icon(Icons.search, color: p.text2),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: Icon(Icons.close, color: p.text2),
+                  tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                  onPressed: () => setState(() {
+                    _search.clear();
+                    _query = '';
+                  }),
                 ),
-            ],
+          filled: true,
+          fillColor: p.surface,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(p.buttonRadius),
+            borderSide: BorderSide.none,
           ),
-        ],
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(p.buttonRadius),
+            borderSide: BorderSide.none,
+          ),
+        ),
       ),
+      const SizedBox(height: 10),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 2, 10),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.commonPersons(people.length), style: RdType.meta(p, size: 13.5)),
+            _SortLink(
+              key: const Key('rd-stats-person-sort'),
+              label: rdStatsPersonSortLabel(l10n, sort),
+              onTap: () => _pickPersonSort(context),
+            ),
+          ],
+        ),
+      ),
+      if (people.isEmpty && needle.isNotEmpty)
+        RdCard(child: Text(l10n.rdStatsSearchEmpty, style: RdType.body(p)))
+      else
+        _ByWidth(
+          wide: () => RdStatsPeopleTable(
+            result: result,
+            people: people,
+            groups: groups,
+            sort: sort,
+            onSort: (s) => ref.read(rdStatsPersonSortProvider.notifier).state = s,
+          ),
+          narrow: () => [
+            RdGroupedList(
+              children: [
+                for (final person in people)
+                  RdStatsPersonRow(
+                    key: ValueKey('rd-stats-person-${person.person.id}'),
+                    person: person,
+                    groupName: groupName,
+                    onTap: () => showRdStatsPersonSheet(context, result, person, groups),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      const SizedBox(height: 16),
+      RdStatsStructureRow(filter: filter),
     ];
+  }
+  List<Widget> _buildFilterChipWidgets(
+    BuildContext context,
+    RdStatsFilter filter,
+    List<AttendanceType> types,
+    List<Group> groups,
+  ) {
+    final l10n = context.l10n;
+    Widget chip(String label, VoidCallback onRemove) => RdRemovableChip(
+      label: label.isEmpty ? l10n.rdStatsFilterTypes : label,
+      semanticLabel: l10n.rdStatsFilterRemove(label.isEmpty ? l10n.rdStatsFilterTypes : label),
+      onRemove: onRemove,
+    );
+    return [
+      if (filter.typeIds != null)
+        chip(
+          [
+            for (final t in types)
+              if (filter.typeIds!.contains(t.id)) t.name,
+          ].join(', '),
+          () => _setFilter(filter.withTypes(null)),
+        ),
+      for (final g in groups)
+        if (filter.groupIds.contains(g.id)) chip(g.name, () => _setFilter(filter.toggleGroup(g.id!))),
+    ];
+  }
+}
+
+/// Light neutral period selector pill ("📅 Saison ▾").
+class _RangeDropdownPill extends StatelessWidget {
+  const _RangeDropdownPill({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: '${l10n.rdStatsRangeSelectTitle}: $label',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: p.surface,
+        shape: StadiumBorder(side: BorderSide(color: p.line)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.calendar_today_outlined, size: 14, color: p.text2),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.text),
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(Icons.keyboard_arrow_down, size: 16, color: p.text2),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Calm inline sort dropdown link ("↕ Neueste zuerst ▾") used on the Termine
+/// and Personen tabs instead of a second competing pill bar.
+class _SortLink extends StatelessWidget {
+  const _SortLink({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: '${l10n.redesignWorksSort}: $label',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.swap_vert, size: 16, color: p.primary),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.primary),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(Icons.keyboard_arrow_down, size: 16, color: p.primary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -556,42 +860,4 @@ class _ByWidth extends StatelessWidget {
             ? wide()
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: narrow()),
       );
-}
-
-/// Active filters as removable chips.
-class _FilterChips extends ConsumerWidget {
-  const _FilterChips({required this.filter, required this.types, required this.groups});
-
-  final RdStatsFilter filter;
-  final List<AttendanceType> types;
-  final List<Group> groups;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    void set(RdStatsFilter next) => ref.read(rdStatsFilterProvider.notifier).state = next;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        if (filter.typeIds != null)
-          _chip(
-            l10n,
-            [
-              for (final t in types)
-                if (filter.typeIds!.contains(t.id)) t.name,
-            ].join(', '),
-            () => set(filter.withTypes(null)),
-          ),
-        for (final g in groups)
-          if (filter.groupIds.contains(g.id)) _chip(l10n, g.name, () => set(filter.toggleGroup(g.id!))),
-      ],
-    );
-  }
-
-  Widget _chip(AppLocalizations l10n, String label, VoidCallback onRemove) => RdRemovableChip(
-    label: label.isEmpty ? l10n.rdStatsFilterTypes : label,
-    semanticLabel: l10n.rdStatsFilterRemove(label.isEmpty ? l10n.rdStatsFilterTypes : label),
-    onRemove: onRemove,
-  );
 }

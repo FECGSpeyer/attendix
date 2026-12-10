@@ -12982,6 +12982,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdStatsAllThere => 'Alle da';
 
   @override
+  String rdStatsAvgLine(Object percent) {
+    return 'Strich = Ø $percent';
+  }
+
+  @override
   String rdStatsBar(Object day, Object title, Object percent) {
     return '$day · $title: $percent %';
   }
@@ -13272,6 +13277,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdStatsRangeFrom => 'Von';
 
   @override
+  String get rdStatsRangeSelectTitle => 'Zeitraum';
+
+  @override
   String get rdStatsRangeShow => 'Zeigen';
 
   @override
@@ -13279,6 +13287,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdStatsRangeTo => 'Bis';
+
+  @override
+  String get rdStatsSearchEmpty => 'Keine Person passt zur Suche.';
 
   @override
   String get rdStatsSortBest => 'Beste zuerst';
@@ -13299,6 +13310,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdStatsSplit => 'Statusverteilung';
+
+  @override
+  String get rdStatsStructure => 'Struktur, Alter & Felder';
+
+  @override
+  String rdStatsStructureSummary(Object active, Object paused) {
+    return '$active aktiv · $paused pausiert';
+  }
 
   @override
   String get rdStatsTabEvents => 'Termine';

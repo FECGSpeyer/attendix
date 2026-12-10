@@ -89,20 +89,36 @@ class RdSegmented<T> extends StatelessWidget {
                               child: SizedBox(
                                 height: 44,
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  padding: EdgeInsets.symmetric(horizontal: n >= 4 ? 4 : 8),
                                   child: Center(
                                     // One line: with large text a second line
-                                    // would be cut by the fixed height.
-                                    child: Text(
-                                      labelOf(values[i]),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: i == highlighted ? FontWeight.w700 : FontWeight.w500,
-                                        color: i == highlighted ? p.text : p.text2,
-                                      ),
-                                    ),
+                                    // would be cut by the fixed height. With 4+
+                                    // tabs scale down gently instead of cutting
+                                    // words like "Instrumente" into "Instrum...".
+                                    child: n >= 4
+                                        ? FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              labelOf(values[i]),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: i == highlighted ? FontWeight.w700 : FontWeight.w500,
+                                                color: i == highlighted ? p.text : p.text2,
+                                              ),
+                                            ),
+                                          )
+                                        : Text(
+                                            labelOf(values[i]),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: i == highlighted ? FontWeight.w700 : FontWeight.w500,
+                                              color: i == highlighted ? p.text : p.text2,
+                                            ),
+                                          ),
                                   ),
                                 ),
                               ),

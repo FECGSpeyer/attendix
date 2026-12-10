@@ -20575,6 +20575,12 @@ abstract class AppLocalizations {
   /// **'Alle da'**
   String get rdStatsAllThere;
 
+  /// rdStats.avgLine
+  ///
+  /// In de, this message translates to:
+  /// **'Strich = Ø {percent}'**
+  String rdStatsAvgLine(Object percent);
+
   /// rdStats.bar
   ///
   /// In de, this message translates to:
@@ -20982,6 +20988,12 @@ abstract class AppLocalizations {
   /// **'Von'**
   String get rdStatsRangeFrom;
 
+  /// rdStats.rangeSelectTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get rdStatsRangeSelectTitle;
+
   /// rdStats.rangeShow
   ///
   /// In de, this message translates to:
@@ -20999,6 +21011,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bis'**
   String get rdStatsRangeTo;
+
+  /// rdStats.searchEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Person passt zur Suche.'**
+  String get rdStatsSearchEmpty;
 
   /// rdStats.sortBest
   ///
@@ -21035,6 +21053,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Statusverteilung'**
   String get rdStatsSplit;
+
+  /// rdStats.structure
+  ///
+  /// In de, this message translates to:
+  /// **'Struktur, Alter & Felder'**
+  String get rdStatsStructure;
+
+  /// rdStats.structureSummary
+  ///
+  /// In de, this message translates to:
+  /// **'{active} aktiv · {paused} pausiert'**
+  String rdStatsStructureSummary(Object active, Object paused);
 
   /// rdStats.tabEvents
   ///

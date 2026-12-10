@@ -96,8 +96,8 @@ findet sie und nennt den Ort.
 | „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Ich“ | H-15 |
 | „Werke öffentlich teilen“ | Reiter „Werke“ › ••• | L-37 |
 | „Ablaufpläne“ | im Termin unter „Programm“ | H-12, L-06 |
-| „Export“ | in der „Auswertung“ | L-45 |
-| „Urkunden“ | in der „Auswertung“, nur in Vorkurs-Gruppen | |
+| „Export“ | in der „Auswertung“ › ••• | L-45 |
+| „Urkunden“ | in der „Auswertung“ › •••, nur in Vorkurs-Gruppen | |
 | „Branding“ | in „Organisation“ | L-60 |
 | „Planvorlagen & Felder“ | in „Organisation“ | |
 | „Org-Pläne“ | Reiter „Termine“ › „Org-Pläne“, auf „Heute“ und in „Organisation“ | L-66 |

@@ -4,11 +4,15 @@ import 'package:attendix/core/providers/group_providers.dart';
 import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/realtime_providers.dart';
 import 'package:attendix/core/providers/statistics_providers.dart';
+import 'package:attendix/core/providers/organisation_providers.dart' show currentOrganisationProvider;
+import 'package:attendix/core/providers/profile_providers.dart' show personListExtraFieldsProvider;
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/data/models/instrument/instrument.dart' show GroupCategory;
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/features/statistics/presentation/pages/stats_page.dart';
+import 'package:attendix/features/statistics/presentation/widgets/stats_figures.dart' show RdStatsBars;
 import 'package:attendix/features/settings/presentation/widgets/manage/manage_entries.dart'
     show rdManagePendingProvider;
 import 'package:attendix/l10n/l10n.dart';
@@ -27,8 +31,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../factories/test_factories.dart';
 
 class _TenantNotifier extends CurrentTenantNotifier {
-  _TenantNotifier(super.ref) {
-    state = TestFactories.createTenant(id: 7, shortName: 'SO');
+  _TenantNotifier(super.ref, {String shortName = 'SO', int id = 7}) {
+    state = TestFactories.createTenant(id: id, shortName: shortName);
   }
 }
 
@@ -38,11 +42,15 @@ final _people = [
   TestFactories.createPerson(id: 3, firstName: 'Clara', lastName: 'Cello').copyWith(instrument: 2),
 ];
 
-Widget _app(Widget home) => ProviderScope(
+Widget _app(Widget home, {List<Override> extraOverrides = const [], double textScale = 1.0}) => ProviderScope(
       overrides: [
         currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
+        currentOrganisationProvider.overrideWith((ref) async => null),
+        personListExtraFieldsProvider.overrideWith((ref) => const []),
         groupsProvider.overrideWith((ref) async => [
-              TestFactories.createGroup(id: 1, name: 'Holz'),
+              TestFactories.createGroup(id: 1, name: 'Holz').copyWith(
+                categoryData: const GroupCategory(id: 10, name: 'Bläser'),
+              ),
               TestFactories.createGroup(id: 2, name: 'Streicher'),
             ]),
         attendanceTypesProvider.overrideWith((ref) async => [TestFactories.createAttendanceType(id: 'p', name: 'Probe')]),
@@ -63,21 +71,32 @@ Widget _app(Widget home) => ProviderScope(
         archivedPlayersProvider.overrideWith((ref) async => const <Person>[]),
         realtimePlayersProvider.overrideWith((ref) => Stream.value(_people)),
         rdManagePendingProvider.overrideWith((ref) => const <Person>[]),
+        ...extraOverrides,
       ],
       child: MaterialApp(
         locale: const Locale('de'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: home,
       ),
     );
 
-Future<void> _pump(WidgetTester tester, Widget home) async {
-  tester.view.physicalSize = const Size(390, 844);
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home, {
+  List<Override> extraOverrides = const [],
+  Size size = const Size(390, 844),
+  double textScale = 1.0,
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(_app(home));
+  await tester.pumpWidget(_app(home, extraOverrides: extraOverrides, textScale: textScale));
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -254,9 +273,149 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Wenigste zuerst'), findsOneWidget);
       expect(find.text('Holz · 6 abwesend'), findsOneWidget);
+      // Jumping from "1 Person unter 50 %" scrolled back to the top so tabs are directly hittable.
       await tester.tap(find.text('Instrumente'));
       await tester.pumpAndSettle();
       expect(find.text('Holz'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Auswertung P5.1: Zeitraum-Dropdown, •••-Menü und Hero-KPI mit Chart-Achsen', (tester) async {
+      await _pump(tester, const RdStatsPage());
+      expect(find.byKey(const Key('rd-stats-hero')), findsOneWidget);
+      expect(find.byKey(const Key('rd-stats-range')), findsOneWidget);
+      expect(find.byKey(const Key('rd-stats-more')), findsOneWidget);
+      // Chart reference lines and average badge are rendered.
+      final chart = find.byType(RdStatsBars);
+      expect(find.descendant(of: chart, matching: find.text('100\u00A0%')), findsOneWidget);
+      expect(find.descendant(of: chart, matching: find.text('50\u00A0%')), findsOneWidget);
+      expect(find.descendant(of: chart, matching: find.textContaining('Ø ')), findsOneWidget);
+
+      // Period dropdown switches from Saison to 3 Monate.
+      await tester.tap(find.byKey(const Key('rd-stats-range')));
+      await tester.pumpAndSettle();
+      expect(find.text('3 Monate'), findsOneWidget);
+      expect(find.text('12 Monate'), findsOneWidget);
+      await tester.tap(find.text('3 Monate'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byKey(const Key('rd-stats-range')), matching: find.text('3 Monate')), findsOneWidget);
+
+      // "•••" menu offers Export and Zählweise.
+      await tester.tap(find.byKey(const Key('rd-stats-more')));
+      await tester.pumpAndSettle();
+      expect(find.text('Export'), findsOneWidget);
+      expect(find.text('Was zur Anwesenheitsquote zählt'), findsOneWidget);
+      expect(find.text('Struktur, Alter & Felder'), findsOneWidget);
+      // Dismiss menu before testing P5.2–P5.4.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // P5.2: Termine has a direct inline sort dropdown link.
+      await tester.tap(find.text('Termine'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rd-stats-event-sort')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('rd-stats-event-sort')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Schwächste zuerst'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byKey(const Key('rd-stats-event-sort')), matching: find.text('Schwächste zuerst')),
+        findsOneWidget,
+      );
+
+      // P5.3: Instrumente shows the orchestra average reference line label.
+      await tester.tap(find.text('Instrumente'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Strich = Ø '), findsOneWidget);
+      expect(find.text('Holz'), findsOneWidget);
+
+      // P5.4: Personen has inline search, inline sort link and Structure entry card.
+      await tester.tap(find.text('Personen'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rd-stats-person-search')), findsOneWidget);
+      expect(find.byKey(const Key('rd-stats-person-sort')), findsOneWidget);
+      expect(find.byKey(const Key('rd-stats-structure')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('rd-stats-person-search')), 'Ben');
+      await tester.pumpAndSettle();
+      expect(find.text('Ben Bach'), findsOneWidget);
+      expect(find.text('Anna Alt'), findsNothing);
+
+      // Search matches Register (categoryData.name) as well as name/instrument.
+      await tester.enterText(find.byKey(const Key('rd-stats-person-search')), 'Bläser');
+      await tester.pumpAndSettle();
+      expect(find.text('Ben Bach'), findsOneWidget);
+      expect(find.text('Anna Alt'), findsOneWidget);
+      expect(find.text('Clara Cello'), findsNothing);
+
+      await tester.enterText(find.byKey(const Key('rd-stats-person-search')), 'zzzz');
+      await tester.pumpAndSettle();
+      expect(find.text('Keine Person passt zur Suche.'), findsOneWidget);
+
+      // Opening "Struktur, Alter & Felder" sheet renders Mitgliedsstand & Alter.
+      await tester.tap(find.byKey(const Key('rd-stats-structure')));
+      await tester.pumpAndSettle();
+      expect(find.text('MITGLIEDER'), findsOneWidget);
+      expect(find.text('Alter'), findsOneWidget);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Auswertung P5: Delta, Vorkurs-Urkunden, Tenant-Switch-Reset & 320px/1.6x Layout', (tester) async {
+      final prevAtt = [
+        for (var i = 1; i <= 3; i++)
+          TestFactories.createAttendance(id: 90 + i, typeId: 'p', date: '2026-08-${10 + i}', percentage: 50),
+      ];
+      final prevRows = [
+        for (var i = 1; i <= 3; i++) ...[
+          PersonAttendance(attendanceId: 90 + i, personId: 1, status: AttendanceStatus.present),
+          PersonAttendance(attendanceId: 90 + i, personId: 2, status: AttendanceStatus.absent),
+          PersonAttendance(attendanceId: 90 + i, personId: 3, status: AttendanceStatus.absent),
+        ],
+      ];
+      late _TenantNotifier tenantNotifier;
+      await _pump(
+        tester,
+        const RdStatsPage(),
+        size: const Size(320, 640),
+        textScale: 1.6,
+        extraOverrides: [
+          currentTenantProvider.overrideWith((ref) => tenantNotifier = _TenantNotifier(ref, shortName: 'Vorkurs')),
+          rdStatsPreviousDataProvider.overrideWith((ref) async => (7, prevAtt, prevRows)),
+        ],
+      );
+      // Hero delta against previous period is rendered.
+      expect(find.textContaining('ggü. davor'), findsOneWidget);
+
+      // Vorkurs tenant sees Urkunden inside "•••".
+      await tester.tap(find.byKey(const Key('rd-stats-more')));
+      await tester.pumpAndSettle();
+      expect(find.text('Urkunden'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      // Switch through Termine, Instrumente (with delta) and Personen at 320px/1.6x without overflow.
+      await tester.tap(find.text('Termine'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rd-stats-event-sort')), findsOneWidget);
+
+      await tester.tap(find.text('Instrumente'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Strich = Ø '), findsOneWidget);
+      expect(find.textContaining('+%'), findsNothing);
+      expect(find.textContaining('\u00A0%'), findsWidgets);
+
+      await tester.tap(find.text('Personen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('rd-stats-person-search')), 'Ben');
+      await tester.pumpAndSettle();
+      expect(find.text('Anna Alt'), findsNothing);
+
+      // Switching tenant clears the person search.
+      tenantNotifier.setTenant(TestFactories.createTenant(id: 8, shortName: 'Other'));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(find.byKey(const Key('rd-stats-person-search')));
+      expect(field.controller?.text, isEmpty);
       expect(tester.takeException(), isNull);
     });
   });

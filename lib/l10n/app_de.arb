@@ -15863,6 +15863,13 @@
   "@rdStatsAllThere": {
     "description": "rdStats.allThere"
   },
+  "rdStatsAvgLine": "Strich = Ø {percent}",
+  "@rdStatsAvgLine": {
+    "description": "rdStats.avgLine",
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "rdStatsBar": "{day} · {title}: {percent} %",
   "@rdStatsBar": {
     "description": "rdStats.bar",
@@ -16216,6 +16223,10 @@
   "@rdStatsRangeFrom": {
     "description": "rdStats.rangeFrom"
   },
+  "rdStatsRangeSelectTitle": "Zeitraum",
+  "@rdStatsRangeSelectTitle": {
+    "description": "rdStats.rangeSelectTitle"
+  },
   "rdStatsRangeShow": "Zeigen",
   "@rdStatsRangeShow": {
     "description": "rdStats.rangeShow"
@@ -16227,6 +16238,10 @@
   "rdStatsRangeTo": "Bis",
   "@rdStatsRangeTo": {
     "description": "rdStats.rangeTo"
+  },
+  "rdStatsSearchEmpty": "Keine Person passt zur Suche.",
+  "@rdStatsSearchEmpty": {
+    "description": "rdStats.searchEmpty"
   },
   "rdStatsSortBest": "Beste zuerst",
   "@rdStatsSortBest": {
@@ -16254,6 +16269,18 @@
   "rdStatsSplit": "Statusverteilung",
   "@rdStatsSplit": {
     "description": "rdStats.split"
+  },
+  "rdStatsStructure": "Struktur, Alter & Felder",
+  "@rdStatsStructure": {
+    "description": "rdStats.structure"
+  },
+  "rdStatsStructureSummary": "{active} aktiv · {paused} pausiert",
+  "@rdStatsStructureSummary": {
+    "description": "rdStats.structureSummary",
+    "placeholders": {
+      "active": {},
+      "paused": {}
+    }
   },
   "rdStatsTabEvents": "Termine",
   "@rdStatsTabEvents": {

@@ -1,6 +1,7 @@
 {
   "de": {
     "rdStats": {
+      "rangeSelectTitle": "Zeitraum",
       "rangeCustom": "Eigener …",
       "rangeTitle": "Eigener Zeitraum",
       "rangeFrom": "Von",
@@ -87,11 +88,16 @@
       "orgGroupsAll": "Alle ({count})",
       "orgGroupsHint": "Zählt nur die Personen der gewählten Gruppen. Dieselbe Person in mehreren Gruppen zählt einmal.",
       "orgPeople": "Personen in allen Gruppen",
-      "groupHint": "Kurve: Quote je Monat. Antippen zeigt die Personen {kind, select, orchestra{des Instruments} choir{der Stimme} other{der Untergruppe}}."
+      "groupHint": "Kurve: Quote je Monat. Antippen zeigt die Personen {kind, select, orchestra{des Instruments} choir{der Stimme} other{der Untergruppe}}.",
+      "avgLine": "Strich = Ø {percent}",
+      "structure": "Struktur, Alter & Felder",
+      "structureSummary": "{active} aktiv · {paused} pausiert",
+      "searchEmpty": "Keine Person passt zur Suche."
     }
   },
   "en": {
     "rdStats": {
+      "rangeSelectTitle": "Period",
       "rangeCustom": "Custom …",
       "rangeTitle": "Custom period",
       "rangeFrom": "From",
@@ -178,7 +184,11 @@
       "orgGroupsAll": "All ({count})",
       "orgGroupsHint": "Counts only the people of the chosen groups. The same person in several groups counts once.",
       "orgPeople": "People in all groups",
-      "groupHint": "Curve: rate per month. Tap to see the people of the {kind, select, orchestra{instrument} choir{voice} other{subgroup}}."
+      "groupHint": "Curve: rate per month. Tap to see the people of the {kind, select, orchestra{instrument} choir{voice} other{subgroup}}.",
+      "avgLine": "Line = avg {percent}",
+      "structure": "Structure, age & fields",
+      "structureSummary": "{active} active · {paused} paused",
+      "searchEmpty": "No person matches the search."
     }
   }
 }

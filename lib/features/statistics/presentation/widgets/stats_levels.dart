@@ -15,11 +15,12 @@ import '../../../../core/utils/statistics_utils.dart' show computeAverageAgePerG
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/instrument/instrument.dart';
 import '../../../../l10n/l10n.dart';
-import '../../data/providers/stats_providers.dart' show rdStatsPeopleOf;
+import '../../data/providers/stats_providers.dart' show rdStatsGroupsOf, rdStatsPeopleOf;
 import '../../data/stats_logic.dart';
 import '../../../../core/logic/words.dart';
 import '../../../people/presentation/pages/members_page.dart' show rdPercentColor;
 import '../../../../shared/widgets/components/components.dart';
+import 'stats_fields.dart';
 import 'stats_widgets.dart';
 
 part 'stats_tables.dart';
@@ -145,24 +146,99 @@ class _SparkPainter extends CustomPainter {
   }
 }
 
-/// One Register of the Register level: name, people, curve and quote.
+/// One Register of the Register level: name, people, curve, quote (with
+/// optional delta vs previous period) and a progress bar with an optional
+/// vertical reference line at the group average ([average]).
 class RdStatsRegisterRow extends StatelessWidget {
-  const RdStatsRegisterRow({super.key, required this.group, required this.onTap});
+  const RdStatsRegisterRow({
+    super.key,
+    required this.group,
+    required this.onTap,
+    this.average,
+    this.delta,
+  });
 
   final RdStatsGroup group;
   final VoidCallback onTap;
+  final int? average;
+  final int? delta;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final d = delta;
+    final deltaText = d == null
+        ? null
+        : (d > 0 ? '+$d\u00A0%' : (d < 0 ? '−${-d}\u00A0%' : '±0\u00A0%'));
+    final deltaLong = d == null
+        ? null
+        : (d > 0 ? l10n.rdStatsDeltaUpLong(d) : (d < 0 ? l10n.rdStatsDeltaDownLong(-d) : l10n.rdStatsDeltaSameLong));
+    final deltaColor = d == null || d == 0 ? p.text2 : (d > 0 ? p.present : p.absent);
+    final avg = average?.clamp(0, 100);
+    final sparkValues = [for (final (_, v) in group.months) v];
+
     return RdListRow(
       title: group.group.name,
-      subtitle: context.l10n.commonPersons(group.people),
+      subtitle: l10n.commonPersons(group.people),
+      footer: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (_, c) => SizedBox(
+            height: 10,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: (group.percent / 100).clamp(0.0, 1.0),
+                    minHeight: 7,
+                    color: rdPercentColor(p, group.percent),
+                    backgroundColor: p.track,
+                  ),
+                ),
+                if (avg != null)
+                  Positioned(
+                    left: (c.maxWidth * (avg / 100) - 1).clamp(0.0, (c.maxWidth - 2).clamp(0.0, double.infinity)),
+                    top: 0,
+                    bottom: 0,
+                    child: Container(width: 2, color: p.text.withValues(alpha: 0.45)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          RdStatsSpark(values: [for (final (_, v) in group.months) v]),
-          const SizedBox(width: 8),
-          RdStatsPercent(group.percent),
+          if (sparkValues.length >= 2) ...[
+            RdStatsSpark(values: sparkValues),
+            const SizedBox(width: 8),
+          ],
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              RdStatsPercent(group.percent),
+              if (deltaText != null)
+                Semantics(
+                  label: deltaLong,
+                  excludeSemantics: true,
+                  child: Text(
+                    deltaText,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: deltaColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
       onTap: onTap,
@@ -185,7 +261,8 @@ String rdStatsPersonLine(AppLocalizations l10n, RdStatsPerson person, Map<int, S
   ].join(' · ');
 }
 
-/// One person of the Personen level.
+/// One person of the Personen level — styled consistently with Mitglieder
+/// (initials avatar, name, summary line, colored tabular percentage).
 class RdStatsPersonRow extends StatelessWidget {
   const RdStatsPersonRow({super.key, required this.person, required this.groupName, required this.onTap});
 
@@ -195,8 +272,10 @@ class RdStatsPersonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = rdPersonName(person.person);
     return RdListRow(
-      title: rdPersonName(person.person),
+      leading: RdInitials(rdInitialsOf(name.isEmpty ? '?' : name), size: 36),
+      title: name,
       subtitle: rdStatsPersonLine(context.l10n, person, groupName),
       trailing: RdStatsPercent(person.percent),
       onTap: onTap,
@@ -394,8 +473,9 @@ class RdStatsAgeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.rd;
     final l10n = context.l10n;
-    final players = rdStatsPeopleOf(ref.watch(activePlayersForStatsProvider), ref.watch(currentTenantIdProvider));
-    final groups = rdStatsGroups(ref.watch(groupsProvider).valueOrNull ?? const <Group>[]);
+    final tenantId = ref.watch(currentTenantIdProvider);
+    final players = rdStatsPeopleOf(ref.watch(activePlayersForStatsProvider), tenantId);
+    final groups = rdStatsGroups(rdStatsGroupsOf(ref.watch(groupsProvider), tenantId));
     final decades = rdStatsAgeDecades(players, DateTime.now());
     final perGroup = computeAverageAgePerGroup(players, groups);
     if (decades.isEmpty) {
@@ -441,6 +521,101 @@ class RdStatsAgeCard extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Opens a scrollable sheet with member counts, age distribution, extra fields
+/// and organisation stats (data that does not depend on the selected period).
+Future<void> showRdStatsStructureSheet(BuildContext context, {required RdStatsFilter filter}) {
+  final p = context.rd;
+  final l10n = context.l10n;
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: p.bg,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.78,
+      maxChildSize: 0.95,
+      builder: (sheet, controller) => ListView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(sheet).bottom),
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 5,
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(3)),
+            ),
+          ),
+          RdSheetTitle(l10n.rdStatsStructure),
+          const RdStatsMembersCard(),
+          const SizedBox(height: 16),
+          const RdStatsAgeCard(),
+          const SizedBox(height: 20),
+          RdStatsFieldsCard(filter: filter),
+          const SizedBox(height: 20),
+          const RdStatsOrganisationCard(),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Compact entry card on the Personen tab leading to [showRdStatsStructureSheet].
+class RdStatsStructureRow extends ConsumerWidget {
+  const RdStatsStructureRow({super.key, required this.filter});
+
+  final RdStatsFilter filter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tenantId = ref.watch(currentTenantIdProvider);
+    final playersAsync = ref.watch(playersProvider);
+    final current = [
+      for (final person in rdStatsPeopleOf(playersAsync, tenantId))
+        if (person.left == null || person.left!.isEmpty) person,
+    ];
+    final active = current.where((x) => !x.paused).length;
+    final paused = current.length - active;
+
+    final now = DateTime.now();
+    var ageSum = 0;
+    var ageCount = 0;
+    for (final person in current) {
+      if (person.paused || (person.birthday ?? '').isEmpty) continue;
+      final dob = DateTime.tryParse(person.birthday!);
+      if (dob == null) continue;
+      var age = now.year - dob.year;
+      if (now.month < dob.month || (now.month == dob.month && now.day < dob.day)) age--;
+      if (age >= 0 && age < 130) {
+        ageSum += age;
+        ageCount++;
+      }
+    }
+    final summary = playersAsync.isLoading && current.isEmpty
+        ? null
+        : [
+            l10n.rdStatsStructureSummary(active, paused),
+            if (ageCount > 0) 'Ø ${l10n.rdStatsAgeYears((ageSum / ageCount).round())}',
+          ].join(' · ');
+
+    return RdGroupedList(
+      children: [
+        RdListRow(
+          key: const Key('rd-stats-structure'),
+          leading: const RdRowIcon(Icons.pie_chart_outline),
+          title: l10n.rdStatsStructure,
+          subtitle: summary,
+          onTap: () => showRdStatsStructureSheet(context, filter: filter),
+        ),
+      ],
     );
   }
 }
