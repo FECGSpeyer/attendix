@@ -18903,6 +18903,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignPlanLess => '5 minutes less';
 
   @override
+  String get redesignPlanLess1 => '1 minute less';
+
+  @override
   String get redesignPlanMinUnit => 'min';
 
   @override
@@ -18912,6 +18915,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignPlanMore => 'More actions';
+
+  @override
+  String get redesignPlanMore1 => '1 minute more';
 
   @override
   String get redesignPlanMore5 => '5 minutes more';

@@ -22837,6 +22837,10 @@
   "@redesignPlanLess": {
     "description": "redesign.plan.less"
   },
+  "redesignPlanLess1": "1 Minute weniger",
+  "@redesignPlanLess1": {
+    "description": "redesign.plan.less1"
+  },
   "redesignPlanMinUnit": "Min",
   "@redesignPlanMinUnit": {
     "description": "redesign.plan.minUnit"
@@ -22851,6 +22855,10 @@
   "redesignPlanMore": "Weitere Aktionen",
   "@redesignPlanMore": {
     "description": "redesign.plan.more"
+  },
+  "redesignPlanMore1": "1 Minute mehr",
+  "@redesignPlanMore1": {
+    "description": "redesign.plan.more1"
   },
   "redesignPlanMore5": "5 Minuten mehr",
   "@redesignPlanMore5": {

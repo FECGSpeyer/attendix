@@ -140,7 +140,7 @@ class _RdDurationEditorState extends State<_RdDurationEditor> {
           const SizedBox(height: 10),
           Row(
             children: [
-              step(Icons.remove, l10n.redesignPlanLess, m % 5 == 0 ? m - 5 : m - m % 5),
+              step(Icons.remove, l10n.redesignPlanLess1, m - 1),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
@@ -164,7 +164,7 @@ class _RdDurationEditorState extends State<_RdDurationEditor> {
                 ),
               ),
               const SizedBox(width: 8),
-              step(Icons.add, l10n.redesignPlanMore5, m + (5 - m % 5)),
+              step(Icons.add, l10n.redesignPlanMore1, m + 1),
             ],
           ),
           if (start != null) ...[
