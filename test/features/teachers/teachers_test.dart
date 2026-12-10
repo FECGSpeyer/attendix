@@ -61,7 +61,12 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app({required Role role, required String location, void Function(_FakeTeacherRepo)? onRepo}) {
+Widget _app({
+  required Role role,
+  required String location,
+  void Function(_FakeTeacherRepo)? onRepo,
+  bool empty = false,
+}) {
   final router = GoRouter(
     initialLocation: location,
     routes: [
@@ -86,9 +91,9 @@ Widget _app({required Role role, required String location, void Function(_FakeTe
         onRepo?.call(repo);
         return repo;
       }),
-      teachersProvider.overrideWith((ref) async => const [_anna]),
+      teachersProvider.overrideWith((ref) async => empty ? const <Teacher>[] : const [_anna]),
       enrichedTeachersProvider.overrideWith(
-        (ref) async => [_anna.copyWith(insNames: 'Violine', playerCount: 2)],
+        (ref) async => empty ? const <Teacher>[] : [_anna.copyWith(insNames: 'Violine', playerCount: 2)],
       ),
       groupsProvider.overrideWith((ref) async => const [_violin, _cello]),
       playersProvider.overrideWith(
@@ -202,6 +207,28 @@ void main() {
         {'name': 'Anna Berg-Kurz'},
       ]);
       expect(find.text('Anna Berg'), findsOneWidget); // back on the list
+    });
+
+    testWidgets('empty state: no toggle, direct CTA for admins, read-only for Beobachter', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(role: Role.admin, location: RedesignRoutes.teachers, empty: true));
+      await _settle(tester);
+
+      expect(find.text('Lehrer erfassen'), findsNothing);
+      expect(find.text('Noch keine Lehrer angelegt.'), findsOneWidget);
+      expect(find.text('Ersten Lehrer anlegen'), findsOneWidget);
+      // Only the card CTA, no duplicate FAB.
+      expect(find.byType(FloatingActionButton), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-manage-list-add')));
+      await _settle(tester);
+      expect(find.text('Neuer Lehrer'), findsOneWidget);
+
+      await tester.pumpWidget(_app(role: Role.viewer, location: RedesignRoutes.teachers, empty: true));
+      await _settle(tester);
+      expect(find.text('Noch keine Lehrer angelegt.'), findsOneWidget);
+      expect(find.text('Ersten Lehrer anlegen'), findsNothing);
+      expect(find.byKey(const Key('rd-manage-list-add')), findsNothing);
     });
 
     test('route rights like /settings/teachers; a teacher only for leads', () {

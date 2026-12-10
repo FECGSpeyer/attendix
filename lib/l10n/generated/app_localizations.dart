@@ -18118,7 +18118,7 @@ abstract class AppLocalizations {
   /// rdAdmin.unusedNote
   ///
   /// In de, this message translates to:
-  /// **'Was aus ist, steht hier mit einem Satz, wofür es gut ist. Einmal eingeschaltet, rückt es in seinen Abschnitt.'**
+  /// **'Was noch nicht genutzt wird, steht hier mit einem Satz, wofür es gut ist. Einmal genutzt oder eingeschaltet, rückt es in seinen Abschnitt.'**
   String get rdAdminUnusedNote;
 
   /// rdAdmin.unusedParents
@@ -30288,11 +30288,23 @@ abstract class AppLocalizations {
   /// **'Der Lehrer konnte nicht angelegt werden.'**
   String get redesignTeachersListAddFailed;
 
+  /// redesign.teachersList.addFirst
+  ///
+  /// In de, this message translates to:
+  /// **'Ersten Lehrer anlegen'**
+  String get redesignTeachersListAddFirst;
+
   /// redesign.teachersList.empty
   ///
   /// In de, this message translates to:
   /// **'Noch keine Lehrer angelegt.'**
   String get redesignTeachersListEmpty;
+
+  /// redesign.teachersList.emptyHint
+  ///
+  /// In de, this message translates to:
+  /// **'Sobald du den ersten Lehrer anlegst, erscheint das Feld „Lehrer“ automatisch beim Bearbeiten einer Person. Solange die Liste leer ist, bleibt alles aufgeräumt.'**
+  String get redesignTeachersListEmptyHint;
 
   /// redesign.teachersList.intro
   ///

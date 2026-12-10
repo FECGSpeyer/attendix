@@ -9,11 +9,13 @@ import '../../../../../core/providers/organisation_providers.dart';
 import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/realtime_providers.dart';
 import '../../../../../core/providers/role_permission_providers.dart';
+import '../../../../../core/providers/teacher_providers.dart';
 import '../../../../../core/providers/team_org_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/services/certificate_service.dart';
 import '../../../../../data/models/person/person.dart';
+import '../../../../../data/models/teacher/teacher.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../data/account_provisioning_actions.dart'
     show createMissingAccounts, playersOfCurrentTenant;
@@ -21,6 +23,7 @@ import '../calendar_subscription_dialog.dart';
 import '../../pages/general_settings_page.dart' show showRdSharingSheet;
 import '../../../../../shared/widgets/components/split_view.dart' show rdManageSplitOpen;
 import 'data_sheets.dart';
+import 'manage_list.dart' show rdLoadedValue;
 import '../../../../songs/presentation/widgets/song_categories_sheet.dart';
 import '../../../../people/data/providers/members_view_providers.dart' show rdMembersSelectingProvider;
 import '../../../data/manage_logic.dart';
@@ -58,19 +61,23 @@ final rdManageAccessProvider = Provider.autoDispose<RdManageAccess>((ref) {
   // Only leads have a Verwaltung: nothing else is loaded for other roles.
   if (!isAdmin) return RdManageAccess(showTeam: ref.watch(rdShowTeamProvider));
   final tenant = ref.watch(currentTenantProvider);
+  final isOrchestra = tenant?.type == 'orchestra';
+  final loadedTeachers =
+      isOrchestra ? (rdLoadedValue(ref.watch(teachersProvider)) ?? const <Teacher>[]) : const <Teacher>[];
+  final hasTeachers = loadedTeachers.any((t) => tenant?.id == null || t.tenantId == null || t.tenantId == tenant!.id);
   return RdManageAccess(
     isAdmin: true,
     isSuperAdmin: role.isAdmin,
     isGeneral: tenant?.type == 'general',
     isDemo: ref.watch(isDemoProvider),
     parentsEnabled: tenant?.parents == true,
-    maintainTeachers: tenant?.maintainTeachers == true,
+    maintainTeachers: tenant?.maintainTeachers == true || hasTeachers,
     canAccessFiles: ref.watch(canAccessFilesProvider),
     hasOrganisation: ref.watch(currentOrganisationProvider).valueOrNull != null,
     hasMissingAccounts: ref.watch(rdMissingAccountsProvider).isNotEmpty,
     isVorkurs: isVorkursTenantName(tenant?.shortName, tenant?.longName),
     showTeam: ref.watch(rdShowTeamProvider),
-    isOrchestra: tenant?.type == 'orchestra',
+    isOrchestra: isOrchestra,
     sharingEnabled: (tenant?.songSharingId ?? '').isNotEmpty,
   );
 });

@@ -103,6 +103,7 @@ class RdManageListPage extends StatefulWidget {
     this.notice,
     this.header,
     this.emptyIcon = Icons.inbox_outlined,
+    this.emptyState,
     this.addLabel,
     this.onAdd,
     this.actions = const [],
@@ -133,6 +134,10 @@ class RdManageListPage extends StatefulWidget {
 
   final String emptyText;
   final IconData emptyIcon;
+
+  /// Optional custom empty-state widget (replaces the default [RdInfoCard]
+  /// and suppresses the floating "+" button while the list is empty).
+  final Widget? emptyState;
 
   /// "+" (bottom right) and, on an empty list, the button of the empty card.
   final String? addLabel;
@@ -249,7 +254,8 @@ class _RdManageListPageState extends State<RdManageListPage> {
     final sorting = _sorting;
     final sections = widget.sections;
     final hasMenu = _canReorder || widget.actions.isNotEmpty;
-    final showAdd = widget.onAdd != null && sorting == null;
+    final useCustomEmpty = sections != null && _itemCount == 0 && widget.emptyState != null;
+    final showAdd = widget.onAdd != null && sorting == null && !useCustomEmpty;
 
     final topBar = Row(
       children: [
@@ -300,8 +306,9 @@ class _RdManageListPageState extends State<RdManageListPage> {
       ];
     } else if (_itemCount == 0) {
       body = [
-        // No second add button: the "+" below is the one way to add.
-        RdInfoCard(icon: widget.emptyIcon, text: widget.emptyText),
+        // No second add button: either the custom emptyState carries the CTA
+        // or the "+" below is the one way to add.
+        widget.emptyState ?? RdInfoCard(icon: widget.emptyIcon, text: widget.emptyText),
       ];
     } else {
       final shown = sorting ?? sections;

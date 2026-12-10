@@ -18,6 +18,7 @@ import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/parent/parent_model.dart';
 import 'package:attendix/data/models/person/person.dart';
+import 'package:attendix/data/models/teacher/teacher.dart';
 import 'package:attendix/data/models/tenant/tenant.dart';
 import 'package:attendix/data/repositories/cross_tenant_person_repository.dart';
 import 'package:attendix/data/repositories/user_registration_repository.dart';
@@ -56,6 +57,13 @@ class _ParentsTenant extends StateNotifier<Tenant?> implements CurrentTenantNoti
 class _TeachersTenant extends StateNotifier<Tenant?> implements CurrentTenantNotifier {
   _TeachersTenant()
       : super(const Tenant(id: 42, shortName: 'X', longName: 'X', maintainTeachers: true, type: 'orchestra'));
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class _OrchestraNoTeacherFlagTenant extends StateNotifier<Tenant?> implements CurrentTenantNotifier {
+  _OrchestraNoTeacherFlagTenant()
+      : super(const Tenant(id: 42, shortName: 'X', longName: 'X', maintainTeachers: false, type: 'orchestra'));
   @override
   dynamic noSuchMethod(Invocation i) => null;
 }
@@ -419,5 +427,56 @@ void main() {
 
     expect(find.text('Für dieses Instrument gibt es noch keinen Lehrer.'), findsOneWidget);
     expect(find.text('Neuer Lehrer'), findsOneWidget);
+  });
+
+  testWidgets('Weitere Angaben: Lehrer field auto-activates once an orchestra has a teacher', (tester) async {
+    tester.view.physicalSize = const Size(430, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Widget buildForm(List<Teacher> teachers) => ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            currentTenantProvider.overrideWith((ref) => _OrchestraNoTeacherFlagTenant()),
+            effectiveRoleProvider.overrideWithValue(Role.admin),
+            groupsProvider.overrideWith((ref) async => const []),
+            churchesProvider.overrideWith((ref) async => const []),
+            teachersProvider.overrideWith((ref) async => teachers),
+            parentsProvider.overrideWith((ref) async => const []),
+            shiftsProvider.overrideWith((ref) async => const []),
+          ],
+          child: MaterialApp(
+            theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: RdPersonMoreFields(
+                  person: const Person(id: 1, firstName: 'A', lastName: 'B'),
+                  isMainGroup: false,
+                  additionalValues: const {},
+                  onColumns: (c, {typing = false}) {},
+                  onExtra: (a, b, {typing = false}) {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+    // 0 teachers & maintainTeachers == false -> hidden (uncluttered).
+    await tester.pumpWidget(buildForm(const []));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('rd-person-teacher')), findsNothing);
+
+    // >= 1 teacher & maintainTeachers == false -> automatically visible.
+    await tester.pumpWidget(buildForm(const [Teacher(id: 9, name: 'Anna Berg', instruments: [1], tenantId: 42)]));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('rd-person-teacher')), findsOneWidget);
+
+    // Foreign-tenant teacher is ignored (cross-tenant safety).
+    await tester.pumpWidget(buildForm(const [Teacher(id: 9, name: 'Fremd', instruments: [1], tenantId: 99)]));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('rd-person-teacher')), findsNothing);
   });
 }

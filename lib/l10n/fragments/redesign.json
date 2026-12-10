@@ -948,7 +948,9 @@
       "teachersList": {
         "intro": "Lehrer und die Instrumente, die sie unterrichten. Wer bei wem lernt, legst du bei der Person fest.",
         "empty": "Noch keine Lehrer angelegt.",
+        "emptyHint": "Sobald du den ersten Lehrer anlegst, erscheint das Feld „Lehrer“ automatisch beim Bearbeiten einer Person. Solange die Liste leer ist, bleibt alles aufgeräumt.",
         "add": "Lehrer hinzufügen",
+        "addFirst": "Ersten Lehrer anlegen",
         "addFailed": "Der Lehrer konnte nicht angelegt werden."
       },
       "teacherEdit": {
@@ -2755,7 +2757,9 @@
       "teachersList": {
         "intro": "Teachers and the instruments they teach. Who learns with whom is set on the person.",
         "empty": "No teachers yet.",
+        "emptyHint": "As soon as you add the first teacher, the “Teacher” field appears automatically when editing a person. While the list is empty, everything stays uncluttered.",
         "add": "Add teacher",
+        "addFirst": "Add first teacher",
         "addFailed": "The teacher could not be added."
       },
       "teacherEdit": {

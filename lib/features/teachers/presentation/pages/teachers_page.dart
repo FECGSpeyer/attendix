@@ -5,14 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/teacher_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/repositories/teacher_repository.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/components/components.dart';
 import '../../../settings/data/manage_logic.dart' show RdManageEntry;
 import '../../../settings/presentation/widgets/manage/manage_entries.dart' show rdManageTitle;
 import '../../../settings/presentation/widgets/manage/manage_list.dart';
 import '../widgets/teacher_create_sheet.dart';
-import '../../../settings/presentation/pages/general_settings_page.dart' show RdTenantSettings, RdTenantSettingsBlock;
 
 /// REDESIGN: Verwaltung › Lehrer in the template "Verwaltungsliste"
 /// (replaces `/settings/teachers` while the Beta is on). Name, instruments
@@ -47,13 +48,11 @@ class RdTeachersPage extends ConsumerWidget {
     // Old page: isAdmin = Admin or Verantwortliche.
     final isAdmin = role.isAdmin || role.isResponsible;
     final async = ref.watch(enrichedTeachersProvider);
-    final teachers = async.valueOrNull;
+    final teachers = rdLoadedValue(async);
 
     return RdManageListPage(
       title: rdManageTitle(l10n, RdManageEntry.teachers),
       intro: l10n.redesignTeachersListIntro,
-      // The switch of the old "Allgemein" (orchestras), for leads.
-      header: isAdmin ? const RdTenantSettingsBlock(sections: [RdTenantSettings.teachers]) : null,
       sections:
           teachers == null
               ? null
@@ -63,12 +62,62 @@ class RdTeachersPage extends ConsumerWidget {
                 onTap: isAdmin ? (id) => context.push(RedesignRoutes.teacherEdit(id)) : null,
               ),
       loadFailed: async.hasError && !async.isLoading,
-      onRetry: () => ref.invalidate(enrichedTeachersProvider),
+      onRetry: () {
+        ref.invalidate(teachersProvider);
+        ref.invalidate(studentCountsProvider);
+        ref.invalidate(enrichedTeachersProvider);
+      },
       emptyText: l10n.redesignTeachersListEmpty,
       emptyIcon: Icons.school_outlined,
+      emptyState: _TeachersEmptyCard(onAdd: isAdmin ? () => _add(context, ref) : null),
       addLabel: l10n.redesignTeachersListAdd,
-      onAdd: isAdmin ? () => _add(context, ref) : null,
+      onAdd: isAdmin && teachers != null ? () => _add(context, ref) : null,
       onRefresh: () => _refresh(ref),
+    );
+  }
+}
+
+/// Welcoming empty state for the Lehrer page: explains automatic activation
+/// once the first teacher exists and offers a direct primary button for leads.
+class _TeachersEmptyCard extends StatelessWidget {
+  const _TeachersEmptyCard({this.onAdd});
+
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return RdCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(color: p.soft, shape: BoxShape.circle),
+              child: Icon(Icons.school_outlined, size: 26, color: p.primary),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(l10n.redesignTeachersListEmpty, style: RdType.section(p), textAlign: TextAlign.center),
+          if (onAdd != null) ...[
+            const SizedBox(height: 6),
+            Text(l10n.redesignTeachersListEmptyHint, style: RdType.meta(p, size: 14), textAlign: TextAlign.center),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: RdPrimaryButton(
+                key: const Key('rd-manage-list-add'),
+                label: l10n.redesignTeachersListAddFirst,
+                icon: Icons.add,
+                onPressed: onAdd,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

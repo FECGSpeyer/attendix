@@ -831,12 +831,11 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-56 Lehrer pflegen
 
-- **Wo:** Verwaltung › Mitglieder › „Lehrer“
-- **Voraussetzung:** Die Gruppe erfasst Lehrer.
+- **Wo:** Verwaltung › Mitglieder › „Lehrer“ (solange noch kein Lehrer angelegt ist, unter „Noch nicht genutzt“)
 - **Schritte:**
-  1. Tippe auf „Lehrer hinzufügen“, trag den Namen ein und wähle, was die
+  1. Tippe auf „Ersten Lehrer anlegen“ (bzw. „Lehrer hinzufügen“), trag den Namen ein und wähle, was die
      Person unterrichtet.
-  2. Wer bei wem lernt, legst du bei der Person fest.
+  2. Sobald mindestens ein Lehrer angelegt ist, erscheint das Feld „Lehrer“ beim Bearbeiten einer Person automatisch.
 - **Ergebnis:** Die Liste zeigt je Lehrer die Instrumente und die Zahl der
   Schüler.
 

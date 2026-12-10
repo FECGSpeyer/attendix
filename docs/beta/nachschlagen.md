@@ -76,9 +76,11 @@ Die Seite listet die Rollen. Jede Zeile öffnet die Seite der Rolle:
 
 ### Noch nicht genutzt
 
-Was die Gruppe ausgeschaltet hat, steht unten unter „Noch nicht genutzt“ mit
-einem Satz, wofür es gut ist: „Lehrer“ (in Orchestern), „Eltern“ und „Werke
-öffentlich teilen“. Nach dem Einschalten rückt der Eintrag in seinen Bereich.
+Was die Gruppe noch nicht nutzt, steht unten unter „Noch nicht genutzt“ mit
+einem Satz, wofür es gut ist: „Lehrer“ (in Orchestern, wird automatisch aktiv,
+sobald der erste Lehrer angelegt ist), „Eltern“ und „Werke öffentlich teilen“.
+Sobald eine Funktion genutzt oder eingeschaltet wird, rückt der Eintrag in
+seinen Bereich.
 
 ### Umgezogen
 

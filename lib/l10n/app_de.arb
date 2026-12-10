@@ -13913,7 +13913,7 @@
   "@rdAdminUnused": {
     "description": "rdAdmin.unused"
   },
-  "rdAdminUnusedNote": "Was aus ist, steht hier mit einem Satz, wofür es gut ist. Einmal eingeschaltet, rückt es in seinen Abschnitt.",
+  "rdAdminUnusedNote": "Was noch nicht genutzt wird, steht hier mit einem Satz, wofür es gut ist. Einmal genutzt oder eingeschaltet, rückt es in seinen Abschnitt.",
   "@rdAdminUnusedNote": {
     "description": "rdAdmin.unusedNote"
   },
@@ -23829,9 +23829,17 @@
   "@redesignTeachersListAddFailed": {
     "description": "redesign.teachersList.addFailed"
   },
+  "redesignTeachersListAddFirst": "Ersten Lehrer anlegen",
+  "@redesignTeachersListAddFirst": {
+    "description": "redesign.teachersList.addFirst"
+  },
   "redesignTeachersListEmpty": "Noch keine Lehrer angelegt.",
   "@redesignTeachersListEmpty": {
     "description": "redesign.teachersList.empty"
+  },
+  "redesignTeachersListEmptyHint": "Sobald du den ersten Lehrer anlegst, erscheint das Feld „Lehrer“ automatisch beim Bearbeiten einer Person. Solange die Liste leer ist, bleibt alles aufgeräumt.",
+  "@redesignTeachersListEmptyHint": {
+    "description": "redesign.teachersList.emptyHint"
   },
   "redesignTeachersListIntro": "Lehrer und die Instrumente, die sie unterrichten. Wer bei wem lernt, legst du bei der Person fest.",
   "@redesignTeachersListIntro": {

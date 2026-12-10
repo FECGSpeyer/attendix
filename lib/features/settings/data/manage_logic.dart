@@ -139,8 +139,8 @@ bool rdManageVisible(RdManageEntry entry, RdManageAccess access) {
   final a = access;
   if (!a.isAdmin) return false;
   return switch (entry) {
-    // Off: still found and shown under "Noch nicht genutzt" (the switch is
-    // on its page).
+    // Not used yet: still found and shown under "Noch nicht genutzt" until at
+    // least one teacher exists (or legacy maintainTeachers is true).
     RdManageEntry.teachers => a.maintainTeachers || a.isOrchestra,
     RdManageEntry.missingAccounts => a.hasMissingAccounts,
     RdManageEntry.admins => a.isSuperAdmin && !a.isDemo,

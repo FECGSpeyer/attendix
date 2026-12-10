@@ -11315,7 +11315,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdAdminUnusedNote =>
-      'Was aus ist, steht hier mit einem Satz, wofür es gut ist. Einmal eingeschaltet, rückt es in seinen Abschnitt.';
+      'Was noch nicht genutzt wird, steht hier mit einem Satz, wofür es gut ist. Einmal genutzt oder eingeschaltet, rückt es in seinen Abschnitt.';
 
   @override
   String get rdAdminUnusedParents =>
@@ -19893,7 +19893,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Lehrer konnte nicht angelegt werden.';
 
   @override
+  String get redesignTeachersListAddFirst => 'Ersten Lehrer anlegen';
+
+  @override
   String get redesignTeachersListEmpty => 'Noch keine Lehrer angelegt.';
+
+  @override
+  String get redesignTeachersListEmptyHint =>
+      'Sobald du den ersten Lehrer anlegst, erscheint das Feld „Lehrer“ automatisch beim Bearbeiten einer Person. Solange die Liste leer ist, bleibt alles aufgeräumt.';
 
   @override
   String get redesignTeachersListIntro =>

@@ -25,6 +25,7 @@ import '../../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../../shared/widgets/components/components.dart';
 import '../../../../attendance/presentation/widgets/event/form_widgets.dart';
 import '../../../../teachers/presentation/widgets/teacher_create_sheet.dart' show showRdAddTeacherSheet;
+import '../../../../settings/presentation/widgets/manage/manage_list.dart' show rdLoadedValue;
 import '../../../person_extra_fields.dart' show otherOrchestraOptions, personExtraFields;
 import '../../../person_write.dart' show personUtcMidnightIso;
 import '../church_picker_sheet.dart';
@@ -319,11 +320,16 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
     ];
 
     // Rolle in der Gruppe
-    final teachers =
-        (ref.watch(teachersProvider).valueOrNull ?? const [])
-            .where((t) => _p.instrument == null || t.instruments.contains(_p.instrument))
-            .toList();
-    final allTeachers = ref.watch(teachersProvider).valueOrNull ?? const [];
+    final supportsTeachers = (tenant?.maintainTeachers ?? false) || tenant?.type == 'orchestra';
+    final loadedTeachers =
+        supportsTeachers ? (rdLoadedValue(ref.watch(teachersProvider)) ?? const <Teacher>[]) : const <Teacher>[];
+    final allTeachers = [
+      for (final t in loadedTeachers)
+        if (tenant?.id == null || t.tenantId == null || t.tenantId == tenant!.id) t,
+    ];
+    final teachers = allTeachers
+        .where((t) => _p.instrument == null || t.instruments.contains(_p.instrument))
+        .toList();
     // Typed on purpose: an untyped `const []` made the list dynamic, so the
     // `fullName` extension getter failed at runtime and the tap did nothing.
     final List<ParentModel> parents =
@@ -343,8 +349,11 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
         )
         : null;
     // One row: "Kein Lehrer" or the teacher (the old switch "Spielt beim
-    // Lehrer" is the first choice of the picker).
-    final teacherRow = (tenant?.maintainTeachers ?? false) && !isMain
+    // Lehrer" is the first choice of the picker). Automatically active as soon
+    // as an orchestra has at least one teacher (or legacy maintainTeachers).
+    final showTeacherField =
+        !isMain && ((tenant?.maintainTeachers ?? false) || (tenant?.type == 'orchestra' && allTeachers.isNotEmpty));
+    final teacherRow = showTeacherField
         ? RdListRow(
             key: const Key('rd-person-teacher'),
             title: l10n.peopleTeacher,
