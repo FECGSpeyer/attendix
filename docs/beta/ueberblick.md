@@ -20,7 +20,7 @@ deiner Rolle ab (siehe [Rollen](rollen.md)).
 Die Einstellungen der Gruppe stehen unter „Ich“ › „Mein Orchester“ (im Chor
 „Mein Chor“, in allgemeinen Gruppen „Meine Gruppe“) sowie auf dem Handy direkt
 über das Regler-Symbol oben rechts auf „Heute“. Nur Admins und Verantwortliche
-sehen diesen Bereich. Oben stehen eine Suche und vier Schnellzugriffe
+sehen diesen Bereich. Oben stehen die Gruppen-Karte (direkter Zugriff auf „Name und Kürzel“ und „Organisation“), eine Suche und vier Schnellzugriffe
 („Instrumente“, „Terminarten“, „Auswertung“, „Mitteilungen“), darunter die
 übrigen Bereiche:
 

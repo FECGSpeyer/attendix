@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers/admin_providers.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/group_providers.dart';
+import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/parent_providers.dart';
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/shift_providers.dart';
@@ -29,6 +30,15 @@ const _quickHubEntries = <RdManageEntry>[
   RdManageEntry.attendanceTypes,
   RdManageEntry.statistics,
   RdManageEntry.announcements,
+];
+
+/// Entries already reachable from the top hub on phone (group & organisation
+/// hero card + 2×2 quick tiles) and therefore omitted from the area lists
+/// below. On wide screens the left sidebar keeps every entry.
+const _phoneHubEntries = <RdManageEntry>[
+  ..._quickHubEntries,
+  RdManageEntry.general,
+  RdManageEntry.organisation,
 ];
 
 /// REDESIGN: Ich › Mein Orchester / Mein Chor / Meine Gruppe: only for
@@ -209,11 +219,11 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
           ],
           for (final (i, area) in [
             for (final a in areas)
-              if (split != null || rdManageEntries(access, area: a).any((e) => !_quickHubEntries.contains(e))) a,
+              if (split != null || rdManageEntries(access, area: a).any((e) => !_phoneHubEntries.contains(e))) a,
           ].indexed) ...[
             if (i > 0) const SizedBox(height: 20),
             RdGroupLabel(rdManageAreaName(l10n, area)),
-            _AreaList(area: area, access: access, inSplit: split != null, excludeQuickHub: split == null),
+            _AreaList(area: area, access: access, inSplit: split != null, excludePhoneHub: split == null),
           ],
           // On wide screens in the overview on the right.
           if (split == null && unused.isNotEmpty) ...[
@@ -252,10 +262,13 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
 
 }
 
-/// The group on top of the Verwaltung: logo letters, name, type, members
-/// and short name.
+/// The group on top of the Verwaltung: logo letters, name, type, members,
+/// short name, and the linked organisation underneath. The top row opens
+/// "Name und Kürzel", the bottom row opens "Organisation".
 class _GroupHero extends ConsumerWidget {
-  const _GroupHero();
+  const _GroupHero({this.inSplit = false});
+
+  final bool inSplit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -265,6 +278,8 @@ class _GroupHero extends ConsumerWidget {
     if (tenant == null) return const SizedBox.shrink();
     final name = tenant.longName.isNotEmpty ? tenant.longName : tenant.shortName;
     final members = ref.watch(playersProvider).valueOrNull?.length;
+    final orgName = ref.watch(currentOrganisationProvider).valueOrNull?.name.trim();
+    final hasOrg = orgName != null && orgName.isNotEmpty;
     final meta = [
       switch (tenant.type) {
         'choir' => l10n.registerTypeChoir,
@@ -274,23 +289,96 @@ class _GroupHero extends ConsumerWidget {
       if (members != null) l10n.rdAdminHeroMembers(members),
       if (tenant.shortName.isNotEmpty && tenant.shortName != name) tenant.shortName,
     ].join(' · ');
-    return RdCard(
-      child: Row(
-        children: [
-          RdInitials(rdInitialsOf(tenant.shortName.isNotEmpty ? tenant.shortName : name), size: 48, square: true),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: RdType.section(p), maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Text(meta, style: RdType.meta(p, size: 13)),
-              ],
+
+    return RdGroupedList(
+      children: [
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            onTapHint: l10n.rdAdminName,
+            child: InkWell(
+              key: const Key('rd-manage-group-hero'),
+              onTap: () => rdOpenManageEntry(context, ref, RdManageEntry.general, inSplit: inSplit),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: RdInitials(
+                        rdInitialsOf(tenant.shortName.isNotEmpty ? tenant.shortName : name),
+                        size: 48,
+                        square: true,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: RdType.section(p), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 2),
+                          Text(meta, style: RdType.meta(p, size: 13)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: l10n.rdAdminName,
+                      child: ExcludeSemantics(
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(color: p.soft, shape: BoxShape.circle),
+                          child: Icon(Icons.edit_outlined, size: 17, color: p.primary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              key: const Key('rd-manage-group-hero-org'),
+              onTap: () => rdOpenManageEntry(context, ref, RdManageEntry.organisation, inSplit: inSplit),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(child: Icon(Icons.apartment_outlined, size: 18, color: p.primary)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.settingsOrganisation,
+                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: p.text),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        hasOrg ? orgName : l10n.linkPersonsLink,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: hasOrg ? FontWeight.w600 : FontWeight.w500,
+                          color: hasOrg ? p.text2 : p.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    ExcludeSemantics(child: Icon(Icons.chevron_right, size: 20, color: p.text2)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -301,21 +389,22 @@ class _AreaList extends ConsumerWidget {
     required this.area,
     required this.access,
     this.inSplit = false,
-    this.excludeQuickHub = false,
+    this.excludePhoneHub = false,
   });
 
   final RdManageArea area;
   final RdManageAccess access;
   final bool inSplit;
-  final bool excludeQuickHub;
+  final bool excludePhoneHub;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final entries = [
       for (final e in rdManageEntries(access, area: area))
-        if (!excludeQuickHub || !_quickHubEntries.contains(e)) e,
+        if (!excludePhoneHub || !_phoneHubEntries.contains(e)) e,
     ];
+    if (entries.isEmpty) return const SizedBox.shrink();
     return RdGroupedList(
       children: [
         for (final e in entries)
@@ -510,7 +599,7 @@ class _ManageOverview extends ConsumerWidget {
     return RdPage(
       children: [
         const SizedBox(height: 44),
-        const _GroupHero(),
+        const _GroupHero(inSplit: true),
         const SizedBox(height: 16),
         _QuickHubGrid(access: access, inSplit: true),
         const SizedBox(height: 24),

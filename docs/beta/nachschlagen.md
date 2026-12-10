@@ -70,8 +70,8 @@ Die Seite listet die Rollen. Jede Zeile öffnet die Seite der Rolle:
 
 | Eintrag | Wofür | Erscheint | Szenario |
 |---------|-------|-----------|----------|
-| „Name und Kürzel“ | Wie die Gruppe heißt, Kürzel für Dateinamen | immer | L-57 |
-| „Organisation“ | Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne | immer | L-59, L-60, L-66, L-67, A-04 bis A-09 |
+| „Name und Kürzel“ | Wie die Gruppe heißt, Kürzel für Dateinamen | auf dem Handy oben in der Gruppen-Karte, am Computer auch hier in der Liste | L-57 |
+| „Organisation“ | Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne | auf dem Handy oben in der Gruppen-Karte, am Computer auch hier in der Liste | L-59, L-60, L-66, L-67, A-04 bis A-09 |
 | „Werke öffentlich teilen“ | Werkliste per Link, ohne Anmeldung | nur in allgemeinen Gruppen hier, sonst im Reiter „Werke“ | L-37 |
 
 ### Noch nicht genutzt

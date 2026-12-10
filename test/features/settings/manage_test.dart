@@ -3,6 +3,7 @@ import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/admin_providers.dart';
 import 'package:attendix/core/providers/attendance_type_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
+import 'package:attendix/core/providers/organisation_providers.dart';
 import 'package:attendix/core/providers/parent_providers.dart';
 import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/shift_providers.dart';
@@ -97,6 +98,7 @@ Widget _app(
   return ProviderScope(
     overrides: [
       supabaseAuthProvider.overrideWithValue(_auth),
+      currentOrganisationProvider.overrideWith((ref) async => null),
       currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
       rdManageAccessProvider.overrideWith((ref) => access),
       rdMissingAccountsProvider.overrideWith((ref) => const []),

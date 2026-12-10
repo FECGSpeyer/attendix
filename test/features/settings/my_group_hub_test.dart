@@ -1,3 +1,4 @@
+import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/account_switch_providers.dart';
 import 'package:attendix/core/providers/appearance_providers.dart';
@@ -12,13 +13,16 @@ import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/realtime_providers.dart';
 import 'package:attendix/core/providers/role_permission_providers.dart';
 import 'package:attendix/core/providers/self_service_providers.dart';
+import 'package:attendix/core/providers/shift_providers.dart';
 import 'package:attendix/core/providers/signout_providers.dart';
 import 'package:attendix/core/providers/team_org_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
+import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/services/account_switch/saved_account.dart';
 import 'package:attendix/core/services/app_update_service.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/data/models/organisation/organisation.dart';
 import 'package:attendix/data/models/tenant/tenant.dart';
 import 'package:attendix/features/profile/presentation/pages/me_page.dart';
 import 'package:attendix/features/settings/data/left_players_actions.dart';
@@ -33,8 +37,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../factories/test_factories.dart';
+import '../../mocks/supabase_mocks.dart';
+
+final _auth = () {
+  final auth = MockGoTrueClient();
+  when(() => auth.currentUser).thenReturn(null);
+  when(() => auth.onAuthStateChange).thenAnswer((_) => const Stream.empty());
+  return auth;
+}();
 
 class _TenantNotifier extends CurrentTenantNotifier {
   _TenantNotifier(super.ref, Tenant tenant) {
@@ -62,6 +76,7 @@ Widget _app({
   );
   return ProviderScope(
     overrides: [
+      supabaseAuthProvider.overrideWithValue(_auth),
       initialRedesignSettingsProvider.overrideWithValue(const RedesignSettings()),
       savedAccountsProvider.overrideWith((ref) => Stream.value(const <SavedAccount>[])),
       appUpdateAvailableProvider.overrideWith((ref) => false),
@@ -119,6 +134,7 @@ List<Override> _baseOverrides({required Role role, required String tenantType, b
       TestFactories.createAttendanceType(id: '2', name: 'Konzert'),
     ]),
     leftPlayersProvider.overrideWith((ref) async => const []),
+    shiftsProvider.overrideWith((ref) async => const []),
     realtimeAttendanceListProvider.overrideWith((ref) async => const []),
     realtimePlayersProvider.overrideWith((ref) => Stream.value(const [])),
     realtimePendingPlayersProvider.overrideWith((ref) => Stream.value(const [])),
@@ -128,6 +144,8 @@ List<Override> _baseOverrides({required Role role, required String tenantType, b
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   setUpAll(() async {
     await initializeDateFormatting('de_DE');
     await initializeDateFormatting('de');
@@ -248,6 +266,108 @@ void main() {
       await _settle(tester);
       expect(find.text('MEIN ORCHESTER'), findsNothing);
       expect(find.text('FÜR MICH'), findsOneWidget);
+    });
+
+    testWidgets('group hero card opens Name und Kürzel and Organisation and omits duplicate section on phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManagePage(),
+          path: '/ich/verwaltung',
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+            currentOrganisationProvider.overrideWith((ref) async => const Organisation(id: 1, name: 'FECG Speyer')),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      // Hero card displays the linked organisation name right below the group.
+      expect(find.byKey(const Key('rd-manage-group-hero')), findsOneWidget);
+      expect(find.byKey(const Key('rd-manage-group-hero-org')), findsOneWidget);
+      expect(find.text('FECG Speyer'), findsOneWidget);
+
+      // Search still finds both "Name und Kürzel" and "Organisation".
+      await tester.enterText(find.byType(TextField), 'Kürzel');
+      await _settle(tester);
+      expect(find.text('Name und Kürzel'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '');
+      await _settle(tester);
+
+      // Scroll to bottom: GRUPPE UND ORGANISATION section is gone on phone (no duplicate rows).
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('NOCH NICHT GENUTZT'), 300, scrollable: scrollable);
+      expect(find.text('GRUPPE UND ORGANISATION'), findsNothing);
+      expect(find.text('Name und Kürzel'), findsNothing);
+
+      // Scroll back to top and tap top row -> navigates to RedesignRoutes.groupName.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('rd-manage-group-hero')),
+        -300,
+        scrollable: scrollable,
+      );
+      await tester.tap(find.byKey(const Key('rd-manage-group-hero')));
+      await _settle(tester);
+      expect(find.text('route:${RedesignRoutes.groupName}'), findsOneWidget);
+    });
+
+    testWidgets('group hero card shows Verknüpfen without an organisation and opens Organisation', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManagePage(),
+          path: '/ich/verwaltung',
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('Verknüpfen'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('rd-manage-group-hero-org')));
+      await _settle(tester);
+      expect(find.text('route:${RedesignRoutes.organisation}'), findsOneWidget);
+    });
+
+    testWidgets('wide screens keep Name und Kürzel and Organisation in sidebar and wire overview hero card', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(),
+          path: '/ich/verwaltung',
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+            currentOrganisationProvider.overrideWith((ref) async => const Organisation(id: 1, name: 'FECG Speyer')),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      // Left sidebar keeps the GRUPPE UND ORGANISATION entries.
+      final leftScroll = find.descendant(of: find.byType(RdManagePage), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(
+        find.descendant(of: find.byType(RdManagePage), matching: find.text('Name und Kürzel')),
+        300,
+        scrollable: leftScroll,
+      );
+      expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Name und Kürzel')), findsOneWidget);
+      expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Organisation')), findsOneWidget);
+
+      // Tapping the right overview hero card opens RedesignRoutes.groupName.
+      await tester.tap(find.byKey(const Key('rd-manage-group-hero')));
+      await _settle(tester);
+      expect(find.text('route:${RedesignRoutes.groupName}'), findsOneWidget);
     });
   });
 }

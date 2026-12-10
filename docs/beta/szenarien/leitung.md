@@ -842,9 +842,10 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-57 Name und Kürzel der Gruppe ändern
 
-- **Wo:** Verwaltung › Gruppe und Organisation › „Name und Kürzel“
+- **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auch in der Liste unter Gruppe und Organisation › „Name und Kürzel“)
 - **Schritte:**
-  1. Ändere „Name“ oder „Kürzel“.
+  1. Tippe auf die Gruppen-Karte oben (Stift-Symbol) bzw. auf „Name und Kürzel“.
+  2. Ändere „Name“ oder „Kürzel“.
 - **Ergebnis:** Der Name steht überall in der App. Das Kürzel dient vor allem
   als Dateiname bei Exporten.
 
