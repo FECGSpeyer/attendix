@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // AGENTS.md im Root wird automatisch geladen (und verdrängt CLAUDE.md als Fallback).
+  // Hier binden wir CLAUDE.md sowie die pfadspezifischen Regeln aus .claude/rules/ zusätzlich ein.
+  "instructions": [
+    "CLAUDE.md",
+    ".claude/rules/lib/data/repositories/RULES.md",
+    ".claude/rules/lib/core/providers/RULES.md",
+  ],
+
+  // Bewusst deaktiviert, damit Edits keine unnötigen Format-Diffs in unveränderten Zeilen erzeugen.
+  "formatter": false,
+
+  "worktree": {
+    "directory": ".worktrees",
+  },
+
+  "watcher": {
+    "ignore": [
+      "build/**",
+      ".dart_tool/**",
+      ".worktrees/**",
+      ".local-artifacts/**",
+      "ios/Pods/**",
+      "android/.gradle/**",
+    ],
+  },
+
+  "permissions": [
+    // Sichere Projekt-Befehle für Analyse, Tests und Hilfsskripte
+    { "action": "shell", "resource": "flutter *", "effect": "allow" },
+    { "action": "shell", "resource": "dart analyze *", "effect": "allow" },
+    { "action": "shell", "resource": "dart test *", "effect": "allow" },
+    { "action": "shell", "resource": "dart run tool/*", "effect": "allow" },
+    { "action": "shell", "resource": "python3 tool/*", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+
+    // Schutzregeln (letzte passende Regel gewinnt)
+    // Unter Flutter 3.47.9 / analyzer 7.6.0 löscht build_runner generierte Dateien und hängt (siehe CLAUDE.md).
+    { "action": "shell", "resource": "dart run build_runner *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force *", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "git clean -f *", "effect": "deny" },
+
+    // Secrets-Schutz für lokale Env-Dateien
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+  ],
+}
