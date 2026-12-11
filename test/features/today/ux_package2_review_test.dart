@@ -12,6 +12,7 @@ import 'package:attendix/features/today/presentation/widgets/remind_open_sheet.d
 import 'package:attendix/l10n/generated/app_localizations_de.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -101,6 +102,141 @@ void main() {
         'Hallo zusammen,\nBitte bis Freitag antworten.',
       );
     });
+  });
+
+  /// Opens the sheet for [title] on a phone [width] wide; the pushes sent
+  /// land in the returned list as (title, message).
+  Future<List<(String, String)>> openRemind(
+    WidgetTester tester,
+    String title, {
+    double width = 390,
+    double textScale = 1,
+  }) async {
+    tester.view.physicalSize = Size(width, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final tim = TestFactories.createPerson(id: 1, firstName: 'Tim', lastName: 'Maurer', appId: 'a1');
+    final repo = MockAttendanceRepository();
+    final pushes = <(String, String)>[];
+    when(() => repo.sendAdHocReminder(
+          attendanceId: any(named: 'attendanceId'),
+          title: any(named: 'title'),
+          message: any(named: 'message'),
+          playerAppId: any(named: 'playerAppId'),
+        )).thenAnswer((inv) async {
+      pushes.add((inv.namedArguments[#title] as String, inv.namedArguments[#message] as String));
+    });
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        attendanceRepositoryWithTenantProvider.overrideWithValue(repo),
+        rdOpenPersonsProvider.overrideWith((ref, id) async => <Person>[tim]),
+      ],
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildRdTheme(RdFarbwelt.values.first, Brightness.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  showRdRemindOpenSheet(context, attendanceId: 5, title: title, when: 'So 13.12., 10:00'),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    return pushes;
+  }
+
+  Future<void> sendPush(WidgetTester tester) async {
+    await tester.tap(find.text('Push an 1 Person senden'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  String bodyText(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+  testWidgets('D2: a line break in the Termin title is left out of header, text and push', (tester) async {
+    final pushes = await openRemind(tester, ' Vortrag in\nSchwegenheim\n');
+
+    expect(find.text('Vortrag in Schwegenheim\u00A0· So\u00A013.12., 10:00'), findsOneWidget);
+    final body = bodyText(tester);
+    expect(body, l10n.redesignRemindBody('Vortrag in Schwegenheim', 'So 13.12., 10:00'));
+    expect(body, startsWith('für „Vortrag in Schwegenheim“ am So 13.12., 10:00'));
+
+    await sendPush(tester);
+    expect(pushes, hasLength(1));
+    expect(pushes.single.$1, l10n.attendanceReminderTitle('Vortrag in Schwegenheim · So 13.12., 10:00'));
+    expect(pushes.single.$2, isNot(contains('Schwegenheim\n')));
+    expect(tester.takeException(), isNull);
+  });
+
+  group('D2: a long title keeps "· So 13.12." with the title', () {
+    const long = 'Vortrag mit Chor und Orchester in der Stadthalle am Rhein';
+    final head = find.text('$long\u00A0· So\u00A013.12., 10:00');
+
+    testWidgets('320 px, text size 1.6x: only protected spaces around the dot', (tester) async {
+      await openRemind(tester, long, width: 320, textScale: 1.6);
+      expect(head, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    // Test text is drawn in the block font (one square per letter), so the
+    // breaks are measured at 1x: at 1.6x not even "am · So 13.12.," fits a line.
+    testWidgets('320 px: the line breaks after "· ", never before the dot or inside the date', (tester) async {
+      await openRemind(tester, long, width: 320);
+      final paragraph = tester.renderObject<RenderParagraph>(head);
+      final text = paragraph.text.toPlainText();
+      double lineOf(int offset) => paragraph.getOffsetForCaret(TextPosition(offset: offset), Rect.zero).dy;
+
+      expect(lineOf(text.length - 1), greaterThan(lineOf(0)), reason: 'the long title wraps at all');
+      final dot = text.indexOf('\u00A0·');
+      expect(lineOf(dot + 1), lineOf(dot - 1), reason: 'no break before the dot');
+      final day = text.indexOf('So\u00A0');
+      expect(lineOf(day + 3), lineOf(day), reason: 'no break inside "So 13.12."');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('D2: an empty title leaves the title part out of header, text and push', (tester) async {
+    final pushes = await openRemind(tester, ' \n ');
+
+    expect(find.text('So\u00A013.12., 10:00'), findsOneWidget);
+    final body = bodyText(tester);
+    expect(body, l10n.redesignRemindBodyNoTitle('So 13.12., 10:00'));
+    expect(body, isNot(contains('„“')));
+
+    await sendPush(tester);
+    expect(pushes.single.$1, l10n.attendanceReminderTitle('So 13.12., 10:00'));
+    expect(pushes.single.$1, isNot(contains('·')));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('D2: shared text without a title has no empty quotes', () {
+    final defaultBody = l10n.redesignRemindBodyNoTitle('So 13.12.');
+    final text = rdRemindShareText(l10n, body: defaultBody, defaultBody: defaultBody, title: '', when: 'So 13.12.');
+    expect(text, l10n.redesignRemindShareTextNoTitle('So 13.12.'));
+    expect(text, isNot(contains('„“')));
+  });
+
+  test('D2: rdRemindEventTitle trims and joins lines of the Termin title', () {
+    expect(rdRemindEventTitle('Vortrag in Schwegenheim\n'), 'Vortrag in Schwegenheim');
+    expect(rdRemindEventTitle('  Vortrag\r\n in   Schwegenheim \n'), 'Vortrag in Schwegenheim');
+    expect(rdRemindEventTitle('Probe'), 'Probe');
+    expect(rdRemindEventTitle(' \n '), '');
   });
 
   testWidgets('D2: after a partial failure only the others are offered again', (tester) async {
