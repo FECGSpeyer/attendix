@@ -23,6 +23,7 @@ class _LeaderEventCard extends StatelessWidget {
     required this.attendance,
     required this.type,
     required this.counts,
+    this.countsLoading = false,
     required this.past,
     required this.onTap,
     this.own,
@@ -33,6 +34,9 @@ class _LeaderEventCard extends StatelessWidget {
   final Attendance attendance;
   final AttendanceType? type;
   final RdStatusCounts? counts;
+
+  /// The answers are still loading: a placeholder keeps their row.
+  final bool countsLoading;
 
   /// The Helfer's own answer for this Termin (chip opens the answer sheet).
   final CrossTenantPersonAttendance? own;
@@ -115,13 +119,24 @@ class _LeaderEventCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (!past && c != null && c.total > 0) ...[
+                if (!past && ((c != null && c.total > 0) || countsLoading)) ...[
                   const SizedBox(height: 8),
                   // Compact number-and-word pairs below the event details.
-                  RdStatusCounters(
-                    inline: true,
-                    counters: rdAnswerCounters(context, c),
-                    semanticLabel: _countsLine(l10n, c),
+                  // They fade in over the placeholder of the same height.
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 150),
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [...previous, if (current != null) current],
+                    ),
+                    child: c != null && c.total > 0
+                        ? RdStatusCounters(
+                            key: const ValueKey('counts'),
+                            inline: true,
+                            counters: rdAnswerCounters(context, c),
+                            semanticLabel: _countsLine(l10n, c),
+                          )
+                        : const _CountsPlaceholder(key: ValueKey('loading')),
                   ),
                 ],
                 if (past && percentage != null) ...[
@@ -150,6 +165,80 @@ class _LeaderEventCard extends StatelessWidget {
     if (c.absent > 0) l10n.redesignTodayCountAbsent(c.absent),
     if (c.open > 0) l10n.redesignTodayCountOpen(c.open),
   ].join(' · ');
+}
+
+/// Bars in the place of the answers while they load, exactly as high as
+/// the numbers (an invisible counter row sets the height). They appear only
+/// after a moment, so a fast load does not flash them, and shimmer unless
+/// the device asks for less motion.
+class _CountsPlaceholder extends StatefulWidget {
+  const _CountsPlaceholder({super.key});
+
+  @override
+  State<_CountsPlaceholder> createState() => _CountsPlaceholderState();
+}
+
+class _CountsPlaceholderState extends State<_CountsPlaceholder> {
+  Timer? _delay;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _delay = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 10,
+      decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(5)),
+    );
+    final bars = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [Flexible(child: bar(84)), const SizedBox(width: 13), Flexible(child: bar(104))],
+    );
+    return Semantics(
+      label: context.l10n.redesignTodayLoading,
+      child: ExcludeSemantics(
+        // Full width, so the bars beside the invisible row have room.
+        child: SizedBox(
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Opacity(
+                opacity: 0,
+                child: RdStatusCounters(
+                  inline: true,
+                  counters: [RdCounter(0, context.l10n.redesignCountersYes, p.present, always: true)],
+                  semanticLabel: '',
+                ),
+              ),
+              if (_visible)
+                Positioned.fill(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MediaQuery.disableAnimationsOf(context)
+                        ? bars
+                        : Shimmer.fromColors(baseColor: p.track, highlightColor: p.surface, child: bars),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "Heute" / "Morgen" in the meta line, nothing for later days (the date

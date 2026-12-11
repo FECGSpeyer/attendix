@@ -93,6 +93,7 @@ Widget _app(
   List<CrossTenantPersonAttendance> extraUpcoming = const [],
   Future<SignoutData> Function(Ref ref)? signout,
   List<Attendance>? attendances,
+  Duration countsDelay = Duration.zero,
 }) {
   final router = GoRouter(
     initialLocation: '/termine',
@@ -240,14 +241,17 @@ Widget _app(
         ],
       ),
       rdUpcomingCountsProvider.overrideWith(
-        (ref) async => const {
+        (ref) async => countsDelay == Duration.zero ? const {
           21: RdStatusCounts(
             present: 24,
             excused: 3,
             lateAnnounced: 2,
             open: 5,
           ),
-        },
+        } : await Future<Map<int, RdStatusCounts>>.delayed(
+          countsDelay,
+          () => const {21: RdStatusCounts(present: 24)},
+        ),
       ),
     ],
     child: Consumer(
@@ -646,6 +650,22 @@ void main() {
     await tester.tap(find.text('Vorbei'));
     await _settle(tester);
     expect(find.text('page termin 23'), findsOneWidget);
+  });
+
+  testWidgets('Dirigent: a placeholder holds the answers\' place, so no card grows', (tester) async {
+    _size(tester, const Size(393, 852));
+    await tester.pumpWidget(_app(Role.admin, countsDelay: const Duration(milliseconds: 500)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Gesamtprobe'), findsOneWidget);
+    expect(_semantics('Wird geladen …'), findsWidgets);
+    final card = find.ancestor(of: find.text('Gesamtprobe'), matching: find.byType(RdCard));
+    final before = tester.getSize(card).height;
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 200)); // fade
+    expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
+    expect(_semantics('Wird geladen …'), findsNothing);
+    expect(tester.getSize(card).height, before);
   });
 
   testWidgets('Dirigent: swiping the list switches Kommend and Vergangen', (tester) async {
