@@ -25167,7 +25167,7 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusPartNew
   ///
   /// In de, this message translates to:
-  /// **'Nichts, neu dazu'**
+  /// **'Neu'**
   String get redesignFilesSibeliusPartNew;
 
   /// redesign.files.sibeliusPartNone
