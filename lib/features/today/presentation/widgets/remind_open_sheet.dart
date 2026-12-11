@@ -26,6 +26,20 @@ String rdRemindWhen(DateTime? start, {required bool hasTime}) {
 /// the data shows as "Vortrag").
 String rdRemindEventTitle(String title) => title.replaceAll(RegExp(r'\s+'), ' ').trim();
 
+/// Head line of the sheet: "Probe · So 2.11., 19:30". A non-breaking space
+/// keeps "·" with the title and "So 2.11." together, so a long title (or
+/// large text) wraps after the dot, never before it; an empty part is left out.
+String rdRemindHead(String title, String when) =>
+    [title, when.replaceFirst(' ', '\u00A0')].where((s) => s.isNotEmpty).join('\u00A0· ');
+
+/// Standard message: without a title no empty quotes ("für „“ am …").
+String rdRemindBody(AppLocalizations l10n, String title, String when) =>
+    title.isEmpty ? l10n.redesignRemindBodyNoTitle(when) : l10n.redesignRemindBody(title, when);
+
+/// Push and mail title: "🔔 Erinnerung: Probe · So 2.11.", an empty part left out.
+String rdRemindPushTitle(AppLocalizations l10n, String title, String when) =>
+    l10n.attendanceReminderTitle([title, when].where((s) => s.isNotEmpty).join(' · '));
+
 /// Text to share with everybody: the standard text while [body] is the
 /// unchanged [defaultBody], else "Hallo zusammen," and the edited body.
 String rdRemindShareText(
@@ -36,7 +50,9 @@ String rdRemindShareText(
   required String when,
 }) {
   final text = body.trim();
-  if (text.isEmpty || text == defaultBody.trim()) return l10n.redesignRemindShareText(title, when);
+  if (text.isEmpty || text == defaultBody.trim()) {
+    return title.isEmpty ? l10n.redesignRemindShareTextNoTitle(when) : l10n.redesignRemindShareText(title, when);
+  }
   return '${l10n.redesignRemindHelloAll}\n$text';
 }
 
@@ -86,7 +102,7 @@ class _RemindSheet extends ConsumerStatefulWidget {
 }
 
 class _RemindSheetState extends ConsumerState<_RemindSheet> {
-  late final _defaultBody = l10nWithoutContext.redesignRemindBody(widget.title, widget.when);
+  late final _defaultBody = rdRemindBody(l10nWithoutContext, widget.title, widget.when);
   late final _body = TextEditingController(text: _defaultBody);
   bool _sending = false;
 
@@ -104,7 +120,7 @@ class _RemindSheetState extends ConsumerState<_RemindSheet> {
     if (_sending || withApp.isEmpty || _body.text.trim().isEmpty) return;
     final l10n = context.l10n;
     final repo = ref.read(attendanceRepositoryWithTenantProvider);
-    final title = l10n.attendanceReminderTitle('${widget.title} · ${widget.when}');
+    final title = rdRemindPushTitle(l10n, widget.title, widget.when);
     // The sheet can be closed while sending ("Abbrechen", swipe): only
     // pop it when it is still on top, never the page below.
     final sheet = ModalRoute.of(context);
@@ -147,7 +163,7 @@ class _RemindSheetState extends ConsumerState<_RemindSheet> {
     final open = async.valueOrNull;
 
     final children = <Widget>[
-      Text([widget.title, widget.when].where((s) => s.isNotEmpty).join(' · '), style: RdType.meta(p, size: 14)),
+      Text(rdRemindHead(widget.title, widget.when), style: RdType.meta(p, size: 14)),
       const SizedBox(height: 12),
     ];
     if (open == null) {

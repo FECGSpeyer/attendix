@@ -23439,6 +23439,13 @@
       "when": {}
     }
   },
+  "redesignRemindBodyNoTitle": "am {when} fehlt noch deine Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!",
+  "@redesignRemindBodyNoTitle": {
+    "description": "redesign.remind.bodyNoTitle",
+    "placeholders": {
+      "when": {}
+    }
+  },
   "redesignRemindCopied": "Text kopiert",
   "@redesignRemindCopied": {
     "description": "redesign.remind.copied"
@@ -23509,6 +23516,13 @@
     "description": "redesign.remind.shareText",
     "placeholders": {
       "event": {},
+      "when": {}
+    }
+  },
+  "redesignRemindShareTextNoTitle": "Hallo zusammen, am {when} fehlt noch eure Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!",
+  "@redesignRemindShareTextNoTitle": {
+    "description": "redesign.remind.shareTextNoTitle",
+    "placeholders": {
       "when": {}
     }
   },

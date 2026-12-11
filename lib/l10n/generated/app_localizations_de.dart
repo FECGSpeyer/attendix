@@ -19562,6 +19562,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String redesignRemindBodyNoTitle(Object when) {
+    return 'am $when fehlt noch deine Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!';
+  }
+
+  @override
   String get redesignRemindCopied => 'Text kopiert';
 
   @override
@@ -19622,6 +19627,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String redesignRemindShareText(Object event, Object when) {
     return 'Hallo zusammen, für „$event“ am $when fehlt noch eure Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!';
+  }
+
+  @override
+  String redesignRemindShareTextNoTitle(Object when) {
+    return 'Hallo zusammen, am $when fehlt noch eure Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!';
   }
 
   @override

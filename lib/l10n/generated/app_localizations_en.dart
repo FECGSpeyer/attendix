@@ -19400,6 +19400,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String redesignRemindBodyNoTitle(Object when) {
+    return 'we still need your answer for $when. Please answer briefly in Attendix. Thanks!';
+  }
+
+  @override
   String get redesignRemindCopied => 'Text copied';
 
   @override
@@ -19460,6 +19465,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String redesignRemindShareText(Object event, Object when) {
     return 'Hi all, we still need your answer for \"$event\" on $when. Please answer briefly in Attendix. Thanks!';
+  }
+
+  @override
+  String redesignRemindShareTextNoTitle(Object when) {
+    return 'Hi all, we still need your answer for $when. Please answer briefly in Attendix. Thanks!';
   }
 
   @override

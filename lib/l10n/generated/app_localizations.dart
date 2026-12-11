@@ -29796,6 +29796,12 @@ abstract class AppLocalizations {
   /// **'für „{event}“ am {when} fehlt noch deine Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!'**
   String redesignRemindBody(Object event, Object when);
 
+  /// redesign.remind.bodyNoTitle
+  ///
+  /// In de, this message translates to:
+  /// **'am {when} fehlt noch deine Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!'**
+  String redesignRemindBodyNoTitle(Object when);
+
   /// redesign.remind.copied
   ///
   /// In de, this message translates to:
@@ -29873,6 +29879,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Hallo zusammen, für „{event}“ am {when} fehlt noch eure Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!'**
   String redesignRemindShareText(Object event, Object when);
+
+  /// redesign.remind.shareTextNoTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Hallo zusammen, am {when} fehlt noch eure Antwort. Bitte kurz in Attendix zu- oder absagen. Danke!'**
+  String redesignRemindShareTextNoTitle(Object when);
 
   /// redesign.remind.someLink
   ///

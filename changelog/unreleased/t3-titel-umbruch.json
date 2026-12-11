@@ -1,1 +1,1 @@
-{"bump": "patch", "changes": ["🐛 Erinnerung an offene Antworten: Termintitel erscheint in Kopfzeile, Nachricht, Push und Mail ohne überflüssigen Zeilenumbruch"]}
+{"bump": "patch", "changes": ["🐛 Erinnerung an offene Antworten: Termintitel erscheint in Kopfzeile, Nachricht, Push und Mail ohne überflüssigen Zeilenumbruch; die Kopfzeile bricht nicht mehr vor „· Datum“ um, und ohne Titel entfällt der leere Titelteil"]}
