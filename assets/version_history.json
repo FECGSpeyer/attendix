@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.178.2",
+      "date": "11.12.2026",
+      "changes": [
+        "🐛 Erinnerungs-Sheet „N noch offen“: bei schmalem Handy und großer Schrift sind Titel, Push-Button und Feldbeschriftung vollständig lesbar, „Abbrechen“ sitzt auf dem Raster"
+      ]
+    },
+    {
       "version": "0.178.1",
       "date": "11.12.2026",
       "changes": [
