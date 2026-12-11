@@ -19423,8 +19423,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Push and e-mail only reach people with an app account, each with their name. Share the text for everyone else.';
 
   @override
-  String get redesignRemindMessageLabel =>
-      'Message (starts with \"Hi first name,\")';
+  String get redesignRemindMessageHelper => 'Starts with \"Hi first name,\"';
+
+  @override
+  String get redesignRemindMessageLabel => 'Message';
 
   @override
   String get redesignRemindNoApp => 'no app';

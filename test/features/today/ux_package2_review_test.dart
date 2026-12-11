@@ -211,6 +211,56 @@ void main() {
     });
   });
 
+  group('Ticket 4: 320 px with text size 1.6x cuts nothing off', () {
+    const long = 'Vortrag mit Chor und Orchester in der Stadthalle am Rhein';
+
+    RenderParagraph paragraphOf(WidgetTester tester, String text) =>
+        tester.renderObject<RenderParagraph>(find.text(text));
+
+    testWidgets('head title wraps instead of "1 noch …" and stays on screen', (tester) async {
+      await openRemind(tester, long, width: 320, textScale: 1.6);
+      final title = paragraphOf(tester, l10n.redesignRemindTitle(1));
+      expect(title.didExceedMaxLines, isFalse);
+      expect(tester.getRect(find.text(l10n.redesignRemindTitle(1))).right, lessThanOrEqualTo(320));
+      expect(tester.getRect(find.text(l10n.redesignRemindTitle(1))).left,
+          greaterThan(tester.getRect(find.text(l10n.redesignCommonCancel)).right));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"Push an 1 Person senden" wraps and the button grows with it', (tester) async {
+      await openRemind(tester, long, width: 320, textScale: 1.6);
+      final label = find.text(l10n.redesignRemindPush(1));
+      expect(paragraphOf(tester, l10n.redesignRemindPush(1)).didExceedMaxLines, isFalse);
+      final button = find.ancestor(of: label, matching: find.byType(FilledButton));
+      final labelRect = tester.getRect(label);
+      final buttonRect = tester.getRect(button);
+      expect(labelRect.top, greaterThanOrEqualTo(buttonRect.top));
+      expect(labelRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('short field label, the "Hallo Vorname," hint as help text', (tester) async {
+      await openRemind(tester, long, width: 320, textScale: 1.6);
+      expect(find.text(l10n.redesignRemindMessageLabel), findsOneWidget);
+      expect(paragraphOf(tester, l10n.redesignRemindMessageLabel).didExceedMaxLines, isFalse);
+      expect(find.text(l10n.redesignRemindMessageHelper), findsOneWidget);
+      expect(paragraphOf(tester, l10n.redesignRemindMessageHelper).didExceedMaxLines, isFalse);
+    });
+  });
+
+  testWidgets('Ticket 4: 1x: "Abbrechen" on the 16 px grid', (tester) async {
+    await openRemind(tester, 'Probe');
+    expect(tester.getRect(find.text(l10n.redesignCommonCancel)).left, 16);
+  });
+
+  // Test text is drawn in the block font (one square per letter, wider than
+  // the app font), so centering is checked on a sheet with room for it.
+  testWidgets('Ticket 4: 1x: a title that fits stays centered on the sheet', (tester) async {
+    await openRemind(tester, 'Probe', width: 600);
+    expect(tester.getRect(find.text(l10n.redesignRemindTitle(1))).center.dx, closeTo(300, 0.5));
+    expect(tester.renderObject<RenderParagraph>(find.text(l10n.redesignRemindTitle(1))).didExceedMaxLines, isFalse);
+  });
+
   testWidgets('D2: an empty title leaves the title part out of header, text and push', (tester) async {
     final pushes = await openRemind(tester, ' \n ');
 

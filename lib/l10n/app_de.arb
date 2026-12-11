@@ -23469,7 +23469,11 @@
   "@redesignRemindHint": {
     "description": "redesign.remind.hint"
   },
-  "redesignRemindMessageLabel": "Nachricht (beginnt mit „Hallo Vorname,“)",
+  "redesignRemindMessageHelper": "Beginnt mit „Hallo Vorname,“",
+  "@redesignRemindMessageHelper": {
+    "description": "redesign.remind.messageHelper"
+  },
+  "redesignRemindMessageLabel": "Nachricht",
   "@redesignRemindMessageLabel": {
     "description": "redesign.remind.messageLabel"
   },

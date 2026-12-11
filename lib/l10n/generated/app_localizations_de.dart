@@ -19585,8 +19585,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Push und Mail gehen nur an Personen mit App-Konto, jede mit ihrem Namen. Für alle anderen den Text teilen.';
 
   @override
-  String get redesignRemindMessageLabel =>
-      'Nachricht (beginnt mit „Hallo Vorname,“)';
+  String get redesignRemindMessageHelper => 'Beginnt mit „Hallo Vorname,“';
+
+  @override
+  String get redesignRemindMessageLabel => 'Nachricht';
 
   @override
   String get redesignRemindNoApp => 'ohne App';

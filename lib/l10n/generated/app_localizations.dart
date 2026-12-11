@@ -29832,10 +29832,16 @@ abstract class AppLocalizations {
   /// **'Push und Mail gehen nur an Personen mit App-Konto, jede mit ihrem Namen. Für alle anderen den Text teilen.'**
   String get redesignRemindHint;
 
+  /// redesign.remind.messageHelper
+  ///
+  /// In de, this message translates to:
+  /// **'Beginnt mit „Hallo Vorname,“'**
+  String get redesignRemindMessageHelper;
+
   /// redesign.remind.messageLabel
   ///
   /// In de, this message translates to:
-  /// **'Nachricht (beginnt mit „Hallo Vorname,“)'**
+  /// **'Nachricht'**
   String get redesignRemindMessageLabel;
 
   /// redesign.remind.noApp
