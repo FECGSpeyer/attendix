@@ -20,3 +20,4 @@ grep -E "$allowed" "$src" | awk -F= -v OFS== '{
   print key "=" $0
 }' > "$out" || true
 echo "wrote $out with keys: $(cut -d= -f1 "$out" | tr '\n' ' ')"
+bash tool/check_app_env.sh "$out"
