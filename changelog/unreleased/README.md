@@ -11,7 +11,7 @@ Jeder PR legt hier **eine** Datei an statt die Version selbst zu erhöhen:
 - `changes`: Zeilen für `assets/version_history.json`.
 
 Nach dem Merge bleiben die Fragmente hier liegen; ein Merge veröffentlicht
-nichts. Erst beim nächsten Release (vom Release-Bot nach Zustimmung des Owners
+nichts (nur ein Merge, der `pubspec.yaml` selbst ändert, startet Xcode Cloud). Erst beim nächsten Release (vom Release-Bot nach Zustimmung des Owners
 gestartet, siehe [`docs/release/release.md`](../../docs/release/release.md))
 fasst der Deploy-Workflow alle gesammelten Fragmente zu einer Version zusammen
 (`tool/release/release_version.py`), erhöht `pubspec.yaml` und

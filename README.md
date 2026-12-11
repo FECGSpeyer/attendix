@@ -29,7 +29,7 @@ dart run tool/web/write_service_worker.dart build/web                      # eig
 
 Der Build enthält eine WebAssembly- und eine JavaScript-Variante; Flutter wählt pro Browser (Chrome/Edge und Safari ab 26.2 WebAssembly, sonst JavaScript). Beide Teile sind für den Offline-Start der installierten App nötig: `--no-web-resources-cdn` legt CanvasKit/Skwasm in den eigenen Build, statt sie vom Google-CDN zu laden, und der zweite Befehl ersetzt den Service Worker von Flutter 3.47, der sich nur selbst abmeldet.
 
-Master und PRs werden per GitHub Actions automatisch auf Cloudflare Pages deployt (`.github/workflows/deploy-cloudflare.yml`).
+Merges auf `master` werden nicht mehr automatisch veröffentlicht: Releases (Web und TestFlight) startet der Release-Bot nach Zustimmung des Owners von Hand (`.github/workflows/deploy-cloudflare.yml`, Ablauf in [`docs/release/release.md`](docs/release/release.md)). Eine Vorschau eines PRs auf Cloudflare Pages gibt es mit dem Label `preview`.
 
 ### macOS (Desktop)
 

@@ -28,21 +28,32 @@ on:
         type: boolean
         default: false
 
-# PR previews (group per PR number): a new push cancels the running preview.
-# master: a running release is never cancelled, and GitHub keeps only the
-# newest waiting run of the group. Adding any other label to a PR gets a group
-# of its own (run_id), so it does not cancel a running preview; its run skips
-# the build anyway.
+# Every job asks for the permissions it needs; nothing else gets any.
+permissions:
+  contents: read
+
+# - PR previews (group per PR number): a new push cancels the running preview.
+#   Adding any other label to a PR gets a group of its own (run_id), so it
+#   does not cancel a running preview; its run skips the build anyway.
+# - Release (master): a running release is never cancelled. GitHub keeps only
+#   the newest WAITING run of a group, so a second release started meanwhile
+#   replaces the waiting one, never the running one.
+# - dry_run on master has a group of its own, so it never replaces a waiting
+#   real release (and a release never replaces a waiting dry run).
+# - Hand-started previews: one group per ref.
 concurrency:
-  group: deploy-${{ github.event_name == 'pull_request' && (github.event.action == 'labeled' && github.event.label.name != 'preview' && github.run_id || format('pr-{0}', github.event.pull_request.number)) || github.ref_name }}
+  group: deploy-${{ github.event_name == 'pull_request' && (github.event.action == 'labeled' && github.event.label.name != 'preview' && github.run_id || format('pr-{0}', github.event.pull_request.number)) || (inputs.dry_run && format('{0}-dry-run', github.ref) || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci-gate:
-    # A release only goes out when CI passed for the current master commit.
-    # Commits CI skips on purpose (docs only: **/*.md, docs/**) count as
-    # tested when the commit before them is; a commit without a CI run for any
-    # other reason (e.g. [skip ci]) stops the release.
+    # A release only goes out when CI passed for the master commit the
+    # release was started on (github.sha, fixed at dispatch: commits merged
+    # later are not part of this release). Commits CI skips on purpose (docs
+    # only: **/*.md, docs/**) count as tested when the commit before them is;
+    # a commit without a CI run for any other reason (e.g. [skip ci]) stops
+    # the release. Only CI runs of this repository started by push or by hand
+    # on master count, never pull request runs.
     name: CI auf master grün?
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -50,25 +61,19 @@ jobs:
       contents: read
       actions: read
     outputs:
-      sha: ${{ steps.gate.outputs.sha }}
+      sha: ${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: master
+          ref: ${{ github.sha }}
           fetch-depth: 100
 
       - name: Check CI of the master commit
-        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
         run: |
-          sha=$(git rev-parse HEAD)
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          # Newest CI run per commit on master (push or started by hand).
-          gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --branch master \
-            --limit 200 --json headSha,status,conclusion,url \
-            --jq '.[] | [.headSha, .status, (.conclusion // ""), .url] | @tsv' > runs.tsv
           stop() {
             echo "::error title=Release gestoppt::$1"
             {
@@ -76,25 +81,35 @@ jobs:
               echo
               echo "$1"
               echo
-              echo "CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`,"
-              echo "nach grüner CI den Release erneut starten."
+              echo "$2"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-          for commit in $(git rev-list --first-parent -n 100 "$sha"); do
-            run=$(awk -F'\t' -v c="$commit" '$1 == c { print; exit }' runs.tsv)
+          start_ci="CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`, nach grüner CI den Release erneut starten."
+          # Newest CI run of this repository for a commit on master, started
+          # by push or by hand (tab separated: status, conclusion, url).
+          ci_run() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$1&branch=master&per_page=50" \
+              --jq '[.workflow_runs[]
+                | select((.event == "push" or .event == "workflow_dispatch")
+                  and .head_repository.full_name == env.GITHUB_REPOSITORY)]
+                | first // empty
+                | [.status, (.conclusion // ""), .html_url] | @tsv'
+          }
+          for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
             short=${commit:0:8}
+            run=$(ci_run "$commit")
             if [ -n "$run" ]; then
-              status=$(printf '%s' "$run" | cut -f2)
-              conclusion=$(printf '%s' "$run" | cut -f3)
-              url=$(printf '%s' "$run" | cut -f4)
+              IFS=$'\t' read -r status conclusion url <<< "$run"
               if [ "$status" != completed ]; then
-                stop "CI für master-Commit $short läuft noch ($url). Nach dem Ende erneut starten."
+                stop "CI für master-Commit $short läuft noch: $url" \
+                  "Nach dem Ende der CI den Release erneut starten."
               fi
               if [ "$conclusion" != success ]; then
-                stop "CI für master-Commit $short ist nicht grün ($conclusion): $url"
+                stop "CI für master-Commit $short ist nicht grün ($conclusion): $url" \
+                  "War es ein vorübergehender Fehler: im Lauf \"Re-run failed jobs\" (oder \`gh run rerun --failed <id> -R $GITHUB_REPOSITORY\`), sonst erst den Fehler beheben. Danach den Release erneut starten."
               fi
-              if [ "$commit" = "$sha" ]; then
+              if [ "$commit" = "$SHA" ]; then
                 echo "CI für $short ist grün: $url"
               else
                 echo "CI für $short ist grün ($url), die neueren Commits ändern nur Doku."
@@ -103,15 +118,16 @@ jobs:
             fi
             # No CI run: fine only for docs-only commits (CI's paths-ignore).
             if ! git rev-parse -q --verify "$commit^" > /dev/null; then
-              stop "Kein CI-Lauf für master-Commit $short gefunden."
+              stop "Kein CI-Lauf für master-Commit $short gefunden." "$start_ci"
             fi
-            code=$(git diff --name-only "$commit^" "$commit" \
+            code=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit" \
               | grep -vE '(^docs/|\.md$)' || true)
             if [ -n "$code" ]; then
-              stop "Für master-Commit $short gibt es keinen CI-Lauf (z. B. [skip ci]), er ändert aber Code."
+              subject=$(git log -1 --format=%s "$commit")
+              stop "Für master-Commit $short ($subject) gibt es keinen CI-Lauf, er ändert aber Code (z. B. [skip ci] oder ein Versions-Commit, dessen CI nicht gestartet wurde)." "$start_ci"
             fi
           done
-          stop "In den letzten 100 master-Commits wurde kein CI-Lauf gefunden."
+          stop "In den letzten 100 master-Commits wurde kein CI-Lauf gefunden." "$start_ci"
 
   version:
     # Release: all changelog/unreleased/*.json collected on master since the
@@ -124,6 +140,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Start CI for the version commit (workflow_dispatch is the one event
+      # GITHUB_TOKEN may start), so the next release finds it tested.
+      actions: write
     outputs:
       sha: ${{ steps.release.outputs.sha }}
     steps:
@@ -139,9 +158,9 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           SKIP_VERSION: ${{ inputs.skip_version }}
         run: |
-          echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
           if [ "$SKIP_VERSION" = true ]; then
             echo "skip_version: keine neue Version, $GATED_SHA wird ausgerollt" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -149,38 +168,65 @@ jobs:
           version=$(python3 tool/release/release_version.py)
           if [ -z "$version" ]; then
             echo "Keine Changelog-Fragmente, Version bleibt gleich" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git add -A pubspec.yaml lib/core/constants/app_constants.dart \
             assets/version_history.json changelog/unreleased
           git commit -m "Version $version"
           if [ "$DRY_RUN" = true ]; then
-            echo "dry_run: Version $version würde entstehen (nicht gepusht):" >> "$GITHUB_STEP_SUMMARY"
-            git show --stat --format= HEAD >> "$GITHUB_STEP_SUMMARY"
+            # The build below uses the checked commit (without the version
+            # bump): the local version commit is never pushed.
+            {
+              echo "dry_run: Version $version würde entstehen (nicht gepusht):"
+              echo '```'
+              git show --stat --format= HEAD
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             echo "dry_run: Version $version würde entstehen, nichts gepusht"
+            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # No force: if master moved since the CI check, the push fails and
+          # No force: if master moved since the dispatch, the push fails and
           # the release has to be started again (the new commit is untested).
           if ! git push origin HEAD:master; then
-            echo "::error title=Release gestoppt::master hat sich seit der CI-Prüfung geändert. Release nach grüner CI erneut starten."
+            echo "::error title=Release gestoppt::master hat sich seit dem Start des Release geändert. Release nach grüner CI erneut starten."
             exit 1
           fi
           echo "Version $version veröffentlicht (Commit $(git rev-parse --short HEAD))" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Start CI for the version commit
+        # A push with GITHUB_TOKEN starts no CI, so without this the next
+        # release (also skip_version) would stop at the CI check. CI only
+        # tests and builds; it publishes nothing but the test dashboard.
+        # Failing to start it does not fail the release.
+        if: steps.release.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref master; then
+            echo "CI für den Versions-Commit gestartet" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::CI für den Versions-Commit nicht gestartet: gh workflow run CI -R $GITHUB_REPOSITORY --ref master"
+          fi
 
   build-and-deploy:
     needs: [ci-gate, version]
-    # - PRs: only with the label "preview" (adding the label starts it).
-    # - "Run workflow" on another branch: preview of that branch.
+    # - PRs from this repository: only with the label "preview" (adding the
+    #   label starts it).
+    # - "Run workflow" on another branch (not on tags): preview of that branch.
     # - "Run workflow" on master (release): only when the CI check and the
     #   version job passed; a failed version bump stops the release.
     if: >-
       ${{ !cancelled() && (
       (github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.labels.*.name, 'preview')
       && (github.event.action != 'labeled' || github.event.label.name == 'preview'))
-      || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master')
+      || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
+      && github.ref != 'refs/heads/master')
       || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
       && needs.ci-gate.result == 'success' && needs.version.result == 'success')) }}
     runs-on: ubuntu-latest
@@ -264,6 +310,29 @@ jobs:
           done
           bash tool/release/check_well_known.sh build/web
 
+      - name: Pages branch
+        # Production only for a release (Run workflow on master). Previews get
+        # a cleaned-up name that can never be "master": pr-<number> or
+        # preview-<branch>.
+        id: pages
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] && [ "$REF" = refs/heads/master ]; then
+            branch=master
+          elif [ "$EVENT" = pull_request ]; then
+            branch="pr-${PR_NUMBER//[^0-9]/}"
+          else
+            slug=$(printf '%s' "$REF_NAME" | tr '[:upper:]' '[:lower:]' \
+              | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40 | sed -E 's/-+$//')
+            branch="preview-${slug:-branch}"
+          fi
+          echo "Cloudflare Pages branch: $branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare Pages
         # cloudflare/pages-action is no longer resolvable; wrangler-action is its successor
         # dry_run: build only, publish nothing.
@@ -273,15 +342,16 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          # Preview deployments for PRs, production for main
-          command: pages deploy build/web --project-name=attendix --branch=${{ github.head_ref || github.ref_name }}
+          # master = production (release only), anything else a preview.
+          # The name comes from the step above, never straight from a ref.
+          command: pages deploy build/web --project-name=attendix --branch=${{ steps.pages.outputs.branch }}
 
       - name: Deploy to own VPS
         # VPS_HOSTING: master releases also go to the own VPS (deploy/vps/web,
         # nginx + link preview behind Traefik). Skipped until the secret
         # VPS_HOST is set. Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY,
         # VPS_WEB_DIR (e.g. /opt/attendix/web/www), optional VPS_KNOWN_HOSTS.
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && !inputs.dry_run
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && !inputs.dry_run
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
