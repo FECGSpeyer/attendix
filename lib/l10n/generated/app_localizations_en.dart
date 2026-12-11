@@ -15805,6 +15805,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String redesignEventsPastRate(Object percent) {
+    return 'Past · $percent %';
+  }
+
+  @override
   String redesignEventsPercentPresent(Object percent) {
     return '$percent % present';
   }

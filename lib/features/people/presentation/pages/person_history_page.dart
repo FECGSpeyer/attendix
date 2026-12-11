@@ -79,6 +79,15 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
   /// Earlier seasons tapped open (or closed, when open by default), by start.
   final _openSeasons = <DateTime>{};
 
+  /// Thumb position of the segmented control while swiping.
+  final _swipePos = ValueNotifier<double?>(null);
+
+  @override
+  void dispose() {
+    _swipePos.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
@@ -127,33 +136,47 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
                 )
         else ...[
           _segments(past: _pastChoice ?? hasLeft),
-          if (_pastChoice ?? hasLeft)
-            ..._history(
-              canEdit: canEdit,
-              hasLeft: hasLeft,
-              canOpenTermin: canOpenTermin,
-              joined: person.joined,
-            )
-          else
-            ..._upcoming(canOpenTermin: canOpenTermin),
+          // Swipe between "Kommend" and "Vergangen" like the Termine page.
+          RdSwipeSwitch<bool>(
+            values: const [false, true],
+            selected: _pastChoice ?? hasLeft,
+            onChanged: (past) => setState(() => _pastChoice = past),
+            onDrag: (pos) => _swipePos.value = pos,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: (_pastChoice ?? hasLeft)
+                  ? _history(
+                      canEdit: canEdit,
+                      hasLeft: hasLeft,
+                      canOpenTermin: canOpenTermin,
+                      joined: person.joined,
+                    )
+                  : _upcoming(canOpenTermin: canOpenTermin),
+            ),
+          ),
         ],
       ],
     );
   }
 
-  /// "Kommend | Vergangen · 92 %" (rate of the current season).
+  /// "Kommend | Vergangen · 92 %" (rate of the current season); the thumb
+  /// follows the finger while the list below is swiped.
   Widget _segments({required bool past}) {
     final l10n = context.l10n;
     final stats = ref.watch(personAttendanceStatsProvider(_id)).valueOrNull;
     final counted = _intOf(stats?['counted'] ?? stats?['total']);
     final pastLabel = stats != null && counted > 0
-        ? l10n.redesignEventsPastOwn(_intOf(stats['percentage']))
+        ? l10n.redesignEventsPastRate(_intOf(stats['percentage']))
         : l10n.redesignEventsPast;
-    return RdSegmented<bool>(
-      values: const [false, true],
-      selected: past,
-      labelOf: (past) => past ? pastLabel : l10n.redesignEventsUpcoming,
-      onChanged: (past) => setState(() => _pastChoice = past),
+    return ValueListenableBuilder<double?>(
+      valueListenable: _swipePos,
+      builder: (context, pos, _) => RdSegmented<bool>(
+        values: const [false, true],
+        selected: past,
+        position: pos,
+        labelOf: (past) => past ? pastLabel : l10n.redesignEventsUpcoming,
+        onChanged: (past) => setState(() => _pastChoice = past),
+      ),
     );
   }
 

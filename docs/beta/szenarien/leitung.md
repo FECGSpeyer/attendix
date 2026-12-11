@@ -312,8 +312,9 @@ die Leitung kann.
 - **Gut zu wissen:** Was mit der Person als Ganzes passiert (Pausieren,
   Übertragen, Austritt), steht oben neben „Bearbeiten“ unter •••.
   „Alle Termine ansehen“ öffnet den „Verlauf“. Oben
-  wechselst du zwischen „Kommend“ und „Vergangen“, die Termine stehen nach
-  Monaten. Bei „Vergangen“ zeigt ein Chip wie „Entschuldigt · 2“ nur diese
+  wechselst du zwischen „Kommend“ und „Vergangen“, auch per Wischen nach
+  links oder rechts; „Vergangen“ zeigt die Quote der Saison, zum Beispiel
+  „Vergangen · 92 %“. Die Termine stehen nach Monaten. Bei „Vergangen“ zeigt ein Chip wie „Entschuldigt · 2“ nur diese
   Einträge. Die Liste zeigt die laufende Saison; „Frühere Saisons zeigen“
   hängt jede ältere Saison mit ihrer eigenen Quote an. Tippe auf eine
   Saison, um ihre Termine zu sehen. Ganz unten steht „Dabei seit …“ mit der

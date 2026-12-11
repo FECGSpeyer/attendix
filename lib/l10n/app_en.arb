@@ -4088,6 +4088,7 @@
   "redesignEventsPast": "Past",
   "redesignEventsPastAverage": "Past · Ø {percent} %",
   "redesignEventsPastOwn": "Past · {percent} % attended",
+  "redesignEventsPastRate": "Past · {percent} %",
   "redesignEventsPercentPresent": "{percent} % present",
   "redesignEventsSearch": "Search events",
   "redesignEventsSearchClose": "Close search",

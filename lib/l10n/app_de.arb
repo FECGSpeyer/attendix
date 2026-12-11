@@ -19282,6 +19282,13 @@
       "percent": {}
     }
   },
+  "redesignEventsPastRate": "Vergangen · {percent} %",
+  "@redesignEventsPastRate": {
+    "description": "redesign.events.pastRate",
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "redesignEventsPercentPresent": "{percent} % anwesend",
   "@redesignEventsPercentPresent": {
     "description": "redesign.events.percentPresent",
