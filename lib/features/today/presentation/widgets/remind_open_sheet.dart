@@ -21,6 +21,11 @@ String rdRemindWhen(DateTime? start, {required bool hasTime}) {
   return hasTime ? '$date, ${DateFormat('HH:mm').format(start)}' : date;
 }
 
+/// Termin title on one line for the reminder: line breaks and runs of
+/// spaces become one space, no leading or trailing space ("Vortrag⏎" from
+/// the data shows as "Vortrag").
+String rdRemindEventTitle(String title) => title.replaceAll(RegExp(r'\s+'), ' ').trim();
+
 /// Text to share with everybody: the standard text while [body] is the
 /// unchanged [defaultBody], else "Hallo zusammen," and the edited body.
 String rdRemindShareText(
@@ -63,7 +68,9 @@ Future<void> showRdRemindOpenSheet(
     backgroundColor: context.rd.bg,
     // Capped so the handle and the page above stay reachable with a long
     // list (closing used to need the push to be sent).
-    builder: (_) => RdSheetCap(child: _RemindSheet(attendanceId: attendanceId, title: title, when: when)),
+    builder: (_) => RdSheetCap(
+      child: _RemindSheet(attendanceId: attendanceId, title: rdRemindEventTitle(title), when: when),
+    ),
   );
 }
 

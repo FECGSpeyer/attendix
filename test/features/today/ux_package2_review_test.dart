@@ -103,6 +103,71 @@ void main() {
     });
   });
 
+  testWidgets('D2: a line break in the Termin title is left out of header, text and push', (tester) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final tim = TestFactories.createPerson(id: 1, firstName: 'Tim', lastName: 'Maurer', appId: 'a1');
+    final repo = MockAttendanceRepository();
+    final pushes = <(String, String)>[];
+    when(() => repo.sendAdHocReminder(
+          attendanceId: any(named: 'attendanceId'),
+          title: any(named: 'title'),
+          message: any(named: 'message'),
+          playerAppId: any(named: 'playerAppId'),
+        )).thenAnswer((inv) async {
+      pushes.add((inv.namedArguments[#title] as String, inv.namedArguments[#message] as String));
+    });
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        attendanceRepositoryWithTenantProvider.overrideWithValue(repo),
+        rdOpenPersonsProvider.overrideWith((ref, id) async => <Person>[tim]),
+      ],
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildRdTheme(RdFarbwelt.values.first, Brightness.light),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showRdRemindOpenSheet(context,
+                  attendanceId: 5, title: ' Vortrag in\nSchwegenheim\n', when: 'So 13.12., 10:00'),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('Vortrag in Schwegenheim · So 13.12., 10:00'), findsOneWidget);
+    final body = tester.widget<TextField>(find.byType(TextField)).controller!.text;
+    expect(body, l10n.redesignRemindBody('Vortrag in Schwegenheim', 'So 13.12., 10:00'));
+    expect(body, startsWith('für „Vortrag in Schwegenheim“ am So 13.12., 10:00'));
+
+    await tester.tap(find.text('Push an 1 Person senden'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(pushes, hasLength(1));
+    expect(pushes.single.$1, l10n.attendanceReminderTitle('Vortrag in Schwegenheim · So 13.12., 10:00'));
+    expect(pushes.single.$2, isNot(contains('Schwegenheim\n')));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('D2: rdRemindEventTitle trims and joins lines of the Termin title', () {
+    expect(rdRemindEventTitle('Vortrag in Schwegenheim\n'), 'Vortrag in Schwegenheim');
+    expect(rdRemindEventTitle('  Vortrag\r\n in   Schwegenheim \n'), 'Vortrag in Schwegenheim');
+    expect(rdRemindEventTitle('Probe'), 'Probe');
+    expect(rdRemindEventTitle(' \n '), '');
+  });
+
   testWidgets('D2: after a partial failure only the others are offered again', (tester) async {
     tester.view.physicalSize = const Size(393, 1400);
     tester.view.devicePixelRatio = 1;
