@@ -10,7 +10,7 @@ deiner Rolle ab (siehe [Rollen](rollen.md)).
 | Reiter | Was dort ist |
 |--------|--------------|
 | **Heute** | Die Startseite. Der nächste Termin und was als Nächstes ansteht. Mitglieder sagen hier zu oder ab. Die Leitung sieht die Rückmeldungen und was ihre Aufmerksamkeit braucht. Oben rechts ist die Glocke mit den Benachrichtigungen. |
-| **Termine** | Alle Termine, geteilt in „Kommend“ und „Vergangen“. Mitglieder sehen ihre eigenen Termine und antworten direkt in der Liste. Die Leitung sieht alle Termine der Gruppe, legt neue an und erfasst die Anwesenheit. Eltern sehen die Termine ihrer Kinder. |
+| **Termine** | Alle Termine, geteilt in „Kommend“ und „Vergangen“ (für Leitungen zusätzlich „Ablaufpläne“ für freie/externe Pläne und Org-Pläne). Mitglieder sehen ihre eigenen Termine und antworten direkt in der Liste. Die Leitung sieht alle Termine der Gruppe, legt neue an und erfasst die Anwesenheit. Eltern sehen die Termine ihrer Kinder. |
 | **Mitglieder** | Die Personen der Gruppe. Die Leitung sieht die volle Liste mit Stammdaten. Andere sehen eine einfache Liste, wenn die Gruppe das erlaubt. |
 | **Werke** | Die Notenbibliothek: suchen, die eigene Stimme öffnen, Aufnahmen anhören. Fehlt in allgemeinen Gruppen ohne Noten. |
 | **Ich** | Alles zu dir: Stammdaten, Abwesenheit, Benachrichtigungen, Darstellung, Sprache, Hilfe und dein Konto. Admins und Verantwortliche finden hier den Bereich „Mein Orchester“ (im Chor „Mein Chor“, sonst „Meine Gruppe“). |
@@ -42,8 +42,8 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 |---------|-----------------|
 | Freigaben, Mehrere auswählen, Mitglieder übertragen | im Reiter „Mitglieder“ |
 | Gespielte Werke, Werk-Kategorien, Dateiablage, Werke öffentlich teilen, Werke der Organisation | im Reiter „Werke“ unter ••• |
-| Ablaufpläne | im Termin unter „Programm“ |
-| Org-Pläne | im Reiter „Termine“ unter „Org-Pläne“, am Tag auf „Heute“ und in der Seitenleiste |
+| Ablaufpläne | im Reiter „Termine“ unter „Ablaufpläne“ (freie/externe Pläne & Org-Pläne), im Termin unter „Programm“, am Tag auf „Heute“ und in der Seitenleiste |
+| Org-Pläne | im Reiter „Termine“ unter „Ablaufpläne“ (mit „Verwalten“), am Tag auf „Heute“ und in „Organisation“ |
 | Export, Urkunden | in der Auswertung unter ••• |
 | Branding, Planvorlagen & Felder | in „Organisation“ |
 | Admins, Eltern, Beobachter | in „Rollen und Rechte“ |
@@ -55,7 +55,7 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 - **Tablet hochkant:** eine schmale Leiste mit Symbolen am linken Rand.
 - **Tablet quer und Computer:** eine Seitenleiste links. Oben steht die Gruppe,
   darunter „Übersicht“ (Heute, Termine, Mitglieder, Werke), „Leitung“
-  (Auswertung, Mitteilungen, „Mein Orchester“) und „Persönlich“ (Ich, Team, Hilfe).
+  (Auswertung, Mitteilungen, „Ablaufpläne“, „Mein Orchester“) und „Persönlich“ (Ich, Team, Hilfe).
 - Auf breiten Bildschirmen zeigen Listen und Detail nebeneinander: links die
   Liste, rechts der gewählte Termin oder Eintrag.
 - „Auswertung“ und „Mitteilungen“ aus der Seitenleiste nutzen den gesamten

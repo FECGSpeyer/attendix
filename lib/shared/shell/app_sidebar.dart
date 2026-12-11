@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/logic/words.dart';
 import '../../core/providers/organisation_providers.dart';
@@ -31,8 +32,8 @@ const _teamRoots = [
 /// Pages opened from Mitteilungen (a sent Mitteilung, automatic ones).
 const _messageRoots = ['/messages', '/settings/auto-messages'];
 
-/// Pages opened from Org-Pläne in the sidebar.
-const _orgPlansRoots = ['/settings/org-plans', '/org-plans-tab'];
+/// Pages opened from Ablaufpläne / Org-Pläne in the sidebar.
+const _orgPlansRoots = ['/settings/org-plans', '/settings/planung', '/org-plans-tab'];
 
 /// The extra entry [location] belongs to, null when a tab is selected.
 /// [manage]/[team]: whether the sidebar shows those entries.
@@ -80,10 +81,14 @@ class RdSidebar extends ConsumerWidget {
     final access = ref.watch(rdManageAccessProvider);
     // "Verwaltung" for Dirigent and Verantwortliche (`rdShowsManage`).
     final showManage = rdShowsManage(access);
-    final showOrgPlans = showManage && ref.watch(currentOrganisationProvider).valueOrNull != null;
     final showTeam = access.showTeam;
     final location = rdShownLocation(context);
-    final extra = rdSideExtraFor(location, manage: showManage, team: showTeam);
+    final tabQuery = GoRouter.maybeOf(context) != null
+        ? GoRouterState.of(context).uri.queryParameters['tab']
+        : null;
+    final extra = showManage && location == RedesignRoutes.events && (tabQuery == 'plans' || tabQuery == 'org')
+        ? RdSideExtra.orgPlans
+        : rdSideExtraFor(location, manage: showManage, team: showTeam);
 
     Widget tab(int i) {
       final d = destinations[i];
@@ -144,14 +149,13 @@ class RdSidebar extends ConsumerWidget {
                       l10n.settingsAnnouncements,
                       RedesignRoutes.messages,
                     ),
-                    if (showOrgPlans)
-                      item(
-                        RdSideExtra.orgPlans,
-                        Icons.hub_outlined,
-                        Icons.hub,
-                        l10n.rdOrgEventsTabOrgPlans,
-                        '/settings/org-plans',
-                      ),
+                    item(
+                      RdSideExtra.orgPlans,
+                      Icons.event_note_outlined,
+                      Icons.event_note,
+                      l10n.rdOrgEventsTabPlans,
+                      '${RedesignRoutes.events}?tab=plans',
+                    ),
                     item(
                       RdSideExtra.manage,
                       Icons.tune,

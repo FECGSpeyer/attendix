@@ -11831,12 +11831,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgCreate => 'Organisation erstellen oder verknüpfen';
 
   @override
-  String rdOrgEventsOrgSubtitle(Object org) {
-    return 'Ablaufpläne der Leitungen in $org';
-  }
-
-  @override
-  String get rdOrgEventsTabOrgPlans => 'Org-Pläne';
+  String get rdOrgEventsTabPlans => 'Ablaufpläne';
 
   @override
   String get rdOrgFieldDelete => 'Feld löschen';
@@ -12100,7 +12095,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdOrgPlanBackClose => 'Schließen';
 
   @override
-  String get rdOrgPlanBackOrgPlans => 'Org-Pläne';
+  String get rdOrgPlanBackPlans => 'Ablaufpläne';
 
   @override
   String rdOrgPlanSwitchGroup(Object group) {
@@ -12111,6 +12106,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String rdOrgPlanToggleHint(Object org) {
     return 'Sichtbar für die Leitungen aller Gruppen in $org (und im Org-Plan-Link) – nicht für Mitglieder anderer Gruppen.';
   }
+
+  @override
+  String get rdOrgPlansCreateAction => 'Neuer Ablaufplan';
+
+  @override
+  String get rdOrgPlansEmptyAll =>
+      'Noch keine Ablaufpläne. Mit „+“ legst du einen freien Plan für Gottesdienste oder externe Anlässe an.';
+
+  @override
+  String get rdOrgPlansFreeBadge => 'Freier Plan';
+
+  @override
+  String get rdOrgPlansFreeSection => 'Freie & externe Pläne';
+
+  @override
+  String get rdOrgPlansNoDate => 'Ohne Datum';
+
+  @override
+  String rdOrgPlansOrgSection(Object org) {
+    return 'Org-Pläne · $org';
+  }
+
+  @override
+  String get rdOrgPlansPastRow => 'Vergangene Ablaufpläne';
+
+  @override
+  String get rdOrgPlansShareableBadge => 'Per Link teilbar';
 
   @override
   String rdOrgRequest(num count) {
@@ -12222,6 +12244,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdOrgTodayEyebrow => 'Heute in der Organisation';
+
+  @override
+  String get rdOrgTodayFreeEyebrow => 'Heute · Ablaufplan';
+
+  @override
+  String get rdOrgTodayFreeLiveEyebrow => 'Läuft gerade · Ablaufplan';
 
   @override
   String get rdOrgTodayLiveEyebrow => 'Läuft gerade · ORG-Plan';

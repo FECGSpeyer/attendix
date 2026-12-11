@@ -128,10 +128,23 @@ extension _RdEventsFilters on _RdEventsPageState {
     };
   }
 
-  void _setSegment(RdEventsSegment segment) => _update(() {
-    _segment = segment;
-    _onlyOpen = false;
-  });
+  void _setSegment(RdEventsSegment segment) {
+    _update(() {
+      _segment = segment;
+      _onlyOpen = false;
+    });
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      final uri = GoRouterState.of(context).uri;
+      if (uri.path == RedesignRoutes.events) {
+        final tab = uri.queryParameters['tab'];
+        if (segment != RdEventsSegment.orgPlans && (tab == 'plans' || tab == 'org')) {
+          _lastRouteTab = null;
+          router.go(RedesignRoutes.events);
+        }
+      }
+    }
+  }
 
   void _setPast(bool past) => _setSegment(past ? RdEventsSegment.past : RdEventsSegment.upcoming);
 

@@ -345,7 +345,7 @@ class PlanSettingsNotifier extends Notifier<AsyncValue<void>> {
     if (org?.id == null) return false;
     return _run(
       () => ref.read(orgPlanRepositoryProvider).deleteAdHocOrgPlan(org!.id!, planId),
-      invalidate: [orgPlansProvider],
+      invalidate: [orgPlansProvider, mySharedPlansProvider],
     );
   }
 }

@@ -78,6 +78,7 @@ List<Override> _emptyBase({Role role = Role.admin}) => [
       songCollectionsProvider.overrideWith((ref) async => const []),
       currentOrganisationProvider.overrideWith((ref) async => null),
       orgPlansProvider.overrideWith((ref) async => const []),
+      mySharedPlansProvider.overrideWith((ref) async => const []),
       myTasksProvider.overrideWith((ref) async => const []),
     ];
 
@@ -100,6 +101,7 @@ List<Override> _populatedBase({Role role = Role.admin}) => [
         (ref) async => const Organisation(id: 42, name: 'Stadtorchester Org'),
       ),
       orgPlansProvider.overrideWith((ref) async => const []),
+      mySharedPlansProvider.overrideWith((ref) async => const []),
       myTasksProvider.overrideWith((ref) async => const []),
     ];
 
@@ -664,7 +666,7 @@ void main() {
       });
     });
 
-    testWidgets('RdEventsPage switches segments between Kommend, Vergangen, and Org-Pläne', (tester) async {
+    testWidgets('RdEventsPage switches segments between Kommend, Vergangen, and Ablaufpläne', (tester) async {
       await runCapturingFlutterErrors(() async {
         await pumpUiApp(
           tester,
@@ -680,7 +682,7 @@ void main() {
         expect(find.text('Frühjahrskonzert'), findsNothing);
         expect(find.text('Gesamtprobe'), findsWidgets);
 
-        await tester.tap(find.text('Org-Pläne'));
+        await tester.tap(find.text('Ablaufpläne'));
         await settleUi(tester, steps: 5);
         // The segment body (not just its label) must switch.
         expect(find.textContaining('Keine bevorstehenden Org-Pläne'), findsOneWidget);

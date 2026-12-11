@@ -195,6 +195,7 @@ extension _PublicPlanningActions on _PublicPlanningPageState {
         _update(() => _isOrgPlan = false);
         unawaited(_persistLocal());
         ref.invalidate(orgPlansProvider);
+        ref.invalidate(mySharedPlansProvider);
         if (mounted) ToastHelper.showSuccess(context, context.l10n.plansRemovedFromOrg);
       } catch (_) {
         if (mounted) ToastHelper.showError(context, context.l10n.plansRemoveOrgFailed);
@@ -213,6 +214,7 @@ extension _PublicPlanningActions on _PublicPlanningPageState {
       _update(() => _isOrgPlan = true);
       unawaited(_persistLocal());
       ref.invalidate(orgPlansProvider);
+      ref.invalidate(mySharedPlansProvider);
       if (mounted) ToastHelper.showSuccess(context, context.l10n.plansAddedToOrg(org.name));
     } catch (_) {
       if (mounted) ToastHelper.showError(context, context.l10n.plansAddOrgFailed);

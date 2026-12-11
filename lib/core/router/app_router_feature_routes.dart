@@ -174,7 +174,11 @@ List<RouteBase> _featureShellRoutes(Ref ref) => [
       GoRoute(
         path: 'planung',
         name: 'adHocPlanning',
-        builder: (context, state) => const PublicPlanningPage(inApp: true),
+        builder: (context, state) => PublicPlanningPage(
+          inApp: true,
+          initialPlan: state.extra is SharedPlan ? state.extra! as SharedPlan : null,
+          startFresh: state.uri.queryParameters['new'] == '1',
+        ),
       ),
       GoRoute(
         path: 'org-plans',
@@ -184,7 +188,12 @@ List<RouteBase> _featureShellRoutes(Ref ref) => [
           GoRoute(
             path: 'planung',
             name: 'orgPlansPlanning',
-            builder: (context, state) => const PublicPlanningPage(inApp: true, fromOrgPlans: true),
+            builder: (context, state) => PublicPlanningPage(
+              inApp: true,
+              fromOrgPlans: true,
+              initialPlan: state.extra is SharedPlan ? state.extra! as SharedPlan : null,
+              startFresh: state.uri.queryParameters['new'] == '1',
+            ),
           ),
         ],
       ),

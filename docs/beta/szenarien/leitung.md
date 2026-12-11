@@ -191,13 +191,13 @@ die Leitung kann.
 - **Gut zu wissen:** Das lässt sich nicht rückgängig machen. Zum Aufheben
   eignet sich Archivieren besser.
 
-### L-13 Einen Ablaufplan ohne Termin erstellen
+### L-13 Einen freien oder externen Ablaufplan erstellen
 
-- **Wo:** Ich › Verwaltung › „Ablaufplan ohne Termin“
+- **Wo:** Reiter „Termine“ › „Ablaufpläne“ › ＋ (oder Ich › Verwaltung › „Ablaufplan ohne Termin“)
 - **Schritte:**
-  1. Lege den Plan an und füge die Punkte hinzu.
-  2. Teile ihn per Link.
-- **Ergebnis:** Ein Plan für einen Anlass, der nicht in der Terminliste steht.
+  1. Lege den Plan an und füge die Punkte hinzu – auch für Gottesdienste außerhalb der eigenen Gruppe oder Organisation.
+  2. Teile ihn per Link oder schalte ihn bei Bedarf für deine Organisation frei.
+- **Ergebnis:** Der Plan erscheint unter „Termine“ › „Ablaufpläne“ (und am Tag selbst auf „Heute“). Ein Tipp öffnet die Lese-/Live-Ansicht; über das Stift-Symbol („Ablaufplan bearbeiten“) änderst du ihn direkt weiter.
 
 ---
 
@@ -891,24 +891,23 @@ Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
 - **Ergebnis:** Logo und Text stehen dezent auf exportierten Plänen und
   Listen, für alle Gruppen der Organisation.
 
-### L-66 Org-Pläne im Alltag mitverfolgen
+### L-66 Freie Ablaufpläne und Org-Pläne im Alltag mitverfolgen
 
-- **Wo:** Reiter „Termine“ › „Org-Pläne“, am Tag des Plans auf „Heute“ oder am
-  Computer in der Seitenleiste unter „Org-Pläne“
-- **Voraussetzung:** Die Gruppe gehört zu einer Organisation.
+- **Wo:** Reiter „Termine“ › „Ablaufpläne“, am Tag des Plans auf „Heute“ oder am
+  Computer in der Seitenleiste unter „Ablaufpläne“
 - **Schritte:**
-  1. Öffne unter „Termine“ das Segment „Org-Pläne“ oder tippe auf „Heute“ auf
-     die hervorgehobene Karte der Organisation.
-  2. Jeder Eintrag ist klar mit „ORG“ bzw. „ORG-Plan“ gekennzeichnet; eigene
-     Termine mit aktivem Organisationsplan tragen ebenfalls ein „ORG“-Zeichen.
-  3. Tippe auf einen Plan, um ihn im Live-Modus anzusehen. Oben steht immer, aus
-     welcher Gruppe er stammt. Ein freier Ablaufplan (ohne Termin, siehe L-13)
-     trägt den Namen der Gruppe, die ihn der Organisation hinzugefügt hat; bei
-     älteren freien Plänen fehlt diese Angabe.
-  4. Das ＋ öffnet im Segment „Org-Pläne“ direkt die „Ablaufplanung“ für einen
-     neuen Org-Plan (nicht die Auswahl für Termine der eigenen Gruppe).
-- **Ergebnis:** Org-Pläne sind ohne Umweg über die Verwaltung nutzbar und lassen
-  sich nie mit normalen Terminen der eigenen Gruppe verwechseln.
+  1. Öffne unter „Termine“ das Segment „Ablaufpläne“ oder tippe auf „Heute“ auf
+     die hervorgehobene Ablaufplan- oder Organisations-Karte.
+  2. Eigene freie bzw. externe Pläne (auch ohne Organisation) stehen unter
+     „Freie & externe Pläne“; gehört deine Gruppe zu einer Organisation, folgen
+     darunter die Org-Pläne (mit „Verwalten“ für Kalender-Abo & öffentlichen Link).
+  3. Tippe auf einen Plan, um ihn in der Lese-/Live-Ansicht zu öffnen. Eigene
+     freie Pläne lassen sich oben rechts direkt über das Stift-Symbol („Ablaufplan bearbeiten“) weiterändern.
+  4. Das ＋ öffnet im Segment „Ablaufpläne“ direkt die „Ablaufplanung“ für einen
+     neuen freien Plan (optional für die Organisation freigebbar).
+- **Ergebnis:** Freie Gottesdienst-Pläne und Org-Pläne sind an einem gemeinsamen
+  Ort sofort griffbereit und lassen sich nie mit normalen Terminen der eigenen
+  Gruppe verwechseln.
 
 ### L-67 Live Activities für Org-Pläne anderer Gruppen steuern
 

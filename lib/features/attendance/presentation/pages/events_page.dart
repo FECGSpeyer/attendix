@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/organisation_providers.dart';
-import '../../../../core/providers/plan_providers.dart' show orgPlansProvider;
+import '../../../../core/providers/plan_providers.dart' show OrgPlanEntry, mySharedPlansProvider, orgPlansProvider;
+import '../../../../data/models/plan/plan.dart' show SharedPlan;
 import '../../../../core/providers/player_absence_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/role_permission_providers.dart';
@@ -44,12 +45,13 @@ import '../../../today/presentation/widgets/duty_section.dart';
 part 'events_page_cards.dart';
 part 'events_page_filters.dart';
 
-/// Segments of the leader "Termine" tab; [orgPlans] is shown only when the
-/// group belongs to an organisation.
+/// Segments of the leader "Termine" tab; [orgPlans] ("Ablaufpläne") is shown
+/// for all leads (with or without an organisation) and unifies free/external
+/// plans and organisation plans.
 enum RdEventsSegment { upcoming, past, orgPlans }
 
 /// Tab "Termine" for Dirigent/Helfer/Beobachter, Spieler, and Eltern.
-/// Shows Kommend / Vergangen (plus Org-Pläne for org leads), search and type
+/// Shows Kommend / Vergangen (plus Ablaufpläne for leads), search and type
 /// filters, and inline responses for players and parents.
 class RdEventsPage extends ConsumerStatefulWidget {
   const RdEventsPage({super.key, this.initialSegment});
@@ -70,27 +72,27 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
 
   bool get _past => _segment == RdEventsSegment.past;
 
-  /// The segment "Org-Pläne" is open (only Admins/Verantwortliche of a group
-  /// in an organisation see it): "+" then creates an Org-Plan, no Termin.
+  /// The segment "Ablaufpläne" is open (Admins/Verantwortliche, with or without
+  /// an organisation): "+" then creates a new free Ablaufplan instead of a Termin.
   bool _orgSegmentActive() {
     if (_segment != RdEventsSegment.orgPlans) return false;
     final role = ref.watch(effectiveRoleProvider);
-    if (!role.isAdmin && !role.isResponsible) return false;
-    return ref.watch(currentOrganisationProvider).valueOrNull != null;
+    return role.isAdmin || role.isResponsible;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final tab = GoRouter.maybeOf(context)
-        ?.routerDelegate
-        .currentConfiguration
-        .uri
-        .queryParameters['tab'];
+    final tab = GoRouter.maybeOf(context) != null
+        ? GoRouterState.of(context).uri.queryParameters['tab']
+        : null;
     if (tab != _lastRouteTab) {
+      final prev = _lastRouteTab;
       _lastRouteTab = tab;
-      if (tab == 'org') {
+      if (tab == 'org' || tab == 'plans') {
         _segment = RdEventsSegment.orgPlans;
+      } else if (tab == null && (prev == 'org' || prev == 'plans')) {
+        _segment = RdEventsSegment.upcoming;
       }
     }
   }
@@ -172,7 +174,15 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
       await ref.read(childrenAttendancesProvider.future).catchError((_) => const <ChildPersonAttendance>[]);
     } else if (leader) {
       ref.read(attendanceRefetchCounter.notifier).state++;
-      if (_segment == RdEventsSegment.orgPlans) ref.invalidate(orgPlansProvider);
+      if (_segment == RdEventsSegment.orgPlans) {
+        ref.invalidate(mySharedPlansProvider);
+        ref.invalidate(currentOrganisationProvider);
+        ref.invalidate(orgPlansProvider);
+        await Future.wait([
+          ref.read(mySharedPlansProvider.future).catchError((_) => const <SharedPlan>[]),
+          ref.read(orgPlansProvider.future).catchError((_) => const <OrgPlanEntry>[]),
+        ]);
+      }
       if (ownInLeaderList) ref.invalidate(signoutDataProvider);
     } else {
       ref.invalidate(signoutDataProvider);
@@ -189,13 +199,13 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
     final role = ref.watch(effectiveRoleProvider);
     final isOrgLead = role.isAdmin || role.isResponsible;
     final org = isOrgLead ? ref.watch(currentOrganisationProvider).valueOrNull : null;
-    final showOrgSegment = org != null;
+    final showPlansSegment = isOrgLead;
     final segments = [
       RdEventsSegment.upcoming,
       RdEventsSegment.past,
-      if (showOrgSegment) RdEventsSegment.orgPlans,
+      if (showPlansSegment) RdEventsSegment.orgPlans,
     ];
-    final active = !showOrgSegment && _segment == RdEventsSegment.orgPlans
+    final active = !showPlansSegment && _segment == RdEventsSegment.orgPlans
         ? RdEventsSegment.upcoming
         : _segment;
     final isPast = active == RdEventsSegment.past;
@@ -240,15 +250,12 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
         ? _ownByAttendance()
         : const <int, CrossTenantPersonAttendance>{};
 
-    final pastLabel = showOrgSegment || average == null
+    final pastLabel = showPlansSegment || average == null
         ? l10n.redesignEventsPast
         : l10n.redesignEventsPastAverage(average.round());
 
     final Widget content = isOrgTab
-        ? RdOrgPlansSegmentBody(
-            query: _query,
-            sectionHeaderBuilder: (section) => _SectionLabel(section: section, past: false),
-          )
+        ? RdOrgPlansSegmentBody(query: _query)
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -304,7 +311,7 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
             labelOf: (s) => switch (s) {
               RdEventsSegment.upcoming => l10n.redesignEventsUpcoming,
               RdEventsSegment.past => pastLabel,
-              RdEventsSegment.orgPlans => l10n.rdOrgEventsTabOrgPlans,
+              RdEventsSegment.orgPlans => l10n.rdOrgEventsTabPlans,
             },
             onChanged: _setSegment,
           ),

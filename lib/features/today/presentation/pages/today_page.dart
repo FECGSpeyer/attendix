@@ -9,7 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/providers/dashboard_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/message_providers.dart';
-import '../../../../core/providers/plan_providers.dart' show orgPlansProvider;
+import '../../../../core/providers/plan_providers.dart' show mySharedPlansProvider, orgPlansProvider;
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/self_service_providers.dart';
@@ -55,6 +55,7 @@ class RdTodayPage extends ConsumerWidget {
       ref.invalidate(criticalPlayersProvider);
       ref.invalidate(dashboardPersonsProvider);
       ref.invalidate(orgPlansProvider);
+      ref.invalidate(mySharedPlansProvider);
     }
     if (role.isParent) {
       ref.invalidate(childrenAttendancesProvider);

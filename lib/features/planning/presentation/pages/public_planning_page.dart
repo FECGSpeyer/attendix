@@ -51,11 +51,25 @@ part 'public_planning_page_actions.dart';
 /// Works without login (`/planung`, local only + anonymous share links) and
 /// in the app (`/settings/planung`, saved to `shared_plans` of the user).
 class PublicPlanningPage extends ConsumerStatefulWidget {
-  const PublicPlanningPage({super.key, this.inApp = false, this.fromOrgPlans = false});
+  const PublicPlanningPage({
+    super.key,
+    this.inApp = false,
+    this.fromOrgPlans = false,
+    this.initialPlan,
+    this.startFresh = false,
+  });
 
   /// Opened inside the app (logged in).
   final bool inApp;
   final bool fromOrgPlans;
+
+  /// Optional existing plan to open directly in the editor (e.g. from the
+  /// Ablaufpläne viewer's "Bearbeiten" button).
+  final SharedPlan? initialPlan;
+
+  /// Starts a fresh new plan instead of restoring the last local draft (e.g.
+  /// when tapped from "+" on the Ablaufpläne list).
+  final bool startFresh;
 
   @override
   ConsumerState<PublicPlanningPage> createState() => _PublicPlanningPageState();
@@ -145,6 +159,37 @@ class _PublicPlanningPageState extends ConsumerState<PublicPlanningPage> {
   Future<void> _restore() async {
     var restored = false;
     _draftUserId = _currentUserId;
+    final initial = widget.initialPlan;
+    final sameOwner = !widget.inApp ||
+        initial?.creatorUserId == null ||
+        _currentUserId == null ||
+        initial!.creatorUserId == _currentUserId;
+    if (initial != null && sameOwner) {
+      _planId = initial.id;
+      _editKey = initial.editKey;
+      _titleController.text =
+          (initial.planTitle?.isNotEmpty ?? false) ? initial.planTitle! : l10nWithoutContext.plansRunSheet;
+      _date = DateTime.tryParse(initial.date ?? '') ?? DateTime.now();
+      final t = PlanUtils.formatTime(initial.time);
+      _time = t.isEmpty ? '10:00' : t;
+      _fields = [...initial.fields];
+      _brandingId = initial.brandingId ?? 'none';
+      _isOrgPlan = initial.orgId != null;
+      // Existing saved plan: never overwrite its fields with group template songs.
+      _resolvedSongs = true;
+      _ready = true;
+      unawaited(_syncOrgStateFromDb());
+      return;
+    }
+    if (widget.startFresh) {
+      final tpl = publicPlanningTemplates.first;
+      _templateId = tpl.id;
+      _titleController.text = tpl.name;
+      if (tpl.startTime != null) _time = tpl.startTime!;
+      _fields = cloneTemplateFields(tpl);
+      _ready = true;
+      return;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       await PublicPlanDraftStorage.dropLegacy(prefs);

@@ -25,6 +25,7 @@ import '../../features/people/person_create_prefill.dart';
 import '../../features/songs/presentation/pages/songs_list_page.dart';
 import '../../features/songs/presentation/pages/song_detail_page.dart';
 import '../../features/songs/presentation/utils/song_utils.dart' show SongUtils;
+import '../../data/models/plan/plan.dart' show SharedPlan;
 import '../../features/planning/presentation/pages/planning_page.dart';
 // TEAM_ORG: Teamorganisation replaces the old meetings pages
 import '../../features/team_organization/presentation/pages/agenda_item_detail_page.dart';

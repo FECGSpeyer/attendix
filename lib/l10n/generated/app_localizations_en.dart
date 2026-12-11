@@ -11707,12 +11707,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdOrgCreate => 'Create or link organisation';
 
   @override
-  String rdOrgEventsOrgSubtitle(Object org) {
-    return 'Schedules shared with leads in $org';
-  }
-
-  @override
-  String get rdOrgEventsTabOrgPlans => 'Org plans';
+  String get rdOrgEventsTabPlans => 'Run sheets';
 
   @override
   String get rdOrgFieldDelete => 'Delete field';
@@ -11975,7 +11970,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdOrgPlanBackClose => 'Close';
 
   @override
-  String get rdOrgPlanBackOrgPlans => 'Org plans';
+  String get rdOrgPlanBackPlans => 'Run sheets';
 
   @override
   String rdOrgPlanSwitchGroup(Object group) {
@@ -11986,6 +11981,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String rdOrgPlanToggleHint(Object org) {
     return 'Visible to leads of all groups in $org (and via the org plan link) — not to members of other groups.';
   }
+
+  @override
+  String get rdOrgPlansCreateAction => 'New run sheet';
+
+  @override
+  String get rdOrgPlansEmptyAll =>
+      'No run sheets yet. Tap “+” to create a free plan for services or external events.';
+
+  @override
+  String get rdOrgPlansFreeBadge => 'Free plan';
+
+  @override
+  String get rdOrgPlansFreeSection => 'Free & external plans';
+
+  @override
+  String get rdOrgPlansNoDate => 'No date';
+
+  @override
+  String rdOrgPlansOrgSection(Object org) {
+    return 'Org plans · $org';
+  }
+
+  @override
+  String get rdOrgPlansPastRow => 'Past run sheets';
+
+  @override
+  String get rdOrgPlansShareableBadge => 'Shareable link';
 
   @override
   String rdOrgRequest(num count) {
@@ -12097,6 +12119,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdOrgTodayEyebrow => 'Today in the organisation';
+
+  @override
+  String get rdOrgTodayFreeEyebrow => 'Today · Run sheet';
+
+  @override
+  String get rdOrgTodayFreeLiveEyebrow => 'Live now · Run sheet';
 
   @override
   String get rdOrgTodayLiveEyebrow => 'Live now · ORG plan';

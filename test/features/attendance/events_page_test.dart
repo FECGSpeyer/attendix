@@ -6,6 +6,8 @@ import 'package:attendix/core/providers/debug_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
 import 'package:attendix/core/providers/message_providers.dart';
 import 'package:attendix/core/providers/player_absence_providers.dart';
+import 'package:attendix/core/providers/organisation_providers.dart' show currentOrganisationProvider;
+import 'package:attendix/core/providers/plan_providers.dart' show mySharedPlansProvider, orgPlansProvider;
 import 'package:attendix/core/providers/realtime_providers.dart';
 import 'package:attendix/core/providers/appearance_providers.dart';
 import 'package:attendix/core/providers/role_permission_providers.dart';
@@ -178,6 +180,9 @@ Widget _app(
         (ref) => _TenantNotifier(ref, type: tenantType),
       ),
       userTenantsProvider.overrideWith((ref) async => const []),
+      currentOrganisationProvider.overrideWith((ref) async => null),
+      orgPlansProvider.overrideWith((ref) async => const []),
+      mySharedPlansProvider.overrideWith((ref) async => const []),
       unreadNotificationCountProvider.overrideWith((ref) async => 0),
       userNotificationsRealtimeProvider.overrideWith((ref) {}),
       canAccessFilesProvider.overrideWithValue(false),
@@ -614,13 +619,14 @@ void main() {
     });
   });
 
-  testWidgets('Dirigent: upcoming Termine with answers, past with Ø, new Termin', (tester) async {
+  testWidgets('Dirigent: upcoming Termine with answers, past & Ablaufpläne, new Termin', (tester) async {
     _size(tester, const Size(393, 852));
     await tester.pumpWidget(_app(Role.admin));
     await _settle(tester);
 
     expect(find.text('Kommend'), findsOneWidget);
-    expect(find.text('Vergangen · Ø 80 %'), findsOneWidget);
+    expect(find.text('Vergangen'), findsOneWidget);
+    expect(find.text('Ablaufpläne'), findsOneWidget);
     expect(find.text('DIESE WOCHE'), findsOneWidget);
     expect(find.text('Gesamtprobe'), findsOneWidget);
     expect(find.text('Konzert'), findsOneWidget);
@@ -630,7 +636,7 @@ void main() {
     expect(find.byTooltip('Neuer Termin'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Vergangen · Ø 80 %'));
+    await tester.tap(find.text('Vergangen'));
     await _settle(tester);
     expect(find.text('Vorbei'), findsOneWidget);
     expect(find.text('80 % anwesend'), findsOneWidget);
@@ -665,8 +671,19 @@ void main() {
     expect(find.text('Vorbei'), findsOneWidget);
     expect(find.text('Gesamtprobe'), findsNothing);
 
-    // Past the last segment it bounces back.
+    // Swiping left from Vergangen switches to the 3rd segment (Ablaufpläne).
     await tester.timedDrag(find.text('Vorbei'), const Offset(-200, 0), const Duration(milliseconds: 600));
+    await _settle(tester);
+    expect(find.text('Vorbei'), findsNothing);
+    expect(find.byKey(const Key('rd-org-plans-add')), findsOneWidget);
+
+    // Past the last segment (Ablaufpläne) it bounces back.
+    await tester.timedDrag(find.textContaining('Noch keine Ablaufpläne'), const Offset(-200, 0), const Duration(milliseconds: 600));
+    await _settle(tester);
+    expect(find.byKey(const Key('rd-org-plans-add')), findsOneWidget);
+
+    // Swipe right back to Vergangen.
+    await tester.timedDrag(find.textContaining('Noch keine Ablaufpläne'), const Offset(200, 0), const Duration(milliseconds: 600));
     await _settle(tester);
     expect(find.text('Vorbei'), findsOneWidget);
 

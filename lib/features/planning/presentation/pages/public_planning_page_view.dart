@@ -249,6 +249,7 @@ class _RdMyPlansList extends ConsumerWidget {
     if (!context.mounted) return;
     if (action == 'open') onOpen(plan);
     if (action != 'delete') return;
+    final container = ProviderScope.containerOf(context, listen: false);
     final ok = await showPlanConfirm(
       context,
       title: context.l10n.planningDeletePlan,
@@ -259,7 +260,8 @@ class _RdMyPlansList extends ConsumerWidget {
     if (!ok) return;
     try {
       await repo.deleteMySharedPlan(plan.id);
-      ref.invalidate(mySharedPlansProvider);
+      container.invalidate(mySharedPlansProvider);
+      if (plan.orgId != null) container.invalidate(orgPlansProvider);
     } catch (_) {
       if (context.mounted) ToastHelper.showError(context, context.l10n.plansDeleteFailed);
     }

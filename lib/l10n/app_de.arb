@@ -14534,16 +14534,9 @@
   "@rdOrgCreate": {
     "description": "rdOrg.create"
   },
-  "rdOrgEventsOrgSubtitle": "Ablaufpläne der Leitungen in {org}",
-  "@rdOrgEventsOrgSubtitle": {
-    "description": "rdOrg.eventsOrgSubtitle",
-    "placeholders": {
-      "org": {}
-    }
-  },
-  "rdOrgEventsTabOrgPlans": "Org-Pläne",
-  "@rdOrgEventsTabOrgPlans": {
-    "description": "rdOrg.eventsTabOrgPlans"
+  "rdOrgEventsTabPlans": "Ablaufpläne",
+  "@rdOrgEventsTabPlans": {
+    "description": "rdOrg.eventsTabPlans"
   },
   "rdOrgFieldDelete": "Feld löschen",
   "@rdOrgFieldDelete": {
@@ -14859,9 +14852,9 @@
   "@rdOrgPlanBackClose": {
     "description": "rdOrg.planBackClose"
   },
-  "rdOrgPlanBackOrgPlans": "Org-Pläne",
-  "@rdOrgPlanBackOrgPlans": {
-    "description": "rdOrg.planBackOrgPlans"
+  "rdOrgPlanBackPlans": "Ablaufpläne",
+  "@rdOrgPlanBackPlans": {
+    "description": "rdOrg.planBackPlans"
   },
   "rdOrgPlanSwitchGroup": "In „{group}“ öffnen",
   "@rdOrgPlanSwitchGroup": {
@@ -14876,6 +14869,41 @@
     "placeholders": {
       "org": {}
     }
+  },
+  "rdOrgPlansCreateAction": "Neuer Ablaufplan",
+  "@rdOrgPlansCreateAction": {
+    "description": "rdOrg.plansCreateAction"
+  },
+  "rdOrgPlansEmptyAll": "Noch keine Ablaufpläne. Mit „+“ legst du einen freien Plan für Gottesdienste oder externe Anlässe an.",
+  "@rdOrgPlansEmptyAll": {
+    "description": "rdOrg.plansEmptyAll"
+  },
+  "rdOrgPlansFreeBadge": "Freier Plan",
+  "@rdOrgPlansFreeBadge": {
+    "description": "rdOrg.plansFreeBadge"
+  },
+  "rdOrgPlansFreeSection": "Freie & externe Pläne",
+  "@rdOrgPlansFreeSection": {
+    "description": "rdOrg.plansFreeSection"
+  },
+  "rdOrgPlansNoDate": "Ohne Datum",
+  "@rdOrgPlansNoDate": {
+    "description": "rdOrg.plansNoDate"
+  },
+  "rdOrgPlansOrgSection": "Org-Pläne · {org}",
+  "@rdOrgPlansOrgSection": {
+    "description": "rdOrg.plansOrgSection",
+    "placeholders": {
+      "org": {}
+    }
+  },
+  "rdOrgPlansPastRow": "Vergangene Ablaufpläne",
+  "@rdOrgPlansPastRow": {
+    "description": "rdOrg.plansPastRow"
+  },
+  "rdOrgPlansShareableBadge": "Per Link teilbar",
+  "@rdOrgPlansShareableBadge": {
+    "description": "rdOrg.plansShareableBadge"
   },
   "rdOrgRequest": "{count, plural, =1{1 Anfrage senden} other{{count} Anfragen senden}}",
   "@rdOrgRequest": {
@@ -14991,6 +15019,14 @@
   "rdOrgTodayEyebrow": "Heute in der Organisation",
   "@rdOrgTodayEyebrow": {
     "description": "rdOrg.todayEyebrow"
+  },
+  "rdOrgTodayFreeEyebrow": "Heute · Ablaufplan",
+  "@rdOrgTodayFreeEyebrow": {
+    "description": "rdOrg.todayFreeEyebrow"
+  },
+  "rdOrgTodayFreeLiveEyebrow": "Läuft gerade · Ablaufplan",
+  "@rdOrgTodayFreeLiveEyebrow": {
+    "description": "rdOrg.todayFreeLiveEyebrow"
   },
   "rdOrgTodayLiveEyebrow": "Läuft gerade · ORG-Plan",
   "@rdOrgTodayLiveEyebrow": {

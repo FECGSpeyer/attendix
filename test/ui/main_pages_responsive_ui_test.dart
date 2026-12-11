@@ -166,6 +166,7 @@ void main() {
               ..._leaderOverrides(),
               currentOrganisationProvider.overrideWith((ref) async => const Organisation(id: 42, name: 'Stadtorchester Org')),
               orgPlansProvider.overrideWith((ref) async => const []),
+              mySharedPlansProvider.overrideWith((ref) async => const []),
             ],
           );
           final heading = _pageHeading('Termine');
@@ -186,9 +187,9 @@ void main() {
           await settleUi(tester, steps: 5);
           expect(find.text('Frühjahrskonzert'), findsNothing);
 
-          final orgSegment = segment('Org-Pläne');
-          expect(orgSegment, findsOneWidget);
-          await tester.tap(orgSegment);
+          final plansSegment = segment('Ablaufpläne');
+          expect(plansSegment, findsOneWidget);
+          await tester.tap(plansSegment);
           await settleUi(tester, steps: 5);
           final orgEmpty = find.textContaining('Keine bevorstehenden Org-Pläne');
           expect(orgEmpty, findsOneWidget);

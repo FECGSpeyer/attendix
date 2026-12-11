@@ -95,12 +95,12 @@ findet sie und nennt den Ort.
 | „Werk-Kategorien“ | Reiter „Werke“ › ••• | L-36 |
 | „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Ich“ | H-15 |
 | „Werke öffentlich teilen“ | Reiter „Werke“ › ••• | L-37 |
-| „Ablaufpläne“ | im Termin unter „Programm“ | H-12, L-06 |
+| „Ablaufpläne“ | Reiter „Termine“ › „Ablaufpläne“ (freie Pläne & Org-Pläne), im Termin unter „Programm“ und auf „Heute“ | H-12, L-06, L-13, L-66 |
 | „Export“ | in der „Auswertung“ › ••• | L-45 |
 | „Urkunden“ | in der „Auswertung“ › •••, nur in Vorkurs-Gruppen | |
 | „Branding“ | in „Organisation“ | L-60 |
 | „Planvorlagen & Felder“ | in „Organisation“ | |
-| „Org-Pläne“ | Reiter „Termine“ › „Org-Pläne“, auf „Heute“ und in „Organisation“ | L-66 |
+| „Org-Pläne“ | Reiter „Termine“ › „Ablaufpläne“, auf „Heute“ und in „Organisation“ | L-66 |
 | „Admins“, „Eltern“, „Beobachter“ | in „Rollen und Rechte“ | A-01, L-54, L-55 |
 | „Kalender abonnieren“ | unter „Ich“ | M-28 |
 | „Team“ | unter „Ich“, wenn die Teamorganisation an ist | L-61 bis L-63 |
@@ -139,6 +139,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Abmelden (Kind) | E-02 |
 | Abmeldegründe festlegen | L-51 |
 | Ablauf eines Termins | M-09, H-12, L-06 |
+| Ablaufpläne & Org-Pläne (freie/externe Pläne) | L-13, L-66 |
 | Abwesenheit für länger | M-12, L-24 |
 | Administrator ernennen | A-01 |
 | Anmeldung prüfen | L-17, L-18 |

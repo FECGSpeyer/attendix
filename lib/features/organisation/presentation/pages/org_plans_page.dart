@@ -39,11 +39,15 @@ String orgPlanPoints(int count) => l10nWithoutContext.plansPoints(count);
 
 /// Opens an org plan entry in the plan viewer (live by default on its day),
 /// always displaying its ORG / group origin and matching back link label.
+/// When [canEditAdHoc] is true and [entry] is an ad-hoc plan, shows the
+/// "Bearbeiten" button that opens the plan directly in [PublicPlanningPage].
 Future<void> openOrgPlanEntry(
   BuildContext context,
   OrgPlanEntry entry, {
   String? backLabel,
   String? orgName,
+  bool canEditAdHoc = false,
+  VoidCallback? onBeforeEdit,
 }) {
   final l10n = context.l10n;
   final d = entry.dateTime;
@@ -56,15 +60,64 @@ Future<void> openOrgPlanEntry(
           ? l10n.rdOrgBadgeGroup(entry.tenantLabel)
           : l10n.rdOrgBadge;
   final hint = orgName != null && orgName.isNotEmpty ? orgName : null;
+  final shared = entry.sharedPlan;
+  final router = canEditAdHoc && shared != null ? GoRouter.maybeOf(context) : null;
   return showPlanViewer(
     context,
     attendance: att,
     plan: entry.plan,
     title: entry.title,
     defaultLive: isToday,
-    backLabel: backLabel ?? l10n.rdOrgPlanBackOrgPlans,
+    backLabel: backLabel ?? l10n.rdOrgPlanBackPlans,
     originBadge: badge,
     originHint: hint,
+    // PlanViewerPage already pops itself before invoking onEdit.
+    onEdit: canEditAdHoc && shared != null && router != null
+        ? (_) {
+            onBeforeEdit?.call();
+            router.push('/settings/org-plans/planung', extra: shared);
+          }
+        : null,
+  );
+}
+
+/// Opens a free / external ad-hoc [SharedPlan] in the read/live viewer
+/// ([PlanViewerPage], live by default on its day) with a 1-tap edit button
+/// that opens exactly this plan in [PublicPlanningPage].
+Future<void> openSharedPlanEntry(
+  BuildContext context,
+  SharedPlan sharedPlan, {
+  String? backLabel,
+  VoidCallback? onBeforeEdit,
+}) {
+  final l10n = context.l10n;
+  final dateStr = sharedPlan.date ?? '';
+  final d = DateTime.tryParse(dateStr);
+  final now = DateTime.now();
+  final isToday = d != null && d.year == now.year && d.month == now.month && d.day == now.day;
+  final title = (sharedPlan.planTitle?.trim().isNotEmpty ?? false) ? sharedPlan.planTitle!.trim() : l10n.plansRunSheet;
+  final plan = Plan(
+    time: sharedPlan.time ?? '',
+    end: sharedPlan.endTime ?? '',
+    fields: sharedPlan.fields,
+    title: sharedPlan.planTitle,
+  );
+  final router = GoRouter.maybeOf(context);
+  return showPlanViewer(
+    context,
+    attendance: PlanAttendance(id: null, date: dateStr),
+    plan: plan,
+    title: title,
+    defaultLive: isToday,
+    backLabel: backLabel ?? l10n.rdOrgPlanBackPlans,
+    originBadge: l10n.rdOrgPlansFreeBadge,
+    // PlanViewerPage already pops itself before invoking onEdit.
+    onEdit: router != null
+        ? (_) {
+            onBeforeEdit?.call();
+            router.push('/settings/planung', extra: sharedPlan);
+          }
+        : null,
   );
 }
 
@@ -262,7 +315,16 @@ class _OrgPlansPageState extends ConsumerState<OrgPlansPage> {
               onPressed: () => _deleteAdHoc(e),
             )
           : null,
-      onTap: () => openOrgPlanEntry(context, e),
+      onTap: () {
+        final org = rdLoadedValue(ref.read(currentOrganisationProvider));
+        final userId = ref.read(currentAuthUserIdProvider);
+        openOrgPlanEntry(
+          context,
+          e,
+          orgName: org?.name,
+          canEditAdHoc: userId != null && e.sharedPlan?.creatorUserId == userId,
+        );
+      },
     );
   }
 
@@ -273,7 +335,9 @@ class _OrgPlansPageState extends ConsumerState<OrgPlansPage> {
       builder: (ctx, pop) => [
         Consumer(
           builder: (context, ref, _) {
-            final entries = ref.watch(orgPlansProvider).valueOrNull;
+            final org = rdLoadedValue(ref.watch(currentOrganisationProvider));
+            final userId = ref.watch(currentAuthUserIdProvider);
+            final entries = rdLoadedValue(ref.watch(orgPlansProvider));
             final past = entries == null ? const <OrgPlanEntry>[] : splitOrgPlanEntries(entries).past;
             return RdGroupedList(
               children: [
@@ -290,7 +354,13 @@ class _OrgPlansPageState extends ConsumerState<OrgPlansPage> {
                           onPressed: () => _deleteAdHoc(e),
                         )
                         : null,
-                    onTap: () => openOrgPlanEntry(context, e),
+                    onTap: () => openOrgPlanEntry(
+                      context,
+                      e,
+                      orgName: org?.name,
+                      canEditAdHoc: userId != null && e.sharedPlan?.creatorUserId == userId,
+                      onBeforeEdit: () => pop(null),
+                    ),
                   ),
               ],
             );

@@ -18871,17 +18871,11 @@ abstract class AppLocalizations {
   /// **'Organisation erstellen oder verknüpfen'**
   String get rdOrgCreate;
 
-  /// rdOrg.eventsOrgSubtitle
+  /// rdOrg.eventsTabPlans
   ///
   /// In de, this message translates to:
-  /// **'Ablaufpläne der Leitungen in {org}'**
-  String rdOrgEventsOrgSubtitle(Object org);
-
-  /// rdOrg.eventsTabOrgPlans
-  ///
-  /// In de, this message translates to:
-  /// **'Org-Pläne'**
-  String get rdOrgEventsTabOrgPlans;
+  /// **'Ablaufpläne'**
+  String get rdOrgEventsTabPlans;
 
   /// rdOrg.fieldDelete
   ///
@@ -19279,11 +19273,11 @@ abstract class AppLocalizations {
   /// **'Schließen'**
   String get rdOrgPlanBackClose;
 
-  /// rdOrg.planBackOrgPlans
+  /// rdOrg.planBackPlans
   ///
   /// In de, this message translates to:
-  /// **'Org-Pläne'**
-  String get rdOrgPlanBackOrgPlans;
+  /// **'Ablaufpläne'**
+  String get rdOrgPlanBackPlans;
 
   /// rdOrg.planSwitchGroup
   ///
@@ -19296,6 +19290,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sichtbar für die Leitungen aller Gruppen in {org} (und im Org-Plan-Link) – nicht für Mitglieder anderer Gruppen.'**
   String rdOrgPlanToggleHint(Object org);
+
+  /// rdOrg.plansCreateAction
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Ablaufplan'**
+  String get rdOrgPlansCreateAction;
+
+  /// rdOrg.plansEmptyAll
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ablaufpläne. Mit „+“ legst du einen freien Plan für Gottesdienste oder externe Anlässe an.'**
+  String get rdOrgPlansEmptyAll;
+
+  /// rdOrg.plansFreeBadge
+  ///
+  /// In de, this message translates to:
+  /// **'Freier Plan'**
+  String get rdOrgPlansFreeBadge;
+
+  /// rdOrg.plansFreeSection
+  ///
+  /// In de, this message translates to:
+  /// **'Freie & externe Pläne'**
+  String get rdOrgPlansFreeSection;
+
+  /// rdOrg.plansNoDate
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Datum'**
+  String get rdOrgPlansNoDate;
+
+  /// rdOrg.plansOrgSection
+  ///
+  /// In de, this message translates to:
+  /// **'Org-Pläne · {org}'**
+  String rdOrgPlansOrgSection(Object org);
+
+  /// rdOrg.plansPastRow
+  ///
+  /// In de, this message translates to:
+  /// **'Vergangene Ablaufpläne'**
+  String get rdOrgPlansPastRow;
+
+  /// rdOrg.plansShareableBadge
+  ///
+  /// In de, this message translates to:
+  /// **'Per Link teilbar'**
+  String get rdOrgPlansShareableBadge;
 
   /// rdOrg.request
   ///
@@ -19398,6 +19440,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Heute in der Organisation'**
   String get rdOrgTodayEyebrow;
+
+  /// rdOrg.todayFreeEyebrow
+  ///
+  /// In de, this message translates to:
+  /// **'Heute · Ablaufplan'**
+  String get rdOrgTodayFreeEyebrow;
+
+  /// rdOrg.todayFreeLiveEyebrow
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft gerade · Ablaufplan'**
+  String get rdOrgTodayFreeLiveEyebrow;
 
   /// rdOrg.todayLiveEyebrow
   ///
