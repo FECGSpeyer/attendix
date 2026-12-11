@@ -17,6 +17,7 @@ class RdPrimaryButton extends StatelessWidget {
     this.foreground,
     this.height = 48,
     this.loading = false,
+    this.wrapLabel = false,
   });
 
   final String label;
@@ -30,11 +31,16 @@ class RdPrimaryButton extends StatelessWidget {
   /// is built).
   final bool loading;
 
+  /// Lets a long label (narrow screen, large text) wrap onto more lines:
+  /// [height] becomes the minimum height instead of a fixed one, so the
+  /// label is never cut off. Off by default: one line with "…".
+  final bool wrapLabel;
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    return SizedBox(
-      height: height,
+    return ConstrainedBox(
+      constraints: wrapLabel ? BoxConstraints(minHeight: height) : BoxConstraints.tightFor(height: height),
       child: FilledButton(
         onPressed: loading ? null : onPressed,
         style: FilledButton.styleFrom(
@@ -48,7 +54,7 @@ class RdPrimaryButton extends StatelessWidget {
           // Theme font (web font on the PWA), only size and weight change.
           textStyle: (Theme.of(context).textTheme.labelLarge ?? const TextStyle())
               .copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: wrapLabel ? 8 : 0),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +71,13 @@ class RdPrimaryButton extends StatelessWidget {
               Icon(icon, size: 20),
               const SizedBox(width: 8),
             ],
-            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: wrapLabel
+                  // As wide as its longest line, so icon and text stay
+                  // centered together when the label wraps.
+                  ? Text(label, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine)
+                  : Text(label, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
       ),

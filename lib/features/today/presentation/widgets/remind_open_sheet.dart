@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../../../../core/utils/toast_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -201,7 +202,11 @@ class _RemindSheetState extends ConsumerState<_RemindSheet> {
           maxLines: 6,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
+            // Short label: it floats above the field and is cut at large
+            // text; the hint about "Hallo Vorname," goes below as help text.
             labelText: l10n.redesignRemindMessageLabel,
+            helperText: l10n.redesignRemindMessageHelper,
+            helperMaxLines: 3,
             filled: true,
             fillColor: p.surface,
             border: OutlineInputBorder(
@@ -214,6 +219,7 @@ class _RemindSheetState extends ConsumerState<_RemindSheet> {
         RdPrimaryButton(
           label: l10n.redesignRemindPush(withApp.length),
           icon: Icons.notifications_active_outlined,
+          wrapLabel: true,
           onPressed: withApp.isEmpty || _sending || _body.text.trim().isEmpty ? null : () => _send(withApp),
         ),
         const SizedBox(height: 8),
@@ -275,7 +281,10 @@ class _RemindSheetState extends ConsumerState<_RemindSheet> {
 
 /// "Abbrechen" · title. Own head (not RdSheetHead): "Abbrechen" never wraps
 /// at 390 px (it broke into "Abbreche n" and the first tap missed), wide
-/// sides with the whole side as tap area, scaled down instead of wrapped.
+/// left side with the whole side as tap area. The title is centered on the
+/// sheet when it fits between two sides as wide as "Abbrechen"; otherwise
+/// (narrow screen, large text) it takes all the room right of "Abbrechen"
+/// and wraps instead of being cut off. "Abbrechen" starts on the 16 px grid.
 class _RemindHead extends StatelessWidget {
   const _RemindHead({required this.title});
 
@@ -288,48 +297,96 @@ class _RemindHead extends StatelessWidget {
     final p = context.rd;
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      child: _HeadLayout(
         children: [
-          SizedBox(
-            width: _side,
-            child: Align(
+          TextButton(
+            key: const Key('rd-remind-cancel'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(_side, 44),
               alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: const Key('rd-remind-cancel'),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size(_side, 44),
-                  alignment: Alignment.centerLeft,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    l10n.redesignCommonCancel,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(color: p.link, fontSize: 16),
-                  ),
-                ),
-              ),
             ),
-          ),
-          Expanded(
-            child: Semantics(
-              header: true,
+            onPressed: () => Navigator.of(context).pop(),
+            // Shrinks only when "Abbrechen" alone would take more than
+            // [_HeadLayout.maxLeadingShare] of the row.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
-                title,
-                textAlign: TextAlign.center,
+                l10n.redesignCommonCancel,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RdType.section(p),
+                softWrap: false,
+                style: TextStyle(color: p.link, fontSize: 16),
               ),
             ),
           ),
-          const SizedBox(width: _side),
+          Semantics(
+            header: true,
+            child: Text(title, textAlign: TextAlign.center, style: RdType.section(p)),
+          ),
         ],
       ),
     );
   }
+}
+
+/// Lays out [leading, title] in a row: the title centered on the whole row
+/// when it fits between two sides as wide as the leading child, else in the
+/// room right of it (wrapping): right after the leading button (its own
+/// padding is the gap) and [endInset] short of the row end, so the title
+/// ends on the 16 px grid of the cards below. As high as the higher child,
+/// both centered vertically.
+class _HeadLayout extends MultiChildRenderObjectWidget {
+  const _HeadLayout({required super.children});
+
+  static const double maxLeadingShare = 0.45;
+  static const double endInset = 8;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHeadLayout();
+}
+
+class _HeadParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderHeadLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _HeadParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _HeadParentData> {
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _HeadParentData) child.parentData = _HeadParentData();
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final leading = firstChild!;
+    final title = childAfter(leading)!;
+    leading.layout(BoxConstraints(maxWidth: width * _HeadLayout.maxLeadingShare), parentUsesSize: true);
+    final side = leading.size.width;
+    final centered = width - 2 * side;
+    final double titleLeft;
+    final double titleWidth;
+    if (centered > 0 && title.getMaxIntrinsicWidth(double.infinity) <= centered) {
+      titleLeft = side;
+      titleWidth = centered;
+    } else {
+      titleLeft = side;
+      titleWidth = (width - titleLeft - _HeadLayout.endInset).clamp(0, width).toDouble();
+    }
+    title.layout(BoxConstraints.tightFor(width: titleWidth), parentUsesSize: true);
+    final height = constraints.constrainHeight(
+      leading.size.height > title.size.height ? leading.size.height : title.size.height,
+    );
+    size = constraints.constrain(Size(width, height));
+    (leading.parentData! as _HeadParentData).offset = Offset(0, (height - leading.size.height) / 2);
+    (title.parentData! as _HeadParentData).offset = Offset(titleLeft, (height - title.size.height) / 2);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
