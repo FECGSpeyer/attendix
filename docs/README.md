@@ -24,6 +24,7 @@ der Einstieg, für Entwickler zusätzlich [CLAUDE.md](../CLAUDE.md) und
 | [Live Activities](live-activity-setup.md) | Einrichtung in Xcode |
 | [Fehler-Monitoring](error-monitoring.md) | Wie Fehler gemeldet werden |
 | [Noten importieren](werke-import.md) | Google-Drive-Link und KI-Vorschläge einrichten |
+| [Release starten](release/release.md) | Web und TestFlight gesammelt veröffentlichen |
 | [Updates ohne Store](release/shorebird.md) | Shorebird für iOS und Android |
 | [Store-Wechsel](release/store-switch-runbook.md) | Ablauf für den Wechsel von Ionic zu Flutter |
 | [Tests](../test/README.md) | Aufbau der Tests, Factories, Mocks |
