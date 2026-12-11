@@ -154,16 +154,20 @@ class ReleaseScriptTest(unittest.TestCase):
         """CI runs for a commit, newest first: {'event', 'status', 'jobs':
         {name: (status, conclusion)}}."""
         listed = []
-        for run in runs:
-            self.next_run_id = getattr(self, 'next_run_id', 1000) + 1
-            run_id = self.next_run_id
+        base = getattr(self, 'next_run_id', 1000)
+        self.next_run_id = base + len(runs)
+        for i, run in enumerate(runs):
+            run_id = base + len(runs) - i   # newest first = highest id
             listed.append({'id': run_id, 'status': run.get('status', 'completed'),
                            'event': run.get('event', 'push'),
                            'html_url': f'https://ci/{sha[:8]}/{run_id}',
-                           'head_repository': {'full_name': 'o/r'}})
-            (self.gh / f'jobs_{run_id}.json').write_text(json.dumps({'jobs': [
-                {'name': name, 'status': st, 'conclusion': con}
-                for name, (st, con) in run['jobs'].items()]}))
+                           'head_repository': {'full_name': run.get('repo', 'o/r')}})
+            jobs = [{'name': name, 'status': st, 'conclusion': con}
+                    for name, (st, con) in run['jobs'].items()]
+            (self.gh / f'jobs_{run_id}.json').write_text(json.dumps(
+                {'total_count': run.get('total_count', len(jobs)), 'jobs': jobs}))
+        # The API lists runs in no guaranteed order; the script sorts by id.
+        listed.reverse()
         (self.gh / f'ci_{sha}.json').write_text(json.dumps({'workflow_runs': listed}))
 
     def run_script(self, script, **env):
@@ -240,12 +244,45 @@ class ReleaseScriptTest(unittest.TestCase):
         self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 37)), True)
 
     def test_no_fragment_no_release(self):
-        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7)), False, 'keine Changelog-Fragmente')
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7)), False,
+                           'kein unveröffentlichtes Changelog-Fragment')
+
+    def test_merge_after_an_empty_slot_waits_for_the_next_slot(self):
+        # 12:00 nothing waiting; a PR with a fragment is merged at 13:00.
+        self.add_fragment(berlin(2026, 12, 15, 13))
+        for minute in (7, 37):
+            self.assertRelease(self.scheduled(berlin(2026, 12, 15, 13, minute)), False,
+                               'kein unveröffentlichtes Changelog-Fragment')
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 16, 37)), False)
+        # The 17:00 slot takes it, also when caught up late.
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 17, 7)), True)
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 19, 40)), True)
+
+    def test_fragment_released_before_the_slot_does_not_count(self):
+        # Fragment merged 10:00, released by hand 11:30; at 12:00 nothing waits.
+        self.add_fragment(berlin(2026, 12, 15, 10))
+        self.version_commit(berlin(2026, 12, 15, 11, 30))
+        self.add_fragment(berlin(2026, 12, 15, 12, 30), 'later')
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 37)), False,
+                           'kein unveröffentlichtes Changelog-Fragment')
+
+    def test_fragment_name_with_umlaut(self):
+        self.write('changelog/unreleased/größe-über.json', '{"changes": ["x"]}\n')
+        self.commit('feat: umlaut', berlin(2026, 1, 1, 10))
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7)), True, '1 Fragment(e)')
+
+    def test_slot_boundary_second(self):
+        self.add_fragment(berlin(2026, 1, 1, 10))
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12)), True)            # 12:00:00
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 16, 59, 59)), True)
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 11, 59, 59)), False)
 
     def test_paused(self):
         self.add_fragment(berlin(2026, 1, 1, 10))
-        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7), SCHEDULED_RELEASES='off'),
-                           False, 'pausiert')
+        for value in ('off', 'OFF', 'Off'):
+            self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7), SCHEDULED_RELEASES=value),
+                               False, 'pausiert')
+        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 7), SCHEDULED_RELEASES='on'), True)
 
     # -- scheduled runs: other runs ----------------------------------------
     def test_release_by_hand_running(self):
@@ -271,13 +308,34 @@ class ReleaseScriptTest(unittest.TestCase):
 
     def test_red_ci_reported_once_per_slot_and_commit(self):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        slot = berlin(2026, 12, 15, 12)
+        self.ci(sha, conclusion='failure')
+        # First scheduled run of the slot: red.
+        self.assertEqual(self.gate(sha, event='schedule', slot=slot)[0], 1)
+        # It failed; later runs of the slot stay green without release.
         self.runs({'event': 'schedule', 'conclusion': 'failure', 'head_sha': sha,
                    'created_at': '2026-12-15T11:07:00Z'})
-        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 37)), False, 'schon gescheitert')
-        # Next slot, or a new commit on master: try again.
-        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 17, 7)), True)
-        self.add_fragment(berlin(2026, 12, 15, 12, 40), 'fix')
-        self.assertRelease(self.scheduled(berlin(2026, 12, 15, 12, 47)), True)
+        code, outputs, log = self.gate(sha, event='schedule', slot=slot)
+        self.assertEqual((code, outputs.get('ok')), (0, 'false'), log)
+        self.assertIn('schon gemeldet', log)
+        # Next slot: reported again.
+        self.assertEqual(self.gate(sha, event='schedule', slot=berlin(2026, 12, 15, 17))[0], 1)
+        # CI started again by hand: a newer running run is not overruled by
+        # the old red one, and once green the slot is released.
+        self.ci_runs(sha, {'status': 'in_progress', 'event': 'workflow_dispatch',
+                           'jobs': {'Analyze': ('in_progress', None)}},
+                     {'jobs': {'Analyze': ('completed', 'failure')}})
+        self.assertEqual(self.gate(sha, event='schedule', slot=slot)[:2], (0, {'ok': 'false'}))
+        self.ci_runs(sha, {'event': 'workflow_dispatch', 'jobs': {'Analyze': ('completed', 'success')}},
+                     {'jobs': {'Analyze': ('completed', 'failure')}})
+        self.assertEqual(self.gate(sha, event='schedule', slot=slot)[1].get('ok'), 'true')
+
+    def test_scheduled_gate_api_error_ends_green(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci(sha)
+        (self.gh / 'fail').touch()
+        code, outputs, log = self.gate(sha, event='schedule', slot=berlin(2026, 12, 15, 12))
+        self.assertEqual((code, outputs.get('ok')), (0, 'false'), log)
 
     # -- releases by hand --------------------------------------------------
     def test_by_hand_takes_the_dispatched_commit(self):
@@ -335,8 +393,9 @@ class ReleaseScriptTest(unittest.TestCase):
         self.assertIn('neue Commits', log)
 
     # -- CI check ----------------------------------------------------------
-    def gate(self, sha, event='workflow_dispatch'):
-        return self.run_script(GATE, SHA=sha, EVENT=event)
+    def gate(self, sha, event='workflow_dispatch', slot=None):
+        return self.run_script(GATE, SHA=sha, EVENT=event,
+                               SLOT=slot if slot else berlin(2026, 12, 15, 12))
 
     def test_gate_green(self):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))
@@ -420,7 +479,7 @@ class ReleaseScriptTest(unittest.TestCase):
         self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'cancelled')}})
         self.assertEqual(self.gate(sha)[0], 1)
 
-    def test_gate_newest_finished_run_decides(self):
+    def test_gate_newest_run_decides(self):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))
         green = {'Analyze': ('completed', 'success'), 'Test': ('completed', 'success')}
         red = {'Analyze': ('completed', 'success'), 'Test': ('completed', 'failure')}
@@ -428,21 +487,52 @@ class ReleaseScriptTest(unittest.TestCase):
         # Re-run green after a red one: green.
         self.ci_runs(sha, {'jobs': green}, {'jobs': red})
         self.assertEqual(self.gate(sha)[1].get('ok'), 'true')
-        # Newest finished run red, an older one green: red.
+        # Newest red, an older one green: red.
         self.ci_runs(sha, {'jobs': red}, {'jobs': green})
         self.assertEqual(self.gate(sha)[0], 1)
-        # Newest still running, older finished green: the finished one decides.
-        self.ci_runs(sha, {'status': 'in_progress', 'jobs': running}, {'jobs': green})
-        self.assertEqual(self.gate(sha)[1].get('ok'), 'true')
-        # Only running runs: running (scheduled: green without release).
-        self.ci_runs(sha, {'status': 'in_progress', 'jobs': running})
-        self.assertEqual(self.gate(sha)[0], 1)
-        self.assertEqual(self.gate(sha, event='schedule')[:2], (0, {'ok': 'false'}))
+        # Newest still running: running, whatever older runs say.
+        for older in (green, red):
+            self.ci_runs(sha, {'status': 'in_progress', 'jobs': running}, {'jobs': older})
+            self.assertEqual(self.gate(sha)[0], 1)
+            self.assertEqual(self.gate(sha, event='schedule')[:2], (0, {'ok': 'false'}))
         # Finished run without any check job (failed before starting): red.
         self.ci_runs(sha, {'jobs': {'Publish Test Dashboard': ('completed', 'skipped')}})
         code, _, log = self.gate(sha)
         self.assertEqual(code, 1, log)
-        self.assertIn('keine Prüf-Jobs', log)
+        self.assertIn('kein Prüf-Job erfolgreich', log)
+
+    def test_gate_run_still_running_with_green_check_jobs(self):
+        # Check jobs done, but the run is not finished (jobs that need others
+        # may not be listed yet): not green.
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'status': 'in_progress',
+                           'jobs': {'Analyze': ('completed', 'success'),
+                                    'Publish Test Dashboard': ('in_progress', None)}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('läuft noch', log)
+
+    def test_gate_all_check_jobs_skipped_is_not_green(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'skipped'),
+                                    'Test': ('completed', 'skipped')}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('kein Prüf-Job erfolgreich', log)
+
+    def test_gate_incomplete_job_list(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'total_count': 120, 'jobs': {'Analyze': ('completed', 'success')}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('nicht abrufbar', log)
+
+    def test_gate_fork_runs_do_not_count(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'repo': 'someone/fork', 'jobs': {'Analyze': ('completed', 'success')}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('keinen CI-Lauf', log)
 
     def test_gate_jobs_api_error(self):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))

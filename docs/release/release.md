@@ -42,9 +42,14 @@ fälligen **Slot** nach:
   (kein `Version x.y.z`-Commit des Workflows auf `master` ab der Slot-Zeit).
   So gibt es nie zwei Releases pro Slot, egal wie viele Läufe ankommen. Auch
   ein Release von Hand nach 12:00 erfüllt den 12-Uhr-Slot.
-- Es muss mindestens ein Fragment da sein, und die CI auf `master` muss grün
-  sein (siehe unten).
-- Ein geplanter Lauf nimmt den `master`-Stand zum Zeitpunkt seines Starts.
+- **Zum Slot-Zeitpunkt** muss schon mindestens ein unveröffentlichtes
+  Fragment auf `master` gelegen haben (maßgeblich ist der letzte
+  `master`-Commit vor dem Slot). Wird nach einem leeren Slot etwas gemergt,
+  geht es erst mit dem nächsten Slot raus (oder per Release von Hand), nicht
+  sofort beim nächsten halbstündlichen Lauf.
+- Veröffentlicht wird dann der `master`-Stand zum Zeitpunkt des Laufs (also
+  auch, was seit dem Slot dazukam), sofern die CI dafür grün ist (siehe
+  unten).
 
 Alle Läufe ohne Release enden grün; der Grund steht in der Zusammenfassung des
 Laufs („Kein Release: …“).
@@ -56,8 +61,9 @@ Laufs („Kein Release: …“).
   Slot) holt den Release nach, sobald die CI grün ist.
 - **CI rot oder fehlt:** Der geplante Lauf bricht mit einer Meldung ab (Auswege
   unten). Damit nicht jede halbe Stunde ein roter Lauf entsteht, meldet er das
-  nur einmal pro Slot und Commit; nach einem neuen Commit auf `master` wird es
-  erneut versucht.
+  nur einmal pro Slot und Commit; spätere Läufe des Slots enden grün ohne
+  Release. Wird die CI danach grün (neuer Commit, „Re-run failed jobs“ oder
+  CI von Hand), holt ein späterer Lauf den Slot nach.
 - **Release von Hand wartet oder läuft:** Der geplante Lauf setzt aus. Ein
   normaler Release von Hand nimmt die Fragmente mit; bei `skip_version` holt
   ein späterer geplanter Lauf den Slot nach. Probeläufe (`dry_run`) halten
@@ -69,9 +75,9 @@ Laufs („Kein Release: …“).
   `skip_version` rollt er ihn aus, sonst endet er grün („schon alles
   veröffentlicht“). Kamen andere neue Commits dazu, bricht er ab und muss für
   den neuen Stand neu gestartet werden.
-- **GitHub-API antwortet nicht:** Der geplante Lauf veröffentlicht nicht (ein
-  späterer holt nach); ein Release von Hand wartet weiter und bricht nach 40
-  Minuten ab.
+- **GitHub-API antwortet nicht:** Der geplante Lauf veröffentlicht nicht und
+  endet grün (ein späterer holt nach); ein Release von Hand wartet weiter und
+  bricht nach 40 Minuten ab bzw. stoppt in der CI-Prüfung.
 
 **Pausieren:** Repository-Variable `SCHEDULED_RELEASES` auf `off` setzen
 (*Settings → Secrets and variables → Actions → Variables*, oder
@@ -109,9 +115,11 @@ von Hand (skip_version)“ bzw. „Fester Release (Zeitplan)“.
    abgeschlossen sein. Es zählen nur CI-Läufe dieses Repos auf `master`, die
    durch einen Push oder von Hand gestartet wurden (keine PR-Läufe).
    - Gewertet werden nur die Prüf-Jobs der CI (Analyze, Tests, Build web),
-     nicht reine Veröffentlichungs-Jobs wie *Publish Test Dashboard*. Gibt es
-     mehrere CI-Läufe für denselben Commit, entscheidet der neueste, dessen
-     Prüf-Jobs fertig sind; ein Lauf mit einem roten Prüf-Job bleibt rot.
+     nicht reine Veröffentlichungs-Jobs wie *Publish Test Dashboard*. Grün
+     heißt: Der CI-Lauf ist abgeschlossen, alle Prüf-Jobs sind fertig,
+     mindestens einer war erfolgreich und keiner ist rot. Gibt es mehrere
+     CI-Läufe für denselben Commit, entscheidet der neueste; läuft er noch,
+     gilt die CI als laufend, auch wenn ein älterer Lauf grün oder rot war.
    - Commits, die nur Doku ändern (`*.md`, `docs/`), bekommen keine CI; für
      sie zählt der Commit davor.
    - Ein `Version x.y.z`-Commit des Workflows, der nur die Versionsdateien
@@ -153,7 +161,9 @@ jobs“ wiederholen oder einen Release von Hand mit `skip_version` starten.
 Versions-Commit entsteht nur lokal im Lauf, die Zusammenfassung zeigt ihn).
 Die gebaute App trägt also noch die alte Versionsnummer.
 
-**Gleichzeitige Läufe:** Ein laufender Release wird nie abgebrochen. Wird
+**Gleichzeitige Läufe:** Ein laufender Release wird nie abgebrochen. Das
+Veröffentlichen selbst (Job *build-and-deploy*) läuft für Production nie
+doppelt, auch nicht bei „Re-run failed jobs“ während eines anderen Release. Wird
 währenddessen ein weiterer Release von Hand gestartet, wartet er; ein dritter
 ersetzt den wartenden. Geplante Läufe und Probeläufe (`dry_run`) haben je eine
 eigene Warteschlange und verdrängen keinen wartenden Release von Hand. Wie

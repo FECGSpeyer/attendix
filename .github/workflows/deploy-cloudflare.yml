@@ -84,6 +84,7 @@ jobs:
     outputs:
       release: ${{ steps.plan.outputs.release }}
       sha: ${{ steps.plan.outputs.sha }}
+      slot: ${{ steps.plan.outputs.slot }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -133,7 +134,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.plan.outputs.sha }}
+          SLOT: ${{ needs.plan.outputs.slot }}
           EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
         run: bash tool/release/ci_gate.sh
 
   version:
@@ -250,6 +253,12 @@ jobs:
       && needs.ci-gate.outputs.ok == 'true' && needs.version.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Production releases (scheduled, by hand, re-runs) never deploy at the
+    # same time; a running one is never cancelled. Previews and dry runs get
+    # a group of their own.
+    concurrency:
+      group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && !inputs.dry_run && 'deploy-production' || format('deploy-job-{0}', github.run_id) }}
+      cancel-in-progress: false
     permissions:
       contents: read
       deployments: write
@@ -362,11 +371,18 @@ jobs:
           SHA: ${{ needs.version.outputs.sha }}
         run: |
           if ! state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...master" \
-              --jq '[.status, ([.commits[] | select(.commit.message | test("^Version [0-9]+\\.[0-9]+\\.[0-9]+"))] | length)] | map(tostring) | join(" ")'); then
+              --jq '[.status, ([.commits[] | select(.commit.message | test("^Version [0-9]+\\.[0-9]+\\.[0-9]+"))] | length),
+                .total_commits, (.commits | length)] | map(tostring) | join(" ")'); then
             echo "::error title=Release gestoppt::master ließ sich nicht mit ${SHA:0:8} vergleichen (GitHub-API)."
             exit 1
           fi
-          read -r status newer <<< "$state"
+          read -r status newer total listed <<< "$state"
+          # compare lists at most 250 commits; with more, newer versions could
+          # be missing from the list: stop (fail closed).
+          if [ "$total" != "$listed" ]; then
+            echo "::error title=Release gestoppt::master ist $total Commits weiter als ${SHA:0:8}; zu viele zum Prüfen."
+            exit 1
+          fi
           if [ "$status" != identical ] && [ "$status" != ahead ]; then
             echo "::error title=Release gestoppt::${SHA:0:8} ist nicht mehr auf master ($status)."
             exit 1

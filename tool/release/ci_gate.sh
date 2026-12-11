@@ -7,8 +7,10 @@
 # - Only CI runs of this repository on master started by push or by hand
 #   count, never pull request runs; looked up per commit. Only their check
 #   jobs count (jobs API), not jobs that only publish (Publish Test
-#   Dashboard). With several runs for a commit, the newest one whose check
-#   jobs have finished decides; a run with a red check job stays red.
+#   Dashboard). Green needs a finished run, all check jobs finished, at
+#   least one of them successful and none red. With several runs for a
+#   commit the newest one decides; while it still runs, the commit counts as
+#   running (an older red or green run does not overrule it).
 # - Commits CI skips on purpose (docs only: **/*.md, docs/**) count as
 #   tested when the commit before them is.
 # - A version commit of the release workflow (tool/release/release_lib.sh,
@@ -19,8 +21,13 @@
 # - CI still running: a release by hand stops (start again later); a
 #   scheduled run ends green without release (ok=false), a later run catches
 #   the slot up.
+# - Scheduled runs: an API error ends green without release (a later run
+#   tries again). A red CI stops the run, but only once per slot and commit:
+#   when a scheduled run of this slot already failed for this commit, later
+#   runs end green without release until master or the CI result changes.
 #
-# Environment: SHA, EVENT, GITHUB_REPOSITORY, GH_TOKEN.
+# Environment: SHA, EVENT, SLOT (scheduled: slot time, epoch seconds),
+# RUN_ID, GITHUB_REPOSITORY, GH_TOKEN.
 set -uo pipefail
 
 # shellcheck source=tool/release/release_lib.sh
@@ -29,8 +36,30 @@ source "$(dirname "$0")/release_lib.sh"
 start_ci="CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`, nach grüner CI den Release erneut starten (ein fester Release holt den Slot selbst nach)."
 
 stop() {
+  local failed
+  if [ "${EVENT:-}" = schedule ]; then
+    # Report a red CI once per slot and commit, not every half hour.
+    if failed=$(failed_scheduled_runs "$SHA" "${SLOT:?}") && [ "$failed" -gt 0 ]; then
+      echo "Kein Release: $1 (schon gemeldet von einem früheren geplanten Lauf dieses Slots)."
+      summary "Kein Release: $1 (schon gemeldet von einem früheren geplanten Lauf dieses Slots)."
+      exit 0
+    fi
+  fi
   echo "::error title=Release gestoppt::$1"
   summary "### Release gestoppt" "" "$1" "" "$2"
+  exit 1
+}
+
+# API errors: a scheduled run ends green without release (a later run tries
+# again); a release by hand stops.
+api_error() {
+  if [ "${EVENT:-}" = schedule ]; then
+    echo "Kein Release: $1; ein späterer Lauf versucht es erneut."
+    summary "Kein Release: $1; ein späterer Lauf versucht es erneut."
+    exit 0
+  fi
+  echo "::error title=Release gestoppt::$1"
+  summary "### Release gestoppt" "" "$1" "" "Später erneut starten."
   exit 1
 }
 
@@ -41,52 +70,47 @@ PUBLISH_JOBS='["Publish Test Dashboard"]'
 
 # CI result for commit $1 on master, from CI runs of this repository started
 # by push or by hand, judged by their check jobs only (jobs API, latest
-# attempt). The newest run whose check jobs are all finished decides:
-# "green", or "red" with the red jobs. When no run has finished its check
-# jobs yet: "running". Prints "state<TAB>detail<TAB>url", or nothing without
-# a run; status 1 when the API does not answer properly (fail closed).
+# attempt). The newest run decides: "running" while it or one of its check
+# jobs is not finished, "green" when all check jobs finished, at least one
+# succeeded and none is red, else "red" with the red jobs. Prints
+# "state<TAB>detail<TAB>url", or nothing without a run; status 1 when the API
+# does not answer properly (fail closed).
 ci_state() {
-  local runs id url status verdict running=''
+  local runs id url status verdict
   runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$1&branch=master&per_page=50" \
-    --jq '.workflow_runs[]
+    --jq '[.workflow_runs[]
       | select((.event == "push" or .event == "workflow_dispatch")
-        and .head_repository.full_name == env.GITHUB_REPOSITORY)
-      | [.id, .html_url, .status] | @tsv') || return 1
-  while IFS=$'\t' read -r id url status; do
-    [ -n "$id" ] || continue
-    [[ "$id" =~ ^[0-9]+$ ]] || return 1
-    # shellcheck disable=SC2016  # $j and $n are jq variables
-    verdict=$(PUBLISH_JOBS="$PUBLISH_JOBS" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
-      --jq '[.jobs[] | select(.name as $n | env.PUBLISH_JOBS | fromjson | index($n) | not)] as $j
-        | if ($j | length) == 0 then "none"
-          elif any($j[]; .status != "completed") then "running"
-          elif all($j[]; .conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") then "green"
-          else "red\t" + ([$j[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")
-            | "\(.name): \(.conclusion)"] | join(", ")) end') || return 1
-    case "$verdict" in
-      green) printf 'green\t-\t%s\n' "$url"; return 0 ;;
-      red$'\t'*) printf '%s\t%s\n' "$verdict" "$url"; return 0 ;;
-      running) running=${running:-$url} ;;
-      none)
-        # No check jobs: not started yet, or the run failed before any job.
-        if [ "$status" = completed ]; then
-          printf 'red\tkeine Prüf-Jobs gelaufen\t%s\n' "$url"
-          return 0
-        fi
-        running=${running:-$url} ;;
-      *) return 1 ;;
-    esac
-  done <<< "$runs"
-  [ -n "$running" ] && printf 'running\t-\t%s\n' "$running"
-  return 0
+        and .head_repository.full_name == env.GITHUB_REPOSITORY)]
+      | sort_by(-.id) | .[] | [.id, .html_url, .status] | @tsv') || return 1
+  [ -n "$runs" ] || return 0
+  IFS=$'\t' read -r id url status <<< "$runs"   # newest run first
+  [[ "$id" =~ ^[0-9]+$ ]] || return 1
+  if [ "$status" != completed ]; then
+    printf 'running\t-\t%s\n' "$url"
+    return 0
+  fi
+  # shellcheck disable=SC2016  # $j and $n are jq variables
+  verdict=$(PUBLISH_JOBS="$PUBLISH_JOBS" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
+    --jq 'if .total_count != (.jobs | length) then "incomplete" else
+      [.jobs[] | select(.name as $n | env.PUBLISH_JOBS | fromjson | index($n) | not)] as $j
+      | [$j[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] as $bad
+      | if any($j[]; .status != "completed") then "running"
+        elif ($bad | length) > 0 then "red\t" + ([$bad[] | "\(.name): \(.conclusion)"] | join(", "))
+        elif any($j[]; .conclusion == "success") then "green"
+        else "red\tkein Prüf-Job erfolgreich gelaufen" end end') || return 1
+  case "$verdict" in
+    green) printf 'green\t-\t%s\n' "$url" ;;
+    red$'\t'*) printf '%s\t%s\n' "$verdict" "$url" ;;
+    running) printf 'running\t-\t%s\n' "$url" ;;
+    *) return 1 ;;   # incomplete job list or unexpected answer: fail closed
+  esac
 }
 
 output ok false
 for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
   short=${commit:0:8}
   if ! run=$(ci_state "$commit"); then
-    stop "Der CI-Stand für master-Commit $short ist nicht abrufbar (GitHub-API)." \
-      "Später erneut starten (ein fester Release holt den Slot selbst nach)."
+    api_error "Der CI-Stand für master-Commit $short ist nicht abrufbar (GitHub-API)"
   fi
   state='' detail='' url=''
   [ -n "$run" ] && IFS=$'\t' read -r state detail url <<< "$run"
@@ -120,8 +144,9 @@ for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
   if ! git rev-parse -q --verify "$commit^" > /dev/null; then
     stop "Kein CI-Lauf für master-Commit $short gefunden." "$start_ci"
   fi
-  code=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit" \
-    | grep -vE '(^docs/|\.md$)' || true)
+  files=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit") \
+    || stop "Die Änderungen von master-Commit $short sind nicht lesbar." "Später erneut starten."
+  code=$(printf '%s\n' "$files" | grep -vE '(^docs/|\.md$|^$)' || true)
   if [ -n "$code" ]; then
     subject=$(git log -1 --format=%s "$commit")
     stop "Für master-Commit $short ($subject) gibt es keinen CI-Lauf, er ändert aber Code (z. B. [skip ci])." "$start_ci"

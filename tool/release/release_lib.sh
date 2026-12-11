@@ -10,24 +10,29 @@ RELEASE_BOT_EMAIL='41898283+github-actions[bot]@users.noreply.github.com'
 # tool/release/release_version.py (the version line in pubspec.yaml,
 # appVersion, version_history.json, deleted changelog fragments).
 is_version_commit() {
-  local commit=$1 file
+  local commit=$1 file files diff
   git log -1 --format=%s "$commit" | grep -qE '^Version [0-9]+\.[0-9]+\.[0-9]+$' || return 1
   [ "$(git log -1 --format=%ae "$commit")" = "$RELEASE_BOT_EMAIL" ] || return 1
   git rev-parse -q --verify "$commit^" > /dev/null || return 1
+  # Any git error: no version commit (the CI check then wants its own CI).
+  files=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit") || return 1
+  [ -n "$files" ] || return 1
   while IFS= read -r file; do
     case "$file" in
       pubspec.yaml|lib/core/constants/app_constants.dart|assets/version_history.json) ;;
       changelog/unreleased/*.json) ;;
       *) return 1 ;;
     esac
-  done < <(git -c core.quotePath=false diff --name-only "$commit^" "$commit")
+  done <<< "$files"
   # pubspec.yaml: only the version line; app_constants.dart: only appVersion.
-  if git diff -U0 "$commit^" "$commit" -- pubspec.yaml \
-      | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vqE '^[+-]version: '; then
+  diff=$(git diff -U0 "$commit^" "$commit" -- pubspec.yaml) || return 1
+  if printf '%s\n' "$diff" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
+      | grep -vqE '^[+-]version: '; then
     return 1
   fi
-  if git diff -U0 "$commit^" "$commit" -- lib/core/constants/app_constants.dart \
-      | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vq 'static const String appVersion = '; then
+  diff=$(git diff -U0 "$commit^" "$commit" -- lib/core/constants/app_constants.dart) || return 1
+  if printf '%s\n' "$diff" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
+      | grep -vq 'static const String appVersion = '; then
     return 1
   fi
   return 0
