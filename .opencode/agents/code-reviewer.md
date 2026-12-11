@@ -1,6 +1,7 @@
 ---
 description: Allgemeiner Code-Reviewer für Attendix gegen AGENTS.md, CLAUDE.md, Changelog-Regeln, Beta-Doku und Code-Qualität (nur lesend).
 mode: subagent
+model: anthropic/claude-opus-5-5#xhigh
 permissions:
   - action: edit
     resource: "*"

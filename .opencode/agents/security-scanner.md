@@ -1,6 +1,7 @@
 ---
 description: Prüft Attendix gezielt auf Sicherheitslücken: Multi-Tenant-Isolation, Repository-Bypass, Auth/Authz, RLS und Daten-Exposition (nur lesend).
 mode: subagent
+model: anthropic/claude-opus-5-5#xhigh
 permissions:
   - action: edit
     resource: "*"

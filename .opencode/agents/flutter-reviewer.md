@@ -1,6 +1,7 @@
 ---
 description: Prüft Flutter-Code im Attendix-Projekt auf Multi-Tenant-Sicherheit, Riverpod-Patterns, Repository-Nutzung und PWA-Kompatibilität (nur lesend).
 mode: subagent
+model: anthropic/claude-opus-5-5#xhigh
 permissions:
   - action: edit
     resource: "*"
