@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.178.1",
+      "date": "11.12.2026",
+      "changes": [
+        "🐛 Erinnerung an offene Antworten: Termintitel erscheint in Kopfzeile, Nachricht, Push und Mail ohne überflüssigen Zeilenumbruch; die Kopfzeile bricht nicht mehr vor „· Datum“ um, und ohne Titel entfällt der leere Titelteil"
+      ]
+    },
+    {
       "version": "0.178.0",
       "date": "11.12.2026",
       "changes": [
