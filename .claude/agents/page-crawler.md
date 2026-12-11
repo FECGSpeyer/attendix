@@ -2,7 +2,7 @@
 name: page-crawler
 description: Vergleicht eine Gruppe von Ionic Pages mit ihren Flutter-Äquivalenten. Identifiziert fehlende Features, Bugs, UX-Gaps und Service-Gaps. Nutzen während migration-crawl.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Page Crawler Agent

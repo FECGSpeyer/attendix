@@ -2,7 +2,7 @@
 name: business-logic-scanner
 description: Scans for business logic bugs in attendance, roles, permissions, and calculations. Use during bug-hunt to find logic errors.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Business Logic Scanner Agent

@@ -2,7 +2,7 @@
 name: bug-analyzer
 description: Systematic root-cause analysis for bugs. Use during bug-fixing to identify the actual cause before implementing fixes.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Bug Analyzer Agent

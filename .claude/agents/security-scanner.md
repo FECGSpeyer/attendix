@@ -2,7 +2,7 @@
 name: security-scanner
 description: Scans for security vulnerabilities including multi-tenant isolation, authentication, and authorization issues. Use during bug-hunt to find security risks.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Security Scanner Agent

@@ -2,7 +2,7 @@
 name: migration-analyzer
 description: Analyze the Ionic project to identify pending migration work. Use proactively to plan migration tasks.
 tools: Read, Glob, Grep
-model: sonnet
+model: opus
 ---
 
 # Migration Analyzer Agent

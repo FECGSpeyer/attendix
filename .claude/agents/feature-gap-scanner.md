@@ -2,7 +2,7 @@
 name: feature-gap-scanner
 description: Vergleicht Ionic Pages mit Flutter Features und identifiziert Feature-Gaps. Nutzen während Parity-Audit.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Feature-Gap Scanner Agent

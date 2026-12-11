@@ -2,7 +2,7 @@
 name: test-generator
 description: Generate Flutter tests for widgets, providers, and repositories. Use after implementing new features.
 tools: Read, Write, Edit, Bash
-model: sonnet
+model: opus
 ---
 
 # Test Generator Agent

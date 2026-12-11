@@ -2,7 +2,7 @@
 name: code-quality-auditor
 description: Prüft Flutter Code auf Multi-Tenant Security (KRITISCH!), Riverpod Patterns, Error Handling und Freezed Models. Nutzen während Parity-Audit.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Code-Quality Auditor Agent

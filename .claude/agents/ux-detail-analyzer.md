@@ -2,7 +2,7 @@
 name: ux-detail-analyzer
 description: Vergleicht UX-Patterns zwischen Ionic und Flutter (Dialoge, Toasts, Loading, Forms, Navigation). Nutzen während Parity-Audit.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # UX-Detail Analyzer Agent

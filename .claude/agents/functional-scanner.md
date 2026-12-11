@@ -2,7 +2,7 @@
 name: functional-scanner
 description: Scans for functional bugs in widgets, UI, navigation, and state management. Use during bug-hunt to find UI/UX issues.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Functional Scanner Agent

@@ -2,7 +2,7 @@
 name: runtime-scanner
 description: Scans for potential runtime errors including type issues, null-safety violations, and async problems. Use during bug-hunt to find crash risks.
 tools: Glob, Grep, LS, Read, Bash
-model: sonnet
+model: opus
 ---
 
 # Runtime Scanner Agent

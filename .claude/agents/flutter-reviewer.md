@@ -2,7 +2,7 @@
 name: flutter-reviewer
 description: Review Flutter code for security, patterns, and best practices. Use after code changes to ensure quality.
 tools: Read, Glob, Grep
-model: sonnet
+model: opus
 ---
 
 # Flutter Code Reviewer Agent
