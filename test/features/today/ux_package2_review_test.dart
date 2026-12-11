@@ -221,9 +221,14 @@ void main() {
       await openRemind(tester, long, width: 320, textScale: 1.6);
       final title = paragraphOf(tester, l10n.redesignRemindTitle(1));
       expect(title.didExceedMaxLines, isFalse);
-      expect(tester.getRect(find.text(l10n.redesignRemindTitle(1))).right, lessThanOrEqualTo(320));
-      expect(tester.getRect(find.text(l10n.redesignRemindTitle(1))).left,
-          greaterThan(tester.getRect(find.text(l10n.redesignCommonCancel)).right));
+      final titleRect = tester.getRect(find.text(l10n.redesignRemindTitle(1)));
+      final cancelRect = tester.getRect(find.text(l10n.redesignCommonCancel));
+      // Ends on the 16 px grid of the cards and buttons below.
+      expect(titleRect.right, lessThanOrEqualTo(320 - 16));
+      expect(titleRect.left, greaterThan(cancelRect.right));
+      // Only the button's own padding between "Abbrechen" and the title.
+      final cancelButton = tester.getRect(find.byKey(const Key('rd-remind-cancel')));
+      expect(cancelButton.right - cancelRect.right, lessThanOrEqualTo(8));
       expect(tester.takeException(), isNull);
     });
 
@@ -236,6 +241,14 @@ void main() {
       final buttonRect = tester.getRect(button);
       expect(labelRect.top, greaterThanOrEqualTo(buttonRect.top));
       expect(labelRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+      // Icon, 8 px and the text block are centered together.
+      final iconRect = tester.getRect(find.descendant(of: button, matching: find.byType(Icon)));
+      expect(labelRect.left - iconRect.right, 8);
+      expect(iconRect.left - buttonRect.left, closeTo(buttonRect.right - labelRect.right, 0.5));
+      // The text block is only as wide as its longest line, not the whole
+      // room beside the icon (padding 16 on both sides).
+      final room = buttonRect.width - 2 * 16 - iconRect.width - 8;
+      expect(labelRect.width, lessThan(room - 1));
       expect(tester.takeException(), isNull);
     });
 

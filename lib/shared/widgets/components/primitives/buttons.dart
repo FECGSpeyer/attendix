@@ -73,7 +73,9 @@ class RdPrimaryButton extends StatelessWidget {
             ],
             Flexible(
               child: wrapLabel
-                  ? Text(label, textAlign: TextAlign.center)
+                  // As wide as its longest line, so icon and text stay
+                  // centered together when the label wraps.
+                  ? Text(label, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine)
                   : Text(label, overflow: TextOverflow.ellipsis),
             ),
           ],

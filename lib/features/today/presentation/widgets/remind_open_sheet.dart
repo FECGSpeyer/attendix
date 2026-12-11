@@ -332,13 +332,15 @@ class _RemindHead extends StatelessWidget {
 
 /// Lays out [leading, title] in a row: the title centered on the whole row
 /// when it fits between two sides as wide as the leading child, else in the
-/// room right of it (wrapping). As high as the higher child, both centered
-/// vertically.
+/// room right of it (wrapping): right after the leading button (its own
+/// padding is the gap) and [endInset] short of the row end, so the title
+/// ends on the 16 px grid of the cards below. As high as the higher child,
+/// both centered vertically.
 class _HeadLayout extends MultiChildRenderObjectWidget {
   const _HeadLayout({required super.children});
 
   static const double maxLeadingShare = 0.45;
-  static const double gap = 8;
+  static const double endInset = 8;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderHeadLayout();
@@ -369,8 +371,8 @@ class _RenderHeadLayout extends RenderBox
       titleLeft = side;
       titleWidth = centered;
     } else {
-      titleLeft = side + _HeadLayout.gap;
-      titleWidth = (width - titleLeft).clamp(0, width).toDouble();
+      titleLeft = side;
+      titleWidth = (width - titleLeft - _HeadLayout.endInset).clamp(0, width).toDouble();
     }
     title.layout(BoxConstraints.tightFor(width: titleWidth), parentUsesSize: true);
     final height = constraints.constrainHeight(
