@@ -11,11 +11,40 @@ Release.
 baut deshalb weiterhin sofort eine TestFlight-Version, mit der alten
 Build-Nummer. Web und Version bleiben davon unberührt.
 
-Veröffentlicht wird gezielt: Der Release-Bot schlägt Zeitpunkt und Inhalt vor
-(die gesammelten Fragmente und die Commits seit dem letzten `Version …`-Commit).
-Erst wenn der Owner im Chat zustimmt, startet er den Release.
+Veröffentlicht wird auf zwei Wegen:
 
-## Befehl
+- **Feste Releases um 12:00 und 17:00 Uhr** (deutsche Zeit, Europe/Berlin, auch
+  über Sommer- und Winterzeit hinweg). Ein geplanter Lauf veröffentlicht nur,
+  wenn seit dem letzten Release mindestens ein Fragment in
+  `changelog/unreleased/` liegt und die CI auf `master` grün ist. Ohne Fragment
+  endet er ohne Fehler und ohne Release (also auch ohne TestFlight-Build). Ist
+  die CI rot oder fehlt sie, bricht er mit einer Meldung ab (Auswege unten).
+- **Auf Anforderung:** Will der Owner zwischendurch einen Build, schlägt der
+  Release-Bot Inhalt vor (die gesammelten Fragmente und die Commits seit dem
+  letzten `Version …`-Commit) und startet nach Zustimmung den Release von Hand.
+
+Beide Wege veröffentlichen gleich: Version, Web (Cloudflare Pages und eigener
+Server) und über den Versions-Commit TestFlight.
+
+## Feste Releases (12 und 17 Uhr)
+
+GitHub plant in UTC. Der Workflow ist deshalb um 10, 11, 15 und 16 Uhr UTC
+eingeplant (jeweils kurz nach der vollen Stunde); der erste Job (*Release
+planen*) behält nur den Lauf, bei dem es in Berlin 12 oder 17 Uhr ist.
+Geprüft wird die Stunde, nicht die Minute: GitHub startet geplante Läufe oft
+einige Minuten später. Alle anderen geplanten Läufe enden grün mit dem Hinweis
+„Kein Release“ in der Zusammenfassung.
+
+Ein geplanter Lauf nimmt den `master`-Stand zum Zeitpunkt seines Starts. Läuft
+gerade ein Release von Hand oder wartet einer, setzt er aus (der Release von
+Hand nimmt die Fragmente mit). Umgekehrt wartet ein Release von Hand, bis ein
+laufender geplanter Release fertig ist. So veröffentlichen die beiden nie
+gleichzeitig und brechen sich nicht gegenseitig ab.
+
+GitHub schaltet geplante Läufe ab, wenn im Repo 60 Tage lang nichts passiert;
+dann den Workflow unter *Actions* wieder aktivieren.
+
+## Release von Hand (auf Anforderung)
 
 ```bash
 # Release: neue Version aus allen Fragmenten, Web veröffentlichen, TestFlight folgt
@@ -32,8 +61,10 @@ Den Lauf verfolgen: `gh run watch -R FECGSpeyer/attendix` (oder `gh run list -w 
 
 ## Was der Release-Lauf tut
 
-1. **CI-Prüfung:** Veröffentlicht wird genau der `master`-Commit, auf dem der
-   Lauf gestartet wurde; später gemergte Commits gehören nicht dazu. Der Lauf
+1. **CI-Prüfung:** Veröffentlicht wird genau der `master`-Commit, den der Lauf
+   am Anfang festlegt (von Hand: der Commit beim Start; geplant: der Stand beim
+   Start des geplanten Laufs). Später gemergte Commits gehören nicht dazu; ist
+   `master` bis zum Versionsschritt weitergezogen, bricht der Lauf ab. Der Lauf
    bricht ab, wenn die CI für diesen Commit nicht grün abgeschlossen ist. Es
    zählen nur CI-Läufe dieses Repos auf `master`, die durch einen Push oder von
    Hand gestartet wurden (keine PR-Läufe). Commits, die nur Doku ändern
@@ -70,9 +101,11 @@ Versions-Commit entsteht nur lokal im Lauf, die Zusammenfassung zeigt ihn).
 Die gebaute App trägt also noch die alte Versionsnummer.
 
 **Gleichzeitige Läufe:** Ein laufender Release wird nie abgebrochen. Wird
-währenddessen ein weiterer Release gestartet, wartet er; ein dritter ersetzt
-den wartenden. Probeläufe (`dry_run`) haben eine eigene Warteschlange und
-verdrängen keinen wartenden echten Release.
+währenddessen ein weiterer Release von Hand gestartet, wartet er; ein dritter
+ersetzt den wartenden. Geplante Läufe und Probeläufe (`dry_run`) haben je eine
+eigene Warteschlange und verdrängen keinen wartenden Release von Hand. Wie
+geplante und manuelle Releases zusammenspielen, steht oben unter
+„Feste Releases“.
 
 Nicht Teil des Release-Laufs (weiter von Hand): Android/Play Store und
 Store-Releases bzw. Patches über Shorebird ([shorebird.md](shorebird.md)),
@@ -86,4 +119,7 @@ Supabase-SQL und Edge Functions.
 - [ ] SQL-Änderungen (`supabase/sql/`) und Edge Functions (`supabase/functions/`)
       aus dem Release-Inhalt sind vorher eingespielt und rückwärtskompatibel, also
       auch mit der heute veröffentlichten App nutzbar.
-- [ ] Der Owner hat dem vorgeschlagenen Zeitpunkt und Inhalt zugestimmt.
+- [ ] Release von Hand: Der Owner hat dem vorgeschlagenen Zeitpunkt und Inhalt
+      zugestimmt. Für die festen Releases um 12 und 17 Uhr gilt seine
+      Zustimmung als erteilt; was bis dahin auf `master` gemergt ist und ein
+      Fragment hat, geht raus.

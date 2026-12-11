@@ -11,8 +11,9 @@ adds one file to changelog/unreleased/, for example
 "bump" is "minor" (feature) or "patch" (fix); missing means "patch".
 
 Merges to master publish nothing; the fragments collect until a release.
-A release is started by hand on master (the release bot, after the owner
-agreed; docs/release/release.md), and the deploy workflow runs this script
+A release runs on master on schedule (12:00 and 17:00 Berlin time, only
+with fragments and green CI) or when the owner asks for one (started by
+hand; docs/release/release.md), and the deploy workflow runs this script
 there. It
   1. picks the largest bump of all fragments,
   2. raises pubspec.yaml (x.y.z+build, build + 1) and AppConstants.appVersion,

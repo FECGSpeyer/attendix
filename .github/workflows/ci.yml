@@ -151,8 +151,8 @@ jobs:
         run: test "${{ needs.test-shard.result }}" = success
 
   build-web:
-    # master is no longer published on every push (releases are started by
-    # hand, docs/release/release.md). This job builds the web app like the
+    # master is no longer published on every push (releases run at 12 and 17
+    # Berlin time or by hand, docs/release/release.md). This job builds the web app like the
     # release does, so a broken build shows up right after the merge. It
     # publishes nothing and makes no version commit.
     name: Build web (ohne Veröffentlichung)
