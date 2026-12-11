@@ -1,0 +1,16 @@
+# Orca-Projekteinstellungen für Attendix (https://orca.dev/docs/model/orca-yaml)
+# Gilt für jeden neuen Orca-Worktree dieses Repos, auch für die Worker des Bots Attendew.
+
+scripts:
+  # Generierte Freezed/JSON-Dateien sind eingecheckt; build_runner hier bewusst NICHT ausführen (siehe CLAUDE.md).
+  setup: |
+    flutter pub get
+
+# Agent erst starten, wenn `flutter pub get` fertig ist, sonst scheitern Analyze und Tests im ersten Lauf.
+setupAgentStartupPolicy: wait-for-setup
+
+defaultTabs:
+  # Erster Tab ohne Befehl: den übernimmt der Agent.
+  - title: Agent
+  - title: Analyze
+    command: dart analyze lib/ test/ tool/ scripts/ patrol_test/ --fatal-infos --fatal-warnings

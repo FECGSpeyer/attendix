@@ -1,0 +1,6 @@
+# Gitignorierte Dateien, die Orca in jeden neuen Worktree kopiert (https://orca.dev/docs/model/orca-yaml).
+# Ohne .env.app bricht jeder Build mit "No file or variants found for asset: .env.app" ab.
+.env
+.env.app
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
