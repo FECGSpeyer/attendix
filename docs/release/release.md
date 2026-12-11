@@ -108,6 +108,10 @@ von Hand (skip_version)“ bzw. „Fester Release (Zeitplan)“.
    weitergezogen, bricht der Lauf ab. Die CI für diesen Commit muss grün
    abgeschlossen sein. Es zählen nur CI-Läufe dieses Repos auf `master`, die
    durch einen Push oder von Hand gestartet wurden (keine PR-Läufe).
+   - Gewertet werden nur die Prüf-Jobs der CI (Analyze, Tests, Build web),
+     nicht reine Veröffentlichungs-Jobs wie *Publish Test Dashboard*. Gibt es
+     mehrere CI-Läufe für denselben Commit, entscheidet der neueste, dessen
+     Prüf-Jobs fertig sind; ein Lauf mit einem roten Prüf-Job bleibt rot.
    - Commits, die nur Doku ändern (`*.md`, `docs/`), bekommen keine CI; für
      sie zählt der Commit davor.
    - Ein `Version x.y.z`-Commit des Workflows, der nur die Versionsdateien

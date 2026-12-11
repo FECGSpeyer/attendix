@@ -30,6 +30,10 @@ FAKE_GH = r'''#!/usr/bin/env bash
 [ -e "$FAKE_GH_DIR/fail" ] && exit 1
 url=$2 expr=$4
 case "$url" in
+  */actions/runs/*/jobs*)
+    id=${url#*/actions/runs/}; id=${id%%/*}
+    file="$FAKE_GH_DIR/jobs_$id.json"
+    [ -f "$file" ] || exit 1 ;;
   */ci.yml/runs*)
     sha=${url#*head_sha=}; sha=${sha%%&*}
     file="$FAKE_GH_DIR/ci_$sha.json"
@@ -141,10 +145,26 @@ class ReleaseScriptTest(unittest.TestCase):
         (self.gh / name).write_text(json.dumps(data))
 
     def ci(self, sha, status='completed', conclusion='success', event='push'):
-        (self.gh / f'ci_{sha}.json').write_text(json.dumps({'workflow_runs': [{
-            'status': status, 'conclusion': conclusion, 'event': event,
-            'html_url': f'https://ci/{sha[:8]}',
-            'head_repository': {'full_name': 'o/r'}}]}))
+        """One CI run whose check jobs all have this status/conclusion."""
+        self.ci_runs(sha, {'event': event, 'status': status,
+                           'jobs': {'Analyze': (status, conclusion), 'Test': (status, conclusion),
+                                    'Publish Test Dashboard': (status, conclusion)}})
+
+    def ci_runs(self, sha, *runs):
+        """CI runs for a commit, newest first: {'event', 'status', 'jobs':
+        {name: (status, conclusion)}}."""
+        listed = []
+        for run in runs:
+            self.next_run_id = getattr(self, 'next_run_id', 1000) + 1
+            run_id = self.next_run_id
+            listed.append({'id': run_id, 'status': run.get('status', 'completed'),
+                           'event': run.get('event', 'push'),
+                           'html_url': f'https://ci/{sha[:8]}/{run_id}',
+                           'head_repository': {'full_name': 'o/r'}})
+            (self.gh / f'jobs_{run_id}.json').write_text(json.dumps({'jobs': [
+                {'name': name, 'status': st, 'conclusion': con}
+                for name, (st, con) in run['jobs'].items()]}))
+        (self.gh / f'ci_{sha}.json').write_text(json.dumps({'workflow_runs': listed}))
 
     def run_script(self, script, **env):
         out = self.tmp / 'out'
@@ -372,6 +392,66 @@ class ReleaseScriptTest(unittest.TestCase):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))
         self.ci(sha, event='pull_request')
         self.assertEqual(self.gate(sha)[0], 1)
+
+    def test_gate_ignores_red_dashboard_job(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'success'),
+                                    'Test (1/4)': ('completed', 'success'),
+                                    'Test': ('completed', 'success'),
+                                    'Build web (ohne Veröffentlichung)': ('completed', 'success'),
+                                    'Publish Test Dashboard': ('completed', 'failure')}})
+        code, outputs, log = self.gate(sha)
+        self.assertEqual((code, outputs.get('ok')), (0, 'true'), log)
+
+    def test_gate_red_check_job_stays_red(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'success'),
+                                    'Build web (ohne Veröffentlichung)': ('completed', 'failure'),
+                                    'Publish Test Dashboard': ('completed', 'success')}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('Build web (ohne Veröffentlichung): failure', log)
+
+    def test_gate_skipped_and_cancelled_jobs(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'success'),
+                                    'Build web (ohne Veröffentlichung)': ('completed', 'skipped')}})
+        self.assertEqual(self.gate(sha)[1].get('ok'), 'true')
+        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'cancelled')}})
+        self.assertEqual(self.gate(sha)[0], 1)
+
+    def test_gate_newest_finished_run_decides(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        green = {'Analyze': ('completed', 'success'), 'Test': ('completed', 'success')}
+        red = {'Analyze': ('completed', 'success'), 'Test': ('completed', 'failure')}
+        running = {'Analyze': ('in_progress', None), 'Test': ('queued', None)}
+        # Re-run green after a red one: green.
+        self.ci_runs(sha, {'jobs': green}, {'jobs': red})
+        self.assertEqual(self.gate(sha)[1].get('ok'), 'true')
+        # Newest finished run red, an older one green: red.
+        self.ci_runs(sha, {'jobs': red}, {'jobs': green})
+        self.assertEqual(self.gate(sha)[0], 1)
+        # Newest still running, older finished green: the finished one decides.
+        self.ci_runs(sha, {'status': 'in_progress', 'jobs': running}, {'jobs': green})
+        self.assertEqual(self.gate(sha)[1].get('ok'), 'true')
+        # Only running runs: running (scheduled: green without release).
+        self.ci_runs(sha, {'status': 'in_progress', 'jobs': running})
+        self.assertEqual(self.gate(sha)[0], 1)
+        self.assertEqual(self.gate(sha, event='schedule')[:2], (0, {'ok': 'false'}))
+        # Finished run without any check job (failed before starting): red.
+        self.ci_runs(sha, {'jobs': {'Publish Test Dashboard': ('completed', 'skipped')}})
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('keine Prüf-Jobs', log)
+
+    def test_gate_jobs_api_error(self):
+        sha = self.add_fragment(berlin(2026, 1, 1, 10))
+        self.ci(sha)
+        for f in self.gh.glob('jobs_*.json'):
+            f.unlink()
+        code, _, log = self.gate(sha)
+        self.assertEqual(code, 1, log)
+        self.assertIn('nicht abrufbar', log)
 
     def test_gate_api_error(self):
         sha = self.add_fragment(berlin(2026, 1, 1, 10))

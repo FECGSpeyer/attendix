@@ -5,7 +5,10 @@
 # when it may go ahead.
 #
 # - Only CI runs of this repository on master started by push or by hand
-#   count, never pull request runs; looked up per commit.
+#   count, never pull request runs; looked up per commit. Only their check
+#   jobs count (jobs API), not jobs that only publish (Publish Test
+#   Dashboard). With several runs for a commit, the newest one whose check
+#   jobs have finished decides; a run with a red check job stays red.
 # - Commits CI skips on purpose (docs only: **/*.md, docs/**) count as
 #   tested when the commit before them is.
 # - A version commit of the release workflow (tool/release/release_lib.sh,
@@ -31,33 +34,68 @@ stop() {
   exit 1
 }
 
-# Newest CI run of this repository for commit $1 on master, started by push
-# or by hand. Prints "status<TAB>conclusion<TAB>url" or nothing; status 1
-# when the API does not answer.
-ci_run() {
-  gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$1&branch=master&per_page=50" \
-    --jq '[.workflow_runs[]
+# Jobs of the CI workflow that only publish something (no check). Their
+# result never counts; every other job (Analyze, Test …, Build web) does,
+# also ones added later.
+PUBLISH_JOBS='["Publish Test Dashboard"]'
+
+# CI result for commit $1 on master, from CI runs of this repository started
+# by push or by hand, judged by their check jobs only (jobs API, latest
+# attempt). The newest run whose check jobs are all finished decides:
+# "green", or "red" with the red jobs. When no run has finished its check
+# jobs yet: "running". Prints "state<TAB>detail<TAB>url", or nothing without
+# a run; status 1 when the API does not answer properly (fail closed).
+ci_state() {
+  local runs id url status verdict running=''
+  runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$1&branch=master&per_page=50" \
+    --jq '.workflow_runs[]
       | select((.event == "push" or .event == "workflow_dispatch")
-        and .head_repository.full_name == env.GITHUB_REPOSITORY)]
-      | first // empty
-      | [.status, (.conclusion // "-"), .html_url] | @tsv'
+        and .head_repository.full_name == env.GITHUB_REPOSITORY)
+      | [.id, .html_url, .status] | @tsv') || return 1
+  while IFS=$'\t' read -r id url status; do
+    [ -n "$id" ] || continue
+    [[ "$id" =~ ^[0-9]+$ ]] || return 1
+    # shellcheck disable=SC2016  # $j and $n are jq variables
+    verdict=$(PUBLISH_JOBS="$PUBLISH_JOBS" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
+      --jq '[.jobs[] | select(.name as $n | env.PUBLISH_JOBS | fromjson | index($n) | not)] as $j
+        | if ($j | length) == 0 then "none"
+          elif any($j[]; .status != "completed") then "running"
+          elif all($j[]; .conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") then "green"
+          else "red\t" + ([$j[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")
+            | "\(.name): \(.conclusion)"] | join(", ")) end') || return 1
+    case "$verdict" in
+      green) printf 'green\t-\t%s\n' "$url"; return 0 ;;
+      red$'\t'*) printf '%s\t%s\n' "$verdict" "$url"; return 0 ;;
+      running) running=${running:-$url} ;;
+      none)
+        # No check jobs: not started yet, or the run failed before any job.
+        if [ "$status" = completed ]; then
+          printf 'red\tkeine Prüf-Jobs gelaufen\t%s\n' "$url"
+          return 0
+        fi
+        running=${running:-$url} ;;
+      *) return 1 ;;
+    esac
+  done <<< "$runs"
+  [ -n "$running" ] && printf 'running\t-\t%s\n' "$running"
+  return 0
 }
 
 output ok false
 for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
   short=${commit:0:8}
-  if ! run=$(ci_run "$commit"); then
+  if ! run=$(ci_state "$commit"); then
     stop "Der CI-Stand für master-Commit $short ist nicht abrufbar (GitHub-API)." \
       "Später erneut starten (ein fester Release holt den Slot selbst nach)."
   fi
-  status='' conclusion='' url=''
-  [ -n "$run" ] && IFS=$'\t' read -r status conclusion url <<< "$run"
-  if is_version_commit "$commit" && [ "$status" != completed ]; then
+  state='' detail='' url=''
+  [ -n "$run" ] && IFS=$'\t' read -r state detail url <<< "$run"
+  if is_version_commit "$commit" && [ "$state" != green ] && [ "$state" != red ]; then
     echo "$short ist ein Versions-Commit ohne fertige eigene CI; es zählt der Commit davor."
     continue
   fi
   if [ -n "$run" ]; then
-    if [ "$status" != completed ]; then
+    if [ "$state" = running ]; then
       if [ "${EVENT:-}" = schedule ]; then
         echo "CI für master-Commit $short läuft noch ($url); ein späterer Lauf holt den Slot nach."
         summary "Kein Release: CI für master-Commit $short läuft noch ($url); ein späterer Lauf holt den Slot nach."
@@ -66,14 +104,14 @@ for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
       stop "CI für master-Commit $short läuft noch: $url" \
         "Nach dem Ende der CI den Release erneut starten."
     fi
-    if [ "$conclusion" != success ]; then
-      stop "CI für master-Commit $short ist nicht grün ($conclusion): $url" \
+    if [ "$state" != green ]; then
+      stop "CI für master-Commit $short ist nicht grün ($detail): $url" \
         "War es ein vorübergehender Fehler: im Lauf \"Re-run failed jobs\" (oder \`gh run rerun --failed <id> -R $GITHUB_REPOSITORY\`), sonst erst den Fehler beheben. Danach den Release erneut starten (ein fester Release holt den Slot nach, sobald ein neuer Commit auf master grün ist)."
     fi
     if [ "$commit" = "$SHA" ]; then
-      echo "CI für $short ist grün: $url"
+      echo "CI für $short ist grün (Prüf-Jobs): $url"
     else
-      echo "CI für $short ist grün ($url), die neueren Commits ändern nur Doku oder die Version."
+      echo "CI für $short ist grün (Prüf-Jobs, $url), die neueren Commits ändern nur Doku oder die Version."
     fi
     output ok true
     exit 0
