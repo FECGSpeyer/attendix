@@ -53,6 +53,11 @@ jobs:
       - name: Run Python test dashboard unit tests
         run: python3 -m unittest tool/testing/test_dashboard.py
 
+      - name: Test the release scripts (slots, CI check)
+        # tool/release/plan_release.sh and ci_gate.sh with simulated Berlin
+        # times and a fake GitHub API.
+        run: python3 -m unittest tool/release/test_release_scripts.py
+
   test-shard:
     # The suite (~365 files) is split over 4 runners; most of the time is
     # compiling each test file, so 4 shards take about a quarter of it.

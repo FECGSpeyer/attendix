@@ -3,12 +3,22 @@ name: Deploy to Cloudflare Pages
 # Releases are not made by every merge (docs/release/release.md): merges to
 # master only collect changelog fragments, CI tests them and builds the web app
 # without publishing it. A release happens
-#   - on schedule at 12:00 and 17:00 Berlin time, only when there are
-#     changelog fragments and CI on master is green, or
+#   - on schedule for the slots 12:00 and 17:00 Berlin time, only when there
+#     are changelog fragments and CI on master is green (a late scheduled run
+#     catches its slot up, a slot never releases twice), or
 #   - when the owner asks for one: the release bot starts it by hand,
 #     gh workflow run "Deploy to Cloudflare Pages" -R FECGSpeyer/attendix --ref master
 # Its version commit changes pubspec.yaml on master, which starts Xcode Cloud
 # (iOS & macOS TestFlight).
+run-name: >-
+  ${{ github.event_name == 'pull_request'
+  && format('Vorschau PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
+  || github.event_name == 'schedule' && 'Fester Release (Zeitplan)'
+  || github.ref != 'refs/heads/master' && format('Vorschau {0}', github.ref_name)
+  || inputs.dry_run && 'Release von Hand (dry_run)'
+  || inputs.skip_version && 'Release von Hand (skip_version)'
+  || 'Release von Hand' }}
+
 on:
   # PRs get no preview by default (it took ~5 min per push and is not needed
   # for merging: CI's Analyze and Test cover the code). A preview is built only
@@ -19,12 +29,12 @@ on:
       - master
     types: [opened, synchronize, reopened, labeled]
     paths-ignore: ['**/*.md', 'docs/**']
-  # Fixed releases at 12:00 and 17:00 Europe/Berlin. Cron runs in UTC, so
-  # both the winter (CET: 11, 16 UTC) and the summer hours (CEST: 10, 15 UTC)
-  # are planned; the plan job keeps only the run whose Berlin hour is 12 or 17
-  # (the hour, not the minute, so a late cron start still counts).
+  # Fixed release slots 12:00 and 17:00 Europe/Berlin. GitHub often starts
+  # scheduled runs late (up to hours), so the workflow runs every half hour
+  # and tool/release/plan_release.sh releases once per due slot (caught up
+  # for up to 5 hours). Pause: repository variable SCHEDULED_RELEASES=off.
   schedule:
-    - cron: '7 10,11,15,16 * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -46,11 +56,12 @@ permissions:
 # - Release by hand (master): a running release is never cancelled. GitHub
 #   keeps only the newest WAITING run of a group, so a second release started
 #   meanwhile replaces the waiting one, never the running one.
-# - Scheduled releases have a group of their own, so they never replace a
+# - Scheduled runs have a group of their own, so they never replace a
 #   waiting release by hand (and the other way round). That the two never
 #   publish at the same time is ensured by the plan job: a scheduled run
-#   skips while a release by hand is queued or running, and a release by hand
-#   waits until a running scheduled release has finished.
+#   skips while a release by hand (not dry_run) is queued or running (a later
+#   run catches the slot up), and a release by hand waits until a running
+#   scheduled run has finished.
 # - dry_run on master has a group of its own, so it never replaces a waiting
 #   real release (and a release never replaces a waiting dry run).
 # - Hand-started previews: one group per ref.
@@ -60,16 +71,13 @@ concurrency:
 
 jobs:
   plan:
-    # Decides whether this run releases, and which master commit.
-    # - Release by hand: the commit it was started on (github.sha), after a
-    #   running scheduled release has finished.
-    # - Scheduled: only at 12 or 17 Berlin time, only with changelog
-    #   fragments on master, and not while a release by hand is queued or
-    #   running; then the current master commit. Otherwise it ends green
-    #   without a release.
+    # Decides whether this run releases, and which master commit
+    # (tool/release/plan_release.sh): scheduled runs once per due slot with
+    # fragments, releases by hand on the commit they were started on.
     name: Release planen
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     permissions:
       contents: read
       actions: read
@@ -82,6 +90,9 @@ jobs:
         with:
           # Scheduled: master as it is now (after any release that ran before).
           ref: ${{ github.event_name == 'schedule' && 'master' || github.sha }}
+          # Whole history without file contents: finds the last version commit.
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Plan the release
         id: plan
@@ -89,71 +100,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           RUN_ID: ${{ github.run_id }}
+          DISPATCH_SHA: ${{ github.sha }}
           DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          # Other runs of this workflow on master for one event that are not
-          # finished yet.
-          active_runs() {
-            local status count=0 n
-            for status in queued in_progress waiting pending requested; do
-              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?branch=master&event=$1&status=$status&per_page=50" \
-                --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | length")
-              count=$((count + n))
-            done
-            echo "$count"
-          }
-          skip() {
-            echo "Kein Release: $1" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          }
-          sha=$(git rev-parse HEAD)
-          if [ "$EVENT" = schedule ]; then
-            # Hour in Berlin (BERLIN_NOW: seconds since 1970, only for tests).
-            hour=$(TZ=Europe/Berlin date -d "@${BERLIN_NOW:-$(date +%s)}" +%H)
-            if [ "$hour" != 12 ] && [ "$hour" != 17 ]; then
-              skip "geplanter Lauf um $hour Uhr Berliner Zeit, Releases gibt es um 12 und 17 Uhr."
-            fi
-            fragments=$(find changelog/unreleased -maxdepth 1 -name '*.json' | wc -l | tr -d ' ')
-            if [ "$fragments" -eq 0 ]; then
-              skip "seit dem letzten Release keine Changelog-Fragmente auf master."
-            fi
-            if [ "$(active_runs workflow_dispatch)" -gt 0 ]; then
-              skip "ein Release von Hand ist gestartet und nimmt die Fragmente mit."
-            fi
-            echo "Geplanter Release um $hour Uhr: $fragments Fragment(e), Commit ${sha:0:8}" | tee -a "$GITHUB_STEP_SUMMARY"
-          elif [ "$DRY_RUN" != true ]; then
-            # Release by hand: wait (up to 40 minutes) for a running scheduled
-            # release, so the two never publish at the same time.
-            for _ in $(seq 120); do
-              [ "$(active_runs schedule)" -eq 0 ] && break
-              echo "Ein geplanter Release läuft noch, warte …"
-              sleep 20
-            done
-            if [ "$(active_runs schedule)" -gt 0 ]; then
-              echo "::error title=Release gestoppt::Ein geplanter Release läuft seit über 40 Minuten. Nach seinem Ende erneut starten."
-              exit 1
-            fi
-          fi
-          echo "release=true" >> "$GITHUB_OUTPUT"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          SKIP_VERSION: ${{ inputs.skip_version }}
+          SCHEDULED_RELEASES: ${{ vars.SCHEDULED_RELEASES }}
+        run: bash tool/release/plan_release.sh
 
   ci-gate:
     # A release only goes out when CI passed for the master commit the plan
-    # job fixed (by hand: the commit it was started on; commits merged later
-    # are not part of this release). Commits CI skips on purpose (docs
-    # only: **/*.md, docs/**) count as tested when the commit before them is;
-    # a commit without a CI run for any other reason (e.g. [skip ci]) stops
-    # the release. Only CI runs of this repository started by push or by hand
-    # on master count, never pull request runs.
+    # job fixed (tool/release/ci_gate.sh).
     name: CI auf master grün?
     needs: plan
     if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
     outputs:
+      ok: ${{ steps.gate.outputs.ok }}
       sha: ${{ needs.plan.outputs.sha }}
     steps:
       - name: Checkout
@@ -161,66 +126,15 @@ jobs:
         with:
           ref: ${{ needs.plan.outputs.sha }}
           fetch-depth: 100
+          filter: blob:none
 
       - name: Check CI of the master commit
+        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.plan.outputs.sha }}
-        run: |
-          stop() {
-            echo "::error title=Release gestoppt::$1"
-            {
-              echo "### Release gestoppt"
-              echo
-              echo "$1"
-              echo
-              echo "$2"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          }
-          start_ci="CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`, nach grüner CI den Release erneut starten."
-          # Newest CI run of this repository for a commit on master, started
-          # by push or by hand (tab separated: status, conclusion, url).
-          ci_run() {
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$1&branch=master&per_page=50" \
-              --jq '[.workflow_runs[]
-                | select((.event == "push" or .event == "workflow_dispatch")
-                  and .head_repository.full_name == env.GITHUB_REPOSITORY)]
-                | first // empty
-                | [.status, (.conclusion // ""), .html_url] | @tsv'
-          }
-          for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
-            short=${commit:0:8}
-            run=$(ci_run "$commit")
-            if [ -n "$run" ]; then
-              IFS=$'\t' read -r status conclusion url <<< "$run"
-              if [ "$status" != completed ]; then
-                stop "CI für master-Commit $short läuft noch: $url" \
-                  "Nach dem Ende der CI den Release erneut starten."
-              fi
-              if [ "$conclusion" != success ]; then
-                stop "CI für master-Commit $short ist nicht grün ($conclusion): $url" \
-                  "War es ein vorübergehender Fehler: im Lauf \"Re-run failed jobs\" (oder \`gh run rerun --failed <id> -R $GITHUB_REPOSITORY\`), sonst erst den Fehler beheben. Danach den Release erneut starten."
-              fi
-              if [ "$commit" = "$SHA" ]; then
-                echo "CI für $short ist grün: $url"
-              else
-                echo "CI für $short ist grün ($url), die neueren Commits ändern nur Doku."
-              fi
-              exit 0
-            fi
-            # No CI run: fine only for docs-only commits (CI's paths-ignore).
-            if ! git rev-parse -q --verify "$commit^" > /dev/null; then
-              stop "Kein CI-Lauf für master-Commit $short gefunden." "$start_ci"
-            fi
-            code=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit" \
-              | grep -vE '(^docs/|\.md$)' || true)
-            if [ -n "$code" ]; then
-              subject=$(git log -1 --format=%s "$commit")
-              stop "Für master-Commit $short ($subject) gibt es keinen CI-Lauf, er ändert aber Code (z. B. [skip ci] oder ein Versions-Commit, dessen CI nicht gestartet wurde)." "$start_ci"
-            fi
-          done
-          stop "In den letzten 100 master-Commits wurde kein CI-Lauf gefunden." "$start_ci"
+          EVENT: ${{ github.event_name }}
+        run: bash tool/release/ci_gate.sh
 
   version:
     # Release: all changelog/unreleased/*.json collected on master since the
@@ -229,8 +143,9 @@ jobs:
     # new workflow run, so the build below deploys that commit directly; the
     # changed pubspec.yaml on master starts Xcode Cloud (TestFlight).
     needs: [plan, ci-gate]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && needs.ci-gate.outputs.ok == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       # Start CI for the version commit (workflow_dispatch is the one event
@@ -332,8 +247,9 @@ jobs:
       && github.ref != 'refs/heads/master')
       || ((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
       && github.ref == 'refs/heads/master' && needs.plan.outputs.release == 'true'
-      && needs.ci-gate.result == 'success' && needs.version.result == 'success')) }}
+      && needs.ci-gate.outputs.ok == 'true' && needs.version.result == 'success')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       deployments: write
@@ -437,6 +353,30 @@ jobs:
           echo "Cloudflare Pages branch: $branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
+      - name: Still the newest release?
+        # A release (also "Re-run failed jobs" of an old one) must never put
+        # an older state online than the newest version on master.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          if ! state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...master" \
+              --jq '[.status, ([.commits[] | select(.commit.message | test("^Version [0-9]+\\.[0-9]+\\.[0-9]+"))] | length)] | map(tostring) | join(" ")'); then
+            echo "::error title=Release gestoppt::master ließ sich nicht mit ${SHA:0:8} vergleichen (GitHub-API)."
+            exit 1
+          fi
+          read -r status newer <<< "$state"
+          if [ "$status" != identical ] && [ "$status" != ahead ]; then
+            echo "::error title=Release gestoppt::${SHA:0:8} ist nicht mehr auf master ($status)."
+            exit 1
+          fi
+          if [ "$newer" != 0 ]; then
+            echo "::error title=Release gestoppt::Auf master gibt es schon eine neuere Version als ${SHA:0:8}; dieser Lauf würde zurücksetzen."
+            exit 1
+          fi
+          echo "${SHA:0:8} ist der neueste Release-Stand auf master."
+
       - name: Deploy to Cloudflare Pages
         # cloudflare/pages-action is no longer resolvable; wrangler-action is its successor
         # dry_run: build only, publish nothing.
@@ -479,5 +419,5 @@ jobs:
           # --delay-updates: files switch over together at the end, so no
           # visitor gets a mix of old and new build files.
           rsync -az --delete --delay-updates \
-            -e "ssh -i ~/.ssh/id_vps -o StrictHostKeyChecking=$hostcheck" \
+            -e "ssh -i ~/.ssh/id_vps -o StrictHostKeyChecking=$hostcheck -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3" \
             build/web/ "$VPS_USER@$VPS_HOST:$VPS_WEB_DIR/"

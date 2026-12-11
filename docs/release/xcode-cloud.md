@@ -42,7 +42,7 @@ Da iOS und macOS eigene Workspaces haben, werden in Xcode / App Store Connect **
 - **Start Conditions:**
   - **Branch Changes:** Branch `master`
   - **Custom Conditions → Files and Folders:** *If changes are made to* → `pubspec.yaml`
-    *(Warum: PRs ändern nur `changelog/unreleased/*.json`, Merges veröffentlichen nichts. Erst der `Version 0.x.y`-Commit von `Deploy to Cloudflare Pages` bei einem Release ([release.md](release.md)) ändert `pubspec.yaml`. So startet Xcode Cloud genau einmal pro Release und nicht bei jedem Merge, Doku- oder Golden-Commit. **Ausnahme:** Ein Merge, der `pubspec.yaml` selbst ändert (Pakete, Assets), startet Xcode Cloud weiterhin sofort, mit der alten Build-Nummer. Manuelles Starten geht jederzeit.)*
+    *(Warum: PRs ändern nur `changelog/unreleased/*.json`, Merges veröffentlichen nichts. Erst der `Version 0.x.y`-Commit von `Deploy to Cloudflare Pages` bei einem Release ([release.md](release.md)) ändert `pubspec.yaml`. So startet Xcode Cloud genau einmal pro Release und nicht bei jedem Merge, Doku- oder Golden-Commit. **Ausnahme:** Ein Merge, der `pubspec.yaml` selbst ändert (Pakete, Assets), startet Xcode Cloud weiterhin sofort, mit derselben Version wie der letzte Release (die Build-Nummer vergibt Xcode Cloud über `CI_BUILD_NUMBER`, siehe unten). Manuelles Starten geht jederzeit.)*
 - **Environment:**
   - **Xcode Version:** Latest Release (mindestens Xcode 16 / passend zu iOS 15+ SDK)
   - **macOS Version:** Latest Release

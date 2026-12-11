@@ -8,17 +8,18 @@ Release.
 **Ausnahme TestFlight:** Xcode Cloud startet bei jeder Änderung an
 `pubspec.yaml` auf `master` ([xcode-cloud.md](xcode-cloud.md)). Ein Merge, der
 `pubspec.yaml` selbst ändert (z. B. neue oder aktualisierte Pakete, Assets),
-baut deshalb weiterhin sofort eine TestFlight-Version, mit der alten
-Build-Nummer. Web und Version bleiben davon unberührt.
+baut deshalb weiterhin sofort eine TestFlight-Version. Sie trägt dieselbe
+Version wie der letzte Release; die Build-Nummer vergibt Xcode Cloud
+(`CI_BUILD_NUMBER`, sobald sie über `pubspec`-Build + 100 liegt). Web und
+Version bleiben davon unberührt.
 
 Veröffentlicht wird auf zwei Wegen:
 
 - **Feste Releases um 12:00 und 17:00 Uhr** (deutsche Zeit, Europe/Berlin, auch
-  über Sommer- und Winterzeit hinweg). Ein geplanter Lauf veröffentlicht nur,
-  wenn seit dem letzten Release mindestens ein Fragment in
-  `changelog/unreleased/` liegt und die CI auf `master` grün ist. Ohne Fragment
-  endet er ohne Fehler und ohne Release (also auch ohne TestFlight-Build). Ist
-  die CI rot oder fehlt sie, bricht er mit einer Meldung ab (Auswege unten).
+  über Sommer- und Winterzeit hinweg), nur wenn seit dem letzten Release
+  mindestens ein Fragment in `changelog/unreleased/` liegt und die CI auf
+  `master` grün ist. Sonst endet der geplante Lauf ohne Fehler und ohne Release
+  (also auch ohne TestFlight-Build).
 - **Auf Anforderung:** Will der Owner zwischendurch einen Build, schlägt der
   Release-Bot Inhalt vor (die gesammelten Fragmente und die Commits seit dem
   letzten `Version …`-Commit) und startet nach Zustimmung den Release von Hand.
@@ -28,18 +29,55 @@ Server) und über den Versions-Commit TestFlight.
 
 ## Feste Releases (12 und 17 Uhr)
 
-GitHub plant in UTC. Der Workflow ist deshalb um 10, 11, 15 und 16 Uhr UTC
-eingeplant (jeweils kurz nach der vollen Stunde); der erste Job (*Release
-planen*) behält nur den Lauf, bei dem es in Berlin 12 oder 17 Uhr ist.
-Geprüft wird die Stunde, nicht die Minute: GitHub startet geplante Läufe oft
-einige Minuten später. Alle anderen geplanten Läufe enden grün mit dem Hinweis
-„Kein Release“ in der Zusammenfassung.
+GitHub startet geplante Läufe oft deutlich zu spät, manchmal um Stunden. Der
+Workflow läuft deshalb jede halbe Stunde (Minute 7 und 37, in UTC), und der
+erste Job *Release planen* (`tool/release/plan_release.sh`) holt den
+fälligen **Slot** nach:
 
-Ein geplanter Lauf nimmt den `master`-Stand zum Zeitpunkt seines Starts. Läuft
-gerade ein Release von Hand oder wartet einer, setzt er aus (der Release von
-Hand nimmt die Fragmente mit). Umgekehrt wartet ein Release von Hand, bis ein
-laufender geplanter Release fertig ist. So veröffentlichen die beiden nie
-gleichzeitig und brechen sich nicht gegenseitig ab.
+- Fällig ist der letzte Slot (12:00 oder 17:00 Berliner Zeit), der höchstens
+  **5 Stunden** zurückliegt: 12:00 wird bis 16:59 nachgeholt, 17:00 bis 21:59.
+  Ist ein Slot älter, wartet der Release auf den nächsten Slot (keine Releases
+  in der Nacht).
+- Es wird nur veröffentlicht, wenn **seit dem Slot noch kein Release** war
+  (kein `Version x.y.z`-Commit des Workflows auf `master` ab der Slot-Zeit).
+  So gibt es nie zwei Releases pro Slot, egal wie viele Läufe ankommen. Auch
+  ein Release von Hand nach 12:00 erfüllt den 12-Uhr-Slot.
+- Es muss mindestens ein Fragment da sein, und die CI auf `master` muss grün
+  sein (siehe unten).
+- Ein geplanter Lauf nimmt den `master`-Stand zum Zeitpunkt seines Starts.
+
+Alle Läufe ohne Release enden grün; der Grund steht in der Zusammenfassung des
+Laufs („Kein Release: …“).
+
+**Was in Wartefällen passiert:**
+
+- **Merge kurz vor dem Slot:** Läuft die CI des neuen Commits noch, endet der
+  geplante Lauf grün ohne Release; ein späterer Lauf (bis 5 Stunden nach dem
+  Slot) holt den Release nach, sobald die CI grün ist.
+- **CI rot oder fehlt:** Der geplante Lauf bricht mit einer Meldung ab (Auswege
+  unten). Damit nicht jede halbe Stunde ein roter Lauf entsteht, meldet er das
+  nur einmal pro Slot und Commit; nach einem neuen Commit auf `master` wird es
+  erneut versucht.
+- **Release von Hand wartet oder läuft:** Der geplante Lauf setzt aus. Ein
+  normaler Release von Hand nimmt die Fragmente mit; bei `skip_version` holt
+  ein späterer geplanter Lauf den Slot nach. Probeläufe (`dry_run`) halten
+  geplante Releases nicht auf.
+- **Ein geplanter Release läuft, während ein Release von Hand startet:** Der
+  Release von Hand wartet (alle 30 Sekunden geprüft, höchstens 40 Minuten).
+  Hat der geplante Release inzwischen veröffentlicht und kamen nur dessen
+  Versions-Commits dazu, nimmt der Release von Hand den neuen Stand: Mit
+  `skip_version` rollt er ihn aus, sonst endet er grün („schon alles
+  veröffentlicht“). Kamen andere neue Commits dazu, bricht er ab und muss für
+  den neuen Stand neu gestartet werden.
+- **GitHub-API antwortet nicht:** Der geplante Lauf veröffentlicht nicht (ein
+  späterer holt nach); ein Release von Hand wartet weiter und bricht nach 40
+  Minuten ab.
+
+**Pausieren:** Repository-Variable `SCHEDULED_RELEASES` auf `off` setzen
+(*Settings → Secrets and variables → Actions → Variables*, oder
+`gh variable set SCHEDULED_RELEASES --body off -R FECGSpeyer/attendix`). Zum
+Fortsetzen die Variable löschen oder auf einen anderen Wert setzen. Releases
+von Hand gehen weiter.
 
 GitHub schaltet geplante Läufe ab, wenn im Repo 60 Tage lang nichts passiert;
 dann den Workflow unter *Actions* wieder aktivieren.
@@ -58,43 +96,54 @@ gh workflow run "Deploy to Cloudflare Pages" -R FECGSpeyer/attendix --ref master
 ```
 
 Den Lauf verfolgen: `gh run watch -R FECGSpeyer/attendix` (oder `gh run list -w "Deploy to Cloudflare Pages"`).
+Die Läufe heißen „Release von Hand“, „Release von Hand (dry_run)“, „Release
+von Hand (skip_version)“ bzw. „Fester Release (Zeitplan)“.
 
 ## Was der Release-Lauf tut
 
-1. **CI-Prüfung:** Veröffentlicht wird genau der `master`-Commit, den der Lauf
-   am Anfang festlegt (von Hand: der Commit beim Start; geplant: der Stand beim
-   Start des geplanten Laufs). Später gemergte Commits gehören nicht dazu; ist
-   `master` bis zum Versionsschritt weitergezogen, bricht der Lauf ab. Der Lauf
-   bricht ab, wenn die CI für diesen Commit nicht grün abgeschlossen ist. Es
-   zählen nur CI-Läufe dieses Repos auf `master`, die durch einen Push oder von
-   Hand gestartet wurden (keine PR-Läufe). Commits, die nur Doku ändern
-   (`*.md`, `docs/`), bekommen keine CI; für sie zählt der Commit davor.
+1. **CI-Prüfung** (`tool/release/ci_gate.sh`): Veröffentlicht wird genau der
+   `master`-Commit, den der Lauf am Anfang festlegt (von Hand: der Commit beim
+   Start; geplant: der Stand beim Start des geplanten Laufs). Später gemergte
+   Commits gehören nicht dazu; ist `master` bis zum Versionsschritt
+   weitergezogen, bricht der Lauf ab. Die CI für diesen Commit muss grün
+   abgeschlossen sein. Es zählen nur CI-Läufe dieses Repos auf `master`, die
+   durch einen Push oder von Hand gestartet wurden (keine PR-Läufe).
+   - Commits, die nur Doku ändern (`*.md`, `docs/`), bekommen keine CI; für
+     sie zählt der Commit davor.
+   - Ein `Version x.y.z`-Commit des Workflows, der nur die Versionsdateien
+     ändert, zählt mit dem Commit davor als geprüft, solange seine eigene CI
+     noch läuft oder fehlt. Ist sie rot, stoppt der Release.
+
    Auswege, wenn die Prüfung stoppt:
-   - **Kein CI-Lauf** für einen Commit mit Code (z. B. `[skip ci]` oder ein
-     `Version x.y.z`-Commit, dessen CI nicht gestartet wurde): CI von Hand
-     starten, `gh workflow run CI -R FECGSpeyer/attendix --ref master`, und
-     nach grüner CI den Release erneut starten.
+   - **Kein CI-Lauf** für einen Commit mit Code (z. B. `[skip ci]`): CI von
+     Hand starten, `gh workflow run CI -R FECGSpeyer/attendix --ref master`,
+     und nach grüner CI den Release erneut starten (ein fester Release holt den
+     Slot selbst nach).
    - **CI rot** nach einem vorübergehenden Fehler: im CI-Lauf „Re-run failed
      jobs“ (oder `gh run rerun --failed <id> -R FECGSpeyer/attendix`), sonst
      erst den Fehler beheben.
-   - **CI läuft noch:** abwarten, dann erneut starten.
+   - **CI läuft noch:** Release von Hand: abwarten, dann erneut starten.
+     Geplant: kein Fehler, ein späterer Lauf holt nach.
 2. **Version:** `tool/release/release_version.py` macht aus allen gesammelten
    Fragmenten eine Version (größter Bump), erhöht `pubspec.yaml`,
    `AppConstants.appVersion` und `assets/version_history.json` und löscht die
-   Fragmente. Der Commit `Version x.y.z` geht direkt auf `master`. Hat sich
-   `master` seit dem Start geändert, bricht der Lauf ab; dann nach grüner
-   CI neu starten. Ohne Fragmente bleibt die Version gleich.
-   Danach startet der Lauf die CI für den Versions-Commit von Hand (ein Push
-   des Workflows löst selbst keine CI aus). So findet der nächste Release,
-   auch einer mit `skip_version`, den Commit getestet vor. Ist sie noch nicht
-   grün oder nicht gestartet, gilt der Ausweg aus Schritt 1.
+   Fragmente. Der Commit `Version x.y.z` geht direkt auf `master`. Ohne
+   Fragmente (nur von Hand möglich) bleibt die Version gleich. Danach startet
+   der Lauf die CI für den Versions-Commit (ein Push des Workflows löst selbst
+   keine CI aus).
 3. **Web:** Build und Veröffentlichung auf Cloudflare Pages (Production) und dem
-   eigenen Server.
+   eigenen Server. Direkt davor prüft der Lauf, dass auf `master` keine neuere
+   Version liegt; so setzt auch „Re-run failed jobs“ eines alten Laufs die
+   Seite nie auf einen älteren Stand zurück.
 4. **TestFlight:** Läuft automatisch mit. Xcode Cloud (`iOS TestFlight` und
    `macOS TestFlight`) startet bei einer Änderung an `pubspec.yaml` auf
    `master`, also genau beim Commit `Version x.y.z` ([xcode-cloud.md](xcode-cloud.md)).
    Mit `skip_version` oder ohne Fragmente entsteht kein solcher Commit und
    damit kein neuer TestFlight-Build.
+
+Scheitert ein Release nach dem Versions-Commit (z. B. beim Hochladen), ist der
+Slot damit trotzdem vergeben: Den fehlgeschlagenen Lauf mit „Re-run failed
+jobs“ wiederholen oder einen Release von Hand mit `skip_version` starten.
 
 **`dry_run`** baut den geprüften Stand **vor** dem Versions-Commit (der
 Versions-Commit entsteht nur lokal im Lauf, die Zusammenfassung zeigt ihn).
@@ -111,14 +160,19 @@ Nicht Teil des Release-Laufs (weiter von Hand): Android/Play Store und
 Store-Releases bzw. Patches über Shorebird ([shorebird.md](shorebird.md)),
 Supabase-SQL und Edge Functions.
 
+**Cloudflare Pages:** Veröffentlicht wird nur über diesen Workflow (Direct
+Upload). Eine Git-Anbindung des Pages-Projekts (automatische Builds bei jedem
+Push) muss aus sein, sonst baut Cloudflare weiter bei jedem Merge.
+
 ## Checkliste vor dem Release
 
-- [ ] CI auf dem aktuellen `master`-Commit ist grün (nach dem letzten Release
-      auch für dessen `Version x.y.z`-Commit).
+- [ ] CI auf dem aktuellen `master`-Commit ist grün.
 - [ ] Die nächtlichen E2E-Abläufe (Workflow `E2E`) auf `master` sind grün.
 - [ ] SQL-Änderungen (`supabase/sql/`) und Edge Functions (`supabase/functions/`)
       aus dem Release-Inhalt sind vorher eingespielt und rückwärtskompatibel, also
-      auch mit der heute veröffentlichten App nutzbar.
+      auch mit der heute veröffentlichten App nutzbar. Für die festen Releases
+      heißt das: vor dem Merge einspielen, oder den Merge zurückhalten bzw. die
+      festen Releases pausieren.
 - [ ] Release von Hand: Der Owner hat dem vorgeschlagenen Zeitpunkt und Inhalt
       zugestimmt. Für die festen Releases um 12 und 17 Uhr gilt seine
       Zustimmung als erteilt; was bis dahin auf `master` gemergt ist und ein
