@@ -51,15 +51,25 @@ def berlin(*args):
 
 
 def gnu_date():
+    """A date that understands what the scripts use (GNU or uutils)."""
+    probes = [(['-d', '2026-03-29 12:00', '+%s'], str(berlin(2026, 3, 29, 12))),
+              (['-d', '@1774778400', '+%F %H:%M'], '2026-03-29 12:00')]
     for name in ('date', 'gdate'):
         path = shutil.which(name)
-        if path and subprocess.run([path, '--version'], capture_output=True,
-                                   text=True).stdout.startswith('date (GNU'):
+        if path and all(
+                subprocess.run([path, *args], capture_output=True, text=True,
+                               env={**os.environ, 'TZ': 'Europe/Berlin'}).stdout.strip() == want
+                for args, want in probes):
             return path
     return None
 
 
-@unittest.skipUnless(gnu_date() and shutil.which('jq'), 'needs GNU date and jq')
+TOOLS = bool(gnu_date() and shutil.which('jq'))
+if os.environ.get('CI') and not TOOLS:
+    raise RuntimeError('CI needs a GNU-compatible date and jq for the release script tests')
+
+
+@unittest.skipUnless(TOOLS, 'needs GNU date and jq')
 class ReleaseScriptTest(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
