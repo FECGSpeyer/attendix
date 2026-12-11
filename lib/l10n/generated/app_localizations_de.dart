@@ -5961,22 +5961,107 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gemeindeAppChatChooseChat => 'In welchen Chat?';
 
   @override
+  String get gemeindeAppChatCodeCopied => 'Code kopiert';
+
+  @override
+  String get gemeindeAppChatConfirmInApp => 'In der Gemeinde App bestätigen';
+
+  @override
+  String get gemeindeAppChatConnectCodeHint =>
+      'Am PC? Scanne den Code mit dem Handy oder gib in der Gemeinde App unter „Mein Profil › Verknüpfte Konten“ diesen Code ein:';
+
+  @override
+  String get gemeindeAppChatConnectExpired =>
+      'Der Code ist abgelaufen. Tippe hier für einen neuen.';
+
+  @override
+  String get gemeindeAppChatConnectText =>
+      'Wir haben dein Konto in der Gemeinde App nicht gefunden. Verbinde es einmal, danach geht das Senden direkt.';
+
+  @override
+  String get gemeindeAppChatConnectTitle => 'Mit der Gemeinde App verbinden';
+
+  @override
+  String get gemeindeAppChatConnectValid => 'Gilt 10 Minuten.';
+
+  @override
+  String gemeindeAppChatConnectedAs(Object name) {
+    return 'Verbunden als $name';
+  }
+
+  @override
   String get gemeindeAppChatFailed =>
       'Senden an die Gemeinde App fehlgeschlagen';
+
+  @override
+  String get gemeindeAppChatFile => 'Datei';
 
   @override
   String get gemeindeAppChatImage => 'Ablaufplan (Bild)';
 
   @override
+  String get gemeindeAppChatImageShort => 'Bild';
+
+  @override
+  String get gemeindeAppChatLink => 'Link';
+
+  @override
+  String get gemeindeAppChatMessage => 'Nachricht (optional)';
+
+  @override
+  String get gemeindeAppChatMessageAbove => 'Text davor (optional)';
+
+  @override
+  String get gemeindeAppChatMessagePlaceholder =>
+      'z. B. Bitte bis Sonntag anschauen';
+
+  @override
   String get gemeindeAppChatNoChats =>
-      'Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.';
+      'Du darfst in keinem Chat der verknüpften Gruppe schreiben.';
 
   @override
   String get gemeindeAppChatNotLinked =>
       'Diese Gruppe ist in der Gemeinde App mit keiner Gruppe verknüpft.';
 
   @override
+  String get gemeindeAppChatNotLinkedText =>
+      'Diese Gruppe ist in der Gemeinde App noch mit keiner Gruppe verknüpft. Das stellt die Leitung der Gruppe in der Gemeinde App ein.';
+
+  @override
+  String get gemeindeAppChatNotLinkedTitle => 'Noch nicht verknüpft';
+
+  @override
   String get gemeindeAppChatPdf => 'Ablaufplan (PDF)';
+
+  @override
+  String get gemeindeAppChatPdfA5 => 'PDF A5';
+
+  @override
+  String get gemeindeAppChatPdfShort => 'PDF';
+
+  @override
+  String get gemeindeAppChatProfileConnect => 'Verbinden';
+
+  @override
+  String gemeindeAppChatProfileConnected(Object name) {
+    return 'Verbunden als $name';
+  }
+
+  @override
+  String get gemeindeAppChatProfileHint =>
+      'Damit erkennt dich die Gemeinde App, wenn du Karten, Ablaufpläne oder Dateien in ihre Chats schickst.';
+
+  @override
+  String get gemeindeAppChatProfileNotConnected => 'Nicht verbunden';
+
+  @override
+  String get gemeindeAppChatProfileTitle => 'Gemeinde App';
+
+  @override
+  String get gemeindeAppChatRetry => 'Noch einmal versuchen';
+
+  @override
+  String get gemeindeAppChatSend => 'Senden';
 
   @override
   String get gemeindeAppChatSendTo => 'In die Gemeinde App senden';
@@ -5988,7 +6073,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gemeindeAppChatSent => 'In die Gemeinde App gesendet';
 
   @override
+  String get gemeindeAppChatWaitingForConfirm => 'Warte auf die Bestätigung …';
+
+  @override
   String get gemeindeAppChatWhat => 'Was möchtest du senden?';
+
+  @override
+  String get gemeindeAppChatYourAccount => 'Dein Attendix-Konto:';
 
   @override
   String get generalSettingsAbsenceReasons => 'Abwesenheitsgründe';

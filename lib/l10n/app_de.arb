@@ -7256,15 +7256,74 @@
   "@gemeindeAppChatChooseChat": {
     "description": "gemeindeAppChat.chooseChat"
   },
+  "gemeindeAppChatCodeCopied": "Code kopiert",
+  "@gemeindeAppChatCodeCopied": {
+    "description": "gemeindeAppChat.codeCopied"
+  },
+  "gemeindeAppChatConfirmInApp": "In der Gemeinde App bestätigen",
+  "@gemeindeAppChatConfirmInApp": {
+    "description": "gemeindeAppChat.confirmInApp"
+  },
+  "gemeindeAppChatConnectCodeHint": "Am PC? Scanne den Code mit dem Handy oder gib in der Gemeinde App unter „Mein Profil › Verknüpfte Konten“ diesen Code ein:",
+  "@gemeindeAppChatConnectCodeHint": {
+    "description": "gemeindeAppChat.connectCodeHint"
+  },
+  "gemeindeAppChatConnectExpired": "Der Code ist abgelaufen. Tippe hier für einen neuen.",
+  "@gemeindeAppChatConnectExpired": {
+    "description": "gemeindeAppChat.connectExpired"
+  },
+  "gemeindeAppChatConnectText": "Wir haben dein Konto in der Gemeinde App nicht gefunden. Verbinde es einmal, danach geht das Senden direkt.",
+  "@gemeindeAppChatConnectText": {
+    "description": "gemeindeAppChat.connectText"
+  },
+  "gemeindeAppChatConnectTitle": "Mit der Gemeinde App verbinden",
+  "@gemeindeAppChatConnectTitle": {
+    "description": "gemeindeAppChat.connectTitle"
+  },
+  "gemeindeAppChatConnectValid": "Gilt 10 Minuten.",
+  "@gemeindeAppChatConnectValid": {
+    "description": "gemeindeAppChat.connectValid"
+  },
+  "gemeindeAppChatConnectedAs": "Verbunden als {name}",
+  "@gemeindeAppChatConnectedAs": {
+    "description": "gemeindeAppChat.connectedAs",
+    "placeholders": {
+      "name": {}
+    }
+  },
   "gemeindeAppChatFailed": "Senden an die Gemeinde App fehlgeschlagen",
   "@gemeindeAppChatFailed": {
     "description": "gemeindeAppChat.failed"
+  },
+  "gemeindeAppChatFile": "Datei",
+  "@gemeindeAppChatFile": {
+    "description": "gemeindeAppChat.file"
   },
   "gemeindeAppChatImage": "Ablaufplan (Bild)",
   "@gemeindeAppChatImage": {
     "description": "gemeindeAppChat.image"
   },
-  "gemeindeAppChatNoChats": "Du darfst in keinem Chat der verknüpften Gruppe schreiben, oder deine E-Mail-Adresse gehört zu keinem Konto der Gemeinde App.",
+  "gemeindeAppChatImageShort": "Bild",
+  "@gemeindeAppChatImageShort": {
+    "description": "gemeindeAppChat.imageShort"
+  },
+  "gemeindeAppChatLink": "Link",
+  "@gemeindeAppChatLink": {
+    "description": "gemeindeAppChat.link"
+  },
+  "gemeindeAppChatMessage": "Nachricht (optional)",
+  "@gemeindeAppChatMessage": {
+    "description": "gemeindeAppChat.message"
+  },
+  "gemeindeAppChatMessageAbove": "Text davor (optional)",
+  "@gemeindeAppChatMessageAbove": {
+    "description": "gemeindeAppChat.messageAbove"
+  },
+  "gemeindeAppChatMessagePlaceholder": "z. B. Bitte bis Sonntag anschauen",
+  "@gemeindeAppChatMessagePlaceholder": {
+    "description": "gemeindeAppChat.messagePlaceholder"
+  },
+  "gemeindeAppChatNoChats": "Du darfst in keinem Chat der verknüpften Gruppe schreiben.",
   "@gemeindeAppChatNoChats": {
     "description": "gemeindeAppChat.noChats"
   },
@@ -7272,9 +7331,56 @@
   "@gemeindeAppChatNotLinked": {
     "description": "gemeindeAppChat.notLinked"
   },
+  "gemeindeAppChatNotLinkedText": "Diese Gruppe ist in der Gemeinde App noch mit keiner Gruppe verknüpft. Das stellt die Leitung der Gruppe in der Gemeinde App ein.",
+  "@gemeindeAppChatNotLinkedText": {
+    "description": "gemeindeAppChat.notLinkedText"
+  },
+  "gemeindeAppChatNotLinkedTitle": "Noch nicht verknüpft",
+  "@gemeindeAppChatNotLinkedTitle": {
+    "description": "gemeindeAppChat.notLinkedTitle"
+  },
   "gemeindeAppChatPdf": "Ablaufplan (PDF)",
   "@gemeindeAppChatPdf": {
     "description": "gemeindeAppChat.pdf"
+  },
+  "gemeindeAppChatPdfA5": "PDF A5",
+  "@gemeindeAppChatPdfA5": {
+    "description": "gemeindeAppChat.pdfA5"
+  },
+  "gemeindeAppChatPdfShort": "PDF",
+  "@gemeindeAppChatPdfShort": {
+    "description": "gemeindeAppChat.pdfShort"
+  },
+  "gemeindeAppChatProfileConnect": "Verbinden",
+  "@gemeindeAppChatProfileConnect": {
+    "description": "gemeindeAppChat.profileConnect"
+  },
+  "gemeindeAppChatProfileConnected": "Verbunden als {name}",
+  "@gemeindeAppChatProfileConnected": {
+    "description": "gemeindeAppChat.profileConnected",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gemeindeAppChatProfileHint": "Damit erkennt dich die Gemeinde App, wenn du Karten, Ablaufpläne oder Dateien in ihre Chats schickst.",
+  "@gemeindeAppChatProfileHint": {
+    "description": "gemeindeAppChat.profileHint"
+  },
+  "gemeindeAppChatProfileNotConnected": "Nicht verbunden",
+  "@gemeindeAppChatProfileNotConnected": {
+    "description": "gemeindeAppChat.profileNotConnected"
+  },
+  "gemeindeAppChatProfileTitle": "Gemeinde App",
+  "@gemeindeAppChatProfileTitle": {
+    "description": "gemeindeAppChat.profileTitle"
+  },
+  "gemeindeAppChatRetry": "Noch einmal versuchen",
+  "@gemeindeAppChatRetry": {
+    "description": "gemeindeAppChat.retry"
+  },
+  "gemeindeAppChatSend": "Senden",
+  "@gemeindeAppChatSend": {
+    "description": "gemeindeAppChat.send"
   },
   "gemeindeAppChatSendTo": "In die Gemeinde App senden",
   "@gemeindeAppChatSendTo": {
@@ -7288,9 +7394,17 @@
   "@gemeindeAppChatSent": {
     "description": "gemeindeAppChat.sent"
   },
+  "gemeindeAppChatWaitingForConfirm": "Warte auf die Bestätigung …",
+  "@gemeindeAppChatWaitingForConfirm": {
+    "description": "gemeindeAppChat.waitingForConfirm"
+  },
   "gemeindeAppChatWhat": "Was möchtest du senden?",
   "@gemeindeAppChatWhat": {
     "description": "gemeindeAppChat.what"
+  },
+  "gemeindeAppChatYourAccount": "Dein Attendix-Konto:",
+  "@gemeindeAppChatYourAccount": {
+    "description": "gemeindeAppChat.yourAccount"
   },
   "generalSettingsAbsenceReasons": "Abwesenheitsgründe",
   "@generalSettingsAbsenceReasons": {

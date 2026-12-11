@@ -18,12 +18,15 @@ import '../../../../data/models/attendance/attendance.dart' show AttendanceType;
 import '../../../../data/models/plan/plan.dart' show PlanAttendance;
 import '../../../../core/utils/toast_helper.dart';
 import 'plan_field_dialogs.dart';
+import 'plan_gemeinde_app.dart';
 import 'plan_widgets.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/utils/error_message.dart';
 
 /// Export formats of an Ablaufplan.
-enum PlanExportAction { pdf, pdf2x, image, telegram, telegram2x, telegramImage }
+///
+/// [gemeindeApp] opens the "In die Gemeinde App senden" sheet (format, chat).
+enum PlanExportAction { pdf, pdf2x, image, telegram, telegram2x, telegramImage, gemeindeApp }
 
 /// Telegram chat id of the signed-in user (null when not linked or not logged in).
 String? planTelegramChatId(WidgetRef ref) {
@@ -59,6 +62,7 @@ Future<void> showPlanExportSheet(
   String? imageFileName,
   Future<PdfBranding?> Function()? branding,
   bool cancelDestructive = false,
+  bool withGemeindeApp = false,
 }) async {
   // P10_SELF_PLAN: [pdfLabel] / [pdf2xLabel] carry the Ionic wording of the
   // sheet ("PDF exportieren" on the Ablaufplan editor and viewer, "PDF (A4)"
@@ -87,6 +91,10 @@ Future<void> showPlanExportSheet(
         PlanSheetAction('telegram2x', l10n.planningFlutterTelegramPdf2x, icon: AppIcons.sendOutlined),
         PlanSheetAction('telegramImage', l10n.attendanceTelegramImage, icon: AppIcons.sendOutlined),
       ],
+      // [withGemeindeApp]: group leaders of an organisation linked to the
+      // Gemeinde App (the sheet then asks for format and chat).
+      if (withGemeindeApp)
+        PlanSheetAction(PlanExportAction.gemeindeApp.name, l10n.gemeindeAppChatSendTo, icon: Icons.forum_outlined),
       ...trailingActions,
     ],
   );
@@ -166,6 +174,9 @@ Future<void> runPlanExport(
               asImage: asImage,
             );
         if (context.mounted) ToastHelper.showSuccess(context, context.l10n.planningSendingTelegram);
+      case PlanExportAction.gemeindeApp:
+        if (!context.mounted) return;
+        await sendPlanToGemeindeApp(context, ref, pages: pages, fileName: _safeName(fileName), branding: resolved);
     }
   } catch (e) {
     if (context.mounted) ToastHelper.showError(context, context.l10n.planningFlutterExportFailed(friendlyErrorMessage(e)));
@@ -234,6 +245,7 @@ Future<PlanShareChoice?> showPlanShareSheet(
   WidgetRef ref, {
   required String currentLabel,
   required int planCount,
+  bool withGemeindeApp = false,
 }) {
   final hasChatId = planTelegramChatId(ref) != null;
   return showRdPlanShareSheet(
@@ -241,6 +253,7 @@ Future<PlanShareChoice?> showPlanShareSheet(
     currentLabel: currentLabel,
     planCount: planCount,
     hasChatId: hasChatId,
+    hasGemeindeApp: withGemeindeApp,
   );
 }
 

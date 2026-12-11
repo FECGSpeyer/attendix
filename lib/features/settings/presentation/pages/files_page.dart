@@ -15,7 +15,7 @@ import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
 import '../../../../core/services/gemeinde_app_chat_service.dart' show canSendToGemeindeApp;
 import '../../../../core/services/telegram_service.dart';
-import '../../../../shared/widgets/gemeinde_app_send.dart' show sendToGemeindeApp;
+import '../../../../shared/widgets/gemeinde_app_send.dart' show GemeindeAppItem, GemeindeAppUrlOption, openGemeindeAppSend;
 import '../../../../core/utils/system_share.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/storage/storage_entry.dart';

@@ -415,20 +415,36 @@ Future<PlanShareChoice?> showRdPlanShareSheet(
   required String currentLabel,
   required int planCount,
   required bool hasChatId,
+  bool hasGemeindeApp = false,
 }) {
   return showRdPlanSheet<PlanShareChoice>(
     context,
     title: context.l10n.attendanceShareRunSheet,
-    builder: (ctx, pop) => [_RdShareBody(currentLabel: currentLabel, planCount: planCount, hasChatId: hasChatId, onDone: pop)],
+    builder: (ctx, pop) => [
+      _RdShareBody(
+        currentLabel: currentLabel,
+        planCount: planCount,
+        hasChatId: hasChatId,
+        hasGemeindeApp: hasGemeindeApp,
+        onDone: pop,
+      ),
+    ],
   );
 }
 
 class _RdShareBody extends StatefulWidget {
-  const _RdShareBody({required this.currentLabel, required this.planCount, required this.hasChatId, required this.onDone});
+  const _RdShareBody({
+    required this.currentLabel,
+    required this.planCount,
+    required this.hasChatId,
+    required this.hasGemeindeApp,
+    required this.onDone,
+  });
 
   final String currentLabel;
   final int planCount;
   final bool hasChatId;
+  final bool hasGemeindeApp;
   final void Function(PlanShareChoice value) onDone;
 
   @override
@@ -470,6 +486,13 @@ class _RdShareBodyState extends State<_RdShareBody> {
               option(Icons.send_outlined, l10n.attendanceTelegramPdfA5, PlanExportAction.telegram2x),
               if (!_all) option(Icons.image_outlined, l10n.attendanceTelegramImage, PlanExportAction.telegramImage),
             ],
+          ),
+        ],
+        if (widget.hasGemeindeApp) ...[
+          const SizedBox(height: 16),
+          RdGroupLabel(l10n.gemeindeAppChatProfileTitle),
+          RdGroupedList(
+            children: [option(Icons.forum_outlined, l10n.gemeindeAppChatSendTo, PlanExportAction.gemeindeApp)],
           ),
         ],
       ],

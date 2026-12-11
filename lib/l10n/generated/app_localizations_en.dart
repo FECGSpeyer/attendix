@@ -5889,21 +5889,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gemeindeAppChatChooseChat => 'Which chat?';
 
   @override
+  String get gemeindeAppChatCodeCopied => 'Code copied';
+
+  @override
+  String get gemeindeAppChatConfirmInApp => 'Confirm in the Gemeinde App';
+
+  @override
+  String get gemeindeAppChatConnectCodeHint =>
+      'On a computer? Scan the code with your phone or enter this code in the Gemeinde App under “My profile › Linked accounts”:';
+
+  @override
+  String get gemeindeAppChatConnectExpired =>
+      'The code has expired. Tap here for a new one.';
+
+  @override
+  String get gemeindeAppChatConnectText =>
+      'We could not find your account in the Gemeinde App. Connect it once, then sending works straight away.';
+
+  @override
+  String get gemeindeAppChatConnectTitle => 'Connect with the Gemeinde App';
+
+  @override
+  String get gemeindeAppChatConnectValid => 'Valid for 10 minutes.';
+
+  @override
+  String gemeindeAppChatConnectedAs(Object name) {
+    return 'Connected as $name';
+  }
+
+  @override
   String get gemeindeAppChatFailed => 'Sending to the Gemeinde App failed';
+
+  @override
+  String get gemeindeAppChatFile => 'File';
 
   @override
   String get gemeindeAppChatImage => 'Run sheet (image)';
 
   @override
+  String get gemeindeAppChatImageShort => 'Image';
+
+  @override
+  String get gemeindeAppChatLink => 'Link';
+
+  @override
+  String get gemeindeAppChatMessage => 'Message (optional)';
+
+  @override
+  String get gemeindeAppChatMessageAbove => 'Text before it (optional)';
+
+  @override
+  String get gemeindeAppChatMessagePlaceholder =>
+      'e.g. Please have a look by Sunday';
+
+  @override
   String get gemeindeAppChatNoChats =>
-      'You may not write in any chat of the linked group, or your email address does not belong to an account in the Gemeinde App.';
+      'You may not write in any chat of the linked group.';
 
   @override
   String get gemeindeAppChatNotLinked =>
       'This group is not linked to a group in the Gemeinde App.';
 
   @override
+  String get gemeindeAppChatNotLinkedText =>
+      'This group is not linked to a group in the Gemeinde App yet. The group\'s leaders set this up in the Gemeinde App.';
+
+  @override
+  String get gemeindeAppChatNotLinkedTitle => 'Not linked yet';
+
+  @override
   String get gemeindeAppChatPdf => 'Run sheet (PDF)';
+
+  @override
+  String get gemeindeAppChatPdfA5 => 'PDF A5';
+
+  @override
+  String get gemeindeAppChatPdfShort => 'PDF';
+
+  @override
+  String get gemeindeAppChatProfileConnect => 'Connect';
+
+  @override
+  String gemeindeAppChatProfileConnected(Object name) {
+    return 'Connected as $name';
+  }
+
+  @override
+  String get gemeindeAppChatProfileHint =>
+      'This lets the Gemeinde App recognise you when you send cards, service plans or files to its chats.';
+
+  @override
+  String get gemeindeAppChatProfileNotConnected => 'Not connected';
+
+  @override
+  String get gemeindeAppChatProfileTitle => 'Gemeinde App';
+
+  @override
+  String get gemeindeAppChatRetry => 'Try again';
+
+  @override
+  String get gemeindeAppChatSend => 'Send';
 
   @override
   String get gemeindeAppChatSendTo => 'Send to the Gemeinde App';
@@ -5915,7 +6000,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gemeindeAppChatSent => 'Sent to the Gemeinde App';
 
   @override
+  String get gemeindeAppChatWaitingForConfirm => 'Waiting for confirmation …';
+
+  @override
   String get gemeindeAppChatWhat => 'What do you want to send?';
+
+  @override
+  String get gemeindeAppChatYourAccount => 'Your Attendix account:';
 
   @override
   String get generalSettingsAbsenceReasons => 'Absence reasons';

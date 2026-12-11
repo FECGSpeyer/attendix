@@ -13,6 +13,8 @@ import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/push_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
+import '../../../../core/services/gemeinde_app_chat_service.dart';
 import '../../../../core/services/live_activity_service.dart';
 import '../../../../core/services/telegram_service.dart';
 import '../../../../core/services/tracking/tracking_event.dart';
@@ -23,6 +25,7 @@ import '../../../../core/utils/dialog_helper.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/gemeinde_app_send.dart' show openGemeindeAppConnect;
 
 /// REDESIGN: Ich › Benachrichtigungen (canvas "Benachrichtigungen"): the
 /// settings of the old notifications page in three blocks (Wie, Für mich,
@@ -47,13 +50,41 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
   bool _showMore = false;
   late final SupabaseClient _supabase;
 
+  /// Name of the connected Gemeinde App account; null while unknown or not
+  /// connected (only asked for group leaders of a linked organisation).
+  String? _gemeindeAppName;
+
   @override
   void initState() {
     super.initState();
     _supabase = ref.read(supabaseClientProvider);
     _load();
     _checkBlocked();
+    _loadGemeindeApp();
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Called from [build]: shows the row once the organisation is loaded.
+  bool get _canSendToGemeindeApp =>
+      canSendToGemeindeApp(ref.watch(currentOrganisationProvider).valueOrNull, ref.watch(effectiveRoleProvider));
+
+  /// Whether this account is connected with the Gemeinde App (Ionic
+  /// `connectStatus` on the notifications page).
+  Future<void> _loadGemeindeApp() async {
+    final tenantId = ref.read(currentTenantIdProvider);
+    try {
+      final org = await ref.read(currentOrganisationProvider.future);
+      if (tenantId == null || !canSendToGemeindeApp(org, ref.read(effectiveRoleProvider))) return;
+      final status = await ref.read(gemeindeAppChatServiceProvider).connectStatus(tenantId);
+      if (mounted && status.linked) setState(() => _gemeindeAppName = status.name ?? '');
+    } catch (_) {
+      // not reachable: the row offers "Verbinden"
+    }
+  }
+
+  Future<void> _connectGemeindeApp() async {
+    final name = await openGemeindeAppConnect(context);
+    if (mounted && name != null) setState(() => _gemeindeAppName = name);
   }
 
   /// Back from the system settings: the permission may have changed.
@@ -312,6 +343,24 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
                   (v) => _update(config.copyWith(pushAndTelegram: v)),
                   subtitle: l10n.notifBothChannelsHelper,
                 ),
+            ],
+          ),
+        ],
+        if (_canSendToGemeindeApp) ...[
+          const SizedBox(height: 24),
+          RdGroupedList(
+            children: [
+              RdListRow(
+                key: const Key('rd-notif-gemeinde-app'),
+                title: l10n.gemeindeAppChatProfileTitle,
+                subtitle: _gemeindeAppName != null
+                    ? l10n.gemeindeAppChatProfileConnected(_gemeindeAppName!)
+                    : l10n.gemeindeAppChatProfileHint,
+                showChevron: false,
+                trailing: _gemeindeAppName != null
+                    ? Icon(Icons.check_circle, color: context.rd.primary)
+                    : RdTextLink(label: l10n.gemeindeAppChatProfileConnect, onTap: _connectGemeindeApp),
+              ),
             ],
           ),
         ],

@@ -215,22 +215,31 @@ die Leitung kann.
 - **Ergebnis:** Mitglieder mit verknüpftem Telegram können auf der Karte
   antworten. Es werden keine persönlichen Nachrichten an alle verschickt.
 
-### L-68 Einen Termin, Ablaufplan oder eine Datei in die Gemeinde App senden
+### L-68 Einen Termin, Ablaufplan, eine Datei oder ein Werk in die Gemeinde App senden
 
-- **Ich möchte** die Anwesenheitskarte, einen Ablaufplan oder eine Datei direkt
-  in einen Chat der verknüpften Gruppe der Gemeinde App schicken.
-- **Wo:** „Termine“ → Termin öffnen → Drei-Punkte-Menü; im Ablaufplan über
-  das Teilen-Symbol; in der Dateiablage über das Menü einer Datei. Der Eintrag
+- **Ich möchte** die Anwesenheitskarte, einen Ablaufplan, eine Datei oder ein
+  Werk direkt in einen Chat der verknüpften Gruppe der Gemeinde App schicken.
+- **Wo:** „Termine“ → Termin öffnen → Drei-Punkte-Menü (Karte); im Ablaufplan
+  über das Teilen-Symbol, beim Ansehen und beim Bearbeiten, auch bei
+  Organisationsplänen; in der Dateiablage über das Menü einer Datei; im Werk
+  über das Drei-Punkte-Menü oben (Link) und das Menü einer Datei. Der Eintrag
   erscheint nur, wenn deine Organisation mit der Gemeinde App verknüpft ist
   und du die Gruppe leitest.
 - **So geht's:**
-  1. Wähle „In die Gemeinde App senden“. Im Ablaufplan stehen
-     „Ablaufplan (PDF)“ und „Ablaufplan (Bild)“ zur Wahl.
-  2. Gibt es mehrere Chats (zum Beispiel „Alle“ und „Verantwortliche“),
-     wähle unter „In welchen Chat?“ den gewünschten.
+  1. Wähle „In die Gemeinde App senden“. Es öffnet sich ein Fenster mit dem,
+     was gesendet wird. Beim Ablaufplan wählst du oben „PDF“, „PDF A5“ oder
+     „Bild“.
+  2. Wähle unter „In welchen Chat?“ den Chat (zum Beispiel „Alle“ oder
+     „Verantwortliche“). Der zuletzt benutzte ist schon ausgewählt.
+  3. Schreib bei Bedarf eine „Nachricht (optional)“ und tippe auf „Senden“.
+  4. Kennt die Gemeinde App dein Konto noch nicht, zeigt das Fenster
+     „Mit der Gemeinde App verbinden“. Tippe am Handy auf „In der Gemeinde App
+     bestätigen“ oder gib am PC den 6-stelligen Code in der Gemeinde App ein
+     (oder scanne den QR-Code). Danach geht es von selbst weiter.
 - **Ergebnis:** Die Nachricht erscheint in dem Chat, du bekommst „In die
-  Gemeinde App gesendet“. Der Termin muss in der Gemeinde App bereits
-  synchronisiert sein; Absender ist dein Konto (gleiche E-Mail-Adresse).
+  Gemeinde App gesendet“. Das Verbinden ist nur einmal nötig; unter
+  „Benachrichtigungen“ siehst du bei „Gemeinde App“, ob du verbunden bist.
+  Der Termin muss in der Gemeinde App bereits synchronisiert sein.
 
 ## Mitglieder
 

@@ -90,10 +90,21 @@ extension _FilesPageActions on _FilesPageState {
   Future<void> _sendEntryToGemeindeApp(StorageEntry entry) async {
     if (entry.isFolder) return;
     final repo = _repo;
-    await sendToGemeindeApp(context, ref, (service, tenantId, chatId) async {
-      final url = await repo.getSignedFileUrl(entry.path, expiresInSeconds: 600);
-      await service.sendUrl(tenantId, chatId, url, name: entry.name);
-    });
+    await openGemeindeAppSend(
+      context,
+      GemeindeAppItem(
+        title: entry.name,
+        icon: Icons.insert_drive_file_outlined,
+        options: [
+          GemeindeAppUrlOption(
+            'file',
+            context.l10n.gemeindeAppChatFile,
+            url: () => repo.getSignedFileUrl(entry.path, expiresInSeconds: 600),
+            name: entry.name,
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _downloadEntry(StorageEntry entry) async {
