@@ -8,9 +8,13 @@ on:
   pull_request:
     branches: [master]
     paths-ignore: ['**/*.md', 'docs/**']
+  # By hand, e.g. when the release check finds a master commit without a CI
+  # run ([skip ci]): gh workflow run CI -R FECGSpeyer/attendix --ref master
+  workflow_dispatch:
 
 # A new push to a PR cancels its still-running CI. Pushes (master, develop)
-# get a group of their own (run_id), so they are never cancelled or replaced.
+# and hand-started runs get a group of their own (run_id), so they are never
+# cancelled or replaced.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -37,7 +41,8 @@ jobs:
 
       - name: Check changelog fragments
         # PRs add changelog/unreleased/*.json instead of bumping the version;
-        # the deploy workflow turns them into a version after the merge.
+        # they collect on master until a release (docs/release/release.md),
+        # where the deploy workflow turns them into one version.
         run: python3 tool/release/release_version.py --check
 
       - name: Check app texts quoted in the Beta docs
@@ -144,6 +149,52 @@ jobs:
 
       - name: All shards passed
         run: test "${{ needs.test-shard.result }}" = success
+
+  build-web:
+    # master is no longer published on every push (releases are started by
+    # hand, docs/release/release.md). This job builds the web app like the
+    # release does, so a broken build shows up right after the merge. It
+    # publishes nothing and makes no version commit.
+    name: Build web (ohne Veröffentlichung)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Setup build environment
+        # Placeholder values only; the release build writes the real .env.app.
+        run: cp .env.example .env && cp .env.example .env.app
+
+      - name: Build web
+        # Same flags as the release build in deploy-cloudflare.yml.
+        run: flutter build web --release --base-href / --no-web-resources-cdn --wasm
+
+      - name: Write service worker
+        run: |
+          dart run tool/web/write_service_worker.dart build/web
+          grep -q "attendix-app-cache" build/web/flutter_service_worker.js
+
+      - name: Verify Cloudflare _headers and Universal Link files
+        run: |
+          test -f build/web/_headers || cp web/_headers build/web/_headers
+          grep -q "frame-ancestors" build/web/_headers
+          mkdir -p build/web/.well-known
+          for f in apple-app-site-association assetlinks.json; do
+            test -f "build/web/.well-known/$f" || cp "web/.well-known/$f" "build/web/.well-known/$f"
+          done
+          bash tool/release/check_well_known.sh build/web
 
   pages-dashboard:
     name: Publish Test Dashboard

@@ -572,4 +572,4 @@ flutter run -d chrome
 {"bump": "minor", "changes": ["✨ New feature description"]}
 ```
 
-`bump` is `minor` (feature) or `patch` (fix, default). After the merge to master the deploy workflow turns all fragments into one version (`tool/release/release_version.py`).
+`bump` is `minor` (feature) or `patch` (fix, default). A merge to master publishes nothing: fragments collect until a release. The release bot proposes a release, and after the owner agrees it starts the deploy workflow on master by hand (`docs/release/release.md`), which turns all collected fragments into one version (`tool/release/release_version.py`) and publishes the web app; the changed `pubspec.yaml` starts Xcode Cloud (TestFlight). Never start the deploy workflow yourself.

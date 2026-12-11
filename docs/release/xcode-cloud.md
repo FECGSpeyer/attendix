@@ -4,7 +4,7 @@ Automatisierte Apple-Builds für **iOS** und **macOS** direkt über Apples Xcode
 
 > **Wichtig zu Shorebird (OTA-Patches):**
 > Xcode Cloud archiviert direkt mit `xcodebuild` und normalem Flutter (kein `shorebird release`). Auf Builds aus Xcode Cloud kommen daher **keine Shorebird-OTA-Patches** an.
-> - **TestFlight / schnelles Testen:** läuft automatisch über Xcode Cloud (iOS + macOS).
+> - **TestFlight / schnelles Testen:** läuft bei jedem Release ([release.md](release.md)) automatisch über Xcode Cloud (iOS + macOS).
 > - **Produktive Store-Releases mit OTA-Patch-Fähigkeit:** weiterhin über `scripts/store_build.sh` (`ipa` / `macos-release`, siehe [shorebird.md](shorebird.md)).
 
 ## Was bereits im Repo eingerichtet ist
@@ -42,7 +42,7 @@ Da iOS und macOS eigene Workspaces haben, werden in Xcode / App Store Connect **
 - **Start Conditions:**
   - **Branch Changes:** Branch `master`
   - **Custom Conditions → Files and Folders:** *If changes are made to* → `pubspec.yaml`
-    *(Warum: PRs ändern nur `changelog/unreleased/*.json`. Erst der automatische `Version 0.x.y`-Commit von `Deploy to Cloudflare Pages` ändert `pubspec.yaml`. So startet Xcode Cloud genau einmal pro neuer Version und nicht bei Doku- oder Golden-Commits. Manuelles Starten geht jederzeit.)*
+    *(Warum: PRs ändern nur `changelog/unreleased/*.json`, Merges veröffentlichen nichts. Erst der `Version 0.x.y`-Commit von `Deploy to Cloudflare Pages` bei einem Release ([release.md](release.md)) ändert `pubspec.yaml`. So startet Xcode Cloud genau einmal pro Release und nicht bei jedem Merge, Doku- oder Golden-Commit. Manuelles Starten geht jederzeit.)*
 - **Environment:**
   - **Xcode Version:** Latest Release (mindestens Xcode 16 / passend zu iOS 15+ SDK)
   - **macOS Version:** Latest Release
@@ -105,4 +105,4 @@ Danach temporäre Xcode-/SPM-Änderungen wieder zurücksetzen (`git checkout -- 
 - **`The bundle version must be higher than ...`:** **Next Build Number** in App Store Connect → Xcode Cloud → Settings → Build Number über die letzte TestFlight-Build-Nummer anheben.
 - **`ERROR: SUPABASE_ANON_KEY is not set`:** Secret `SUPABASE_ANON_KEY` im Workflow unter *Environment → Environment Variables* ergänzen.
 - **Push funktioniert in TestFlight-Builds nicht:** `GOOGLE_SERVICE_INFO_PLIST_B64` im Workflow hinterlegen (im Build-Log erscheint sonst `WARNING: ios/Runner/GoogleService-Info.plist missing`).
-- **Xcode Cloud triggert nach Merge nicht:** Prüfen, ob der Merge ein Changelog-Fragment (`changelog/unreleased/*.json`) enthielt, sodass `Deploy to Cloudflare Pages` `pubspec.yaml` aktualisiert hat — oder den Workflow manuell über **Start Build** anstoßen.
+- **Xcode Cloud triggert nach Merge nicht:** Das ist so gewollt: Ein Merge veröffentlicht nichts. TestFlight baut erst beim nächsten Release ([release.md](release.md)), sobald `Deploy to Cloudflare Pages` aus den Changelog-Fragmenten (`changelog/unreleased/*.json`) eine Version gemacht und `pubspec.yaml` aktualisiert hat. Für einen Sonderfall den Workflow manuell über **Start Build** anstoßen.

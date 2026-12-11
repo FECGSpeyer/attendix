@@ -8,7 +8,7 @@ Führe die lokalen CI-Checks für das Attendix-Projekt aus und fasse das Ergebni
    ```bash
    dart analyze lib/ test/ tool/ scripts/ patrol_test/ --fatal-infos --fatal-warnings
    ```
-2. **Changelog-Fragmente prüfen:**
+2. **Changelog-Fragmente prüfen** (sie sammeln sich bis zum nächsten Release, siehe `docs/release/release.md`):
    ```bash
    python3 tool/release/release_version.py --check
    ```
