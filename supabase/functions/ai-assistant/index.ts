@@ -23,8 +23,8 @@
 //   (validateCommand), anything else becomes "unsupported",
 // - no log of the typed text, only the command and the token counts.
 //
-// Secrets: OPEN_AI_KEY_ASSISTANT (own key, so the costs show apart; falls
-// back to OPEN_AI_KEY), SUPABASE_URL, SUPABASE_ANON_KEY,
+// Secrets: MISTRAL_API_KEY (Mistral, EU; OpenAI-compatible API), SUPABASE_URL,
+// SUPABASE_ANON_KEY,
 // SUPABASE_SERVICE_ROLE_KEY (set by Supabase).
 //
 // Setup: supabase/sql/ai_assistant.sql run once,
@@ -45,8 +45,12 @@ const APPLICANT_ROLE = 7;
 const DAILY_LIMIT_USER = 60;
 const DAILY_LIMIT_TENANT = 1000;
 
-/// Text model, as the other KI functions (part-suggest, work-match).
-const MODEL = "gpt-6-luna";
+/// Text model, as the other KI functions (part-suggest, work-match). Mistral
+/// instead of OpenAI since 11.12.2026 (EU provider, no OpenAI key left).
+const MODEL = "mistral-small-latest";
+
+/// Mistral's OpenAI-compatible endpoint (the openai SDK only changes its base URL).
+const MISTRAL_URL = "https://api.mistral.ai/v1";
 
 const MAX_NAMES = 150;
 const LANGUAGES = new Set(["de", "en", "ru", "es"]);
@@ -170,14 +174,12 @@ Deno.serve(async (req: Request) => {
   // 7. The model; rules and data are kept apart.
   let raw: string | null = null;
   try {
-    const client = new OpenAI({ apiKey: Deno.env.get("OPEN_AI_KEY_ASSISTANT") || Deno.env.get("OPEN_AI_KEY") });
+    const client = new OpenAI({ apiKey: Deno.env.get("MISTRAL_API_KEY"), baseURL: MISTRAL_URL });
     const response = await client.chat.completions.create({
       model: MODEL,
       stream: false,
-      reasoning_effort: "low",
       response_format: { type: "json_object" },
-      // Reasoning tokens count against this limit too.
-      max_completion_tokens: 2000,
+      max_tokens: 2000,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         {

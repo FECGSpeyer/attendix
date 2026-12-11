@@ -22,8 +22,7 @@
 // - the groups come from the database (tenant filter), not from the caller;
 //   group names are passed as quoted data, never as instructions.
 //
-// Secrets: OPEN_AI_KEY_IMPORT (own OpenAI key of the Noten import, so its
-// costs show apart; falls back to OPEN_AI_KEY as synonyms-gpt), SUPABASE_URL,
+// Secrets: MISTRAL_API_KEY (Mistral, EU; OpenAI-compatible API), SUPABASE_URL,
 // SUPABASE_ANON_KEY,
 // SUPABASE_SERVICE_ROLE_KEY (set by Supabase).
 //
@@ -36,9 +35,12 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-/// Model: the newest GPT Luna, which reads images too; reading a printed
-/// part name needs no Terra (Leon, 06.11.2026: a tenth of the cost).
-const MODEL = "gpt-6-luna";
+/// Model: Mistral Medium, which reads images too (Mistral instead of OpenAI
+/// since 11.12.2026: EU provider, no OpenAI key left).
+const MODEL = "mistral-medium-latest";
+
+/// Mistral's OpenAI-compatible endpoint (the openai SDK only changes its base URL).
+const MISTRAL_URL = "https://api.mistral.ai/v1";
 
 /// Roles that edit the tenant (app: `Role.canEdit`).
 const EDIT_ROLES = [1, 4, 5, 9];
@@ -205,14 +207,12 @@ Deno.serve(async (req: Request) => {
 
   // 6. The model; rules and data are kept apart.
   try {
-    const client = new OpenAI({ apiKey: Deno.env.get("OPEN_AI_KEY_IMPORT") || Deno.env.get("OPEN_AI_KEY") });
+    const client = new OpenAI({ apiKey: Deno.env.get("MISTRAL_API_KEY"), baseURL: MISTRAL_URL });
     const response = await client.chat.completions.create({
       model: MODEL,
       stream: false,
-      reasoning_effort: "low",
       response_format: { type: "json_object" },
-      // Reasoning tokens count against this limit too.
-      max_completion_tokens: 4000,
+      max_tokens: 4000,
       messages: [
         { role: "system", content: SYSTEM },
         {
@@ -224,7 +224,7 @@ Deno.serve(async (req: Request) => {
                 (name ? `\nFile name (data): ${JSON.stringify(name)}` : "") +
                 (siblings.length ? `\nOther files of the same piece (data): ${JSON.stringify(siblings)}` : ""),
             },
-            { type: "image_url", image_url: { url: `data:${mime};base64,${image}`, detail: "high" } },
+            { type: "image_url", image_url: { url: `data:${mime};base64,${image}` } },
           ],
         },
       ],

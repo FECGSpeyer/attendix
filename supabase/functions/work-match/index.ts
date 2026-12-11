@@ -19,8 +19,7 @@
 //   names are passed as quoted data, never as instructions, and every answer
 //   is checked against the request and the Werke.
 //
-// Secrets: OPEN_AI_KEY_IMPORT (own OpenAI key of the Noten import, so its
-// costs show apart; falls back to OPEN_AI_KEY as part-suggest), SUPABASE_URL,
+// Secrets: MISTRAL_API_KEY (Mistral, EU; OpenAI-compatible API), SUPABASE_URL,
 // SUPABASE_ANON_KEY,
 // SUPABASE_SERVICE_ROLE_KEY (set by Supabase).
 //
@@ -41,8 +40,11 @@ const EDIT_ROLES = [1, 4, 5, 9];
 const DAILY_LIMIT_USER = 2_147_483_647;
 const DAILY_LIMIT_TENANT = 2000;
 
-/// Text model: the newest GPT Luna (Leon, 06.11.2026).
-const MODEL = "gpt-6-luna";
+/// Text model: Mistral Small (Mistral instead of OpenAI since 11.12.2026).
+const MODEL = "mistral-small-latest";
+
+/// Mistral's OpenAI-compatible endpoint (the openai SDK only changes its base URL).
+const MISTRAL_URL = "https://api.mistral.ai/v1";
 
 const MAX_WORKS = 150;
 const MAX_SONGS = 3000;
@@ -183,14 +185,12 @@ Deno.serve(async (req: Request) => {
   // 6. The model; rules and data are kept apart.
   let raw: string;
   try {
-    const client = new OpenAI({ apiKey: Deno.env.get("OPEN_AI_KEY_IMPORT") || Deno.env.get("OPEN_AI_KEY") });
+    const client = new OpenAI({ apiKey: Deno.env.get("MISTRAL_API_KEY"), baseURL: MISTRAL_URL });
     const response = await client.chat.completions.create({
       model: MODEL,
       stream: false,
-      reasoning_effort: "low",
       response_format: { type: "json_object" },
-      // Reasoning tokens count against this limit too.
-      max_completion_tokens: 4000 + 60 * folders.length,
+      max_tokens: 4000 + 60 * folders.length,
       messages: [
         { role: "system", content: SYSTEM },
         {

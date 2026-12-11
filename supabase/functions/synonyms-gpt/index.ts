@@ -12,14 +12,17 @@
 //                may be empty). The app adds them to what is there.
 //
 // Until 13.11.2026 this function lived only in the dashboard and used
-// `gpt-4.1-nano`, which OpenAI shut down. Now the newest Luna, as part-suggest.
+// `gpt-4.1-nano`, which OpenAI shut down. Since 11.12.2026 Mistral Small.
 //
-// Secrets: OPEN_AI_KEY_IMPORT (falls back to OPEN_AI_KEY, as part-suggest).
+// Secrets: MISTRAL_API_KEY (Mistral, EU; OpenAI-compatible API).
 // Deploy: supabase functions deploy synonyms-gpt --project-ref <ref>
 import OpenAI from "npm:openai@4.104.0";
 
-/// Text model: the newest GPT Luna (Leon, 06.11.2026).
-const MODEL = "gpt-6-luna";
+/// Text model: Mistral Small (Mistral instead of OpenAI since 11.12.2026).
+const MODEL = "mistral-small-latest";
+
+/// Mistral's OpenAI-compatible endpoint (the openai SDK only changes its base URL).
+const MISTRAL_URL = "https://api.mistral.ai/v1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -89,13 +92,11 @@ Deno.serve(async (req: Request) => {
   if (!group) return new Response("Bad Request: 'group' is required", { status: 400, headers: cors });
 
   try {
-    const client = new OpenAI({ apiKey: Deno.env.get("OPEN_AI_KEY_IMPORT") || Deno.env.get("OPEN_AI_KEY") });
+    const client = new OpenAI({ apiKey: Deno.env.get("MISTRAL_API_KEY"), baseURL: MISTRAL_URL });
     const response = await client.chat.completions.create({
       model: MODEL,
       stream: false,
-      reasoning_effort: "low",
-      // Reasoning tokens count against this limit too.
-      max_completion_tokens: 2000,
+      max_tokens: 2000,
       messages: [
         { role: "system", content: SYSTEM },
         {

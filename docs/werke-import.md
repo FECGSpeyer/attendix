@@ -52,7 +52,7 @@ curl -i -X POST https://api.attendix.de/functions/v1/werke-import \
 
 Unbekannte Stimmnamen („Sax“, „фл“) fragt der Import einmal ab. Mit dem Schalter **Vorschläge der KI** (an, wenn es Fragen gibt) schickt die App die Namen, ein paar Datei- und Werknamen an die Edge Function `part-suggest`. Die Gruppen liest die Funktion selbst aus der Datenbank. Sichere Vorschläge werden ausgefüllt und mit ✦ markiert, unsichere nur angeboten. Alles lässt sich ändern, ausschalten nimmt die ausgefüllten Antworten zurück.
 
-Einrichtung wie bei `part-detect` (gleicher Schlüssel `OPEN_AI_KEY`, gleiches Tageslimit aus [`supabase/sql/part_detect_usage.sql`](../supabase/sql/part_detect_usage.sql), ein Aufruf pro Import):
+Einrichtung wie bei `part-detect` (gleicher Schlüssel `MISTRAL_API_KEY`, gleiches Tageslimit aus [`supabase/sql/part_detect_usage.sql`](../supabase/sql/part_detect_usage.sql), ein Aufruf pro Import):
 
 ```bash
 supabase functions deploy part-suggest --project-ref ultyjzgwejpehfjuyenr
