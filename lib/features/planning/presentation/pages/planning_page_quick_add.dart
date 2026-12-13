@@ -69,6 +69,8 @@ extension _PlanningQuickAdd on _PlanningPageState {
             ? l10n.redesignPlanAddAfter(after.name)
             : l10n.redesignPlanAddEnd;
     final isGeneral = ref.read(currentTenantProvider)?.type == 'general';
+    // "Fertig" first adds what is still typed in the form.
+    final bodyKey = GlobalKey<_RdQuickAddBodyState>();
 
     await _rdSheet<String>(
       title: title,
@@ -77,13 +79,19 @@ extension _PlanningQuickAdd on _PlanningPageState {
         builder:
             (ctx) => TextButton(
               key: const Key('rd-plan-quick-done'),
-              onPressed: () => Navigator.of(ctx).pop(),
+              onPressed: () async {
+                final navigator = Navigator.of(ctx);
+                final body = bodyKey.currentState;
+                if (body != null && !await body.commitPending()) return;
+                if (navigator.mounted) navigator.pop();
+              },
               child: Text(l10n.redesignCommonDone),
             ),
       ),
       builder:
           (ctx, pop) => [
             _RdQuickAddBody(
+              key: bodyKey,
               initialMinutes: join != null ? 5 : 20,
               withWorks: !isGeneral && _songs.isNotEmpty,
               withBlock: withBlock,
@@ -159,6 +167,7 @@ extension _PlanningQuickAdd on _PlanningPageState {
 /// it, the kind (Punkt, Notiz, Block, Werke), the form and one button.
 class _RdQuickAddBody extends StatefulWidget {
   const _RdQuickAddBody({
+    super.key,
     required this.initialMinutes,
     required this.withWorks,
     required this.withBlock,
@@ -235,6 +244,21 @@ class _RdQuickAddBodyState extends State<_RdQuickAddBody> {
       return;
     }
     await _run(() => widget.onAdd(_kind, input), minutes: input.minutes);
+  }
+
+  /// "Fertig": what is still typed in the form is added before the sheet
+  /// closes, instead of being dropped. False: keep the sheet open (an add
+  /// is still running).
+  Future<bool> commitPending() async {
+    if (_busy) return false;
+    if (_kind == 'block') {
+      if (_blockName.text.trim().isNotEmpty) _makeBlock();
+      return true;
+    }
+    final input = _input;
+    if (input == null || input.name.trim().isEmpty) return true;
+    await _run(() => widget.onAdd(_kind, input), minutes: input.minutes);
+    return true;
   }
 
   void _makeBlock() {

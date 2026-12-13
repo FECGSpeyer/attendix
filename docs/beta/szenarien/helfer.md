@@ -196,7 +196,8 @@ sieht.
   darauf hin, und „Einfügen“ setzt sie ans Ende. Ein Werk, das du in den
   Ablauf aufnimmst, wird auch ein Werk des Termins.
   Über „Hinzufügen“ › „Programmpunkt“ fügst du mehrere Punkte nacheinander
-  hinzu: Das Blatt bleibt offen, bis du auf „Fertig“ tippst. „Programmblock“
+  hinzu: Das Blatt bleibt offen, bis du auf „Fertig“ tippst. Was dann noch
+  im Formular steht, wird mit übernommen. „Programmblock“
   legt im selben Blatt einen Block an, in den die nächsten Punkte kommen.
   Läuft der Termin meist gleich ab, tippe im Editor auf ••• und dann auf
   „Ablauf von anderem Termin übernehmen“. Wähle einen früheren Termin
