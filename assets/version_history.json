@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.178.3",
+      "date": "13.12.2026",
+      "changes": [
+        "🐛 Ablauf: „Fertig“ übernimmt jetzt auch den Punkt, der noch im Formular steht"
+      ]
+    },
+    {
       "version": "0.178.2",
       "date": "11.12.2026",
       "changes": [
