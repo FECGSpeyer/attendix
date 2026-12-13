@@ -275,6 +275,40 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('"Fertig" adds the Punkt that is still typed in the form', (tester) async {
+      await pump(tester, attendance: withBlock);
+      await tester.tap(find.byKey(const ValueKey('rd-plan-block-add-g')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('rd-plan-field-name')), 'Solo');
+      await tester.pumpAndSettle();
+      // Not "Hinzufügen" first: straight to "Fertig".
+      await tester.tap(find.byKey(const Key('rd-plan-quick-done')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rd-plan-quick-done')), findsNothing);
+      final ids = stored();
+      expect(ids.length, 6);
+      expect(ids[4].endsWith('>g'), isTrue);
+      final names = [
+        for (final f in ((calls.last['plan'] as Map<String, dynamic>)['fields'] as List))
+          (f as Map<String, dynamic>)['name'],
+      ];
+      expect(names[4], 'Solo');
+      await close(tester);
+    });
+
+    testWidgets('"Fertig" with an empty form adds nothing', (tester) async {
+      await pump(tester, attendance: withBlock);
+      await tester.tap(find.byKey(const ValueKey('rd-plan-block-add-g')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('rd-plan-quick-done')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rd-plan-quick-done')), findsNothing);
+      expect(calls, isEmpty);
+      await close(tester);
+    });
+
     testWidgets('"Block" in the item sheet moves the item into a block', (tester) async {
       await pump(tester, attendance: withBlock);
       await tester.tap(find.text('Begrüßung'));
