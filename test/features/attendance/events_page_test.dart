@@ -496,7 +496,7 @@ void main() {
       await _settle(tester);
 
       final dayRow = find.byKey(const ValueKey('rd-new-meeting-day'));
-      expect(tester.widget<RdListRow>(dayRow).value, 'Di, 01.06.');
+      expect(tester.widget<RdListRow>(dayRow).value, 'Di, 01.06.2027');
       Navigator.of(tester.element(dayRow)).pop(42);
       await _settle(tester);
       expect(find.text('page meeting 42'), findsOneWidget);

@@ -140,11 +140,14 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     );
   }
 
-  void _startRename(SongFile file) {
+  /// [keyboard]: F2 on the marked row keeps it marked; from the menu the
+  /// row is not marked.
+  void _startRename(SongFile file, {bool keyboard = false}) {
     if (!rdCanRename(file)) return;
     _update(() {
       _renaming = file.url;
       _cursor = file.url;
+      _cursorShown = keyboard;
     });
     final dot = file.fileName.lastIndexOf('.');
     _rename.value = TextEditingValue(
@@ -185,6 +188,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
       _update(() {
         _cursor = file.url;
         _anchor = file.url;
+        _cursorShown = false;
       });
       _focus.requestFocus();
       _open(file);
@@ -200,6 +204,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
         _anchor = file.url;
       }
       _cursor = file.url;
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -208,6 +213,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     _update(() {
       _selecting = false;
       _selected = {};
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -219,6 +225,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
       value == true ? _selected.add(file.url) : _selected.remove(file.url);
       _anchor = file.url;
       _cursor = file.url;
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -227,6 +234,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     _update(() {
       if (all) _selecting = true;
       _selected = all ? {for (final f in files) f.url} : {};
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -243,6 +251,9 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
+    // Enter and Leertaste on a focused button, menu, checkbox or row (Tab)
+    // belong to that control, not to the keyboard row.
+    if (primary != node && _activateKeys.contains(key)) return KeyEventResult.ignored;
     // Held keys repeat only ↑ ↓; a held Entf must not delete row after row
     // (each delete stores the one before, Rückgängig brings back only one).
     if (event is KeyRepeatEvent && key != LogicalKeyboardKey.arrowDown && key != LogicalKeyboardKey.arrowUp) {
@@ -273,7 +284,10 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
           _anchor = next;
         }
         _cursor = next;
+        _cursorShown = true;
       });
+      // The focus leaves a control Tab moved to: only one place looks focused.
+      if (primary != node) _focus.requestFocus();
       return KeyEventResult.handled;
     }
 
@@ -283,6 +297,12 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     }
 
     final cursorFile = files.where((f) => f.url == _cursor).firstOrNull;
+    // After a click the keyboard row is not marked: the first Enter, Entf
+    // or F2 only shows it, so no key acts on a row nobody sees.
+    if (!_cursorShown && cursorFile != null && _selected.isEmpty && _rowKeys.contains(key)) {
+      _update(() => _cursorShown = true);
+      return KeyEventResult.handled;
+    }
     switch (key) {
       case LogicalKeyboardKey.enter:
       case LogicalKeyboardKey.numpadEnter:
@@ -296,7 +316,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
         _delete(targets);
       case LogicalKeyboardKey.f2:
         if (cursorFile == null) return KeyEventResult.ignored;
-        _startRename(cursorFile);
+        _startRename(cursorFile, keyboard: true);
       case LogicalKeyboardKey.escape:
         if (_selected.isEmpty && !_selecting) return KeyEventResult.ignored;
         _stopSelecting();
@@ -305,6 +325,17 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     }
     return KeyEventResult.handled;
   }
+
+  static final _activateKeys = {LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, LogicalKeyboardKey.space};
+
+  static final _rowKeys = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.delete,
+    LogicalKeyboardKey.backspace,
+    LogicalKeyboardKey.f2,
+  };
 
   KeyEventResult _onModKey(LogicalKeyboardKey key, List<SongFile> files) {
     switch (key) {

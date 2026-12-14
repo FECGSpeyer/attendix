@@ -39,6 +39,8 @@ const goldenPhone = Size(390, 844);
 /// [shell] wraps the page in the tab frame (`RdShell`, `MainShell`); the tab
 /// that belongs to [path] is the selected one. [pixelRatio] 2 gives images a
 /// person can read; pages with a photo use 1 to keep the file small.
+/// [platform] is the look of the theme (iOS like the phone app; macOS for
+/// what only the Mac app shows).
 Future<void> pumpGolden(
   WidgetTester tester,
   Widget page, {
@@ -51,6 +53,7 @@ Future<void> pumpGolden(
   double pixelRatio = 2,
   Brightness brightness = Brightness.light,
   TextScaler? textScaler,
+  TargetPlatform platform = TargetPlatform.iOS,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = size * pixelRatio;
@@ -69,7 +72,6 @@ Future<void> pumpGolden(
   DebugRoleFab.hidden = true;
   addTearDown(() => DebugRoleFab.hidden = false);
 
-  const platform = TargetPlatform.iOS;
   final routes = [
     GoRoute(path: path, builder: (_, __) => page),
     // Links of the page lead nowhere.

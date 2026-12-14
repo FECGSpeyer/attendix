@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../data/models/song/song.dart';
+import 'downloads_folder.dart';
 import 'zip_service_stub.dart'
     if (dart.library.io) 'zip_service_io.dart'
     if (dart.library.js_interop) 'zip_service_web.dart' as platform;
@@ -38,7 +39,8 @@ class ZipService {
   /// Download all song files as a ZIP archive. [onProgress] is told how
   /// many download attempts have finished (for a "3 von 19" hint);
   /// [onPacked] runs right before the share sheet (or download) opens.
-  Future<void> downloadSongFilesAsZip({
+  /// Returns where the Mac app saved the ZIP ("Downloads"), else null.
+  Future<String?> downloadSongFilesAsZip({
     required List<SongFile> files,
     required String songName,
     void Function(int done, int total)? onProgress,
@@ -69,13 +71,13 @@ class ZipService {
     final zipData = ZipEncoder().encode(archive, level: DeflateLevel.none);
 
     // Generate safe filename
-    final safeName = _sanitizeFileName(songName);
+    final safeName = sanitizeFileName(songName);
     final fileName = '${safeName}_files.zip';
 
     onPacked?.call();
 
     // Use platform-specific implementation
-    await platform.saveZipFile(Uint8List.fromList(zipData), fileName, text: l10nWithoutContext.coreFlutterSongFiles);
+    return platform.saveDownload(Uint8List.fromList(zipData), fileName, text: l10nWithoutContext.coreFlutterSongFiles);
   }
 
   /// Loads [files] a few at a time instead of one after another; a file
@@ -114,13 +116,16 @@ class ZipService {
     return response.statusCode == 200 ? response.bodyBytes : null;
   }
 
-  /// [name], or "name (2).ext", "name (3).ext" … when [used] has it; the
-  /// returned name is added to [used].
+  /// [name] cleaned like a file in "Downloads" ([downloadFileName]: no
+  /// folders, NUL, control or direction characters, leading dots), or
+  /// "name (2).ext", "name (3).ext" … when [used] has it; the returned name
+  /// is added to [used].
   static String uniqueArchiveName(String name, Set<String> used) {
-    var result = name;
-    final dot = name.lastIndexOf('.');
-    final base = dot > 0 ? name.substring(0, dot) : name;
-    final ext = dot > 0 ? name.substring(dot) : '';
+    final clean = downloadFileName(name, 0);
+    var result = clean;
+    final dot = fileExtensionStart(clean);
+    final base = dot < 0 ? clean : clean.substring(0, dot);
+    final ext = dot < 0 ? '' : clean.substring(dot);
     for (var n = 2; used.contains(result.toLowerCase()); n++) {
       result = '$base ($n)$ext';
     }
@@ -128,13 +133,16 @@ class ZipService {
     return result;
   }
 
-  /// Sanitize filename for safe file system usage
-  String _sanitizeFileName(String name) {
-    return name
-        .replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')
-        .replaceAll(RegExp(r'\s+'), '_')
-        .replaceAll(RegExp(r'_+'), '_')
-        .trim();
+  /// [name] as a file name on every platform: no NUL, control or direction
+  /// characters, no leading dots, no `<>:"/\\|?*`, spaces as `_`, at most
+  /// [maxFileStemBytes] UTF-8 bytes; "songs" when nothing is left.
+  @visibleForTesting
+  static String sanitizeFileName(String name) {
+    final safe = stripUnsafeNameChars(
+      name.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_').replaceAll(RegExp(r'\s+'), '_').replaceAll(RegExp(r'_+'), '_'),
+    );
+    final short = truncateUtf8(safe, maxFileStemBytes);
+    return short.isEmpty ? 'songs' : short;
   }
 }
 

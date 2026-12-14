@@ -21102,7 +21102,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignWorkFileRename => 'Rename';
 
   @override
+  String get redesignWorkFileSaveToDownloadsFailed =>
+      'The file could not be saved to Downloads.';
+
+  @override
+  String get redesignWorkFileSavedToDownloads => 'Saved to Downloads';
+
+  @override
   String get redesignWorkFileShare => 'Share';
+
+  @override
+  String get redesignWorkFileShowInFolder => 'Show in folder';
 
   @override
   String get redesignWorkFileTelegram => 'Send to me via Telegram';

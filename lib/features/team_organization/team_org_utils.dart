@@ -496,11 +496,11 @@ String formatLongDate(String? isoDate) {
   return '${weekdayShort(d)}, ${DateFormat('dd.MM.yyyy').format(d)}';
 }
 
-/// "Di, 21.10." for an attendance date.
+/// "Di, 21.10.2026" for an attendance date (with year, so past protocols stay clear).
 String formatShortWeekdayDate(String? isoDate) {
   final d = DateTime.tryParse(isoDate ?? '')?.toLocal();
   if (d == null) return '';
-  return '${weekdayShort(d)}, ${DateFormat(dateFmt(DateFmtKind.dayMonth)).format(d)}';
+  return '${weekdayShort(d)}, ${DateFormat(dateFmt()).format(d)}';
 }
 
 String toggledStatus(String status) => status == 'completed' ? 'open' : 'completed';
