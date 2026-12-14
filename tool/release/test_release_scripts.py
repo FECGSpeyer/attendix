@@ -469,6 +469,33 @@ class ReleaseScriptTest(unittest.TestCase):
         self.assertEqual(code, 1, log)
         self.assertIn('keinen CI-Lauf', log)
 
+    def test_gate_version_commit_must_match_exactly(self):
+        # A bot-looking "Version" commit that adds code to the appVersion
+        # line, or adds/changes a fragment, needs its own CI.
+        parent = self.add_fragment(at(1, 10))
+        self.ci(parent)
+        for tamper in ('code', 'fragment'):
+            with self.subTest(tamper=tamper):
+                self.git('reset', '-q', '--hard', parent)
+                self.version_commit(at(1, 11))
+                if tamper == 'code':
+                    self.write('lib/core/constants/app_constants.dart',
+                               "class AppConstants {\n  static const String appVersion = '0.2.0'; evil();\n}\n")
+                else:
+                    self.write('changelog/unreleased/new.json', '{"changes": ["x"]}\n')
+                self.git('add', '-A')
+                env = {'GIT_AUTHOR_NAME': BOT_NAME, 'GIT_AUTHOR_EMAIL': BOT_EMAIL,
+                       'GIT_COMMITTER_NAME': BOT_NAME, 'GIT_COMMITTER_EMAIL': BOT_EMAIL}
+                self.git('commit', '-q', '--amend', '--no-edit', env=env)
+                code, _, log = self.gate(self.git('rev-parse', 'HEAD'))
+                self.assertEqual(code, 1, log)
+                self.assertIn('keinen CI-Lauf', log)
+
+    def test_workflow_paused_releases_do_not_replace_waiting_ones(self):
+        group = WORKFLOW.read_text()
+        group = group[group.index('concurrency:'):group.index('jobs:')]
+        self.assertIn("vars.AUTO_RELEASES != 'off'", group)
+
     def test_gate_docs_only_and_skip_ci(self):
         code_commit = self.add_fragment(at(1, 10))
         self.ci(code_commit)

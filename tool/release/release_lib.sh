@@ -8,8 +8,8 @@ RELEASE_BOT_EMAIL='41898283+github-actions[bot]@users.noreply.github.com'
 
 # True when commit $1 is a version commit of the release workflow: made by
 # the bot, subject "Version x.y.z", and it only changes the version files of
-# tool/release/release_version.py (the version line in pubspec.yaml,
-# appVersion, version_history.json, deleted changelog fragments).
+# tool/release/release_version.py (the version line in pubspec.yaml, the
+# appVersion line, version_history.json) and deletes changelog fragments.
 is_version_commit() {
   local commit=$1 file files diff
   git log -1 --format=%s "$commit" | grep -qE '^Version [0-9]+\.[0-9]+\.[0-9]+$' || return 1
@@ -25,15 +25,20 @@ is_version_commit() {
       *) return 1 ;;
     esac
   done <<< "$files"
-  # pubspec.yaml: only the version line; app_constants.dart: only appVersion.
+  # Changelog fragments may only be deleted, never added or changed.
+  files=$(git -c core.quotePath=false diff --name-only --diff-filter=d "$commit^" "$commit" \
+    -- changelog/unreleased) || return 1
+  [ -z "$files" ] || return 1
+  # pubspec.yaml: only the version line; app_constants.dart: only the
+  # appVersion line, both exactly as release_version.py writes them.
   diff=$(git diff -U0 "$commit^" "$commit" -- pubspec.yaml) || return 1
   if printf '%s\n' "$diff" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
-      | grep -vqE '^[+-]version: '; then
+      | grep -vqE '^[+-]version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$'; then
     return 1
   fi
   diff=$(git diff -U0 "$commit^" "$commit" -- lib/core/constants/app_constants.dart) || return 1
   if printf '%s\n' "$diff" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
-      | grep -vq 'static const String appVersion = '; then
+      | grep -vqE "^[+-]  static const String appVersion = '[0-9]+\.[0-9]+\.[0-9]+';$"; then
     return 1
   fi
   return 0

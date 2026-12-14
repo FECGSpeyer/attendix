@@ -64,8 +64,9 @@ permissions:
 #   group, so a newer release replaces a waiting one, never the running one;
 #   the newer one plans with master as it is then and takes all fragments.
 # - workflow_run events that cannot release (CI red or cancelled, CI started
-#   by hand, e.g. for a version commit) get a group of their own (run_id), so
-#   they never replace a waiting release.
+#   by hand, e.g. for a version commit, or AUTO_RELEASES=off; expressions
+#   compare strings ignoring case) get a group of their own (run_id), so they
+#   never replace a waiting release.
 # - PR previews (group per PR number): a new push cancels the running preview.
 #   Adding any other label to a PR gets a group of its own (run_id), so it
 #   does not cancel a running preview; its run skips the build anyway.
@@ -80,6 +81,7 @@ concurrency:
     && (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
       && github.event.workflow_run.head_branch == 'master'
       && github.event.workflow_run.head_repository.full_name == github.repository
+      && vars.AUTO_RELEASES != 'off'
       && 'release' || github.run_id)
     || github.ref == 'refs/heads/master' && (inputs.dry_run && 'master-dry-run' || 'release')
     || github.ref }}

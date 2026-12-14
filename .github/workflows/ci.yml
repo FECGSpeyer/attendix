@@ -192,9 +192,9 @@ jobs:
         run: test "${{ needs.test-shard.result }}" = success
 
   build-web:
-    # master is no longer published on every push (releases run at 12 and 17
-    # Berlin time or by hand, docs/release/release.md). This job builds the web app like the
-    # release does, so a broken build shows up right after the merge. It
+    # This job builds the web app like the release does, so a broken build
+    # makes CI red and stops the release that follows a green CI of a push
+    # to master (deploy-cloudflare.yml, docs/release/release.md). It
     # publishes nothing and makes no version commit.
     name: Build web (ohne Veröffentlichung)
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
