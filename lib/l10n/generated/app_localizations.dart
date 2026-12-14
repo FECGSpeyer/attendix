@@ -12249,11 +12249,59 @@ abstract class AppLocalizations {
   /// **'Teilt keine Termine'**
   String get orgAreaGroupNotShared;
 
+  /// orgArea.groupRemove
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Organisation entfernen'**
+  String get orgAreaGroupRemove;
+
+  /// orgArea.groupRemoveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen hat nicht geklappt.'**
+  String get orgAreaGroupRemoveFailed;
+
+  /// orgArea.groupRemoveMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Die Gruppe erscheint dann nicht mehr in diesem Bereich und im Jahresplan. Ihre Leitung kann sie später wieder mit der Organisation verknüpfen.'**
+  String get orgAreaGroupRemoveMessage;
+
+  /// orgArea.groupRemoveTitle
+  ///
+  /// In de, this message translates to:
+  /// **'{name} aus der Organisation entfernen?'**
+  String orgAreaGroupRemoveTitle(Object name);
+
+  /// orgArea.groupRemoved
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe entfernt'**
+  String get orgAreaGroupRemoved;
+
   /// orgArea.groupsCount
   ///
   /// In de, this message translates to:
   /// **'{count, plural, =1{1 Gruppe} other{{count} Gruppen}}'**
   String orgAreaGroupsCount(num count);
+
+  /// orgArea.groupsManage
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen der Organisation'**
+  String get orgAreaGroupsManage;
+
+  /// orgArea.groupsManageHint
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen aus der Organisation entfernen'**
+  String get orgAreaGroupsManageHint;
+
+  /// orgArea.groupsManageIntro
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernst du eine Gruppe, bleibt sie mit allen Daten bestehen. Sie gehört danach nur zu keiner Organisation mehr.'**
+  String get orgAreaGroupsManageIntro;
 
   /// orgArea.groupsSummary
   ///

@@ -17,7 +17,7 @@ in keiner Gruppe Leitung sein. Was eine Gruppe zeigt, legt ihre Leitung fest
 |---------|-----------|
 | [Bereich öffnen](#bereich-öffnen) | O-01 |
 | [Termine](#termine) | O-02 bis O-03 |
-| [Gruppen und Mitglieder](#gruppen-und-mitglieder) | O-04 bis O-05 |
+| [Gruppen und Mitglieder](#gruppen-und-mitglieder) | O-04 bis O-05, O-07 |
 | [Export](#export) | O-06 |
 
 ---
@@ -83,7 +83,19 @@ in keiner Gruppe Leitung sein. Was eine Gruppe zeigt, legt ihre Leitung fest
 - **Ergebnis:** Die Person sieht den Bereich der Organisation beim nächsten
   Öffnen des Gruppenwechsels.
 - **Gut zu wissen:** Die Person braucht ein Attendix-Konto. Eine Person muss
-  immer bleiben.
+  immer bleiben. Wer eine neue Organisation anlegt, ist automatisch
+  Organisationsverantwortliche.
+
+### O-07 Eine Gruppe aus der Organisation entfernen
+
+- **Wo:** Bereich der Organisation › „Gruppen“ › „Gruppen der Organisation“
+- **Schritte:**
+  1. Tippe bei der Gruppe auf das Minus-Symbol („Aus der Organisation entfernen“).
+  2. Bestätige mit „Aus der Organisation entfernen“.
+- **Ergebnis:** „Gruppe entfernt“. Die Gruppe erscheint nicht mehr im Bereich
+  und im Jahresplan.
+- **Gut zu wissen:** Die Gruppe bleibt mit allen Daten bestehen. Ihre Leitung
+  kann sie später wieder verknüpfen (A-04).
 
 ---
 

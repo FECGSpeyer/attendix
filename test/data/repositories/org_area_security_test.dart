@@ -42,13 +42,20 @@ void main() {
 
     test('the organisation area reads tables only through RPCs', () {
       expect(areaSource, isNot(contains(".from('")));
-      for (final rpc in ['my_admin_orgs', 'get_org_groups', 'get_org_events', 'get_org_members', 'get_org_admins']) {
+      for (final rpc in [
+        'my_admin_orgs',
+        'get_org_groups',
+        'get_org_events',
+        'get_org_members',
+        'get_org_admins',
+        'org_remove_group',
+      ]) {
         expect(areaSource, contains("'$rpc'"), reason: rpc);
       }
     });
 
     test('the SQL checks the organisation role in every read function', () {
-      final sql = readDartLibrary('supabase/sql/org_area.sql');
+      final sql = readDartLibrary('supabase/sql/org_area.sql') + readDartLibrary('supabase/sql/org_area_v2.sql');
       for (final fn in [
         'get_org_groups',
         'get_org_events',

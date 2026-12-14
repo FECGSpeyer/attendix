@@ -107,6 +107,14 @@ class _OrgAreaGroupsState extends ConsumerState<_OrgAreaGroups> {
               subtitle: l10n.orgAreaLeadsHint,
               onTap: () => _showLeadsSheet(context, widget.org),
             ),
+            if (groups.isNotEmpty)
+              RdListRow(
+                key: const Key('org-area-manage-groups'),
+                leading: const RdRowIcon(Icons.groups_outlined),
+                title: l10n.orgAreaGroupsManage,
+                subtitle: l10n.orgAreaGroupsManageHint,
+                onTap: () => _showGroupsSheet(context, widget.org),
+              ),
           ]),
           const SizedBox(height: 32),
         ];
@@ -400,6 +408,97 @@ class _LeadsSheetState extends ConsumerState<_LeadsSheet> {
               ),
               const SizedBox(height: 12),
               RdPrimaryButton(label: l10n.orgAreaLeadsAdd, onPressed: _busy ? null : _add),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sheet „Gruppen der Organisation“: remove a group from the organisation.
+Future<void> _showGroupsSheet(BuildContext context, OrgAreaOrg org) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: context.rd.bg,
+    builder: (_) => RdSheetCap(child: _GroupsSheet(org: org)),
+  );
+}
+
+class _GroupsSheet extends ConsumerStatefulWidget {
+  const _GroupsSheet({required this.org});
+
+  final OrgAreaOrg org;
+
+  @override
+  ConsumerState<_GroupsSheet> createState() => _GroupsSheetState();
+}
+
+class _GroupsSheetState extends ConsumerState<_GroupsSheet> {
+  bool _busy = false;
+
+  Future<void> _remove(OrgAreaGroup group) async {
+    final l10n = context.l10n;
+    final ok = await showAppConfirm(
+      context,
+      title: l10n.orgAreaGroupRemoveTitle(group.name),
+      message: l10n.orgAreaGroupRemoveMessage,
+      confirmText: l10n.orgAreaGroupRemove,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    final removed = await ref.read(orgGroupsNotifierProvider.notifier).remove(widget.org.id, group.id);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (removed) {
+      ToastHelper.showSuccess(context, l10n.orgAreaGroupRemoved);
+    } else {
+      ToastHelper.showError(context, l10n.orgAreaGroupRemoveFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final groupsAsync = ref.watch(orgAreaGroupsProvider(widget.org.id));
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RdSheetTitle(l10n.orgAreaGroupsManage),
+              Text(l10n.orgAreaGroupsManageIntro, style: RdType.meta(p)),
+              const SizedBox(height: 14),
+              ...groupsAsync.when(
+                loading: () => [OrgAreaInfo(text: l10n.redesignTodayLoading, loading: true)],
+                error: (_, __) => [OrgAreaInfo(text: l10n.redesignTodayLoadFailed)],
+                data: (groups) => [
+                  RdGroupedList(children: [
+                    for (final g in groups)
+                      RdListRow(
+                        key: Key('org-area-group-${g.id}'),
+                        leading: OrgAreaDot(orgAreaGroupColor(g.colorIndex), size: 14),
+                        title: g.name,
+                        showChevron: false,
+                        trailing: IconButton(
+                          tooltip: l10n.orgAreaGroupRemove,
+                          icon: Icon(Icons.remove_circle_outline, color: p.absent),
+                          onPressed: _busy ? null : () => _remove(g),
+                        ),
+                      ),
+                  ]),
+                ],
+              ),
             ],
           ),
         ),

@@ -7710,6 +7710,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orgAreaGroupNotShared => 'Teilt keine Termine';
 
   @override
+  String get orgAreaGroupRemove => 'Aus der Organisation entfernen';
+
+  @override
+  String get orgAreaGroupRemoveFailed => 'Entfernen hat nicht geklappt.';
+
+  @override
+  String get orgAreaGroupRemoveMessage =>
+      'Die Gruppe erscheint dann nicht mehr in diesem Bereich und im Jahresplan. Ihre Leitung kann sie später wieder mit der Organisation verknüpfen.';
+
+  @override
+  String orgAreaGroupRemoveTitle(Object name) {
+    return '$name aus der Organisation entfernen?';
+  }
+
+  @override
+  String get orgAreaGroupRemoved => 'Gruppe entfernt';
+
+  @override
   String orgAreaGroupsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7719,6 +7737,17 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get orgAreaGroupsManage => 'Gruppen der Organisation';
+
+  @override
+  String get orgAreaGroupsManageHint =>
+      'Gruppen aus der Organisation entfernen';
+
+  @override
+  String get orgAreaGroupsManageIntro =>
+      'Entfernst du eine Gruppe, bleibt sie mit allen Daten bestehen. Sie gehört danach nur zu keiner Organisation mehr.';
 
   @override
   String orgAreaGroupsSummary(num groups, num persons) {

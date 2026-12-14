@@ -16,7 +16,7 @@ Szenario aufgebaut ist und welche Regeln gelten, steht in der
 | nur Administrator | `A` | [admin.md](admin.md) | 10 |
 | Elternteil | `E` | [eltern.md](eltern.md) | 11 |
 | Neu dabei (Registrieren, Beitreten, Bewerber) | `N` | [neu-dabei.md](neu-dabei.md) | 7 |
-| Organisationsverantwortliche | `O` | [organisationsverantwortliche.md](organisationsverantwortliche.md) | 6 |
+| Organisationsverantwortliche | `O` | [organisationsverantwortliche.md](organisationsverantwortliche.md) | 7 |
 
 Ein Stichwort suchst du am schnellsten unter
 [Nachschlagen](../nachschlagen.md#stichwörter-von-a-bis-z).

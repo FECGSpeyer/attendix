@@ -14,6 +14,7 @@ import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/org_area/org_area.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/adaptive/app_dialog.dart' show showAppConfirm;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../shared/widgets/components/group_switch.dart' show showRdGroupSwitchSheet;
 import '../../../profile/presentation/widgets/profile_helpers.dart' show profileRoleName;

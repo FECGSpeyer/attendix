@@ -102,6 +102,33 @@ final orgAdminsNotifierProvider = NotifierProvider<OrgAdminsNotifier, AsyncValue
   OrgAdminsNotifier.new,
 );
 
+/// Organisation leads remove groups from the organisation.
+class OrgGroupsNotifier extends Notifier<AsyncValue<void>> {
+  @override
+  AsyncValue<void> build() => const AsyncValue.data(null);
+
+  /// False when it failed.
+  Future<bool> remove(int orgId, int tenantId) async {
+    state = const AsyncValue.loading();
+    try {
+      await ref.read(orgAreaRepositoryProvider).removeGroup(orgId, tenantId);
+      state = const AsyncValue.data(null);
+      ref.invalidate(orgAreaGroupsProvider(orgId));
+      ref.invalidate(orgAreaMembersProvider(orgId));
+      ref.invalidate(orgAreaEventsProvider);
+      ref.invalidate(myAdminOrgsProvider);
+      return true;
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+      return false;
+    }
+  }
+}
+
+final orgGroupsNotifierProvider = NotifierProvider<OrgGroupsNotifier, AsyncValue<void>>(
+  OrgGroupsNotifier.new,
+);
+
 // ---------------------------------------------------------------------------
 // Freigaben of the current group (Gruppe › Organisation › Übersicht).
 // ---------------------------------------------------------------------------

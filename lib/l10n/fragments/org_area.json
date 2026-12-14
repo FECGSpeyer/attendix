@@ -93,7 +93,15 @@
       "eventShow": "In der Organisation zeigen",
       "eventByTypeShown": "Wie die Termin-Art: wird gezeigt",
       "eventByTypeHidden": "Wie die Termin-Art: ausgeblendet",
-      "eventOwn": "Für diesen Termin eigens eingestellt"
+      "eventOwn": "Für diesen Termin eigens eingestellt",
+      "groupsManage": "Gruppen der Organisation",
+      "groupsManageHint": "Gruppen aus der Organisation entfernen",
+      "groupsManageIntro": "Entfernst du eine Gruppe, bleibt sie mit allen Daten bestehen. Sie gehört danach nur zu keiner Organisation mehr.",
+      "groupRemove": "Aus der Organisation entfernen",
+      "groupRemoveTitle": "{name} aus der Organisation entfernen?",
+      "groupRemoveMessage": "Die Gruppe erscheint dann nicht mehr in diesem Bereich und im Jahresplan. Ihre Leitung kann sie später wieder mit der Organisation verknüpfen.",
+      "groupRemoved": "Gruppe entfernt",
+      "groupRemoveFailed": "Entfernen hat nicht geklappt."
     }
   },
   "en": {
@@ -190,7 +198,15 @@
       "eventShow": "Show in the organisation",
       "eventByTypeShown": "Like the event type: shown",
       "eventByTypeHidden": "Like the event type: hidden",
-      "eventOwn": "Set for this event"
+      "eventOwn": "Set for this event",
+      "groupsManage": "Groups of the organisation",
+      "groupsManageHint": "Remove groups from the organisation",
+      "groupsManageIntro": "If you remove a group, it keeps all its data. It just no longer belongs to an organisation.",
+      "groupRemove": "Remove from organisation",
+      "groupRemoveTitle": "Remove {name} from the organisation?",
+      "groupRemoveMessage": "The group then no longer appears in this area or in the year planner. Its leaders can link it to the organisation again later.",
+      "groupRemoved": "Group removed",
+      "groupRemoveFailed": "Removing did not work."
     }
   }
 }
