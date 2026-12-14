@@ -284,6 +284,8 @@ Nicht in allgemeinen Gruppen.
   oder Drucken.
 - **Gut zu wissen:** Werke ohne Noten für deine Stimme sind mit „fehlt“
   markiert. Denselben Weg gibt es im Termin unter „Meine Noten als ein PDF“.
+  Ein geöffnetes PDF druckst du am Computer und in der Android-App oben rechts
+  mit „Drucken“, am iPhone und iPad über „Teilen“.
 
 ### M-21 Die Noten einer anderen Stimme ansehen
 
