@@ -45,43 +45,95 @@ String linkGroupKey(int a, int b) {
 }
 
 /// Builds candidate link groups across organisation instances.
+///
+/// A suggestion pairs a person with people of other groups that are likely
+/// the same human:
+/// - the same account (`appId`) or the same e-mail address,
+/// - the same name (spelling, umlauts and case ignored), even when the
+///   birthdays differ (shown as such),
+/// - or a very similar name that the birthday does not contradict.
+///
+/// People that are already linked form one cluster (`global_person_id`); a
+/// suggestion only adds people from groups the cluster does not cover yet,
+/// at most one per group, and never joins two different clusters.
 List<PersonLinkGroup> buildPersonLinkGroups(
   List<Person> allPersons,
   Set<String> ignoredKeys,
 ) {
-  final candidates = allPersons
-      .where((p) =>
-          (p.globalPersonId?.isEmpty ?? true) &&
-          (p.appId?.isEmpty ?? true) &&
-          p.id != null)
-      .toList();
+  final persons = allPersons.where((p) => p.id != null && p.tenantId != null).toList()
+    // Already linked people first, so suggestions grow existing clusters.
+    ..sort((a, b) {
+      final la = (a.globalPersonId?.isNotEmpty ?? false) ? 0 : 1;
+      final lb = (b.globalPersonId?.isNotEmpty ?? false) ? 0 : 1;
+      return la.compareTo(lb);
+    });
+  String? gid(Person p) => (p.globalPersonId?.isNotEmpty ?? false) ? p.globalPersonId : null;
+  final clusterTenants = <String, Set<int>>{};
+  for (final p in persons) {
+    if (gid(p) case final g?) clusterTenants.putIfAbsent(g, () => {}).add(p.tenantId!);
+  }
+
   final seen = <int>{};
+  final doneClusters = <String>{};
   final groups = <PersonLinkGroup>[];
+  for (final rep in persons) {
+    if (seen.contains(rep.id)) continue;
+    final repGid = gid(rep);
+    if (repGid != null && !doneClusters.add(repGid)) continue;
+    final covered = repGid != null ? clusterTenants[repGid]! : {rep.tenantId!};
 
-  for (final player in candidates) {
-    if (seen.contains(player.id)) continue;
-    final others = candidates
-        .where((p) => p.tenantId != player.tenantId && !seen.contains(p.id))
-        .toList();
-    final raw = rankCandidates<Person>(
-      _toPersonLike(player),
-      others,
-      _toPersonLike,
-      threshold: 0.85,
-      prefixMode: false,
-    );
-    if (raw.isEmpty) continue;
-    if (ignoredKeys.contains(linkGroupKey(player.id!, raw.first.candidate.id!))) {
-      continue;
+    final bestPerTenant = <int, RankedMatch<Person>>{};
+    for (final c in persons) {
+      if (seen.contains(c.id) || covered.contains(c.tenantId)) continue;
+      final cGid = gid(c);
+      if (cGid != null) continue; // already linked elsewhere
+      final m = matchPersonForLink(rep, c);
+      if (m == null) continue;
+      final prev = bestPerTenant[c.tenantId!];
+      if (prev == null || m.score > prev.score) bestPerTenant[c.tenantId!] = m;
     }
+    if (bestPerTenant.isEmpty) continue;
+    final matches = bestPerTenant.values.toList()..sort((a, b) => b.score.compareTo(a.score));
+    if (ignoredKeys.contains(linkGroupKey(rep.id!, matches.first.candidate.id!))) continue;
 
-    groups.add(PersonLinkGroup(player, raw.map(PersonLinkMatch.new).toList()));
-    for (final m in raw) {
+    groups.add(PersonLinkGroup(rep, matches.map(PersonLinkMatch.new).toList()));
+    seen.add(rep.id!);
+    for (final m in matches) {
       seen.add(m.candidate.id!);
     }
-    seen.add(player.id!);
   }
   return groups;
+}
+
+/// Whether [candidate] is likely the same human as [person], with a score
+/// and the reason shown to the user; null otherwise.
+RankedMatch<Person>? matchPersonForLink(Person person, Person candidate) {
+  final appA = person.appId ?? '';
+  final appB = candidate.appId ?? '';
+  if (appA.isNotEmpty && appA == appB) {
+    return RankedMatch(candidate: candidate, score: 1.0, reason: l10nWithoutContext.linkPersonsReasonSameAccount);
+  }
+  final sameName = normalizeName(person.firstName) == normalizeName(candidate.firstName) &&
+      normalizeName(person.lastName) == normalizeName(candidate.lastName) &&
+      normalizeName(person.lastName).isNotEmpty;
+  if (sameName) {
+    final bd = compareBirthdays(person.birthday, candidate.birthday);
+    return switch (bd) {
+      BirthdayCompare.match =>
+        RankedMatch(candidate: candidate, score: 1.0, reason: MatchReason.sameBirthday),
+      BirthdayCompare.mismatch => RankedMatch(
+          candidate: candidate, score: 0.7, reason: l10nWithoutContext.linkPersonsReasonSameNameOtherBirthday),
+      _ => RankedMatch(candidate: candidate, score: 0.95, reason: l10nWithoutContext.linkPersonsReasonSameName),
+    };
+  }
+  final ranked = rankCandidates<Person>(
+    _toPersonLike(person),
+    [candidate],
+    _toPersonLike,
+    threshold: 0.85,
+    prefixMode: false,
+  );
+  return ranked.firstOrNull;
 }
 
 /// Loading, linking, and ignoring suggestions for `RdLinkPersonsPage`.

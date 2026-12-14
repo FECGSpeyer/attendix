@@ -55,6 +55,19 @@ final orgAreaMembersProvider = FutureProvider.family<List<OrgAreaPerson>, int>((
   return OrgAreaPerson.merge(members);
 });
 
+/// Key of [orgAreaMemberDetailProvider]: organisation and the person's
+/// membership ids, sorted and joined (stable for the family cache).
+typedef OrgAreaMemberKey = ({int orgId, String playerIds});
+
+/// Attendance details of one person across the groups of the organisation.
+final orgAreaMemberDetailProvider =
+    FutureProvider.autoDispose.family<List<OrgAreaMemberDetail>, OrgAreaMemberKey>((ref, key) async {
+  ref.watch(currentAuthUserIdProvider);
+  final ids = [for (final s in key.playerIds.split(',')) if (int.tryParse(s) case final id?) id];
+  if (ids.isEmpty) return const [];
+  return ref.watch(orgAreaRepositoryProvider).getMemberDetail(key.orgId, ids);
+});
+
 /// Organisation leads of an organisation.
 final orgAreaAdminsProvider = FutureProvider.family<List<OrgAreaAdmin>, int>((ref, orgId) async {
   ref.watch(currentAuthUserIdProvider);

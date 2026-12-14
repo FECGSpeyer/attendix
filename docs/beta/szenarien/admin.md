@@ -81,10 +81,16 @@ Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 - **Wo:** Verwaltung › „Organisation“ › „Personen verknüpfen“
 - **Schritte:**
-  1. Die App schlägt Personen vor, die in mehreren Gruppen vorkommen.
-  2. Tippe auf „Verknüpfen“ oder auf „Ignorieren“.
+  1. Die App schlägt Personen vor, die in mehreren Gruppen vorkommen: mit
+     gleichem Konto, gleicher E-Mail, gleichem oder sehr ähnlichem Namen.
+     Bei gleichem Namen und anderem Geburtstag steht „Gleicher Name, anderer
+     Geburtstag“ dabei.
+  2. Wähle ab, wer nicht dazugehört, und tippe auf „Verknüpfen“ oder auf
+     „Ignorieren“.
 - **Ergebnis:** Verknüpfte Personen gleichen Name, Geburtstag, E-Mail und
   Telefon über alle Gruppen ab.
+- **Gut zu wissen:** Ist eine Person schon in zwei Gruppen verknüpft, schlägt
+  die App nur noch passende Personen aus den übrigen Gruppen vor.
 
 ### A-06 Gemeinsame Felder für alle Gruppen anlegen
 

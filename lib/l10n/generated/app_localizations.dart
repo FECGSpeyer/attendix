@@ -10989,6 +10989,12 @@ abstract class AppLocalizations {
   /// **'Name fast identisch'**
   String get linkPersonsReasonNearlyIdentical;
 
+  /// linkPersons.reason.sameAccount
+  ///
+  /// In de, this message translates to:
+  /// **'Gleiches Konto'**
+  String get linkPersonsReasonSameAccount;
+
   /// linkPersons.reason.sameBirthday
   ///
   /// In de, this message translates to:
@@ -11012,6 +11018,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nachname identisch'**
   String get linkPersonsReasonSameLastName;
+
+  /// linkPersons.reason.sameName
+  ///
+  /// In de, this message translates to:
+  /// **'Gleicher Name'**
+  String get linkPersonsReasonSameName;
+
+  /// linkPersons.reason.sameNameOtherBirthday
+  ///
+  /// In de, this message translates to:
+  /// **'Gleicher Name, anderer Geburtstag'**
+  String get linkPersonsReasonSameNameOtherBirthday;
 
   /// linkPersons.reason.similarBirthday
   ///
@@ -12348,7 +12366,7 @@ abstract class AppLocalizations {
   /// orgArea.leadsIntro
   ///
   /// In de, this message translates to:
-  /// **'Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.'**
+  /// **'Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder mit ihrer Anwesenheit aus allen Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.'**
   String get orgAreaLeadsIntro;
 
   /// orgArea.leadsInvalidEmail
@@ -12380,6 +12398,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Entfernen hat nicht geklappt. Eine Person muss bleiben.'**
   String get orgAreaLeadsRemoveFailed;
+
+  /// orgArea.memberDetailCounts
+  ///
+  /// In de, this message translates to:
+  /// **'Entschuldigt {excused} · Abwesend {absent}'**
+  String orgAreaMemberDetailCounts(Object excused, Object absent);
+
+  /// orgArea.memberDetailHint
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählt werden vergangene Termine, deren Termin-Art in den Durchschnitt zählt.'**
+  String get orgAreaMemberDetailHint;
+
+  /// orgArea.memberDetailJoined
+  ///
+  /// In de, this message translates to:
+  /// **'Dabei seit {date}'**
+  String orgAreaMemberDetailJoined(Object date);
+
+  /// orgArea.memberDetailLast
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt da: {date}'**
+  String orgAreaMemberDetailLast(Object date);
+
+  /// orgArea.memberDetailNoEvents
+  ///
+  /// In de, this message translates to:
+  /// **'Keine gezählten Termine in den letzten 12 Monaten.'**
+  String get orgAreaMemberDetailNoEvents;
+
+  /// orgArea.memberDetailPaused
+  ///
+  /// In de, this message translates to:
+  /// **'Pausiert'**
+  String get orgAreaMemberDetailPaused;
+
+  /// orgArea.memberDetailPeriod
+  ///
+  /// In de, this message translates to:
+  /// **'Anwesenheit der letzten 12 Monate'**
+  String get orgAreaMemberDetailPeriod;
+
+  /// orgArea.memberDetailRateOf
+  ///
+  /// In de, this message translates to:
+  /// **'{attended} von {total, plural, =1{1 Termin} other{{total} Terminen}}'**
+  String orgAreaMemberDetailRateOf(Object attended, num total);
 
   /// orgArea.memberSearch
   ///
@@ -12414,7 +12480,7 @@ abstract class AppLocalizations {
   /// orgArea.membersPrivacy
   ///
   /// In de, this message translates to:
-  /// **'Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.'**
+  /// **'Gezeigt werden Name, Gruppe, Stimme oder Instrument, Rolle und die Anwesenheit. Kontaktdaten bleiben in den Gruppen.'**
   String get orgAreaMembersPrivacy;
 
   /// orgArea.monthNone
@@ -12582,7 +12648,7 @@ abstract class AppLocalizations {
   /// orgArea.shareIntro
   ///
   /// In de, this message translates to:
-  /// **'Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group}, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.'**
+  /// **'Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group} mit ihrer Anwesenheit, nur lesend. Einzelne Zusagen, Notizen und Kontaktdaten sehen sie nicht.'**
   String orgAreaShareIntro(Object org, Object group);
 
   /// orgArea.shareRowHint

@@ -106,6 +106,20 @@ class OrgAreaRepository extends BaseRepository {
     }
   }
 
+  /// Attendance details of the memberships [playerIds] (at most 20).
+  Future<List<OrgAreaMemberDetail>> getMemberDetail(int orgId, List<int> playerIds) async {
+    try {
+      final data = await supabase.rpc(
+        'get_org_member_detail',
+        params: {'p_org_id': orgId, 'p_player_ids': playerIds.take(20).toList()},
+      );
+      return OrgAreaMemberDetail.listFromJson(data);
+    } catch (e, stack) {
+      handleError(e, stack, 'getMemberDetail');
+      rethrow;
+    }
+  }
+
   /// Removes the group [tenantId] from the organisation (the group itself
   /// stays). False when it did not belong to the organisation.
   Future<bool> removeGroup(int orgId, int tenantId) async {
