@@ -1,1 +1,1 @@
-{"bump": "patch", "changes": ["🐛 Benachrichtigungen über An- und Abmeldungen und Pausen gehen nur noch an aktive Admins und Verantwortliche der Gruppe und zeigen Notizen in Telegram unverändert an"]}
+{"bump": "patch", "changes": ["🐛 Wer als „Verspätet“ gemeldet war und sich doch anmeldet, löst die Benachrichtigung „doch pünktlich“ an die Leitung aus (sobald der Server aktualisiert ist); Benachrichtigungen über An- und Abmeldungen und Pausen werden dann strenger geprüft"]}

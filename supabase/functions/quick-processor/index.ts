@@ -20,6 +20,7 @@ import { formatDate, normalizeLang, t } from '../_shared/i18n.ts';
 import {
   handleRequest,
   LEAD_ROLES,
+  normalizeId,
   type Deps,
   type MemberPlayerRow,
   type NotificationConfig,
@@ -64,6 +65,27 @@ function check<T>(res: { data: T; error: unknown }): T {
   return res.data;
 }
 
+/// PostgREST returns at most `max_rows` (1000) rows per request, without an
+/// error: [page] (with a stable .order()) is read page by page until a page
+/// comes back empty, whatever the server's cap is.
+const PAGE_SIZE = 1000;
+const MAX_ROWS = 50_000;
+async function allRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const res = await page(rows.length, rows.length + PAGE_SIZE - 1);
+    // An offset past the last row (PGRST103, only with a known count) is
+    // the end of the data, too.
+    if ((res.error as { code?: string } | null)?.code === 'PGRST103') return rows;
+    const data = check(res) ?? [];
+    if (!data.length) return rows;
+    rows.push(...data);
+    if (rows.length >= MAX_ROWS) throw new Error('too many rows');
+  }
+}
+
 const store: Store = {
   async personAttendance(id) {
     return check(await supabase
@@ -97,35 +119,33 @@ const store: Store = {
       .range(0, 99)) ?? []) as TenantUserRow[];
   },
   async leadTenantUsers(tenantId) {
-    return (check(await supabase
+    return await allRows<TenantUserRow>((from, to) => supabase
       .from('tenantUsers')
       .select('userId, tenantId, role')
       .eq('tenantId', tenantId)
       .in('role', LEAD_ROLES)
-      .range(0, 4999)) ?? []) as TenantUserRow[];
+      .order('userId')
+      .order('role')
+      .range(from, to));
   },
-  async playersByAppIds(tenantId, appIds) {
-    const rows: MemberPlayerRow[] = [];
-    for (const chunk of chunks(appIds)) {
-      const data = check(await supabase
-        .from('player')
-        .select('appId, tenantId, left')
-        .eq('tenantId', tenantId)
-        .in('appId', chunk)
-        .range(0, 4999)) as MemberPlayerRow[] | null;
-      rows.push(...(data ?? []));
-    }
-    return rows;
+  async linkedPlayers(tenantId) {
+    return await allRows<MemberPlayerRow>((from, to) => supabase
+      .from('player')
+      .select('appId, tenantId, left')
+      .eq('tenantId', tenantId)
+      .not('appId', 'is', null)
+      .order('id')
+      .range(from, to));
   },
   async notificationConfigs(userIds) {
     const rows: NotificationConfig[] = [];
     for (const chunk of chunks(userIds)) {
-      const data = check(await supabase
+      rows.push(...await allRows<NotificationConfig>((from, to) => supabase
         .from('notifications')
         .select('id, enabled, telegram_chat_id, signins, signouts, enabled_tenants, push_enabled, push_and_telegram, language')
         .in('id', chunk)
-        .range(0, 4999)) as NotificationConfig[] | null;
-      rows.push(...(data ?? []));
+        .order('id')
+        .range(from, to)));
     }
     return rows;
   },
@@ -172,12 +192,18 @@ const store: Store = {
     // Only the number of groups of the recipients themselves (subtitle).
     const counts = new Map<string, number>();
     for (const chunk of chunks(userIds)) {
-      const data = check(await supabase
+      const data = await allRows<{ userId: string }>((from, to) => supabase
         .from('tenantUsers')
         .select('userId')
         .in('userId', chunk)
-        .range(0, 4999)) as { userId: string }[] | null;
-      for (const row of data ?? []) counts.set(row.userId, (counts.get(row.userId) ?? 0) + 1);
+        .order('userId')
+        .order('tenantId')
+        .range(from, to));
+      // The same spelling of the ids as the recipients (normalizeId).
+      for (const row of data) {
+        const id = normalizeId(row.userId);
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
     }
     return counts;
   },

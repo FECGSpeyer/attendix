@@ -115,8 +115,10 @@ export interface Store {
   tenantUsers(userId: string, tenantId: number): Promise<TenantUserRow[]>;
   /// tenantUsers of [tenantId] with role Admin or Verantwortliche.
   leadTenantUsers(tenantId: number): Promise<TenantUserRow[]>;
-  /// player rows of [tenantId] linked to [appIds] (for the archive guard).
-  playersByAppIds(tenantId: number, appIds: string[]): Promise<MemberPlayerRow[]>;
+  /// All player rows of [tenantId] linked to an account (appId set), for the
+  /// archive guard. Read without an appId filter so the ids are compared
+  /// here (normalizeId), whatever spelling the database holds.
+  linkedPlayers(tenantId: number): Promise<MemberPlayerRow[]>;
   notificationConfigs(userIds: string[]): Promise<NotificationConfig[]>;
   attendanceTypeName(attendanceId: number, tenantId: number): Promise<string>;
   membershipCounts(userIds: string[]): Promise<Map<string, number>>;
@@ -190,6 +192,8 @@ export const HISTORY_PAUSED = 1;
 export const FRESH_MS = 15 * 60 * 1000;
 
 export const SIGNIN_TYPES = ['signin', 'lateSignin', 'neutralSignin'];
+/// Older app versions (Ionic, Flutter before this fix) send "lateSignIn".
+export const TYPE_ALIASES: Record<string, string> = { lateSignIn: 'lateSignin' };
 export const SIGNOUT_TYPES = ['signout', 'lateSignout'];
 export const ATTENDANCE_TYPES = [...SIGNIN_TYPES, ...SIGNOUT_TYPES, 'noteUpdate'];
 
@@ -207,9 +211,21 @@ const json = (body: Record<string, unknown>, status = 200): Response =>
     headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
   });
 
-/// UUIDs stored with embedded newlines/spaces are stripped (as in birthday-sync).
+/// Ids compared in this file: whitespace stripped (as in birthday-sync) and
+/// lower case, so a stored id with stray whitespace or in upper case still
+/// matches here. Lookups by id in the database (tenantUsers.userId,
+/// notifications.id) use this form, too; an id stored differently is not found
+/// there, which only leaves that account out (fails closed).
 export const normalizeId = (id: unknown): string =>
-  typeof id === 'string' ? id.replace(/\s+/g, '') : '';
+  typeof id === 'string' ? id.replace(/\s+/g, '').toLowerCase() : '';
+
+/// person_attendances.id, auth user ids and appIds are UUIDs.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (id: string): boolean => UUID.test(id);
+
+/// player.left / dates: null or an empty string mean "not set".
+export const isSet = (value: unknown): boolean =>
+  value != null && !(typeof value === 'string' && value.trim() === '');
 
 /// Compares two secrets without leaking the position of the first difference.
 export function safeEqual(a: string, b: string): boolean {
@@ -339,7 +355,7 @@ export function rowTenant(row: PersonAttendanceRow | null): number | null {
   if (positiveInt(row.person.tenantId) !== tenant) return null;
   if (positiveInt(row.attendance.tenant.id) !== tenant) return null;
   // Archived and unconfirmed persons do not sign in or out.
-  if (row.person.left != null || row.person.pending === true) return null;
+  if (isSet(row.person.left) || row.person.pending === true) return null;
   return tenant;
 }
 
@@ -365,7 +381,7 @@ export function activeLeadIds(
     if (Number(p.tenantId) !== tenant) continue;
     const id = normalizeId(p.appId);
     if (!id) continue;
-    if (p.left == null) hasActive.add(id);
+    if (!isSet(p.left)) hasActive.add(id);
     else hasArchived.add(id);
   }
   return [...leads].filter((id) => hasActive.has(id) || !hasArchived.has(id));
@@ -465,31 +481,33 @@ async function deliver(
       const channels: string[] = [];
       if (pushSent > 0) channels.push('push');
       if (telegramSent) channels.push('telegram');
-      await deps.logNotification({
-        userId: r.userId,
-        tenantId: feed.tenantId,
-        type: feed.type,
-        title: texts.feedTitle,
-        body: texts.feedBody,
-        channels,
-        data: feed.data,
-      });
+      try {
+        await deps.logNotification({
+          userId: r.userId,
+          tenantId: feed.tenantId,
+          type: feed.type,
+          title: texts.feedTitle,
+          body: texts.feedBody,
+          channels,
+          data: feed.data,
+        });
+      } catch {
+        // The feed entry is best effort: the other recipients still get theirs.
+      }
     }
   }
   return delivered;
 }
 
 async function recipientsFor(deps: Deps, tenantId: number, kind: string): Promise<Recipient[]> {
-  const tenantUsers = await deps.store.leadTenantUsers(tenantId);
-  const leadIds = [...new Set(
-    tenantUsers
-      .filter((tu) => Number(tu.tenantId) === tenantId && LEAD_ROLES.includes(Number(tu.role)))
-      .map((tu) => normalizeId(tu.userId))
-      .filter(Boolean),
-  )];
-  if (!leadIds.length) return [];
-  const players = await deps.store.playersByAppIds(tenantId, leadIds);
-  const active = activeLeadIds(tenantId, tenantUsers, players);
+  // Only Admins/Verantwortliche of this tenant with a UUID as id: anything
+  // else never reaches a lookup.
+  const leads = (await deps.store.leadTenantUsers(tenantId)).filter((tu) =>
+    Number(tu.tenantId) === tenantId && LEAD_ROLES.includes(Number(tu.role)) && isUuid(normalizeId(tu.userId))
+  );
+  if (!leads.length) return [];
+  const players = await deps.store.linkedPlayers(tenantId);
+  const active = activeLeadIds(tenantId, leads, players);
   if (!active.length) return [];
   const configs = await deps.store.notificationConfigs(active);
   return selectRecipients(tenantId, active, configs, kind, deps.i18n);
@@ -500,8 +518,6 @@ const positiveInt = (value: unknown): number | null => {
   return typeof n === 'number' && Number.isSafeInteger(n) && n > 0 ? n : null;
 };
 
-/// person_attendances.id is a UUID.
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const attIdOf = (value: unknown): string | null =>
   typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : null;
 
@@ -546,7 +562,7 @@ async function handlePause(
       return json({ error: 'forbidden' }, 403);
     }
   }
-  if (player.paused !== true || player.left != null) return json({ error: 'not_paused' }, 409);
+  if (player.paused !== true || isSet(player.left)) return json({ error: 'not_paused' }, 409);
   if (caller.kind === 'user' && !(await deps.store.selfPauseAllowed(tenantId))) {
     return json({ error: 'forbidden' }, 403);
   }
@@ -603,7 +619,8 @@ async function handleAttendance(
 ): Promise<Response> {
   const log = deps.log ?? (() => {});
   const attId = attIdOf(body.attId);
-  const type = typeof body.type === 'string' ? body.type : '';
+  const rawType = typeof body.type === 'string' ? body.type : '';
+  const type = Object.hasOwn(TYPE_ALIASES, rawType) ? TYPE_ALIASES[rawType] : rawType;
   if (!attId || !type) return json({ error: 'missing_parameters' }, 400);
   if (!ATTENDANCE_TYPES.includes(type)) return json({ error: 'invalid_type' }, 400);
 

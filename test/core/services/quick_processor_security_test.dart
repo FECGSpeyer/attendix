@@ -13,6 +13,8 @@ void main() {
   final sql = File('supabase/sql/quick_processor.sql').readAsStringSync();
   final signInOut = File('lib/data/repositories/sign_in_out_repository.dart').readAsStringSync();
   final lifecycle = File('lib/data/repositories/player_repository_lifecycle.dart').readAsStringSync();
+  final signInTypes =
+      File('lib/data/repositories/cross_tenant_person_attendance.dart').readAsStringSync();
   final pause = File('lib/features/self_service/presentation/widgets/self_service_absences.dart')
       .readAsStringSync();
 
@@ -46,7 +48,7 @@ void main() {
       expect(method('tenantUsers'), contains(".eq('tenantId', tenantId)"));
       expect(method('tenantUsers'), contains(".eq('userId', userId)"));
       expect(method('leadTenantUsers'), contains(".eq('tenantId', tenantId)"));
-      expect(method('playersByAppIds'), contains(".eq('tenantId', tenantId)"));
+      expect(method('linkedPlayers'), contains(".eq('tenantId', tenantId)"));
       expect(method('attendanceTypeName'), contains(".eq('tenantId', tenantId)"));
       expect(method('parent'), contains(".eq('id', id)"));
       expect(method('parent'), contains(".eq('tenantId', tenantId)"));
@@ -65,7 +67,7 @@ void main() {
       expect(handler, contains("if (!access) return json({ error: 'forbidden' }, 403);"));
       expect(handler, contains('positiveInt(tu.parent_id) === parentId'));
       expect(handler, contains("if (!statusMatchesType(type, row.status)) return json({ error: 'status_mismatch' }, 409);"));
-      expect(handler, contains("if (player.paused !== true || player.left != null)"));
+      expect(handler, contains("if (player.paused !== true || isSet(player.left))"));
       // membership (not Bewerber / without role) for every user call
       expect(handler, contains('role !== APPLICANT_ROLE && role !== NO_ROLE'));
       expect(handler, contains('if (!isMember(caller.userId, tenant, callerTenantUsers)) return null;'));
@@ -101,7 +103,7 @@ void main() {
 
     test('archived leads get nothing', () {
       expect(handler, contains('return [...leads].filter((id) => hasActive.has(id) || !hasArchived.has(id));'));
-      expect(handler, contains('const active = activeLeadIds(tenantId, tenantUsers, players);'));
+      expect(handler, contains('const active = activeLeadIds(tenantId, leads, players);'));
     });
 
     test('no raw errors in answers, no personal data in the log', () {
@@ -127,6 +129,21 @@ void main() {
       expect(handler, contains(r'\(bis \d{1,2}\.\d{1,2}\.\d{4}\)'));
     });
 
+    test('every sign-in type of the app is one the server knows', () {
+      final serverTypes = RegExp(r"export const SIGNIN_TYPES = \[([^\]]*)\];").firstMatch(handler)!.group(1)!;
+      final enumBody = signInTypes.substring(signInTypes.indexOf('enum SignInType {'));
+      final appTypes = RegExp(r"^  \w+\('(\w+)'\)[,;]", multiLine: true)
+          .allMatches(enumBody.substring(0, enumBody.indexOf('const SignInType(')))
+          .map((m) => m.group(1)!)
+          .toList();
+      expect(appTypes, ['signin', 'neutralSignin', 'lateSignin']);
+      for (final type in appTypes) {
+        expect(serverTypes, contains("'$type'"), reason: type);
+      }
+      // older app versions still send lateSignIn
+      expect(handler, contains("TYPE_ALIASES: Record<string, string> = { lateSignIn: 'lateSignin' };"));
+    });
+
     test('the app reports a pause for the group it was saved in', () {
       final start = pause.indexOf('Future<void> selfServicePause(');
       final body = pause.substring(start, pause.indexOf('Future<void> selfServiceUnpause('));
@@ -139,8 +156,9 @@ void main() {
       expect(handler, contains('telegram: pauseTexts(r.lang, escapeMarkdown).messageText,'));
     });
 
-    test('the TypeScript tests run in CI', () {
+    test('the TypeScript tests and the type check run in CI', () {
       expect(ci, contains("node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'"));
+      expect(ci, contains('deno check functions/quick-processor/index.ts'));
     });
   });
 }

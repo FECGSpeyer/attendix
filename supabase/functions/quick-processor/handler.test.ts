@@ -39,15 +39,15 @@ const JUST_NOW = '2026-12-14T11:59:00.000Z';
 const LONG_AGO = '2026-11-01T10:00:00.000Z';
 
 // Users: token = "jwt-<userId>".
-const MEMBER_A = 'member-a';
-const OTHER_A = 'other-a';
-const PARENT_A = 'parent-a';
-const LEAD_A = 'lead-a';
-const ARCHIVED_LEAD_A = 'archived-lead-a';
-const REACTIVATED_LEAD_A = 'reactivated-lead-a';
-const LEAD_B = 'lead-b';
-const ADMIN_A_ONLY = 'admin-a-only'; // non-playing Admin of A
-const ADMIN_A_MEMBER_B = 'admin-a-member-b'; // Admin in A, plain member in B
+const MEMBER_A = 'aaaaaaaa-0000-4000-8000-000000000009';
+const OTHER_A = 'aaaaaaaa-0000-4000-8000-000000000011';
+const PARENT_A = 'aaaaaaaa-0000-4000-8000-000000000013';
+const LEAD_A = 'aaaaaaaa-0000-4000-8000-000000000007';
+const ARCHIVED_LEAD_A = 'aaaaaaaa-0000-4000-8000-000000000003';
+const REACTIVATED_LEAD_A = 'aaaaaaaa-0000-4000-8000-000000000014';
+const LEAD_B = 'aaaaaaaa-0000-4000-8000-000000000008';
+const ADMIN_A_ONLY = 'aaaaaaaa-0000-4000-8000-000000000002'; // non-playing Admin of A
+const ADMIN_A_MEMBER_B = 'aaaaaaaa-0000-4000-8000-000000000001'; // Admin in A, plain member in B
 const LEADS_A = [ADMIN_A_ONLY, ADMIN_A_MEMBER_B, LEAD_A, REACTIVATED_LEAD_A].sort();
 const LEADS_B = [LEAD_B];
 
@@ -141,7 +141,7 @@ function world(): World {
       pa(PA.other, 2, 'Urlaub', { id: 2, tenantId: TENANT_A, appId: OTHER_A }),
       pa(PA.child, 2, 'Schule', { id: 3, tenantId: TENANT_A, appId: null, parent_id: 77, firstName: 'Kind1' }),
       pa(PA.otherChild, 2, 'Schule', { id: 4, tenantId: TENANT_A, appId: null, parent_id: 78 }),
-      pa(PA.b, 2, 'Geheim B', { id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha' }),
+      pa(PA.b, 2, 'Geheim B', { id: 5, tenantId: TENANT_B, appId: 'aaaaaaaa-0000-4000-8000-000000000010', firstName: 'Bertha' }),
       pa(PA.mixed, 2, 'x', { id: 6, tenantId: TENANT_B, appId: MEMBER_A }, TENANT_A),
       pa(PA.ownPresent, 1, 'Komme später rein', { id: 1, tenantId: TENANT_A, appId: MEMBER_A }),
       pa(PA.child2, 5, 'Arzt', { id: 8, tenantId: TENANT_A, appId: null, parent_id: 77, firstName: 'Kind2' }),
@@ -158,7 +158,7 @@ function world(): World {
         ],
       }),
       player({ id: 2, tenantId: TENANT_A, appId: OTHER_A, paused: true, history: [{ date: JUST_NOW, text: 'x', type: 1 }] }),
-      player({ id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha', lastName: 'Fremd', paused: true, history: [{ date: JUST_NOW, text: 'x', type: 1 }] }),
+      player({ id: 5, tenantId: TENANT_B, appId: 'aaaaaaaa-0000-4000-8000-000000000010', firstName: 'Bertha', lastName: 'Fremd', paused: true, history: [{ date: JUST_NOW, text: 'x', type: 1 }] }),
       player({ id: 7, tenantId: TENANT_A, appId: MEMBER_A, paused: false }),
       player({ id: 11, tenantId: TENANT_B, appId: ADMIN_A_MEMBER_B, firstName: 'Ada', lastName: 'Admin', paused: true, history: [{ date: JUST_NOW, text: 'Reise', type: 1 }] }),
       // leads of A with player rows
@@ -177,7 +177,7 @@ function world(): World {
       { userId: OTHER_A, tenantId: TENANT_A, role: PLAYER },
       { userId: PARENT_A, tenantId: TENANT_A, role: PARENT, parent_id: 77 },
       // the same parent id in another tenant does not count in A
-      { userId: 'parent-b', tenantId: TENANT_B, role: PARENT, parent_id: 77 },
+      { userId: 'aaaaaaaa-0000-4000-8000-000000000005', tenantId: TENANT_B, role: PARENT, parent_id: 77 },
       { userId: LEAD_A, tenantId: TENANT_A, role: RESPONSIBLE },
       { userId: ARCHIVED_LEAD_A, tenantId: TENANT_A, role: RESPONSIBLE },
       { userId: REACTIVATED_LEAD_A, tenantId: TENANT_A, role: ADMIN },
@@ -185,15 +185,15 @@ function world(): World {
       { userId: ADMIN_A_MEMBER_B, tenantId: TENANT_A, role: ADMIN },
       { userId: ADMIN_A_MEMBER_B, tenantId: TENANT_B, role: PLAYER },
       { userId: LEAD_B, tenantId: TENANT_B, role: ADMIN },
-      { userId: 'member-b', tenantId: TENANT_B, role: PLAYER },
+      { userId: 'aaaaaaaa-0000-4000-8000-000000000010', tenantId: TENANT_B, role: PLAYER },
     ],
     parents: [
       { id: 77, tenantId: TENANT_A, appId: PARENT_A },
-      { id: 78, tenantId: TENANT_A, appId: 'other-parent' },
+      { id: 78, tenantId: TENANT_A, appId: 'aaaaaaaa-0000-4000-8000-000000000012' },
     ],
     selfPause: new Map([[TENANT_A, true], [TENANT_B, true]]),
     notifications: [
-      MEMBER_A, OTHER_A, PARENT_A, LEAD_A, ARCHIVED_LEAD_A, REACTIVATED_LEAD_A, ADMIN_A_ONLY, ADMIN_A_MEMBER_B, LEAD_B, 'member-b',
+      MEMBER_A, OTHER_A, PARENT_A, LEAD_A, ARCHIVED_LEAD_A, REACTIVATED_LEAD_A, ADMIN_A_ONLY, ADMIN_A_MEMBER_B, LEAD_B, 'aaaaaaaa-0000-4000-8000-000000000010',
     ].map((id) => config(id)),
   };
 }
@@ -239,9 +239,10 @@ function harness(w: World = world(), overrides: Partial<Deps> = {}, hourLimit = 
       async leadTenantUsers(tenantId) {
         return w.tenantUsers.filter((tu) => tu.tenantId === tenantId && [1, 5].includes(tu.role));
       },
-      async playersByAppIds(tenantId, appIds) {
+      async linkedPlayers(tenantId) {
+        h.calls.push(`linkedPlayers:${tenantId}`);
         return w.players
-          .filter((p) => p.tenantId === tenantId && p.appId && appIds.includes(p.appId))
+          .filter((p) => p.tenantId === tenantId && p.appId != null)
           .map((p): MemberPlayerRow => ({ appId: p.appId, tenantId: p.tenantId, left: p.left }));
       },
       async notificationConfigs(userIds) {
@@ -415,16 +416,16 @@ test('pending: an unconfirmed self registration cannot send anything', async () 
   // Self registration: an own player row with any name, pending, paused.
   const w = world();
   w.players.push(player({
-    id: 40, tenantId: TENANT_A, appId: 'stranger', firstName: 'Echter', lastName: 'Name', pending: true, paused: true,
+    id: 40, tenantId: TENANT_A, appId: 'aaaaaaaa-0000-4000-8000-000000000006', firstName: 'Echter', lastName: 'Name', pending: true, paused: true,
     history: [{ date: JUST_NOW, text: 'Bitte sofort anrufen', type: 1 }],
   }));
-  w.personAttendances.push(pa(uuid(40), 2, 'x', { id: 40, tenantId: TENANT_A, appId: 'stranger' }));
+  w.personAttendances.push(pa(uuid(40), 2, 'x', { id: 40, tenantId: TENANT_A, appId: 'aaaaaaaa-0000-4000-8000-000000000006' }));
   w.personAttendances.at(-1)!.person!.pending = true;
   // even with a member row (e.g. Bewerber turned player while still pending)
-  w.tenantUsers.push({ userId: 'stranger', tenantId: TENANT_A, role: PLAYER });
+  w.tenantUsers.push({ userId: 'aaaaaaaa-0000-4000-8000-000000000006', tenantId: TENANT_A, role: PLAYER });
   const h = harness(w);
-  assert.equal((await run(h, post(pause(40, TENANT_A), 'jwt-stranger'))).status, 403);
-  assert.equal((await run(h, post({ attId: uuid(40), type: 'signout' }, 'jwt-stranger'))).status, 403);
+  assert.equal((await run(h, post(pause(40, TENANT_A), 'jwt-aaaaaaaa-0000-4000-8000-000000000006'))).status, 403);
+  assert.equal((await run(h, post({ attId: uuid(40), type: 'signout' }, 'jwt-aaaaaaaa-0000-4000-8000-000000000006'))).status, 403);
   assert.equal((await run(h, post({ attId: uuid(40), type: 'signout' }, SERVICE_KEY))).status, 403);
   assertNothingSent(h);
 });
@@ -620,7 +621,7 @@ test('attendance: a note update needs a status with a note and a note', async ()
 
 test('attendance: unknown types are rejected', async () => {
   const h = harness();
-  for (const type of ['lateSignIn', 'playerpaused', 'admin', '']) {
+  for (const type of ['latesignin', 'LATESIGNIN', 'playerpaused', 'admin', 'constructor', 'toString', '']) {
     assert.equal((await run(h, post({ attId: PA.own, type }))).status, 400, type);
   }
   assertNothingSent(h);
@@ -700,6 +701,98 @@ test('attendance: a self caller cannot add the parent hint', async () => {
   for (const p of h.pushes) assert.doesNotMatch(p.payload.body, /byParent/);
 });
 
+test('attendance: "lateSignIn" of older app versions counts as "lateSignin"', async () => {
+  const h = harness();
+  const r = await run(h, post({ attId: PA.ownPresent, type: 'lateSignIn' }));
+  assert.equal(r.status, 200);
+  assert.ok(h.pushes.length > 0);
+  for (const p of h.pushes) assert.match(p.payload.body, /^qp\.onTime/);
+  assert.deepEqual(h.takes.map((t) => t.key), [`att:${PA.ownPresent}:lateSignin:${JUST_NOW}`]);
+  // the same status rule as for "lateSignin": not on an Entschuldigt row
+  assert.equal((await run(harness(), post({ attId: PA.own, type: 'lateSignIn' }))).status, 409);
+});
+
+test('player appIds in upper case or with whitespace still match (archive guard)', async () => {
+  // linkedPlayers reads the rows as stored: they are compared after normalizeId
+  const w = world();
+  const odd = (id: string) => ` ${id.slice(0, 8).toUpperCase()}\n${id.slice(8).toUpperCase()} `;
+  w.players = w.players.map((p) => ({ ...p, appId: p.appId ? odd(p.appId) : p.appId }));
+  w.personAttendances[0].person!.appId = odd(MEMBER_A);
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  // the archived lead (only archived rows) is still left out
+  assert.deepEqual(recipientsOf(h), LEADS_A);
+  // and the own pause is still the own one
+  assert.equal((await run(harness(w), post(pause(1, TENANT_A)))).status, 200);
+});
+
+test('ids stored in another spelling in tenantUsers only leave that account out', async () => {
+  const w = world();
+  w.tenantUsers = w.tenantUsers.map((tu) => (tu.userId === MEMBER_A ? { ...tu, userId: MEMBER_A.toUpperCase() } : tu));
+  const h = harness(w);
+  // the fake compares exactly, like the database: no membership found
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 403);
+  assertNothingSent(h);
+});
+
+test('leads with a user id that is no UUID are left out before any lookup', async () => {
+  const w = world();
+  w.tenantUsers.push({ userId: "x' or 1=1", tenantId: TENANT_A, role: ADMIN }, { userId: '', tenantId: TENANT_A, role: ADMIN });
+  w.notifications.push(config("x' or 1=1"));
+  const h = harness(w);
+  let asked: string[] = [];
+  const configs = h.deps.store.notificationConfigs;
+  h.deps.store.notificationConfigs = async (userIds) => {
+    asked = userIds;
+    return configs(userIds);
+  };
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  assert.deepEqual([...asked].sort(), LEADS_A);
+  assert.deepEqual(recipientsOf(h), LEADS_A);
+});
+
+test('an empty left counts as not archived', async () => {
+  const w = world();
+  w.personAttendances[0].person!.left = '';
+  w.players = w.players.map((p) => (p.appId === LEAD_A ? { ...p, left: '' } : p));
+  w.players.push(player({ id: 30, tenantId: TENANT_A, appId: ARCHIVED_LEAD_A, left: ' ' }));
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  // the lead with left = "" stays, the archived lead with an active ("") row is back
+  assert.deepEqual(recipientsOf(h), [...LEADS_A, ARCHIVED_LEAD_A].sort());
+  const w2 = world();
+  w2.players[0].left = '';
+  assert.equal((await run(harness(w2), post(pause(1, TENANT_A)))).status, 200);
+});
+
+test('a failing feed entry does not stop the other recipients', async () => {
+  let calls = 0;
+  const h = harness(world(), {
+    logNotification: async () => {
+      calls++;
+      throw new Error('feed down');
+    },
+  });
+  const r = await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.equal(r.status, 200);
+  assert.deepEqual(recipientsOf(h), LEADS_A);
+  assert.equal(calls, LEADS_A.length);
+});
+
+test('enabled_tenants: [] means no group (as the app saves it when all are off)', async () => {
+  const w = world();
+  w.notifications = w.notifications.map((n) => (n.id === LEAD_A ? { ...n, enabled_tenants: [] } : n));
+  const h = harness(w);
+  await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.deepEqual(recipientsOf(h), LEADS_A.filter((id) => id !== LEAD_A));
+  // null means every group
+  const w2 = world();
+  w2.notifications = w2.notifications.map((n) => (n.id === LEAD_A ? { ...n, enabled_tenants: null } : n));
+  const h2 = harness(w2);
+  await run(h2, post({ attId: PA.own, type: 'signout' }));
+  assert.deepEqual(recipientsOf(h2), LEADS_A);
+});
+
 // --- Parents -------------------------------------------------------------
 
 test('parent: may report for each of their children, with the parent hint', async () => {
@@ -717,14 +810,14 @@ test('parent: a child in several groups, the parent only in A', async () => {
   assert.equal((await run(h, post({ attId: PA.childInB, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
   // the parent of B with the same parent_id number is no parent in B either:
   // parents 77 belongs to tenant A
-  assert.equal((await run(h, post({ attId: PA.childInB, type: 'signout' }, 'jwt-parent-b'))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.childInB, type: 'signout' }, 'jwt-aaaaaaaa-0000-4000-8000-000000000005'))).status, 403);
   assertNothingSent(h);
 });
 
 test('parent: cannot report for another child', async () => {
   const h = harness();
   assert.equal((await run(h, post({ attId: PA.otherChild, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
-  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-parent-b'))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-aaaaaaaa-0000-4000-8000-000000000005'))).status, 403);
   assert.equal((await run(h, post({ attId: PA.other, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
   assertNothingSent(h);
 });
@@ -732,9 +825,9 @@ test('parent: cannot report for another child', async () => {
 test('parent: a parent_id without the Elternteil role does not count', async () => {
   // e.g. a member who wrote a parent_id into their own tenantUsers row
   const w = world();
-  w.tenantUsers.push({ userId: 'member-with-parent-id', tenantId: TENANT_A, role: PLAYER, parent_id: 77 });
+  w.tenantUsers.push({ userId: 'aaaaaaaa-0000-4000-8000-000000000004', tenantId: TENANT_A, role: PLAYER, parent_id: 77 });
   const h = harness(w);
-  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-member-with-parent-id'))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-aaaaaaaa-0000-4000-8000-000000000004'))).status, 403);
   assertNothingSent(h);
 });
 
@@ -751,7 +844,7 @@ test('parent: the own parents row alone is not enough without the Elternteil rol
 
 test('parent: the parents row must belong to the caller and the tenant', async () => {
   for (const change of [
-    (w: World) => { w.parents[0].appId = 'somebody-else'; },
+    (w: World) => { w.parents[0].appId = 'aaaaaaaa-0000-4000-8000-000000000015'; },
     (w: World) => { w.parents[0].appId = null; },
     (w: World) => { w.parents[0].tenantId = TENANT_B; },
     (w: World) => { w.parents = w.parents.slice(1); },

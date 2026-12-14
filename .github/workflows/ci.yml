@@ -60,6 +60,25 @@ jobs:
         # checks of quick-processor/handler.ts) with node --test.
         run: node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'
 
+      - name: Setup Deno (Edge Function type check)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check quick-processor
+        # index.ts imports _shared of FECGSpeyer/attendance (public), where
+        # the function is still deployed from: checked against that state.
+        run: |
+          work=$(mktemp -d)
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/FECGSpeyer/attendance.git "$work/attendance"
+          git -C "$work/attendance" sparse-checkout set supabase/functions/_shared
+          echo "Checked against FECGSpeyer/attendance $(git -C "$work/attendance" rev-parse HEAD)"
+          mkdir -p "$work/functions"
+          cp -r "$work/attendance/supabase/functions/_shared" "$work/functions/_shared"
+          cp -r supabase/functions/quick-processor "$work/functions/quick-processor"
+          cd "$work"
+          deno check functions/quick-processor/index.ts functions/quick-processor/handler.test.ts
+
       - name: Run Python test dashboard unit tests
         run: python3 -m unittest tool/testing/test_dashboard.py
 
