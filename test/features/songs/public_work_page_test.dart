@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/logic/words.dart';
+import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/providers/appearance_providers.dart';
 import 'package:attendix/core/providers/debug_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
@@ -11,16 +12,20 @@ import 'package:attendix/core/providers/self_service_providers.dart';
 import 'package:attendix/core/providers/song_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
+import 'package:attendix/core/services/tracking/tracking_event.dart';
+import 'package:attendix/core/services/tracking/tracking_service.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/instrument/instrument.dart';
 import 'package:attendix/data/models/song/song.dart';
+import 'package:attendix/data/repositories/public_song_repository.dart';
 import 'package:attendix/features/songs/data/providers/shared_library.dart';
 import 'package:attendix/features/songs/data/works_logic.dart';
 import 'package:attendix/features/songs/presentation/pages/work_page.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:attendix/shared/widgets/audio_player/audio_player_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -141,6 +146,38 @@ class _ForeignTenant extends CurrentTenantNotifier {
   }
 }
 
+/// Tracking without a backend: records event and group.
+class _Tracking extends TrackingService {
+  _Tracking(super.ref, this.events);
+
+  final List<(TrackingEvent, int?)> events;
+
+  @override
+  void track(TrackingEvent event, {Map<String, dynamic> properties = const {}, int? tenantId}) =>
+      events.add((event, tenantId));
+}
+
+/// The shared choir behind a link (no database).
+class _ChoirRepo extends Fake implements PublicSongRepository {
+  @override
+  Future<SharedSongTenant?> getTenantBySongSharingId(String sharingId) async => SharedSongTenant(
+        tenant: TestFactories.createTenant(id: 8, shortName: 'KC', longName: 'Kammerchor', type: 'choir'),
+        sharingId: sharingId,
+      );
+
+  @override
+  Future<Song?> getSong(int songId, SharedSongTenant shared) async => _work;
+
+  @override
+  Future<List<Group>> getGroups(SharedSongTenant shared) async => [
+        TestFactories.createGroup(id: 20, tenantId: 8, name: 'Leitung', index: 0).copyWith(maingroup: true),
+        TestFactories.createGroup(id: 21, tenantId: 8, name: 'Sopran', index: 1),
+      ];
+
+  @override
+  Future<List<SongCategory>> getSongCategories(SharedSongTenant shared) async => const [];
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -150,7 +187,8 @@ void main() {
       await tester.pumpWidget(_app());
       await _settle(tester);
 
-      expect(find.text('Nr. 12 · Konzert'), findsOneWidget);
+      // The group of the link leads the line (visitors may not know it).
+      expect(find.text('Stadtorchester · Nr. 12 · Konzert'), findsOneWidget);
       expect(find.text('Festliche Ouvertüre'), findsOneWidget);
       expect(find.text('D. Schostakowitsch'), findsOneWidget);
       // The recording on top, the other files below.
@@ -180,7 +218,7 @@ void main() {
 
       final row = find.byKey(const Key('rd-work-instrumentation'));
       expect(row, findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('Violine, Trompete')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('2 Instrumente · Violine, Trompete')), findsOneWidget);
     });
 
     testWidgets('a malformed link says "Link ungültig" without asking the database', (tester) async {
@@ -188,9 +226,16 @@ void main() {
       await tester.pumpWidget(_app(location: '/kein-link/5'));
       await _settle(tester);
 
+      final l10n = lookupAppLocalizations(const Locale('de'));
       expect(find.byKey(const Key('rd-public-work-invalid')), findsOneWidget);
-      expect(find.text(lookupAppLocalizations(const Locale('de')).songsInvalidShareLink), findsOneWidget);
+      expect(find.text(l10n.songsInvalidShareLink), findsOneWidget);
+      expect(find.text(l10n.redesignWorkPublicInvalidHint), findsOneWidget);
       expect(find.text('Festliche Ouvertüre'), findsNothing);
+      // No Werkliste behind a wrong link: no "Werke", the app's start instead.
+      expect(find.text('Werke'), findsNothing);
+      await tester.tap(find.text('Zur Startseite'));
+      await _settle(tester);
+      expect(find.text('page login'), findsOneWidget);
     });
 
     testWidgets('a switched-off link or a deleted Werk is no valid link either', (tester) async {
@@ -216,6 +261,66 @@ void main() {
       await tester.tap(find.text('Erneut versuchen'));
       await _settle(tester);
       expect(calls, 2);
+    });
+
+    testWidgets('a choir: files named by their voice, in voice order', (tester) async {
+      _phone(tester);
+      final voices = [
+        TestFactories.createGroup(id: 21, tenantId: 7, name: 'Sopran', index: 0),
+        TestFactories.createGroup(id: 22, tenantId: 7, name: 'Alt', index: 1),
+      ];
+      await tester.pumpWidget(_app(
+        load: () async => SongDetailData(
+          song: _work.copyWith(
+            withChoir: false,
+            files: const [
+              SongFile(fileName: 'alt.pdf', fileType: 'application/pdf', url: 'https://x/alt.pdf', instrumentId: 22),
+              SongFile(fileName: 'sopran.pdf', fileType: 'application/pdf', url: 'https://x/sopran.pdf', instrumentId: 21),
+            ],
+          ),
+          tenantType: 'choir',
+          instruments: const [],
+          partGroups: voices,
+          categories: const [],
+          additionalFields: const [],
+          history: const [],
+          readOnly: true,
+          publicTenant: TestFactories.createTenant(id: 7, shortName: 'KC', longName: 'Kammerchor', type: 'choir'),
+          songSharingId: _sharing,
+        ),
+      ));
+      await _settle(tester);
+
+      expect(find.text('Unbekannt'), findsNothing);
+      final sopran = tester.getTopLeft(find.text('Sopran')).dy;
+      final alt = tester.getTopLeft(find.text('Alt')).dy;
+      expect(sopran, lessThan(alt));
+    });
+
+    testWidgets('only web links open from "Link"', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(song: _work.copyWith(link: 'javascript:alert(1)')));
+      await _settle(tester);
+
+      // No host: the link itself stands there.
+      expect(find.text('javascript:alert(1)'), findsOneWidget);
+      await tester.tap(find.text('javascript:alert(1)'));
+      await _settle(tester);
+      expect(find.text(lookupAppLocalizations(const Locale('de')).songsFlutterOpenFileFailed), findsOneWidget);
+    });
+
+    testWidgets('sharing the link counts for the shared group', (tester) async {
+      _phone(tester);
+      const channel = MethodChannel('dev.fluttercommunity.plus/share');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async => 'dev.fluttercommunity.plus/share/unavailable');
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+      final tracking = <(TrackingEvent, int?)>[];
+      await tester.pumpWidget(_app(overrides: [trackingServiceProvider.overrideWith((ref) => _Tracking(ref, tracking))]));
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('rd-work-share-link')));
+      await _settle(tester);
+      expect(tracking, [(TrackingEvent.songShared, 7)]);
     });
 
     testWidgets('"Werke" leads back to the public Werkliste of the link', (tester) async {
@@ -316,16 +421,92 @@ void main() {
     test('signed in to the group of the link: the Werk in the app', () {
       expect(target(_sharing, Role.player), '/werke/5');
       expect(target(_sharing, Role.admin), '/werke/5');
+      // uuid: any letter case, like the database.
+      expect(target(_sharing.toUpperCase(), Role.admin), '/werke/5');
     });
 
     test('another group, no sharing id or no Werke tab: the public page', () {
       expect(target('11111111-2222-3333-4444-555555555555', Role.admin), isNull);
       expect(target(null, Role.admin), isNull);
       expect(target('', Role.admin), isNull);
-      // Same as the database: the id must match exactly.
-      expect(target(_sharing.toUpperCase(), Role.admin), isNull);
+      expect(target(_sharing, Role.none), isNull);
+      expect(target(_sharing, Role.player, songId: '0'), isNull);
+      expect(target(_sharing, Role.player, songId: '-1'), isNull);
       expect(target(_sharing, Role.parent), isNull);
       expect(target(_sharing, Role.player, songId: 'x'), isNull);
+    });
+  });
+
+  test('public data of a choir has its voices (file names), not only orchestras', () async {
+    final container = ProviderContainer(overrides: [
+      publicSongRepositoryProvider.overrideWithValue(_ChoirRepo()),
+      currentAuthUserIdProvider.overrideWithValue(null),
+    ]);
+    addTearDown(container.dispose);
+    final data = await container.read(songDetailDataProvider((songId: 5, sharingId: _sharing)).future);
+    expect(data!.isChoir, isTrue);
+    expect(data.isPublic, isTrue);
+    expect(data.partGroups.map((g) => g.name), ['Sopran']);
+    expect(data.instruments, isEmpty);
+    expect(data.songSharingId, _sharing);
+  });
+
+  group('Multi-Tenant Security: public Werke data', () {
+    test('a Werk of a Sammlung outside the public link is not shown', () {
+      expect(PublicSongRepository.isPublicWerkRow({'id': 1}), isTrue);
+      expect(PublicSongRepository.isPublicWerkRow({'id': 1, 'collection_id': null}), isTrue);
+      expect(PublicSongRepository.isPublicWerkRow({'id': 1, 'collection_id': 4, 'collection_public': true}), isTrue);
+      expect(PublicSongRepository.isPublicWerkRow({'id': 1, 'collection_id': 4, 'collection_public': false}), isFalse);
+    });
+
+    test('public pages read through the public functions, never select *', () {
+      final repo = readDartLibrary('lib/data/repositories/public_song_repository.dart');
+      for (final fn in [
+        'public_song_share_tenant',
+        'public_song_share_songs',
+        'public_song_share_groups',
+        'public_song_share_song_categories',
+        'public_song_share_group_categories',
+        'public_song_share_current',
+      ]) {
+        expect(repo, contains("'$fn'"));
+      }
+      expect(repo, isNot(contains(".select('*')")));
+      for (final secret in ['register_id', 'removed_files', 'copied_from', 'auto_approve', 'notes']) {
+        expect(repo, isNot(contains(secret)), reason: '$secret must stay inside the group');
+      }
+      final registration = readDartLibrary('lib/features/registration/data/providers/registration_providers.dart');
+      expect(registration, contains("'public_register_tenant'"));
+      final lookup = registration.substring(
+        registration.indexOf('final tenantByRegisterIdProvider'),
+        registration.indexOf('final registrationGroupsProvider'),
+      );
+      expect(lookup, isNot(contains(".select('*')")));
+    });
+
+    test('the SQL functions return only public columns and check the Sammlung', () {
+      final sql = File('supabase/sql/public_song_sharing.sql').readAsStringSync();
+      for (final fn in [
+        'public_song_share_tenant',
+        'public_song_share_songs',
+        'public_song_share_groups',
+        'public_song_share_current',
+        'public_register_tenant',
+      ]) {
+        expect(sql, contains('function public.$fn('));
+        expect(sql, contains('on function public.$fn('));
+      }
+      expect(sql, contains('security definer'));
+      expect(sql, contains('public.song_collection_visible(s.collection_id)'));
+      expect(sql, isNot(contains("'register_id'")));
+      expect(sql, isNot(contains("'removed_files'")));
+      expect(sql, contains('tu.role not in (6, 7)'));
+      // Applicants (pending) see no Sammlung of their groups yet.
+      expect(sql, contains('not coalesce(p.pending, false)'));
+      final stage2 = File('supabase/sql/public_song_sharing_stufe2.sql').readAsStringSync();
+      expect(stage2, contains('revoke all on public.tenants from anon;'));
+      expect(stage2, contains('revoke all on public.songs from anon;'));
+      expect(File('supabase/sql/song_collections.sql').readAsStringSync(), contains('tu.role not in (6, 7)'));
     });
   });
 

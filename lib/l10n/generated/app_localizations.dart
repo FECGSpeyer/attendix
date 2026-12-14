@@ -32724,6 +32724,12 @@ abstract class AppLocalizations {
   /// **'Übe-Aufnahme · {name}'**
   String redesignWorkPractice(Object name);
 
+  /// redesign.work.publicInvalidHint
+  ///
+  /// In de, this message translates to:
+  /// **'Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.'**
+  String get redesignWorkPublicInvalidHint;
+
   /// redesign.work.recording
   ///
   /// In de, this message translates to:

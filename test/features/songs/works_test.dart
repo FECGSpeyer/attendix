@@ -62,7 +62,7 @@ class _Tracking extends TrackingService {
   static final events = <TrackingEvent>[];
 
   @override
-  void track(TrackingEvent event, {Map<String, dynamic> properties = const {}}) => events.add(event);
+  void track(TrackingEvent event, {Map<String, dynamic> properties = const {}, int? tenantId}) => events.add(event);
 }
 
 class _TenantNotifier extends CurrentTenantNotifier {
@@ -1324,8 +1324,7 @@ void main() {
       expect(find.text('Klarinette fehlt'), findsNothing);
       expect(find.text('Hochladen'), findsNothing);
       await tester.scrollUntilVisible(find.text('Besetzung'), 200);
-      expect(find.text('1 Instrument'), findsOneWidget);
-      expect(find.text('aus den Noten: Flöte'), findsOneWidget);
+      expect(find.text('1 Instrument · aus den Noten: Flöte'), findsOneWidget);
     });
 
     testWidgets('admin: multiple missing parts are shown directly without expand toggle', (tester) async {

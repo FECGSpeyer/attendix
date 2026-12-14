@@ -331,8 +331,10 @@ class RedesignRoutes {
     required Role role,
   }) {
     final id = int.tryParse(songId);
-    final own = groupSharingId ?? '';
-    if (id == null || own.isEmpty || own != sharingId) return null;
+    // Like the database (uuid): the id in any letter case.
+    final own = (groupSharingId ?? '').trim().toLowerCase();
+    if (id == null || id <= 0 || role == Role.none) return null;
+    if (own.isEmpty || own != sharingId.trim().toLowerCase()) return null;
     final target = work(id);
     return roleRedirect(target, role) == null ? target : null;
   }

@@ -727,6 +727,7 @@
       },
       "work": {
         "edit": "Bearbeiten",
+        "publicInvalidHint": "Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.",
         "share": "Teilen",
         "number": "Nr. {number}",
         "yourPart": "Deine Stimme",
@@ -2565,6 +2566,7 @@
       },
       "work": {
         "edit": "Edit",
+        "publicInvalidHint": "The address is wrong, sharing is switched off or the work no longer exists. Please ask for a new link.",
         "share": "Share",
         "number": "No. {number}",
         "yourPart": "Your part",

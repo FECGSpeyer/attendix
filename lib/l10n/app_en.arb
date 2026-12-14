@@ -5430,6 +5430,7 @@
   "redesignWorkPlay": "Play",
   "redesignWorkPlayingAt": "Playing · {position} of {duration}",
   "redesignWorkPractice": "Practice recording · {name}",
+  "redesignWorkPublicInvalidHint": "The address is wrong, sharing is switched off or the work no longer exists. Please ask for a new link.",
   "redesignWorkRecording": "Recording",
   "redesignWorkRecordingFrom": "Recording from {date}",
   "redesignWorkRemovedAtDeleted": "Deleted on {when} · {days, plural, one {1 day left} other {{days} days left}}",

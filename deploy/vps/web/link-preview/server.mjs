@@ -59,6 +59,33 @@ async function rest(path) {
   return Array.isArray(rows) ? rows[0] || null : null;
 }
 
+// Calls a public function (supabase/sql/public_song_sharing.sql) the way the
+// app does without sign-in. Null when the function is not installed yet,
+// then the caller reads the same columns directly.
+async function rpc(name, params) {
+  const env = await appEnv();
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) throw new Error('no Supabase settings');
+  const res = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+    signal: AbortSignal.timeout(3000),
+  });
+  if (res.status === 404) return { missing: true };
+  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  return { value: await res.json() };
+}
+
+function firstRow(value) {
+  if (Array.isArray(value)) return value[0] || null;
+  return value && typeof value === 'object' ? value : null;
+}
+
 function tenantName(row) {
   return row ? (String(row.longName || '').trim() || String(row.shortName || '').trim()) : '';
 }
@@ -66,9 +93,12 @@ function tenantName(row) {
 async function groupName(id) {
   // Register ids are UUIDs; anything else is not looked up.
   if (!/^[A-Za-z0-9-]{20,64}$/.test(id)) return null;
-  return (await cached(`register:${id}`, async () => tenantName(
-    await rest(`tenants?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`),
-  ))) || null;
+  return (await cached(`register:${id}`, async () => {
+    const viaRpc = await rpc('public_register_tenant', { p_register_id: id });
+    return tenantName(viaRpc.missing
+      ? await rest(`tenants?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`)
+      : firstRow(viaRpc.value));
+  })) || null;
 }
 
 // Like the public Werke pages (PublicSongRepository): the tenant from its
@@ -76,8 +106,10 @@ async function groupName(id) {
 async function werkPreview(sharingId, songId) {
   if (!UUID.test(sharingId) || (songId != null && !/^\d{1,12}$/.test(songId))) return null;
   return cached(`werk:${sharingId}/${songId ?? ''}`, async () => {
-    const tenant = await rest(
-      `tenants?select=id,shortName,longName&song_sharing_id=eq.${encodeURIComponent(sharingId)}&limit=1`);
+    const tenantRpc = await rpc('public_song_share_tenant', { p_sharing_id: sharingId });
+    const tenant = tenantRpc.missing
+      ? await rest(`tenants?select=id,shortName,longName&song_sharing_id=eq.${encodeURIComponent(sharingId)}&limit=1`)
+      : firstRow(tenantRpc.value);
     const group = tenantName(tenant);
     if (!tenant || !group) return null;
     if (songId == null) {
@@ -86,9 +118,12 @@ async function werkPreview(sharingId, songId) {
         description: `Alle Werke von ${group} mit Noten und Stimmen. Ohne Anmeldung ansehen.`,
       };
     }
-    const song = await rest(
-      `songs?select=name,composer&id=eq.${songId}&tenantId=eq.${encodeURIComponent(tenant.id)}&limit=1`);
-    const name = String(song?.name || '').trim();
+    const songRpc = await rpc('public_song_share_songs', { p_sharing_id: sharingId, p_werk_id: Number(songId) });
+    const song = songRpc.missing
+      ? await rest(`songs?select=name,composer&id=eq.${songId}&tenantId=eq.${encodeURIComponent(tenant.id)}&limit=1`)
+      : firstRow(songRpc.value);
+    // Like the public page: a Werk outside the public link has no preview.
+    const name = song?.collection_public === false ? '' : String(song?.name || '').trim();
     if (!name) return null;
     const composer = String(song.composer || '').trim();
     return {

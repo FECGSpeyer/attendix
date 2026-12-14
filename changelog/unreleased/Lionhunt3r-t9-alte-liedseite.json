@@ -1,1 +1,1 @@
-{"bump": "minor", "changes": ["✨ Geteilte Werk-Links öffnen die neue Werk-Seite (ohne Anmeldung, mit Aufnahme, Dateien und Besetzung); wer in der Gruppe angemeldet ist, landet direkt beim Werk in der App"]}
+{"bump": "minor", "changes": ["✨ Geteilte Werk-Links öffnen die neue Werk-Seite (ohne Anmeldung, mit Gruppe, Aufnahme, Dateien und Besetzung); wer in der Gruppe angemeldet ist, landet direkt beim Werk in der App", "🐛 Öffentliche Werk-Links laden nur noch die öffentlichen Angaben der Gruppe und zeigen Chor-Stimmen mit Namen"]}

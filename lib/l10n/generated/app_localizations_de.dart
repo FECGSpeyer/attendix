@@ -21511,6 +21511,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignWorkPublicInvalidHint =>
+      'Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.';
+
+  @override
   String get redesignWorkRecording => 'Aufnahme';
 
   @override

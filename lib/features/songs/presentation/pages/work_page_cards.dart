@@ -511,7 +511,8 @@ class _RecordingRow extends ConsumerWidget {
     return InkWell(
       onTap: toggle,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        // Same right edge as the "•••" of the file rows below.
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         child: Row(
           children: [
             Semantics(

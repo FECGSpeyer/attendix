@@ -13,6 +13,7 @@ import '../../../../data/models/person/person.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../data/repositories/account_repository.dart';
 import '../../../../data/repositories/player_repository.dart';
+import '../../../../data/repositories/public_song_repository.dart' show isMissingPublicFunction;
 import '../../../../data/repositories/profile_repository.dart' show syncOwnPlayerImage;
 import '../../../../data/repositories/user_registration_repository.dart';
 import '../../../auth/data/auth_flow_service.dart';
@@ -36,14 +37,23 @@ final tenantByRegisterIdProvider = FutureProvider.family<Tenant?, String>((ref, 
   if (!isRegisterIdFormat(registerId)) return null;
   final supabase = ref.watch(supabaseClientProvider);
 
-  final response = await supabase
-      .from('tenants')
-      .select('*')
-      .eq('register_id', registerId.trim())
-      .maybeSingle();
+  // Only what the registration shows (public_register_tenant in
+  // supabase/sql/public_song_sharing.sql); without the function the same
+  // columns directly.
+  Object? response;
+  try {
+    response = await supabase.rpc('public_register_tenant', params: {'p_register_id': registerId.trim()});
+  } catch (e) {
+    if (!isMissingPublicFunction(e)) rethrow;
+    response = await supabase
+        .from('tenants')
+        .select('id, shortName, longName, type, additional_fields, registration_fields, auto_approve_registrations')
+        .eq('register_id', registerId.trim())
+        .maybeSingle();
+  }
 
-  if (response == null) return null;
-  return Tenant.fromJson(response);
+  if (response is! Map || response.isEmpty) return null;
+  return Tenant.fromJson(Map<String, dynamic>.from(response));
 });
 
 /// Provider for loading groups for a tenant (Ionic GroupService.getGroups:

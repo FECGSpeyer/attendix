@@ -306,12 +306,13 @@ Nicht in allgemeinen Gruppen.
   2. Tippe auf eine Datei, um sie zu öffnen, oder bei der Aufnahme auf
      „Abspielen“. Über ••• neben einer Datei lädst du sie herunter, teilst
      oder druckst sie.
-- **Ergebnis:** Du siehst das Werk wie auf seiner Seite in der App: Aufnahme,
-  „Noten & Dateien“ und „Über das Werk“. Ändern kannst du hier nichts.
+- **Ergebnis:** Du siehst das Werk wie auf seiner Seite in der App: oben die
+  Gruppe, dann Aufnahme, „Noten & Dateien“ und „Über das Werk“. Ändern kannst
+  du hier nichts.
 - **Gut zu wissen:** Bist du in der Gruppe des Links angemeldet, öffnet sich
   das Werk gleich in der App. „Werke“ oben führt zur geteilten Werkliste.
-  Ist das Teilen ausgeschaltet oder das Werk gelöscht, steht dort
-  „Ungültiger Freigabe-Link.“
+  Ist das Teilen ausgeschaltet, das Werk gelöscht oder nur für die Gruppe
+  sichtbar, steht dort „Ungültiger Freigabe-Link.“ mit „Zur Startseite“.
 
 ---
 

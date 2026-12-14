@@ -71,7 +71,8 @@ as $$
     from song_collections c
     where c.id = p_collection_id
       and (
-        -- Visible to all: every member of the owning or a synced tenant;
+        -- Visible to all: every member of the owning or a synced tenant
+        -- (not parents (6) and applicants (7), who have no Werke tab);
         -- everybody else (public Werke link, also when signed in) only when
         -- the Sammlung is part of the public link.
         (
@@ -83,6 +84,7 @@ as $$
               from "tenantUsers" tu
               join tenants t on t.id = tu."tenantId"
               where tu."userId" = auth.uid()::text
+                and tu.role not in (6, 7)
                 and (tu."tenantId" = c.tenant_id or t.song_source_tenant_id = c.tenant_id)
             )
           )
@@ -108,6 +110,7 @@ as $$
             join instruments g on g.id = any (c.group_ids)
             where p."appId" = auth.uid()
               and p."left" is null
+              and not coalesce(p.pending, false)
               and (p."tenantId" = c.tenant_id or t.song_source_tenant_id = c.tenant_id)
               and lower(trim(own.name)) = lower(trim(g.name))
           )

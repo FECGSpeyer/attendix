@@ -21334,6 +21334,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redesignWorkPublicInvalidHint =>
+      'The address is wrong, sharing is switched off or the work no longer exists. Please ask for a new link.';
+
+  @override
   String get redesignWorkRecording => 'Recording';
 
   @override

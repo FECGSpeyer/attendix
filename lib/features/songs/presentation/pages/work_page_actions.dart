@@ -67,7 +67,7 @@ extension _RdWorkPageActions on RdWorkPage {
       if ((song.link ?? '').isNotEmpty)
         RdListRow(
           title: l10n.redesignWorkLink,
-          value: Uri.tryParse(song.link!)?.host ?? song.link!,
+          value: _linkLabel(song.link!),
           onTap: () => _openWorkLink(context, song.link!),
         ),
       if (beamer)
@@ -223,8 +223,9 @@ extension _RdWorkPageActions on RdWorkPage {
 }
 
 /// Opens the link of a Werk ("Link" in "Über das Werk") outside the app.
+/// Only web links open (no `javascript:`, `file:` or app schemes).
 Future<void> _openWorkLink(BuildContext context, String link) async {
-  final uri = Uri.tryParse(link);
+  final uri = SongUtils.isValidHttpUrl(link) ? Uri.tryParse(link.trim()) : null;
   var ok = false;
   try {
     if (uri != null) ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -232,6 +233,13 @@ Future<void> _openWorkLink(BuildContext context, String link) async {
     ok = false;
   }
   if (!ok && context.mounted) ToastHelper.showError(context, context.l10n.songsFlutterOpenFileFailed);
+}
+
+/// The host of a Werk link ("www.youtube.com"), the link itself when it has
+/// none (no scheme).
+String _linkLabel(String link) {
+  final host = Uri.tryParse(link.trim())?.host ?? '';
+  return host.isNotEmpty ? host : link.trim();
 }
 
 /// "Besetzung" in "Über das Werk": the groups with Noten ("aus den Noten:
@@ -246,11 +254,13 @@ Widget? _instrumentationRow(
   final shown = fromFiles.isNotEmpty ? fromFiles : given;
   if (shown.isEmpty) return null;
   final names = shown.map((g) => g.name).join(', ');
+  // The count leads the line below, so "Besetzung" keeps the full width
+  // (small phones, large text).
+  final count = l10n.rdWordsGroupCount(kind, shown.length);
   return RdListRow(
     key: const Key('rd-work-instrumentation'),
     title: l10n.redesignWorkInstrumentation,
-    subtitle: fromFiles.isNotEmpty ? l10n.redesignWorkInstrumentationHint(names) : names,
-    value: l10n.rdWordsGroupCount(kind, shown.length),
+    subtitle: '$count · ${fromFiles.isNotEmpty ? l10n.redesignWorkInstrumentationHint(names) : names}',
     showChevron: false,
   );
 }

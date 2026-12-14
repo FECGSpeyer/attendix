@@ -23,11 +23,10 @@ class RdPublicWorkPage extends ConsumerWidget {
     final async = validLink && id != null ? ref.watch(songDetailDataProvider(params)) : null;
     final data = async?.valueOrNull;
 
-    // Back to the public Werkliste of the link (an invalid link has none).
-    final back = RdBackLink(
-      label: l10n.redesignTabWorks,
-      onTap: () => context.canPop() ? context.pop() : context.go(validLink ? '/$sharingId' : '/login'),
-    );
+    // Back: to where the visitor came from (the public Werkliste opened
+    // the page) or to the Werkliste of the link. Not `canPop`: a link opened
+    // directly has the list route below it as well.
+    void back() => rdIsPushed(context) ? context.pop() : context.go('/$sharingId');
 
     if (data == null || !data.isPublic) {
       final Widget state;
@@ -43,16 +42,21 @@ class RdPublicWorkPage extends ConsumerWidget {
           ),
         );
       } else {
-        // Wrong address, sharing switched off or the Werk is gone.
-        state = RdInfoCard(
-          key: const Key('rd-public-work-invalid'),
-          text: l10n.songsInvalidShareLink,
-          icon: Icons.link_off,
-        );
+        // Wrong address, sharing switched off or the Werk is gone: there is
+        // no Werkliste to go back to, only the app's start (the sign-in).
+        state = _PublicInvalidCard(onSignIn: () => context.go('/login'));
       }
+      final failed = async != null && async.hasError && validLink;
       return RdPage(
         bottomNavigationBar: const AudioPlayerWidget(largeClose: true),
-        children: [Row(children: [Expanded(child: back)]), const SizedBox(height: 8), state],
+        children: [
+          if (rdIsPushed(context) || failed) ...[
+            Row(children: [Expanded(child: RdBackLink(label: l10n.redesignTabWorks, onTap: back))]),
+            const SizedBox(height: 8),
+          ] else
+            const SizedBox(height: 12),
+          state,
+        ],
       );
     }
 
@@ -65,7 +69,12 @@ class RdPublicWorkPage extends ConsumerWidget {
       for (final f in all)
         if (f.url != recording?.url) f,
     ];
+    // The group of the link first: the visitor may not know it.
+    final group = data.publicTenant!.longName.trim().isNotEmpty
+        ? data.publicTenant!.longName.trim()
+        : data.publicTenant!.shortName.trim();
     final meta = [
+      if (group.isNotEmpty) group,
       if (song.fullNumber.isNotEmpty) l10n.redesignWorkNumber(song.fullNumber),
       ...rdCategoryNames(song, data.categories),
     ].join(' · ');
@@ -97,14 +106,14 @@ class RdPublicWorkPage extends ConsumerWidget {
       if ((song.link ?? '').isNotEmpty)
         RdListRow(
           title: l10n.redesignWorkLink,
-          value: Uri.tryParse(song.link!)?.host ?? song.link!,
+          value: _linkLabel(song.link!),
           onTap: () => _openWorkLink(context, song.link!),
         ),
     ];
 
     final header = Row(
       children: [
-        Expanded(child: back),
+        Expanded(child: RdBackLink(label: l10n.redesignTabWorks, onTap: back)),
         if (rdCanShareWorkLink(data))
           Builder(
             builder:
@@ -113,7 +122,7 @@ class RdPublicWorkPage extends ConsumerWidget {
                   icon: Icons.ios_share,
                   label: l10n.redesignWorkShareLink,
                   onPressed: () {
-                    ref.read(trackingServiceProvider).track(TrackingEvent.songShared);
+                    ref.read(trackingServiceProvider).track(TrackingEvent.songShared, tenantId: data.publicTenant!.id);
                     rdShareWorkLink(button, data);
                   },
                 ),
@@ -159,10 +168,8 @@ class RdPublicWorkPage extends ConsumerWidget {
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 12),
-        RdSectionHeader(
-          files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}',
-          singleLine: true,
-        ),
+        // No action next to it: the title may wrap (small phones, large text).
+        RdSectionHeader(files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}'),
         if (files.isEmpty)
           RdInfoCard(text: l10n.redesignWorkNoFilesYet, icon: Icons.folder_open_outlined)
         else
@@ -184,6 +191,45 @@ class RdPublicWorkPage extends ConsumerWidget {
           RdGroupedList(children: about),
         ],
       ],
+    );
+  }
+}
+
+/// "Ungültiger Freigabe-Link." with why and the way on ("Zur Startseite":
+/// the sign-in, or the start page when signed in).
+class _PublicInvalidCard extends StatelessWidget {
+  const _PublicInvalidCard({required this.onSignIn});
+
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return RdCard(
+      key: const Key('rd-public-work-invalid'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.link_off, color: p.text2),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.songsInvalidShareLink, style: RdType.body(p).copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.redesignWorkPublicInvalidHint, style: RdType.body(p).copyWith(color: p.text2)),
+          const SizedBox(height: 14),
+          RdOutlineButton(label: l10n.coreFlutterRouterGoHome, onPressed: onSignIn),
+        ],
+      ),
     );
   }
 }

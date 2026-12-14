@@ -97,7 +97,7 @@ Future<void> rdShowWorkFileActions(
   final l10n = button.l10n;
   final song = data.song;
   final songId = song.id;
-  final label = SongUtils.fileLabel(file, groups);
+  final label = SongUtils.fileLabel(file, groups, isChoir: data.isChoir);
   final audio = rdIsAudioFile(file);
   // Werke of another group: only its leads change the files.
   final canEdit = !data.readOnly && !data.isPublic && songId != null && ref.read(rdLibraryEditableProvider);
