@@ -358,7 +358,10 @@ Nicht in allgemeinen Gruppen.
 - **Ergebnis:** Du bekommst nur noch, was du eingeschaltet hast.
 - **Gut zu wissen:** Der oberste Schalter „Benachrichtigungen“ schaltet alles
   aus, Push und Telegram. Blockiert dein Gerät Mitteilungen von Attendix,
-  zeigt die Seite einen Hinweis mit „Einstellungen öffnen“.
+  zeigt die Seite einen Hinweis mit „Einstellungen öffnen“. Mit „Geburtstage“
+  bekommst du an deinem Geburtstag einen Glückwunsch. Wer heute in einer
+  Gruppe Geburtstag hat, erfährst du nur in Gruppen, in denen du Admin oder
+  Verantwortlicher bist.
 
 ### M-27 Benachrichtigungen lesen
 
