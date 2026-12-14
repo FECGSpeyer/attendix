@@ -7,17 +7,27 @@
 //     Function secret BIRTHDAY_CRON_SECRET) or the service role key; one
 //     notification per tenant, recipient and day (birthday_notifications_sent,
 //     supabase/sql/birthday_sync_guard.sql).
-//   - logs and responses only carry counters, never names, ages or ids.
-// Tests: recipients.test.ts, guard.test.ts (node --test, run in CI).
-// It needs the `_shared` modules of the old repo, so it is still deployed from
-// there. Order (nothing else calls it, so a gap only delays one day):
+//   - logs and responses of this file only carry counters, never names,
+//     ages or ids (the copied _shared modules log token row ids and error
+//     codes/bodies of FCM and the DB, no names or ages).
+//   - paging.ts: every read of tenantUsers, player and the RPC is paged by
+//     id (keyset, 1000 rows), PostgREST max_rows cuts larger responses
+//     silently.
+// Tests: recipients.test.ts, guard.test.ts, paging.test.ts (node --test, CI).
+// The `_shared` modules (send-push, log-notification, i18n, server-texts)
+// are unchanged copies of FECGSpeyer/attendance a6099c6, so it is deployed
+// from this repo. Order (nothing else calls it, so a gap only delays one day):
 //   1. generate a secret (>= 16 chars, e.g. `openssl rand -hex 32`),
 //   2. `supabase secrets set BIRTHDAY_CRON_SECRET=<secret>` and
 //      `select vault.create_secret('<secret>', 'birthday_cron_secret');`,
-//   3. run supabase/sql/birthday_sync_guard.sql (table + cron job),
-//   4. copy index.ts, recipients.ts and guard.ts to
-//      supabase/functions/birthday-sync/ there and
-//      `supabase functions deploy birthday-sync`,
+//   3. run supabase/sql/birthday_sync_guard.sql (table + cron job) and
+//      supabase/sql/select_todays_birthdays.sql (RPC without applicants,
+//      service role only; check queries at its end),
+//   4. `supabase functions deploy birthday-sync --project-ref <ref>` from
+//      this repo (uses the project secrets TELEGRAM_BOT_TOKEN and
+//      FIREBASE_SERVICE_ACCOUNT like the old deployment), then remove
+//      supabase/functions/birthday-sync from the old repo, so a deploy there
+//      cannot bring the old version back,
 //   5. after the next run: `select status_code from net._http_response
 //      order by id desc limit 5` shows 200, not 401.
 // Setup type definitions for built-in Supabase Runtime APIs
@@ -29,6 +39,7 @@ import { logNotification } from '../_shared/log-notification.ts';
 import { intlLocale, Lang, normalizeLang, t } from '../_shared/i18n.ts';
 import { birthdayRecipients, birthdaysOfTenant, normalizeId } from './recipients.ts';
 import { berlinDay, checkCaller, claimedOnly, SentClaim } from './guard.ts';
+import { fetchAllPages, PAGE_SIZE, PagingError } from './paging.ts';
 
 console.info('server started');
 const supabase = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
@@ -45,6 +56,20 @@ const fail = (step: string, error: { code?: string } | null): never => {
   throw new StepError(step);
 };
 
+/// All rows of a query, read by id in pages of PAGE_SIZE (PostgREST max_rows
+/// cuts larger responses silently, see paging.ts); a failed page fails [step].
+const allRows = async <R extends { id: number | string }>(
+  step: string,
+  fetchPage: (afterId: number) => PromiseLike<{ data: R[] | null; error: { code?: string } | null }>,
+): Promise<R[]> => {
+  try {
+    return await fetchAllPages(fetchPage);
+  } catch (e) {
+    if (e instanceof PagingError) fail(step, e.error);
+    throw e;
+  }
+};
+
 /// Lists of ids in chunks: a single `.in(...)` over hundreds of UUIDs pushes
 /// the PostgREST GET URL past its size limit ("error sending request").
 const ID_CHUNK = 100;
@@ -53,6 +78,9 @@ const chunked = <T>(list: T[]): T[][] => {
   for (let i = 0; i < list.length; i += ID_CHUNK) out.push(list.slice(i, i + ID_CHUNK));
   return out;
 };
+
+/// A row of the untyped client (paged reads always select the id).
+type Row = { id: number } & Record<string, any>;
 
 /// A row of select_todays_birthdays (+ pending, set here).
 interface TodayBirthday {
@@ -85,11 +113,13 @@ const getBirthdays = async (): Promise<Stats> => {
   const [todayYear, todayMonth, todayDay] = day.split('-').map(Number);
 
   // Filter month+day server-side via the select_todays_birthdays RPC
-  // (supabase/sql/add_select_todays_birthdays.sql in the old repo).
-  const { data: birthdayRows, error: birthdaysError } = await supabase
-    .rpc('select_todays_birthdays', { p_month: todayMonth, p_day: todayDay });
-  if (birthdaysError) fail('birthdays', birthdaysError);
-  const rawBirthdays = (birthdayRows ?? []) as TodayBirthday[];
+  // (supabase/sql/select_todays_birthdays.sql; its rows count against
+  // max_rows too, so they are paged as well).
+  const rawBirthdays = await allRows<TodayBirthday>('birthdays', (afterId) => supabase
+    .rpc('select_todays_birthdays', { p_month: todayMonth, p_day: todayDay })
+    .gt('id', afterId)
+    .order('id')
+    .limit(PAGE_SIZE));
   if (!rawBirthdays.length) {
     console.log('[birthday-sync] no birthdays today');
     return stats;
@@ -119,64 +149,62 @@ const getBirthdays = async (): Promise<Stats> => {
   stats.tenants = tenantIds.length;
 
   // Only the leads of these tenants (the list) …
-  const { data: leadRows, error: leadError } = await supabase
+  const leadRows = await allRows<Row>('leads', (afterId) => supabase
     .from('tenantUsers')
-    .select('userId, tenantId, role')
+    .select('id, userId, tenantId, role')
     .in('tenantId', tenantIds)
     .in('role', LEAD_ROLES)
-    .range(0, 4999); // guard against PostgREST's 1000-row default
-  if (leadError) fail('leads', leadError);
-  if ((leadRows?.length ?? 0) >= 4900) console.warn('[birthday-sync] lead rows approaching the 5000-row range cap');
+    .gt('id', afterId)
+    .order('id')
+    .limit(PAGE_SIZE));
 
   // … and the memberships of today's birthday persons (the own wish).
   const birthdayAppIds: string[] = [...new Set(todaysBirthdays
     .map((b) => (b.appId ? normalizeId(b.appId) : ''))
     .filter((id) => id))];
-  const memberRows: any[] = [];
+  const memberRows: Row[] = [];
   for (const chunk of chunked(birthdayAppIds)) {
-    const { data, error } = await supabase
+    memberRows.push(...await allRows<Row>('members', (afterId) => supabase
       .from('tenantUsers')
-      .select('userId, tenantId, role')
+      .select('id, userId, tenantId, role')
       .in('tenantId', tenantIds)
-      .in('userId', chunk);
-    if (error) fail('members', error);
-    memberRows.push(...(data ?? []));
+      .in('userId', chunk)
+      .gt('id', afterId)
+      .order('id')
+      .limit(PAGE_SIZE)));
   }
-  const tenantUsers = [...(leadRows ?? []), ...memberRows];
+  const tenantUsers = [...leadRows, ...memberRows];
   if (!tenantUsers.length) return stats;
 
-  // Strip all whitespace to guard against UUIDs stored with embedded
-  // newlines/spaces that cause 22P02 from PostgREST.
-  const userIds = [...new Set(tenantUsers.map((tu) => normalizeId(String(tu.userId))).filter((id) => id))];
+  // Strip all whitespace and lowercase (normalizeId) to guard against UUIDs
+  // stored with embedded newlines/spaces that cause 22P02 from PostgREST; a
+  // row without a user id is skipped, it never stops the run.
+  const userIds = [...new Set(tenantUsers.map((tu) => normalizeId(tu.userId)).filter((id) => id))];
 
   // player rows for the archive state (recipients.ts archivedAccounts):
   // every archived row of these tenants, matched in JS after normalizing the
   // appId (a stored appId with stray whitespace must not slip through), plus
   // the active rows of the recipient accounts. A missed active row only
   // drops a recipient (fails closed).
-  const players: any[] = [];
-  {
-    const { data, error } = await supabase
-      .from('player')
-      .select('tenantId, appId, left')
-      .in('tenantId', tenantIds)
-      .not('left', 'is', null)
-      .not('appId', 'is', null)
-      .range(0, 9999);
-    if (error) fail('archived', error);
-    if ((data?.length ?? 0) >= 9900) console.warn('[birthday-sync] archived rows approaching the 10000-row range cap');
-    players.push(...(data ?? []));
-  }
+  const players: Row[] = await allRows<Row>('archived', (afterId) => supabase
+    .from('player')
+    .select('id, tenantId, appId, left')
+    .in('tenantId', tenantIds)
+    .not('left', 'is', null)
+    .not('appId', 'is', null)
+    .gt('id', afterId)
+    .order('id')
+    .limit(PAGE_SIZE));
   for (const chunk of chunked(userIds)) {
-    const { data, error } = await supabase
+    players.push(...await allRows<Row>('players', (afterId) => supabase
       .from('player')
-      .select('tenantId, appId, left')
+      .select('id, tenantId, appId, left')
       .in('tenantId', tenantIds)
       .in('appId', chunk)
       .is('left', null)
-      .range(0, 4999);
-    if (error) fail('players', error);
-    players.push(...(data ?? []));
+      .gt('id', afterId)
+      .order('id')
+      .limit(PAGE_SIZE)));
   }
 
   const allNotifications: any[] = [];
@@ -186,8 +214,7 @@ const getBirthdays = async (): Promise<Stats> => {
       .select('id, enabled, birthdays, telegram_chat_id, push_enabled, push_and_telegram, enabled_tenants, language')
       .eq('enabled', true)
       .eq('birthdays', true)
-      .in('id', chunk)
-      .range(0, 4999); // guard against PostgREST's 1000-row default
+      .in('id', chunk); // id is the key: at most ID_CHUNK rows
     if (error) fail('configs', error);
     allNotifications.push(...(data ?? []));
   }
@@ -273,7 +300,7 @@ const getBirthdays = async (): Promise<Stats> => {
 
       if (user.push_enabled) {
         try {
-          pushSent = await sendPushToUser(supabase, user.id, {
+          pushSent = await sendPushToUser(supabase, claim.user_id, {
             title,
             body: userMessage,
             data: { type: 'birthday', tenantId: String(tenantId) },
@@ -298,7 +325,7 @@ const getBirthdays = async (): Promise<Stats> => {
         if (pushSent > 0) channels.push('push');
         if (telegramSent) channels.push('telegram');
         await logNotification(supabase, {
-          userId: user.id,
+          userId: claim.user_id,
           tenantId,
           type: 'birthday',
           title,

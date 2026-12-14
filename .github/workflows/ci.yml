@@ -63,10 +63,10 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Test the birthday-sync Edge Function (recipients, caller check)
+      - name: Test the birthday-sync Edge Function (recipients, caller check, paging)
         # Pure modules of supabase/functions/birthday-sync, run with Node's
         # type stripping (no Deno needed).
-        run: node --experimental-strip-types --test supabase/functions/birthday-sync/recipients.test.ts supabase/functions/birthday-sync/guard.test.ts
+        run: node --experimental-strip-types --test supabase/functions/birthday-sync/recipients.test.ts supabase/functions/birthday-sync/guard.test.ts supabase/functions/birthday-sync/paging.test.ts
 
   test-shard:
     # The suite (~365 files) is split over 4 runners; most of the time is

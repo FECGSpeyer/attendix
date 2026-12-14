@@ -2,7 +2,7 @@
 // can be tested with `node --test`, see recipients.test.ts).
 
 export interface BirthdayTenantUser {
-  userId: string;
+  userId: string | null;
   tenantId: number;
   role: number;
 }
@@ -22,21 +22,37 @@ export interface BirthdayPlayerLink {
 }
 
 export interface BirthdayNotificationConfig {
-  id: string;
+  id: string | null;
   telegram_chat_id: string | null;
   push_enabled: boolean | null;
-  enabled_tenants: number[] | null;
+  enabled_tenants: (number | string)[] | null;
 }
 
 /// Only Admins and Verantwortliche see the birthdays of a tenant (Heute in
 /// Attendix, the Ionic dashboard), so only they get its birthday list.
 export const BIRTHDAY_LIST_ROLES = [1, 5]; // ADMIN, RESPONSIBLE
 
-/// No own birthday wish: Beobachter (3) and not yet accepted applicants (7).
-const NO_WISH_ROLES = [3, 7];
+/// Only members get their own birthday wish (allowlist): Admin (1), Spieler
+/// (2), Helfer (4), Verantwortliche (5), Stimmführer (8) and its Helfer (9).
+/// Beobachter (3), Eltern (6), applicants (7), none (99) and any unknown role
+/// get none.
+export const WISH_ROLES = [1, 2, 4, 5, 8, 9];
 
-/// UUIDs stored with embedded newlines/spaces are stripped (see index.ts).
-export const normalizeId = (id: string): string => id.replace(/\s+/g, '');
+/// UUIDs: stray whitespace (embedded newlines/spaces) is stripped and the
+/// letters lowercased, so the same account always gives the same key. A
+/// missing or non-string id gives '' (the caller skips it).
+export const normalizeId = (id: unknown): string =>
+  typeof id === 'string' ? id.replace(/\s+/g, '').toLowerCase() : '';
+
+/// `enabled_tenants` as the app writes it: null/missing = every tenant
+/// (older configs), a list = exactly these tenants, so [] = none. Anything
+/// else (not a list) counts as none (fails closed). Ids may be strings.
+export function tenantEnabled(enabledTenants: unknown, tenantId: number): boolean {
+  if (enabledTenants == null) return true;
+  if (!Array.isArray(enabledTenants)) return false;
+  const tenant = Number(tenantId);
+  return enabledTenants.some((t) => Number(t) === tenant);
+}
 
 /// Today's birthdays of [tenantId] that may be shown: other tenants and
 /// unconfirmed applicants are dropped. bigint ids may come back as strings.
@@ -88,8 +104,8 @@ export interface BirthdayRecipientInput<T, B> {
 /// Admin/Verantwortliche there (the list of today's birthdays) or one of
 /// today's birthday persons of this tenant (only the own birthday wish – also
 /// for an Admin/Verantwortliche, as before). A role in another tenant never
-/// counts. Channels and `enabled_tenants` (empty = all tenants) apply as
-/// before.
+/// counts. A recipient needs a channel and this tenant in `enabled_tenants`
+/// (see tenantEnabled). Rows without a usable user id are skipped.
 export function birthdayRecipients<
   T extends BirthdayNotificationConfig,
   B extends BirthdayPerson,
@@ -115,21 +131,19 @@ export function birthdayRecipients<
     if (!userId || archived.has(userId)) continue;
     const role = Number(tu.role);
     if (BIRTHDAY_LIST_ROLES.includes(role)) leads.add(userId);
-    if (!NO_WISH_ROLES.includes(role) && birthdayByAppId.has(userId)) wishes.add(userId);
+    if (WISH_ROLES.includes(role) && birthdayByAppId.has(userId)) wishes.add(userId);
   }
 
   const result: BirthdayRecipient<T, B>[] = [];
   const seen = new Set<string>();
   for (const config of input.configs) {
     const userId = normalizeId(config.id);
-    if (seen.has(userId)) continue;
+    if (!userId || seen.has(userId)) continue;
 
     // Must have at least one notification channel ('' = Telegram disconnected)
     if (!config.telegram_chat_id && !config.push_enabled) continue;
 
-    // enabled_tenants null or empty = all tenants, otherwise this tenant must be in it
-    if (config.enabled_tenants && config.enabled_tenants.length > 0 &&
-        !config.enabled_tenants.map(Number).includes(tenant)) continue;
+    if (!tenantEnabled(config.enabled_tenants, tenant)) continue;
 
     if (wishes.has(userId)) {
       seen.add(userId);

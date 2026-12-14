@@ -361,7 +361,8 @@ Nicht in allgemeinen Gruppen.
   zeigt die Seite einen Hinweis mit „Einstellungen öffnen“. Mit „Geburtstage“
   bekommst du an deinem Geburtstag einen Glückwunsch. Wer heute in einer
   Gruppe Geburtstag hat, erfährst du nur in Gruppen, in denen du Admin oder
-  Verantwortlicher bist.
+  Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die unter
+  „Gruppen“ eingeschaltet sind.
 
 ### M-27 Benachrichtigungen lesen
 
