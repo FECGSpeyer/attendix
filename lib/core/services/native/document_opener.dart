@@ -23,10 +23,18 @@ Future<bool> openDocumentInApp(Uri uri) async {
   return launchUrl(uri);
 }
 
-/// "Im Finder zeigen" after a download in the Mac app: opens a Finder window
-/// with the file at [path] selected (`DocumentOpener`, method `reveal`).
-/// Without that channel (an older Mac build) the folder of the file opens.
+/// How [revealInFinder] opens the folder when the Mac build has no
+/// `reveal` yet; tests swap it.
+@visibleForTesting
+Future<bool> Function(Uri uri) revealFallbackLauncher = launchUrl;
+
+/// "Im Ordner zeigen" after a download in the Mac app: opens a Finder window
+/// with the file at [path] selected (`DocumentOpener`, method `reveal`; it
+/// only shows files inside "Downloads"). Without that channel (an older Mac
+/// build) the folder of the file opens. Off the Mac it does nothing and
+/// returns false.
 Future<bool> revealInFinder(String path) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) return false;
   try {
     final shown = await _channel.invokeMethod<bool>('reveal', {'path': path});
     if (shown != null) return shown;
@@ -34,9 +42,10 @@ Future<bool> revealInFinder(String path) async {
     // Older Mac build: open the folder below.
   } on PlatformException catch (e) {
     debugPrint('[DocumentOpener] $e');
+    return false;
   }
   try {
-    return await launchUrl(Uri.file(path).resolve('.'));
+    return await revealFallbackLauncher(Uri.file(path).resolve('.'));
   } catch (e) {
     debugPrint('[DocumentOpener] $e');
     return false;

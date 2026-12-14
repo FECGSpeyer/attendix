@@ -1,1 +1,1 @@
-{"bump": "patch", "changes": ["🐛 Mac-App: „Herunterladen“ bei Dateien eines Werks speichert direkt in „Downloads“ statt das Teilen-Menü zu öffnen, mit Bestätigung und „Im Finder zeigen“"]}
+{"bump": "patch", "changes": ["🐛 Mac-App: „Herunterladen“ bei Dateien eines Werks speichert direkt in „Downloads“ statt das Teilen-Menü zu öffnen, mit Bestätigung und „Im Ordner zeigen“"]}

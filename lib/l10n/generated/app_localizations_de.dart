@@ -21288,7 +21288,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignWorkFileShare => 'Teilen';
 
   @override
-  String get redesignWorkFileShowInFinder => 'Im Finder zeigen';
+  String get redesignWorkFileShowInFolder => 'Im Ordner zeigen';
 
   @override
   String get redesignWorkFileTelegram => 'Per Telegram an mich';

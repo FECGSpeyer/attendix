@@ -54,7 +54,8 @@ class MainFlutterWindow: NSWindow {
 
 /// Opens a score (Sibelius) or Word file of a Werk in the app that edits it
 /// (de.attendix/open_document, lib/core/services/native/document_opener.dart)
-/// and shows a downloaded file in the Finder (`reveal`).
+/// and shows a downloaded file in the Finder (`reveal`, only inside
+/// "Downloads").
 ///
 /// A plain `NSWorkspace.open(url)` hands the file to the app, but when the
 /// app already runs (the file is open in it) macOS does not always bring it
@@ -67,23 +68,56 @@ enum DocumentOpener {
     let channel = FlutterMethodChannel(
       name: "de.attendix/open_document", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard let args = call.arguments as? [String: Any],
-        let path = args["path"] as? String
-      else {
-        result(FlutterMethodNotImplemented)
-        return
-      }
       switch call.method {
-      case "open":
-        DocumentOpener.openDocument(URL(fileURLWithPath: path), result: result)
-      case "reveal":
-        // "Im Finder zeigen" after a download into "Downloads".
-        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
-        result(true)
+      case "open", "reveal":
+        guard let args = call.arguments as? [String: Any],
+          let path = args["path"] as? String
+        else {
+          result(FlutterError(
+            code: "bad_arguments", message: "\(call.method) needs a path", details: nil))
+          return
+        }
+        if call.method == "open" {
+          DocumentOpener.openDocument(URL(fileURLWithPath: path), result: result)
+        } else {
+          // "Im Ordner zeigen" after a download into "Downloads".
+          result(DocumentOpener.revealDownload(path))
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  /// Selects the file at [path] in a Finder window, but only an existing
+  /// file inside "Downloads" (the app's own and, from the sandbox, the
+  /// user's real ~/Downloads); anything else returns false.
+  static func revealDownload(_ path: String) -> Bool {
+    guard path.hasPrefix("/"), !path.contains("\0") else { return false }
+    let file = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+    let filePath = file.path
+    let roots = downloadsFolders().map { $0.path.hasSuffix("/") ? $0.path : $0.path + "/" }
+    guard roots.contains(where: { filePath.hasPrefix($0) }),
+      FileManager.default.fileExists(atPath: filePath)
+    else { return false }
+    NSWorkspace.shared.activateFileViewerSelecting([file])
+    return true
+  }
+
+  /// "Downloads" as the app sees it (in the sandbox a link from the
+  /// container to ~/Downloads) and the real ~/Downloads of the user, both
+  /// with symlinks resolved.
+  private static func downloadsFolders() -> [URL] {
+    var folders: [URL] = FileManager.default
+      .urls(for: .downloadsDirectory, in: .userDomainMask)
+      .map { $0.standardizedFileURL.resolvingSymlinksInPath() }
+    if let home = getpwuid(getuid())?.pointee.pw_dir {
+      let real = URL(fileURLWithPath: String(cString: home))
+        .appendingPathComponent("Downloads", isDirectory: true)
+        .standardizedFileURL.resolvingSymlinksInPath()
+      folders.append(real)
+    }
+    return folders
   }
 
   private static func openDocument(_ url: URL, result: @escaping FlutterResult) {

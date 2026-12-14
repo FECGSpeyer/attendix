@@ -485,7 +485,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Gut zu wissen:** Dasselbe Menü hat „Teilen“, „Herunterladen“ und
   „Drucken“. In der Mac-App legt „Herunterladen“ die Datei direkt in
   den Ordner Downloads ab (gibt es den Namen schon, mit (1) dahinter) und meldet „In
-  Downloads gespeichert“; „Im Finder zeigen“ zeigt sie dort an.
+  Downloads gespeichert“; „Im Ordner zeigen“ zeigt sie dort an.
   Beim Ersetzen bleiben Name und Stimme. Die alte Fassung und
   gelöschte Dateien lassen sich 30 Tage lang zurückholen, siehe
   [L-69](#l-69-eine-ersetzte-oder-gelöschte-datei-zurückholen). Fehlt das

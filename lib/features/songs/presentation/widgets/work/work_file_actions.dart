@@ -515,7 +515,22 @@ Future<bool> _withLoadingOverlay(
   }
 }
 
+/// Files whose single download is still running: a second click on
+/// "Herunterladen" meanwhile does nothing instead of saving "Noten (1).pdf".
+@visibleForTesting
+final Set<String> rdDownloadsInFlight = {};
+
 Future<bool> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) async {
+  final key = file.url.isEmpty ? file.fileName : file.url;
+  if (!rdDownloadsInFlight.add(key)) return false;
+  try {
+    return await _downloadOneNow(context, ref, file);
+  } finally {
+    rdDownloadsInFlight.remove(key);
+  }
+}
+
+Future<bool> _downloadOneNow(BuildContext context, WidgetRef ref, SongFile file) async {
   // Ionic 4.17.23: iOS app on a Mac → the browser downloads the file.
   if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return true;
   try {

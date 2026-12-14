@@ -31,8 +31,9 @@ Future<void> saveZipFile(
   anchor.click();
   web.document.body?.removeChild(anchor);
 
-  // Revoke object URL after a delay
-  Future.delayed(const Duration(seconds: 1), () {
+  // Revoke the object URL only after a minute: Safari and slow disks may
+  // still be reading a large ZIP from it after the click.
+  Future.delayed(const Duration(seconds: 60), () {
     web.URL.revokeObjectURL(url);
   });
 }

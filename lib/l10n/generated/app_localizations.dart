@@ -32394,11 +32394,11 @@ abstract class AppLocalizations {
   /// **'Teilen'**
   String get redesignWorkFileShare;
 
-  /// redesign.work.fileShowInFinder
+  /// redesign.work.fileShowInFolder
   ///
   /// In de, this message translates to:
-  /// **'Im Finder zeigen'**
-  String get redesignWorkFileShowInFinder;
+  /// **'Im Ordner zeigen'**
+  String get redesignWorkFileShowInFolder;
 
   /// redesign.work.fileTelegram
   ///

@@ -21112,7 +21112,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignWorkFileShare => 'Share';
 
   @override
-  String get redesignWorkFileShowInFinder => 'Show in Finder';
+  String get redesignWorkFileShowInFolder => 'Show in folder';
 
   @override
   String get redesignWorkFileTelegram => 'Send to me via Telegram';

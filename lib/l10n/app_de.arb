@@ -25486,9 +25486,9 @@
   "@redesignWorkFileShare": {
     "description": "redesign.work.fileShare"
   },
-  "redesignWorkFileShowInFinder": "Im Finder zeigen",
-  "@redesignWorkFileShowInFinder": {
-    "description": "redesign.work.fileShowInFinder"
+  "redesignWorkFileShowInFolder": "Im Ordner zeigen",
+  "@redesignWorkFileShowInFolder": {
+    "description": "redesign.work.fileShowInFolder"
   },
   "redesignWorkFileTelegram": "Per Telegram an mich",
   "@redesignWorkFileTelegram": {

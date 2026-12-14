@@ -58,7 +58,7 @@ void main() {
     final bar = find.byType(SnackBar);
     expect(bar, findsOneWidget);
     expect(find.text('In Downloads gespeichert'), findsOneWidget);
-    expect(find.text('Im Finder zeigen'), findsOneWidget);
+    expect(find.text('Im Ordner zeigen'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
 
     final rect = tester.getRect(find.descendant(of: bar, matching: find.byType(Material)).first);
@@ -69,7 +69,7 @@ void main() {
     final material = tester.widget<Material>(find.descendant(of: bar, matching: find.byType(Material)).first);
     expect(material.color, p.toastBg);
     final action = tester.widget<TextButton>(
-      find.ancestor(of: find.text('Im Finder zeigen'), matching: find.byType(TextButton)),
+      find.ancestor(of: find.text('Im Ordner zeigen'), matching: find.byType(TextButton)),
     );
     expect(action.style?.foregroundColor?.resolve({}), p.toastAction);
   });
@@ -87,13 +87,13 @@ void main() {
       await show(tester, size: Size(width, 760), textScale: 1.6);
       expect(tester.takeException(), isNull);
       expect(find.text('In Downloads gespeichert'), findsOneWidget);
-      expect(find.text('Im Finder zeigen'), findsOneWidget);
+      expect(find.text('Im Ordner zeigen'), findsOneWidget);
     });
   }
 
-  testWidgets('"Im Finder zeigen" closes it', (tester) async {
+  testWidgets('"Im Ordner zeigen" closes it', (tester) async {
     await show(tester);
-    await tester.tap(find.text('Im Finder zeigen'));
+    await tester.tap(find.text('Im Ordner zeigen'));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
   });

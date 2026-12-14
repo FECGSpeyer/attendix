@@ -5375,7 +5375,7 @@
   "redesignWorkFileSaveToDownloadsFailed": "The file could not be saved to Downloads.",
   "redesignWorkFileSavedToDownloads": "Saved to Downloads",
   "redesignWorkFileShare": "Share",
-  "redesignWorkFileShowInFinder": "Show in Finder",
+  "redesignWorkFileShowInFolder": "Show in folder",
   "redesignWorkFileTelegram": "Send to me via Telegram",
   "redesignWorkFiles": "Sheet music & files",
   "redesignWorkForConductors": "For conductors",

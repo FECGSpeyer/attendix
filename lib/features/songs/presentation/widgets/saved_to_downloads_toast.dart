@@ -8,7 +8,7 @@ import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 
 /// After "Herunterladen" of Werk files in the Mac app: "In Downloads
-/// gespeichert" with "Im Finder zeigen". [path] is where the file went;
+/// gespeichert" with "Im Ordner zeigen". [path] is where the file went;
 /// null (share sheet, browser download) shows nothing.
 ///
 /// Floating at the bottom like the other confirmations of the new design
@@ -34,7 +34,7 @@ void showSavedToDownloads(BuildContext context, String? path) {
       minimumSize: const Size(44, 44),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
     ),
-    child: Text(l10n.redesignWorkFileShowInFinder, textAlign: TextAlign.end),
+    child: Text(l10n.redesignWorkFileShowInFolder, textAlign: TextAlign.end),
   );
   final message = Row(
     children: [
@@ -53,7 +53,7 @@ void showSavedToDownloads(BuildContext context, String? path) {
       closeIconColor: p.toastText,
       padding: const EdgeInsetsDirectional.only(start: 16),
       content: LayoutBuilder(
-        // Narrow or large text: "Im Finder zeigen" below the message, so
+        // Narrow or large text: "Im Ordner zeigen" below the message, so
         // neither is squeezed; it wraps instead of overflowing.
         builder:
             (context, constraints) =>

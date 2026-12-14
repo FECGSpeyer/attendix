@@ -385,6 +385,8 @@ class _PublicFilesSectionState extends ConsumerState<_PublicFilesSection> {
           ToastHelper.showWarning(context, context.l10n.songsFlutterPrintFileFailed);
         }
       case 'download':
+        // A download is still running: no second copy ("Noten (1).pdf").
+        if (_busy) return;
         if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return;
         await _run(() async {
           final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
