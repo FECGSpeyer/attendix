@@ -23,11 +23,14 @@
 # never an older one. Whether CI is green for it is checked next
 # (tool/release/ci_gate.sh): while the CI of a newer merge still runs, this
 # run ends without release and the run after that CI takes over.
+# The same goes for "Re-run" of an older green CI run of a push: it starts
+# a run like a merge and publishes master as it is now (only with fragments
+# and green CI for it), never the older commit of that CI run.
 #
 # Releases by hand (EVENT=workflow_dispatch): the commit they were started on
-# (DISPATCH_SHA). Unless dry_run, when an earlier release moved master on
-# meanwhile (only version commits in between), the run takes the new master
-# commit, and ends without release when it has nothing left to publish.
+# (DISPATCH_SHA). Unless dry_run, when a release moved master on meanwhile
+# (only version commits in between), the run takes the new master commit,
+# and ends without release when it has nothing left to publish.
 #
 # Environment: EVENT, GITHUB_REPOSITORY, AUTO_RELEASES, TRIGGER_* (above);
 # DISPATCH_SHA, DRY_RUN, SKIP_VERSION (by hand).
@@ -82,9 +85,11 @@ fi
 # Release by hand.
 sha=${DISPATCH_SHA:?}
 if [ "${DRY_RUN:-}" != true ]; then
-  # Runs of this workflow on master wait for each other (concurrency group
-  # deploy-release): a release that ran before this one may have moved
-  # master on by its version commit.
+  # Releases by hand wait for each other (concurrency group
+  # deploy-manual), not for releases after a merge (deploy-release), so
+  # they never replace a waiting one. A release that ran before or at the
+  # same time may have moved master on by its version commit; if one pushes
+  # later, the version job sees it (master_moved) and stops.
   git fetch -q origin master || stop "master ließ sich nicht abrufen."
   head=$(git rev-parse FETCH_HEAD) || stop "master ließ sich nicht lesen."
   if [ "$head" != "$sha" ]; then

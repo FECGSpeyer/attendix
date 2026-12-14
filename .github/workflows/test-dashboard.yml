@@ -1,0 +1,68 @@
+name: Publish Test Dashboard
+
+# Publishes the test dashboard of every CI run for a push to master (artifact
+# "test-dashboard" of the job "Test") to GitHub Pages:
+# https://fecgspeyer.github.io/attendix/ (docs/testing.md).
+# A workflow of its own, started when CI ended: whatever happens here
+# (failure, waiting in the queue, replaced by a newer run) never changes the
+# result of CI, which the release after a merge waits for
+# (docs/release/release.md). The workflow file of master is used, never one
+# of a PR.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+# One publication at a time; a newer one replaces a waiting one (only the
+# newest dashboard matters).
+concurrency:
+  group: pages-test-dashboard
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish Test Dashboard
+    # Pushes to master of this repository only (no runs started by hand, no
+    # PRs or forks); also after red tests, not after a cancelled CI.
+    if: >-
+      github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Artifact of the CI run that started this one.
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download test dashboard artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: test-dashboard
+          path: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Disable Jekyll processing
+        run: touch site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -22,6 +22,8 @@ PLAN = ROOT / 'tool/release/plan_release.sh'
 GATE = ROOT / 'tool/release/ci_gate.sh'
 LIB = ROOT / 'tool/release/release_lib.sh'
 WORKFLOW = ROOT / '.github/workflows/deploy-cloudflare.yml'
+CI_WORKFLOW = ROOT / '.github/workflows/ci.yml'
+DASHBOARD_WORKFLOW = ROOT / '.github/workflows/test-dashboard.yml'
 BOT_NAME = 'github-actions[bot]'
 BOT_EMAIL = '41898283+github-actions[bot]@users.noreply.github.com'
 
@@ -119,8 +121,7 @@ class ReleaseScriptTest(unittest.TestCase):
     def ci(self, sha, status='completed', conclusion='success', event='push'):
         """One CI run whose check jobs all have this status/conclusion."""
         self.ci_runs(sha, {'event': event, 'status': status,
-                           'jobs': {'Analyze': (status, conclusion), 'Test': (status, conclusion),
-                                    'Publish Test Dashboard': (status, conclusion)}})
+                           'jobs': {'Analyze': (status, conclusion), 'Test': (status, conclusion)}})
 
     def ci_runs(self, sha, *runs):
         """CI runs for a commit, newest first: {'event', 'status', 'jobs':
@@ -168,7 +169,8 @@ class ReleaseScriptTest(unittest.TestCase):
         """Runs bash code with release_lib.sh sourced in the test repository."""
         out = self.tmp / 'out'
         out.write_text('')
-        result = subprocess.run(['bash', '-c', f'source "{LIB}"; {code}'], cwd=self.repo,
+        # Like the scripts and the workflow steps: pipefail on.
+        result = subprocess.run(['bash', '-c', f'set -uo pipefail; source "{LIB}"; {code}'], cwd=self.repo,
                                 capture_output=True, text=True,
                                 env={**os.environ, 'GITHUB_OUTPUT': str(out),
                                      'GITHUB_STEP_SUMMARY': str(self.tmp / 'summary'),
@@ -317,19 +319,19 @@ class ReleaseScriptTest(unittest.TestCase):
         self.git('clone', '-q', str(self.origin), str(clone), cwd=self.tmp)
         self.repo, checked = clone, self.repo
         for i, kind in enumerate(commits):
-            if kind == 'code':
+            if kind in ('code', 'skip'):
                 self.write(f'lib/c{i}.dart', 'x\n')
             elif kind == 'docs':
                 self.write(f'docs/d{i}.md', 'x\n')
             if kind == 'version':
                 self.version_commit(at(15, 11, i))
             else:
-                self.commit(f'{kind} {i}', at(15, 11, i))
+                self.commit(f'{kind} {i}' + (' [skip ci]' if kind == 'skip' else ''), at(15, 11, i))
         self.repo = checked
         return gated
 
     def test_moved_on_newer_merge_ends_without_release(self):
-        for commits in (('code',), ('docs', 'code'), ('version',)):
+        for commits in (('code',), ('docs', 'code'), ('version',), ('skip', 'code'), ('code', 'docs')):
             with self.subTest(commits=commits):
                 self.setUp()
                 gated = self._moved(*commits)
@@ -338,6 +340,103 @@ class ReleaseScriptTest(unittest.TestCase):
                 self.assertIn('weitergezogen', log)
                 # By hand it stops.
                 self.assertEqual(self.lib(f'master_moved {gated}', EVENT='workflow_dispatch')[0], 1)
+
+    def test_moved_on_skip_ci_merge_stops(self):
+        # The newest merge carries [skip ci]: no CI, so nothing would start a
+        # release; the run must not end green as if a newer one took over.
+        for commits in (('skip',), ('code', 'skip'), ('skip', 'docs')):
+            with self.subTest(commits=commits):
+                self.setUp()
+                gated = self._moved(*commits)
+                code, outputs, log = self.lib(f'master_moved {gated}', EVENT='workflow_run')
+                self.assertEqual((code, outputs.get('deploy')), (1, None), log)
+                self.assertIn('[skip ci]', log)
+                self.assertIn('gh workflow run CI', log)
+
+    def test_moved_on_follows_first_parent(self):
+        # A merge commit on master decides with its whole merge, not with
+        # the commits of the merged branch (here: docs-only on the branch
+        # tip, code below it).
+        gated = self.add_fragment(at(15, 10))
+        clone = self.tmp / 'clone'
+        self.git('clone', '-q', str(self.origin), str(clone), cwd=self.tmp)
+        self.repo, checked = clone, self.repo
+        self.git('checkout', '-q', '-b', 'feature')
+        self.write('lib/f.dart', 'x\n')
+        self.commit('feat: code', at(15, 11))
+        self.write('docs/f.md', 'x\n')
+        self.commit('docs: f', at(15, 11, 1))
+        self.git('checkout', '-q', 'master')
+        env = {'GIT_AUTHOR_NAME': 'Dev', 'GIT_AUTHOR_EMAIL': 'dev@example.org',
+               'GIT_COMMITTER_NAME': 'Dev', 'GIT_COMMITTER_EMAIL': 'dev@example.org'}
+        self.git('merge', '-q', '--no-ff', '-m', 'Merge feature [skip ci]', 'feature', env=env)
+        self.git('push', '-q', 'origin', 'HEAD:master')
+        self.repo = checked
+        code, _, log = self.lib(f'master_moved {gated}', EVENT='workflow_run')
+        self.assertEqual(code, 1, log)
+        self.assertIn('[skip ci]', log)
+
+    # -- version commit check (release_lib.sh, is_version_commit) ----------
+    def tampered_version(self, path, append):
+        """Bot version commit that appends text to one of the version files."""
+        self.add_fragment(at(1, 10))
+        self.version_commit(at(1, 11))
+        file = self.repo / path
+        file.write_text(file.read_text() + append)
+        self.git('add', '-A')
+        env = {'GIT_AUTHOR_NAME': BOT_NAME, 'GIT_AUTHOR_EMAIL': BOT_EMAIL,
+               'GIT_COMMITTER_NAME': BOT_NAME, 'GIT_COMMITTER_EMAIL': BOT_EMAIL}
+        self.git('commit', '-q', '--amend', '--no-edit', env=env)
+        return self.git('rev-parse', 'HEAD')
+
+    def assertVersionCommit(self, sha, expected):
+        code, _, log = self.lib(f'is_version_commit {sha}')
+        self.assertEqual(code, 0 if expected else 1, log)
+
+    def test_version_commit_accepted_under_pipefail(self):
+        self.add_fragment(at(1, 10))
+        self.assertVersionCommit(self.version_commit(at(1, 11)), True)
+
+    def test_version_commit_with_large_diff_is_rejected(self):
+        # Large diffs must not slip through (pipefail + an early-exiting
+        # reader once turned SIGPIPE into "only version lines").
+        big = ''.join(f'  dep{i}: {i}\n' for i in range(40000))
+        self.assertVersionCommit(self.tampered_version('pubspec.yaml', big), False)
+
+    def test_version_commit_with_header_like_lines_is_rejected(self):
+        # Added "++ x" shows as "+++ x", removed "-- x" as "--- x": they are
+        # changes, not file headers.
+        for append in ('++ evil();\n', '+++ b/pubspec.yaml\n', '-- x\n'):
+            with self.subTest(append=append):
+                self.setUp()
+                self.assertVersionCommit(
+                    self.tampered_version('lib/core/constants/app_constants.dart', append), False)
+        self.setUp()
+        self.add_fragment(at(1, 10))
+        self.write('lib/core/constants/app_constants.dart',
+                   "class AppConstants {\n  static const String appVersion = '0.1.0';\n-- y\n}\n")
+        self.commit('chore: line', at(1, 10, 30))
+        self.write('lib/core/constants/app_constants.dart',
+                   "class AppConstants {\n  static const String appVersion = '0.1.0';\n}\n")
+        self.git('add', '-A')
+        self.assertVersionCommit(self.version_commit(at(1, 11)), False)
+
+    def test_version_commit_needs_both_version_lines(self):
+        self.add_fragment(at(1, 10))
+        for f in (self.repo / 'changelog/unreleased').glob('*.json'):
+            f.unlink()
+        self.write('assets/version_history.json', '{"versions": ["0.2.0"]}\n')
+        self.assertVersionCommit(self.commit('Version 0.2.0', at(1, 11), bot=True), False)
+
+    def test_rename_into_docs_is_no_docs_only_commit(self):
+        self.write('lib/x.dart', 'void main() {}\n' * 20)
+        self.commit('feat: x', at(1, 10))
+        (self.repo / 'docs').mkdir()
+        self.git('mv', 'lib/x.dart', 'docs/x.md')
+        sha = self.commit('docs: move', at(1, 11))
+        self.assertEqual(self.lib(f'is_docs_only_commit {sha}')[0], 1)
+        self.write('docs/y.md', 'x\n')
+        self.assertEqual(self.lib(f'is_docs_only_commit {self.commit("docs", at(1, 12))}')[0], 0)
 
     def test_moved_on_docs_only_stops(self):
         # Docs-only commits get no CI, so nothing would release them: red,
@@ -384,6 +483,37 @@ class ReleaseScriptTest(unittest.TestCase):
         self.assertIn('git push origin HEAD:master', text)
         self.assertNotIn('--force', text)
 
+    def test_workflow_manual_releases_have_their_own_queue(self):
+        # A release by hand (also skip_version) must never replace a waiting
+        # release after a merge in its concurrency group.
+        text = WORKFLOW.read_text()
+        group = text[text.index('concurrency:'):text.index('jobs:')]
+        self.assertEqual(group.count("'release'"), 1)
+        self.assertIn("(inputs.dry_run && 'master-dry-run' || 'manual')", group)
+
+    def test_workflow_ci_for_version_commit_only_while_it_is_master(self):
+        text = WORKFLOW.read_text()
+        step = text[text.index('- name: Start CI for the version commit'):text.index('  build-and-deploy:')]
+        self.assertIn('VERSION_SHA: ${{ steps.release.outputs.sha }}', step)
+        self.assertIn('if [ "$head" != "$VERSION_SHA" ]', step)
+
+    def test_workflow_plan_needs_no_actions_permission(self):
+        text = WORKFLOW.read_text()
+        plan = text[text.index('  plan:'):text.index('  ci-gate:')]
+        self.assertNotIn('actions:', plan)
+
+    def test_dashboard_never_changes_ci_result(self):
+        # Publishing the test dashboard lives in a workflow of its own: it
+        # cannot make CI (which the release waits for) cancelled or red.
+        ci = CI_WORKFLOW.read_text()
+        self.assertNotIn('pages: write', ci)
+        self.assertNotIn('Publish Test Dashboard', ci)
+        dashboard = DASHBOARD_WORKFLOW.read_text()
+        self.assertIn('workflow_run:\n    workflows: [CI]\n    types: [completed]\n    branches: [master]',
+                      dashboard)
+        self.assertIn("github.event.workflow_run.event == 'push'", dashboard)
+        self.assertIn('run-id: ${{ github.event.workflow_run.id }}', dashboard)
+
     # -- CI check ----------------------------------------------------------
     def gate(self, sha, event='workflow_dispatch'):
         return self.run_script(GATE, SHA=sha, EVENT=event)
@@ -415,6 +545,47 @@ class ReleaseScriptTest(unittest.TestCase):
         self.write('lib/a.dart', 'x\n')
         skipped = self.commit('feat: x [skip ci]', at(15, 11))
         self.assertNoReleaseAfterMerge(skipped, 'keinen CI-Lauf')
+
+    def test_gate_after_merge_hand_started_ci_is_no_handover(self):
+        # Newest run is a CI started by hand and still running: it never
+        # starts a release when it ends, so the push runs decide.
+        sha = self.add_fragment(at(15, 10))
+        running = {'event': 'workflow_dispatch', 'status': 'in_progress',
+                   'jobs': {'Analyze': ('in_progress', None)}}
+        green = {'event': 'push', 'jobs': {'Analyze': ('completed', 'success'),
+                                           'Test': ('completed', 'success')}}
+        red = {'event': 'push', 'jobs': {'Analyze': ('completed', 'failure')}}
+        push_running = {'event': 'push', 'status': 'in_progress',
+                        'jobs': {'Analyze': ('in_progress', None)}}
+        # Push CI green: release.
+        self.ci_runs(sha, running, green)
+        code, outputs, log = self.gate(sha, event='workflow_run')
+        self.assertEqual((code, outputs.get('ok')), (0, 'true'), log)
+        self.assertIn('von Hand gestartete CI', log)
+        # Push CI still running: that one hands over.
+        self.ci_runs(sha, running, push_running)
+        self.assertNoReleaseAfterMerge(sha, 'läuft noch')
+        # Push CI red: no release (with warning).
+        self.ci_runs(sha, running, red)
+        self.assertNoReleaseAfterMerge(sha, 'nicht grün')
+        # No push CI at all: nothing would hand over, stop red.
+        self.ci_runs(sha, running)
+        code, outputs, log = self.gate(sha, event='workflow_run')
+        self.assertEqual((code, outputs.get('ok')), (1, 'false'), log)
+        self.assertIn('nur eine von Hand gestartete CI', log)
+        # By hand the newest run still decides: running stops.
+        self.ci_runs(sha, running, green)
+        self.assertEqual(self.gate(sha)[0], 1)
+
+    def test_gate_after_merge_warns_when_fragments_stay(self):
+        sha = self.add_fragment(at(15, 10))
+        self.ci(sha, conclusion='failure')
+        log = self.gate(sha, event='workflow_run')[2]
+        self.assertIn('::warning title=Kein Release::', log)
+        self.assertIn('nächsten grünen Merge', log)
+        # A running push CI hands over: no warning.
+        self.ci(sha, status='in_progress', conclusion=None)
+        self.assertNotIn('::warning', self.gate(sha, event='workflow_run')[2])
 
     def test_gate_after_merge_docs_only_on_top_releases(self):
         sha = self.add_fragment(at(15, 10))
@@ -513,21 +684,10 @@ class ReleaseScriptTest(unittest.TestCase):
         self.ci(sha, event='pull_request')
         self.assertEqual(self.gate(sha)[0], 1)
 
-    def test_gate_ignores_red_dashboard_job(self):
-        sha = self.add_fragment(at(1, 10))
-        self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'success'),
-                                    'Test (1/4)': ('completed', 'success'),
-                                    'Test': ('completed', 'success'),
-                                    'Build web (ohne Veröffentlichung)': ('completed', 'success'),
-                                    'Publish Test Dashboard': ('completed', 'failure')}})
-        code, outputs, log = self.gate(sha)
-        self.assertEqual((code, outputs.get('ok')), (0, 'true'), log)
-
     def test_gate_red_check_job_stays_red(self):
         sha = self.add_fragment(at(1, 10))
         self.ci_runs(sha, {'jobs': {'Analyze': ('completed', 'success'),
-                                    'Build web (ohne Veröffentlichung)': ('completed', 'failure'),
-                                    'Publish Test Dashboard': ('completed', 'success')}})
+                                    'Build web (ohne Veröffentlichung)': ('completed', 'failure')}})
         code, _, log = self.gate(sha)
         self.assertEqual(code, 1, log)
         self.assertIn('Build web (ohne Veröffentlichung): failure', log)
@@ -556,8 +716,8 @@ class ReleaseScriptTest(unittest.TestCase):
             self.ci_runs(sha, {'status': 'in_progress', 'jobs': running}, {'jobs': older})
             self.assertEqual(self.gate(sha)[0], 1)
             self.assertEqual(self.gate(sha, event='workflow_run')[:2], (0, {'ok': 'false'}))
-        # Finished run without any check job (failed before starting): red.
-        self.ci_runs(sha, {'jobs': {'Publish Test Dashboard': ('completed', 'skipped')}})
+        # Finished run without any successful job: red.
+        self.ci_runs(sha, {'jobs': {'Build web (ohne Veröffentlichung)': ('completed', 'skipped')}})
         code, _, log = self.gate(sha)
         self.assertEqual(code, 1, log)
         self.assertIn('kein Prüf-Job erfolgreich', log)
@@ -568,7 +728,7 @@ class ReleaseScriptTest(unittest.TestCase):
         sha = self.add_fragment(at(1, 10))
         self.ci_runs(sha, {'status': 'in_progress',
                            'jobs': {'Analyze': ('completed', 'success'),
-                                    'Publish Test Dashboard': ('in_progress', None)}})
+                                    'Test': ('in_progress', None)}})
         code, _, log = self.gate(sha)
         self.assertEqual(code, 1, log)
         self.assertIn('läuft noch', log)

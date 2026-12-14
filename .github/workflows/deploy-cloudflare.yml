@@ -58,11 +58,17 @@ on:
 permissions:
   contents: read
 
-# - Releases (after a merge, and by hand on master without dry_run) share
-#   the group "deploy-release": they run one after the other, a running
-#   release is never cancelled. GitHub keeps only the newest WAITING run of a
-#   group, so a newer release replaces a waiting one, never the running one;
-#   the newer one plans with master as it is then and takes all fragments.
+# - Releases after a merge share the group "deploy-release": they run one
+#   after the other, a running release is never cancelled. GitHub keeps only
+#   the newest WAITING run of a group, so a newer release replaces a waiting
+#   one, never the running one; the newer one plans with master as it is
+#   then and takes all fragments.
+# - Releases by hand on master (also skip_version) have the group
+#   "deploy-manual", so they never replace a waiting release after a merge
+#   (and are never replaced by one). Both may run at the same time: the
+#   version commit is pushed without force (master_moved decides for the
+#   one that comes second), and the deploy job runs one at a time
+#   (deploy-production) and never puts an older version online.
 # - workflow_run events that cannot release (CI red or cancelled, CI started
 #   by hand, e.g. for a version commit, or AUTO_RELEASES=off; expressions
 #   compare strings ignoring case) get a group of their own (run_id), so they
@@ -83,7 +89,7 @@ concurrency:
       && github.event.workflow_run.head_repository.full_name == github.repository
       && vars.AUTO_RELEASES != 'off'
       && 'release' || github.run_id)
-    || github.ref == 'refs/heads/master' && (inputs.dry_run && 'master-dry-run' || 'release')
+    || github.ref == 'refs/heads/master' && (inputs.dry_run && 'master-dry-run' || 'manual')
     || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -101,10 +107,9 @@ jobs:
       && github.event.workflow_run.head_branch == 'master'
       && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 5
     permissions:
       contents: read
-      actions: read
     outputs:
       release: ${{ steps.plan.outputs.release }}
       sha: ${{ steps.plan.outputs.sha }}
@@ -115,7 +120,9 @@ jobs:
           # After a merge: master as it is now (after any release that ran
           # before); by hand: the commit it was started on.
           ref: ${{ github.event_name == 'workflow_run' && 'master' || github.sha }}
-          # Whole history without file contents: finds the last version commit.
+          # Whole history without file contents (git fetches them when a
+          # diff needs them): checks the commits that came in since the
+          # start (is_version_commit) and counts the fragments.
           fetch-depth: 0
           filter: blob:none
 
@@ -259,16 +266,21 @@ jobs:
       - name: Start CI for the version commit
         # A push with GITHUB_TOKEN starts no CI, so without this the next
         # release (also skip_version) would stop at the CI check. CI only
-        # tests and builds; it publishes nothing but the test dashboard.
-        # This CI run (event workflow_dispatch) never starts a release: the
-        # plan job only releases after CI of a push, and the fragments are
-        # gone with the version commit anyway. Failing to start it does not
-        # fail the release.
+        # tests and builds; it publishes nothing (the test dashboard is only
+        # published for pushes). This CI run (event workflow_dispatch) never
+        # starts a release: the plan job only releases after CI of a push,
+        # and the fragments are gone with the version commit anyway. Only
+        # started while master is still the version commit (a newer merge
+        # has its own push CI). Failing to start it does not fail the release.
         if: steps.release.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION_SHA: ${{ steps.release.outputs.sha }}
         run: |
-          if gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref master; then
+          head=$(git ls-remote origin refs/heads/master | cut -f1)
+          if [ "$head" != "$VERSION_SHA" ]; then
+            echo "master ist schon weiter (${head:0:8}); keine CI von Hand für den Versions-Commit, der neuere Merge hat seine eigene." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref master; then
             echo "CI für den Versions-Commit gestartet" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::CI für den Versions-Commit nicht gestartet: gh workflow run CI -R $GITHUB_REPOSITORY --ref master"

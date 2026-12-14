@@ -61,14 +61,25 @@ geprüfte, und jeder Stand höchstens einmal:
   mehr.
 - Zieht `master` weiter, während ein Lauf schon läuft, veröffentlicht er
   nicht (vor dem Versions-Commit geprüft, und der Push des Versions-Commits
-  geht ohne `--force`). Er endet grün, der neuere Merge übernimmt. Kamen in
-  der Zeit nur Doku-Commits dazu (die keine CI bekommen), bricht er mit
-  Meldung ab; „Re-run all jobs“ plant dann mit dem neuen Stand.
-- GitHub hält je Gruppe nur den neuesten **wartenden** Lauf. Ein neuer Lauf
-  ersetzt also einen wartenden, nie den laufenden. Das schadet nicht, weil
-  der neue Lauf mit dem dann aktuellen `master` plant und alle Fragmente
-  mitnimmt. Wird dabei ein wartender Release von Hand ersetzt, steht er als
-  abgebrochen in der Liste; bei Bedarf neu starten.
+  geht ohne `--force`). Es zählt der neueste Merge, der nicht nur Doku
+  ändert:
+  - ein Merge mit CI oder ein Versions-Commit: Der Lauf endet grün, der
+    neuere Merge übernimmt nach seiner grünen CI (ist sie rot, gehen die
+    Fragmente mit dem nächsten grünen Merge raus),
+  - ein Merge mit `[skip ci]`: Der Lauf bricht mit Meldung ab, denn ohne CI
+    startet nichts mehr einen Release. CI von Hand starten und danach einen
+    Release von Hand, oder auf den nächsten grünen Merge warten,
+  - nur Doku-Commits (die keine CI bekommen): Der Lauf bricht mit Meldung
+    ab; „Re-run all jobs“ plant dann mit dem neuen Stand.
+- GitHub hält je Gruppe nur den neuesten **wartenden** Lauf. Ein neuer
+  Release nach dem Merge ersetzt also einen wartenden, nie den laufenden.
+  Das schadet nicht, weil der neue Lauf mit dem dann aktuellen `master`
+  plant und alle Fragmente mitnimmt. Releases von Hand (auch `skip_version`)
+  haben eine eigene Warteschlange (`deploy-manual`) und verdrängen nie einen
+  wartenden Release nach dem Merge (siehe „Gleichzeitige Läufe“).
+- **„Re-run“ eines älteren grünen CI-Laufs** eines Pushs startet einen Lauf
+  wie ein Merge. Er veröffentlicht den `master`-Stand von jetzt (nur mit
+  Fragment und grüner CI dafür), nie den älteren Commit dieses CI-Laufs.
 
 **Kein Release ohne Ende:** Der Versions-Commit wird mit dem `GITHUB_TOKEN`
 gepusht und startet deshalb selbst keine CI. Der Release startet die CI für
@@ -119,12 +130,17 @@ dazu, bricht er ab und muss für den neuen Stand neu gestartet werden.
    weitergezogen, veröffentlicht der Lauf nicht (siehe oben). Die CI für diesen Commit muss grün
    abgeschlossen sein. Es zählen nur CI-Läufe dieses Repos auf `master`, die
    durch einen Push oder von Hand gestartet wurden (keine PR-Läufe).
-   - Gewertet werden nur die Prüf-Jobs der CI (Analyze, Tests, Build web),
-     nicht reine Veröffentlichungs-Jobs wie *Publish Test Dashboard*. Grün
-     heißt: Der CI-Lauf ist abgeschlossen, alle Prüf-Jobs sind fertig,
-     mindestens einer war erfolgreich und keiner ist rot. Gibt es mehrere
-     CI-Läufe für denselben Commit, entscheidet der neueste; läuft er noch,
-     gilt die CI als laufend, auch wenn ein älterer Lauf grün oder rot war.
+   - Grün heißt: Der CI-Lauf ist abgeschlossen, alle Jobs (Analyze, Tests,
+     Build web) sind fertig, mindestens einer war erfolgreich und keiner ist
+     rot. Gibt es mehrere CI-Läufe für denselben Commit, entscheidet der
+     neueste; läuft er noch, gilt die CI als laufend, auch wenn ein älterer
+     Lauf grün oder rot war. Ausnahme nach einem Merge: Läuft als neuester
+     eine von Hand gestartete CI, zählt die CI des Pushs (nur sie startet
+     nach ihrem Ende einen Release). Gibt es keine, bricht der Lauf mit
+     Meldung ab; nach dem grünen Ende der CI „Re-run all jobs“ wählen.
+   - Das Test-Dashboard veröffentlicht ein eigener Workflow (*Publish Test
+     Dashboard*, nach jeder CI eines Pushs auf `master`). Er ändert das
+     Ergebnis der CI nie, auch wenn er rot ist oder ersetzt wird.
    - Commits, die nur Doku ändern (`*.md`, `docs/`), bekommen keine CI; für
      sie zählt der Commit davor.
    - Ein `Version x.y.z`-Commit des Workflows, der nur die Versionsdateien
@@ -132,8 +148,10 @@ dazu, bricht er ab und muss für den neuen Stand neu gestartet werden.
      noch läuft oder fehlt. Ist sie rot, stoppt der Release.
 
    Nach einem Merge enden „CI läuft noch“, „CI rot“ und „kein CI-Lauf“ grün
-   ohne Release (die rote CI meldet sich selbst; eine laufende CI startet nach
-   ihrem Ende den nächsten Lauf). Nur wenn die GitHub-API nicht antwortet,
+   ohne Release (die rote CI meldet sich selbst; eine laufende CI eines Pushs
+   startet nach ihrem Ende den nächsten Lauf). Bei „CI rot“ und „kein
+   CI-Lauf“ warnt der Lauf, dass die Fragmente bis zum nächsten grünen Merge
+   liegen bleiben. Nur wenn die GitHub-API nicht antwortet,
    bricht der Lauf ab; dann „Re-run all jobs“. Ein Release von Hand stoppt in
    allen diesen Fällen. Auswege:
    - **Kein CI-Lauf** für einen Commit mit Code (z. B. `[skip ci]`): Der
@@ -147,10 +165,6 @@ dazu, bricht er ab und muss für den neuen Stand neu gestartet werden.
      startet der Release von selbst.
    - **CI läuft noch:** Release von Hand: abwarten, dann erneut starten.
      Nach einem Merge: kein Fehler, der Lauf nach dieser CI übernimmt.
-   - Nur *Publish Test Dashboard* rot: Die CI gilt für den Release-Auslöser
-     als nicht grün (der Auslöser verlangt einen grünen CI-Lauf). Den Job
-     wiederholen oder einen Release von Hand starten; die CI-Prüfung selbst
-     wertet diesen Job nicht.
 2. **Version:** `tool/release/release_version.py` macht aus allen gesammelten
    Fragmenten eine Version (größter Bump), erhöht `pubspec.yaml`,
    `AppConstants.appVersion` und `assets/version_history.json` und löscht die
@@ -179,11 +193,20 @@ Versions-Commit entsteht nur lokal im Lauf, die Zusammenfassung zeigt ihn).
 Die gebaute App trägt also noch die alte Versionsnummer.
 
 **Gleichzeitige Läufe:** Ein laufender Release wird nie abgebrochen. Releases
-nach dem Merge und von Hand teilen sich eine Warteschlange (siehe „Mehrere
-Merges kurz nacheinander“). Das Veröffentlichen selbst (Job
+nach dem Merge haben eine Warteschlange (`deploy-release`, siehe „Mehrere
+Merges kurz nacheinander“), Releases von Hand eine eigene (`deploy-manual`):
+Ein Release von Hand verdrängt also nie einen wartenden Release nach dem
+Merge, und umgekehrt. Ein neuer Release von Hand ersetzt aber einen
+wartenden Release von Hand (er steht dann als abgebrochen in der Liste; bei
+Bedarf neu starten). Laufen ein Release von Hand und einer nach dem Merge
+gleichzeitig, kommt nur ein Versions-Commit auf `master` (Push ohne
+`--force`); bringt der andere `master` vorher weiter, bricht der Release von
+Hand mit Meldung ab („master hat sich seit dem Start geändert“) und kann
+danach neu gestartet werden. Das Veröffentlichen selbst (Job
 *build-and-deploy*) läuft für Production nie doppelt, auch nicht bei „Re-run
-failed jobs“ während eines anderen Release. Probeläufe (`dry_run`) haben eine
-eigene Warteschlange und verdrängen keinen wartenden Release.
+failed jobs“ während eines anderen Release, und setzt die Seite nie auf eine
+ältere Version zurück. Probeläufe (`dry_run`) haben eine eigene
+Warteschlange und verdrängen keinen wartenden Release.
 
 Nicht Teil des Release-Laufs (weiter von Hand): Android/Play Store und
 Store-Releases bzw. Patches über Shorebird ([shorebird.md](shorebird.md)),
