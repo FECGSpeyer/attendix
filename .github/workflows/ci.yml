@@ -50,6 +50,16 @@ jobs:
         # shows up here so the docs are updated in the same PR.
         run: python3 tool/docs/check_app_texts.py --strict
 
+      - name: Setup Node (Edge Function tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test the Edge Functions (TypeScript)
+        # Pure modules of supabase/functions/* (e.g. the caller and tenant
+        # checks of quick-processor/handler.ts) with node --test.
+        run: node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'
+
       - name: Run Python test dashboard unit tests
         run: python3 -m unittest tool/testing/test_dashboard.py
 

@@ -1,0 +1,652 @@
+// quick-processor: tells the leaders of a group (Admins/Verantwortliche) that a
+// member signed in or out, changed a note or paused themselves.
+//
+// The whole request handling lives here, without imports, so it can be tested
+// with `node --test` (handler.test.ts). index.ts only wires it to Supabase,
+// push, Telegram and the notification feed.
+//
+// Rules:
+// - Only authenticated callers: the user JWT is verified here (Auth server),
+//   the service role key only for internal calls (fecg-bridge, self-status).
+// - A user may only notify about their own row (person.appId) or, as a
+//   parent, about the row of their own child in that group (parent_id).
+// - Every row is read with its tenant: the attendance and the person must
+//   belong to the same tenant, a paused player is read by id AND tenantId.
+// - The notification has to match the stored status, and its texts (name,
+//   reason, note, pause end) come from the database, not from the request.
+// - Recipients are the Admins/Verantwortliche of exactly that tenant, without
+//   archived ones (player.left set and no active player row there).
+// - Responses carry error codes only, the log has no names, notes or ids.
+
+export type Lang = string;
+
+export interface I18n {
+  t(lang: Lang, key: string, params?: Record<string, unknown>): string;
+  formatDate(lang: Lang, value: string | null | undefined): string;
+  normalizeLang(value: unknown): Lang;
+}
+
+export interface NotificationConfig {
+  id: string;
+  enabled: boolean | null;
+  telegram_chat_id: string | null;
+  signins: boolean | null;
+  signouts: boolean | null;
+  enabled_tenants: number[] | null;
+  push_enabled: boolean | null;
+  push_and_telegram?: boolean | null;
+  language?: string | null;
+}
+
+export interface PersonAttendanceRow {
+  id: string;
+  status: number | null;
+  notes: string | null;
+  attendance_id: number;
+  attendance: {
+    id: number;
+    tenantId: number;
+    date: string;
+    type: string | null;
+    typeInfo: string | null;
+    tenant: { id: number; longName: string | null } | null;
+  } | null;
+  person: {
+    id: number;
+    tenantId: number;
+    appId: string | null;
+    parent_id: number | null;
+    firstName: string | null;
+    lastName: string | null;
+    left?: string | null;
+  } | null;
+}
+
+export interface PlayerRow {
+  id: number;
+  tenantId: number;
+  appId: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  paused: boolean | null;
+  paused_until: string | null;
+  left: string | null;
+}
+
+export interface TenantUserRow {
+  userId: string;
+  tenantId: number;
+  role: number;
+  parent_id?: number | null;
+}
+
+export interface MemberPlayerRow {
+  appId: string | null;
+  tenantId: number;
+  left: string | null;
+}
+
+/// Database access. Every method that reads tenant data takes the tenant and
+/// must filter by it (index.ts: `.eq('tenantId', …)`).
+export interface Store {
+  /// person_attendances has no tenantId column: the row comes with its
+  /// attendance and person, both carry their tenantId.
+  personAttendance(id: string): Promise<PersonAttendanceRow | null>;
+  player(id: number, tenantId: number): Promise<PlayerRow | null>;
+  tenantName(tenantId: number): Promise<string | null>;
+  /// The tenantUsers rows of [userId] in [tenantId].
+  tenantUsers(userId: string, tenantId: number): Promise<TenantUserRow[]>;
+  /// tenantUsers of [tenantId] with role Admin or Verantwortliche.
+  leadTenantUsers(tenantId: number): Promise<TenantUserRow[]>;
+  /// player rows of [tenantId] linked to [appIds] (for the archive guard).
+  playersByAppIds(tenantId: number, appIds: string[]): Promise<MemberPlayerRow[]>;
+  notificationConfigs(userIds: string[]): Promise<NotificationConfig[]>;
+  attendanceTypeName(attendanceId: number, tenantId: number): Promise<string>;
+  membershipCounts(userIds: string[]): Promise<Map<string, number>>;
+}
+
+export interface PushPayload {
+  title: string;
+  body: string;
+  data: Record<string, string>;
+  layout?: { subtitle: string; threadId: string; quiet: boolean };
+}
+
+export interface FeedEntry {
+  userId: string;
+  tenantId: number;
+  type: string;
+  title: string;
+  body: string;
+  channels: string[];
+  data: Record<string, string>;
+}
+
+export interface Deps {
+  /// SUPABASE_SERVICE_ROLE_KEY: internal callers send it as Bearer token.
+  serviceRoleKey: string;
+  /// The user id of a valid user JWT, null otherwise (anon key, expired, …).
+  userIdForToken(token: string): Promise<string | null>;
+  store: Store;
+  sendPush(userId: string, payload: PushPayload): Promise<number>;
+  sendTelegram(chatId: string, text: string): Promise<boolean>;
+  logNotification(entry: FeedEntry): Promise<void>;
+  i18n: I18n;
+  /// New push format (test) only for these user ids (PUSH_V2_USERS).
+  pushV2Users?: Set<string>;
+  /// Today in Europe/Berlin as YYYY-MM-DD.
+  today?: () => string;
+  log?: (message: string) => void;
+}
+
+export const ADMIN_ROLE = 1;
+export const RESPONSIBLE_ROLE = 5;
+export const LEAD_ROLES = [ADMIN_ROLE, RESPONSIBLE_ROLE];
+
+/// AttendanceStatus (lib/core/constants/enums.dart).
+export const STATUS_PRESENT = 1;
+export const STATUS_EXCUSED = 2;
+export const STATUS_LATE_EXCUSED = 5;
+
+export const SIGNIN_TYPES = ['signin', 'lateSignin', 'neutralSignin'];
+export const SIGNOUT_TYPES = ['signout', 'lateSignout'];
+export const ATTENDANCE_TYPES = [...SIGNIN_TYPES, ...SIGNOUT_TYPES, 'noteUpdate'];
+
+/// Longest pause reason taken from the request (the member's own text).
+export const MAX_REASON_LENGTH = 500;
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const json = (body: Record<string, unknown>, status = 200): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
+  });
+
+/// UUIDs stored with embedded newlines/spaces are stripped (as in birthday-sync).
+export const normalizeId = (id: unknown): string =>
+  typeof id === 'string' ? id.replace(/\s+/g, '') : '';
+
+/// Compares two secrets without leaking the position of the first difference.
+export function safeEqual(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i % b.length);
+  }
+  return diff === 0;
+}
+
+export type Caller = { kind: 'service' } | { kind: 'user'; userId: string };
+
+/// The caller of [req]: the service role (internal calls) or the user of a
+/// valid JWT. null for no token, the anon key or an invalid token.
+export async function identifyCaller(req: Request, deps: Deps): Promise<Caller | null> {
+  const header = req.headers.get('authorization') ?? '';
+  const match = header.match(/^Bearer\s+(\S+)$/i);
+  if (!match) return null;
+  const token = match[1];
+  if (safeEqual(token, deps.serviceRoleKey)) return { kind: 'service' };
+  let userId: string | null = null;
+  try {
+    userId = await deps.userIdForToken(token);
+  } catch {
+    userId = null;
+  }
+  return userId ? { kind: 'user', userId } : null;
+}
+
+/// Whether the notification [type] matches the stored [status].
+export function statusMatchesType(type: string, status: unknown): boolean {
+  const s = Number(status);
+  if (SIGNIN_TYPES.includes(type)) return s === STATUS_PRESENT;
+  if (type === 'signout') return s === STATUS_EXCUSED;
+  if (type === 'lateSignout') return s === STATUS_LATE_EXCUSED;
+  return type === 'noteUpdate';
+}
+
+export type AttendanceAccess = 'service' | 'self' | 'parent';
+
+/// Whether [caller] may notify about [row]: the service role, the person
+/// themselves (appId) or a parent of exactly this person in its tenant
+/// ([callerTenantUsers] = the caller's tenantUsers rows in that tenant).
+export function attendanceAccess(
+  caller: Caller,
+  row: PersonAttendanceRow,
+  callerTenantUsers: TenantUserRow[],
+): AttendanceAccess | null {
+  if (caller.kind === 'service') return 'service';
+  const person = row.person;
+  if (!person) return null;
+  if (normalizeId(person.appId) !== '' && normalizeId(person.appId) === normalizeId(caller.userId)) {
+    return 'self';
+  }
+  if (person.parent_id == null) return null;
+  const isParent = callerTenantUsers.some((tu) =>
+    normalizeId(tu.userId) === normalizeId(caller.userId) &&
+    Number(tu.tenantId) === Number(person.tenantId) &&
+    tu.parent_id != null &&
+    Number(tu.parent_id) === Number(person.parent_id)
+  );
+  return isParent ? 'parent' : null;
+}
+
+/// The row is complete and its attendance and person belong to one tenant.
+export function rowTenant(row: PersonAttendanceRow | null): number | null {
+  if (!row?.attendance || !row.person || !row.attendance.tenant) return null;
+  const tenant = Number(row.attendance.tenantId);
+  if (!Number.isFinite(tenant)) return null;
+  if (Number(row.person.tenantId) !== tenant) return null;
+  if (Number(row.attendance.tenant.id) !== tenant) return null;
+  // Archived persons do not sign in or out any more.
+  if (row.person.left != null) return null;
+  return tenant;
+}
+
+/// The Admins/Verantwortliche of [tenantId] who are not archived there: a
+/// user is left out when they have player rows in that tenant and all of them
+/// are archived (left set). Leads without a player row stay.
+export function activeLeadIds(
+  tenantId: number,
+  tenantUsers: TenantUserRow[],
+  players: MemberPlayerRow[],
+): string[] {
+  const tenant = Number(tenantId);
+  const leads = new Set<string>();
+  for (const tu of tenantUsers) {
+    if (Number(tu.tenantId) !== tenant) continue;
+    if (!LEAD_ROLES.includes(Number(tu.role))) continue;
+    const id = normalizeId(tu.userId);
+    if (id) leads.add(id);
+  }
+  const hasActive = new Set<string>();
+  const hasArchived = new Set<string>();
+  for (const p of players) {
+    if (Number(p.tenantId) !== tenant) continue;
+    const id = normalizeId(p.appId);
+    if (!id) continue;
+    if (p.left == null) hasActive.add(id);
+    else hasArchived.add(id);
+  }
+  return [...leads].filter((id) => hasActive.has(id) || !hasArchived.has(id));
+}
+
+export interface Recipient {
+  userId: string;
+  chatId: string | null;
+  pushEnabled: boolean;
+  parallelMode: boolean;
+  lang: Lang;
+}
+
+/// The notification configs of [leadIds] that want a notification of [kind]
+/// for [tenantId] (enabled, tenant allowed, signins/signouts switched on).
+export function selectRecipients(
+  tenantId: number,
+  leadIds: string[],
+  configs: NotificationConfig[],
+  kind: string,
+  i18n: I18n,
+): Recipient[] {
+  const tenant = Number(tenantId);
+  const leads = new Set(leadIds.map(normalizeId));
+  const isSignin = SIGNIN_TYPES.includes(kind) || kind === 'noteUpdate' || kind === 'playerPaused';
+  const isSignout = SIGNOUT_TYPES.includes(kind) || kind === 'noteUpdate';
+  const seen = new Set<string>();
+  const result: Recipient[] = [];
+  for (const noti of configs) {
+    const userId = normalizeId(noti.id);
+    if (!userId || !leads.has(userId) || seen.has(userId)) continue;
+    if (!noti.enabled) continue;
+    if (Array.isArray(noti.enabled_tenants) && !noti.enabled_tenants.map(Number).includes(tenant)) continue;
+    if (!((noti.signins && isSignin) || (noti.signouts && isSignout))) continue;
+    seen.add(userId);
+    const hasPush = !!noti.push_enabled;
+    const chatId = noti.telegram_chat_id ? String(noti.telegram_chat_id) : null;
+    result.push({
+      userId,
+      chatId,
+      pushEnabled: hasPush,
+      parallelMode: !!noti.push_and_telegram && hasPush && !!chatId,
+      lang: i18n.normalizeLang(noti.language),
+    });
+  }
+  return result;
+}
+
+/** Today in Europe/Berlin as YYYY-MM-DD. */
+export function berlinToday(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+}
+
+/** "Heute" / "Morgen" / "Gestern" / "So 6.12."; days = Termin minus today. */
+export function relativeDay(i18n: I18n, lang: Lang, date: string, today: string): { label: string; days: number } {
+  const m = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return { label: i18n.formatDate(lang, date), days: 99 };
+  const day = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const t0 = today.split('-').map(Number);
+  const days = Math.round((day - Date.UTC(t0[0], t0[1] - 1, t0[2])) / 86400000);
+  if (days === 0) return { label: i18n.t(lang, 'qp2.today'), days };
+  if (days === 1) return { label: i18n.t(lang, 'qp2.tomorrow'), days };
+  if (days === -1) return { label: i18n.t(lang, 'qp2.yesterday'), days };
+  const weekday = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { weekday: 'short', timeZone: 'UTC' })
+    .format(new Date(day)).replace('.', '');
+  return { label: `${weekday} ${+m[3]}.${+m[2]}.`, days };
+}
+
+/// Sends to every recipient (push and/or Telegram) and writes the feed entry.
+async function deliver(
+  deps: Deps,
+  recipients: Recipient[],
+  build: (r: Recipient) => { push: PushPayload; telegram: string; feedTitle: string; feedBody: string },
+  feed: { tenantId: number; type: string; data: Record<string, string> },
+): Promise<number> {
+  let delivered = 0;
+  for (const r of recipients) {
+    let pushSent = 0;
+    let telegramSent = false;
+    const texts = build(r);
+    if (r.pushEnabled) {
+      try {
+        pushSent = await deps.sendPush(r.userId, texts.push);
+      } catch {
+        pushSent = 0;
+      }
+    }
+    if (r.chatId && (r.parallelMode || pushSent === 0)) {
+      try {
+        telegramSent = await deps.sendTelegram(r.chatId, texts.telegram);
+      } catch {
+        telegramSent = false;
+      }
+    }
+    if (pushSent > 0 || telegramSent) {
+      delivered++;
+      const channels: string[] = [];
+      if (pushSent > 0) channels.push('push');
+      if (telegramSent) channels.push('telegram');
+      await deps.logNotification({
+        userId: r.userId,
+        tenantId: feed.tenantId,
+        type: feed.type,
+        title: texts.feedTitle,
+        body: texts.feedBody,
+        channels,
+        data: feed.data,
+      });
+    }
+  }
+  return delivered;
+}
+
+async function recipientsFor(deps: Deps, tenantId: number, kind: string): Promise<Recipient[]> {
+  const tenantUsers = await deps.store.leadTenantUsers(tenantId);
+  const leadIds = [...new Set(
+    tenantUsers
+      .filter((tu) => Number(tu.tenantId) === tenantId && LEAD_ROLES.includes(Number(tu.role)))
+      .map((tu) => normalizeId(tu.userId))
+      .filter(Boolean),
+  )];
+  if (!leadIds.length) return [];
+  const players = await deps.store.playersByAppIds(tenantId, leadIds);
+  const active = activeLeadIds(tenantId, tenantUsers, players);
+  if (!active.length) return [];
+  const configs = await deps.store.notificationConfigs(active);
+  return selectRecipients(tenantId, active, configs, kind, deps.i18n);
+}
+
+const positiveInt = (value: unknown): number | null => {
+  const n = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+  return typeof n === 'number' && Number.isSafeInteger(n) && n > 0 ? n : null;
+};
+
+const attIdOf = (value: unknown): string | null => {
+  const s = typeof value === 'number' ? String(value) : value;
+  return typeof s === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(s) ? s : null;
+};
+
+/// Telegram (parse_mode markdown): stored texts must not add links or break
+/// the formatting, so its special characters are escaped (legacy Markdown
+/// knows `\` before _ * ` [ outside of an entity).
+export const escapeMarkdown = (text: string): string => text.replace(/([_*`[])/g, '\\$1');
+
+/// Inside the bold group name nothing can be escaped: a `*` would end it.
+export const boldMarkdown = (text: string): string => `*${text.replace(/\*/g, '')}*`;
+
+const plain = (text: string): string => text;
+
+const fullName = (p: { firstName: string | null; lastName: string | null }): string =>
+  `${p.firstName ?? ''} ${p.lastName ?? ''}`.trim();
+
+async function handlePause(
+  deps: Deps,
+  caller: Caller,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const log = deps.log ?? (() => {});
+  const playerId = positiveInt(body.playerId);
+  const tenantId = positiveInt(body.tenantId);
+  if (!playerId || !tenantId) return json({ error: 'missing_parameters' }, 400);
+
+  const player = await deps.store.player(playerId, tenantId);
+  // Unknown, of another tenant or not the caller's own row: the same answer.
+  if (!player || Number(player.tenantId) !== tenantId) return json({ error: 'forbidden' }, 403);
+  if (caller.kind === 'user' && (normalizeId(player.appId) === '' || normalizeId(player.appId) !== normalizeId(caller.userId))) {
+    return json({ error: 'forbidden' }, 403);
+  }
+  if (player.paused !== true || player.left != null) return json({ error: 'not_paused' }, 409);
+
+  const tenantName = await deps.store.tenantName(tenantId);
+  if (tenantName == null) return json({ error: 'forbidden' }, 403);
+
+  const recipients = await recipientsFor(deps, tenantId, 'playerPaused');
+  if (!recipients.length) {
+    log('[quick-processor] playerPaused no recipients');
+    return json({ message: 'No recipients' });
+  }
+
+  const { t, formatDate } = deps.i18n;
+  const name = fullName(player);
+  const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, MAX_REASON_LENGTH) : '';
+  const pauseUntil = player.paused_until;
+  const data = { type: 'pause', tenantId: String(tenantId) };
+  const pauseTexts = (lang: Lang, e: (s: string) => string) => {
+    const until = pauseUntil ? t(lang, 'qp.untilSuffix', { date: e(formatDate(lang, pauseUntil)) }) : '';
+    const paused = t(lang, 'qp.paused', { name: e(name), until });
+    return {
+      pushBody: `${paused}${reason ? t(lang, 'qp.reasonInline', { reason: e(reason) }) : ''}`,
+      messageText: `${boldMarkdown(tenantName)}\n${paused}${reason ? t(lang, 'qp.reasonLine', { reason: e(reason) }) : ''}`,
+    };
+  };
+  const sent = await deliver(deps, recipients, (r) => {
+    const { pushBody } = pauseTexts(r.lang, plain);
+    return {
+      push: { title: tenantName, body: pushBody, data },
+      telegram: pauseTexts(r.lang, escapeMarkdown).messageText,
+      feedTitle: tenantName,
+      feedBody: pushBody,
+    };
+  }, { tenantId, type: 'pause', data });
+
+  log(`[quick-processor] playerPaused recipients=${recipients.length} delivered=${sent}`);
+  return json({ message: 'Pause notifications sent' });
+}
+
+async function handleAttendance(
+  deps: Deps,
+  caller: Caller,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const log = deps.log ?? (() => {});
+  const attId = attIdOf(body.attId);
+  const type = typeof body.type === 'string' ? body.type : '';
+  if (!attId || !type) return json({ error: 'missing_parameters' }, 400);
+  if (!ATTENDANCE_TYPES.includes(type)) return json({ error: 'invalid_type' }, 400);
+
+  const row = await deps.store.personAttendance(attId);
+  const tenantId = rowTenant(row);
+  if (!row || tenantId == null) return json({ error: 'forbidden' }, 403);
+
+  let callerTenantUsers: TenantUserRow[] = [];
+  if (caller.kind === 'user' && normalizeId(row.person!.appId) !== normalizeId(caller.userId)) {
+    callerTenantUsers = await deps.store.tenantUsers(caller.userId, tenantId);
+  }
+  const access = attendanceAccess(caller, row, callerTenantUsers);
+  if (!access) return json({ error: 'forbidden' }, 403);
+  if (!statusMatchesType(type, row.status)) return json({ error: 'status_mismatch' }, 409);
+
+  const recipients = await recipientsFor(deps, tenantId, type);
+  if (!recipients.length) {
+    log(`[quick-processor] ${type} no recipients`);
+    return json({ message: 'No recipients' });
+  }
+
+  const { t, formatDate } = deps.i18n;
+  const att = row.attendance!;
+  const tenantTitle = att.tenant?.longName ?? '';
+  // The stored note is the reason of a sign-out and the note of a sign-in.
+  const stored = (row.notes ?? '').trim();
+  const storedReason = SIGNOUT_TYPES.includes(type) || type === 'noteUpdate' ? stored : '';
+  const storedNotes = SIGNIN_TYPES.includes(type) && type !== 'neutralSignin' ? stored : '';
+  // The parent hint only for a parent (or an internal caller that says so).
+  const isParents = body.isParents === true && (access === 'parent' || access === 'service');
+  const attendanceId = String(row.attendance_id);
+  const data = { type: 'attendance', attendanceId, tenantId: String(tenantId) };
+
+  /// [e] escapes the stored texts (identity for push, Markdown for Telegram).
+  const buildTexts = (lang: Lang, e: (s: string) => string) => {
+    const name = e(fullName(row.person!));
+    const reason = e(storedReason);
+    const notes = e(storedNotes);
+    const typeText = att.typeInfo ? ' ' + e(att.typeInfo) : att.type === 'vortrag' ? t(lang, 'qp.lecture') : '';
+    const date = e(formatDate(lang, `${att.date}`)) + typeText;
+    // The Telegram text starts with the group name in bold.
+    const title = boldMarkdown(tenantTitle);
+    const suffix = isParents ? t(lang, 'qp.byParent') : '';
+    const link = `\n\n[${t(lang, 'qp.openAttendance')}](https://attendix.de/open-attendance?id=${encodeURIComponent(attendanceId)}&tenantId=${tenantId})`;
+    const noteLine = notes ? t(lang, 'qp.noteLine', { notes }) : '';
+    const noteInline = notes ? t(lang, 'qp.noteInline', { notes }) : '';
+    let main: string;
+    let line = '';
+    let inline = '';
+    switch (type) {
+      case 'neutralSignin':
+        main = t(lang, 'qp.signin', { name, date });
+        break;
+      case 'signin':
+        main = t(lang, 'qp.signin', { name, date });
+        line = noteLine;
+        inline = noteInline;
+        break;
+      case 'lateSignout':
+        main = t(lang, 'qp.late', { name, date });
+        line = t(lang, 'qp.reasonLine', { reason });
+        inline = t(lang, 'qp.reasonInline', { reason });
+        break;
+      case 'lateSignin':
+        main = t(lang, 'qp.onTime', { name, date });
+        line = noteLine;
+        inline = noteInline;
+        break;
+      case 'noteUpdate':
+        main = t(lang, 'qp.noteUpdate', { name, date, reason });
+        return { messageText: `${title}\n${main}${link}`, pushBody: main };
+      default:
+        main = t(lang, 'qp.signout', { name, date });
+        line = t(lang, 'qp.reasonLine', { reason });
+        inline = t(lang, 'qp.reasonInline', { reason });
+    }
+    return {
+      messageText: `${title}\n${main}${line}${suffix}${link}`,
+      pushBody: `${main}${inline}${suffix}`,
+    };
+  };
+
+  // New push format (test): event name and group count, only when needed.
+  const v2Set = deps.pushV2Users ?? new Set<string>();
+  const v2Users = recipients.filter((r) => r.pushEnabled && v2Set.has(r.userId)).map((r) => r.userId);
+  let v2TypeName = '';
+  let v2Counts = new Map<string, number>();
+  if (v2Users.length) {
+    try {
+      v2TypeName = await deps.store.attendanceTypeName(row.attendance_id, tenantId);
+      v2Counts = await deps.store.membershipCounts(v2Users);
+    } catch {
+      log('[quick-processor] v2 lookup failed');
+    }
+  }
+  const today = (deps.today ?? berlinToday)();
+  const buildV2 = (lang: Lang, userId: string) => {
+    const key = type === 'lateSignout' ? 'qp2.late'
+      : type === 'lateSignin' ? 'qp2.onTime'
+      : type === 'signin' || type === 'neutralSignin' ? 'qp2.signin'
+      : type === 'noteUpdate' ? 'qp2.noteUpdate'
+      : 'qp2.signout';
+    const title = t(lang, key, { name: fullName(row.person!) });
+    const { label, days } = relativeDay(deps.i18n, lang, `${att.date}`, today);
+    const event = att.typeInfo || v2TypeName || (att.type === 'vortrag' ? t(lang, 'qp2.lecture') : '');
+    const multiGroup = (v2Counts.get(userId) ?? 0) > 1;
+    const subtitle = [label, event, multiGroup ? tenantTitle : ''].filter(Boolean).join(' · ');
+    const detail = type === 'noteUpdate' ? storedReason
+      : type === 'signin' || type === 'lateSignin' ? storedNotes
+      : type === 'neutralSignin' ? ''
+      : storedReason;
+    const text = [detail, isParents && type !== 'noteUpdate' ? t(lang, 'qp2.byParent') : '']
+      .filter(Boolean).join(' · ');
+    return { title, subtitle, body: text, quiet: days > 1 || days < 0 };
+  };
+
+  const sent = await deliver(deps, recipients, (r) => {
+    const { pushBody } = buildTexts(r.lang, plain);
+    const { messageText } = buildTexts(r.lang, escapeMarkdown);
+    let push: PushPayload = { title: tenantTitle, body: pushBody, data };
+    if (r.pushEnabled && v2Set.has(r.userId)) {
+      try {
+        const v2 = buildV2(r.lang, r.userId);
+        push = {
+          title: v2.title,
+          body: v2.body,
+          data,
+          layout: { subtitle: v2.subtitle, threadId: `att-${attendanceId}`, quiet: v2.quiet },
+        };
+      } catch {
+        log('[quick-processor] v2 text failed, sending the old one');
+      }
+    }
+    return { push, telegram: messageText, feedTitle: tenantTitle, feedBody: pushBody };
+  }, { tenantId, type: 'attendance', data });
+
+  log(`[quick-processor] ${type} access=${access} recipients=${recipients.length} delivered=${sent}`);
+  return json({ message: 'Notifications sent successfully', attId });
+}
+
+export async function handleRequest(req: Request, deps: Deps): Promise<Response> {
+  const log = deps.log ?? (() => {});
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const caller = await identifyCaller(req, deps);
+  if (!caller) return json({ error: 'unauthorized' }, 401);
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: 'invalid_body' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'invalid_body' }, 400);
+  const input = body as Record<string, unknown>;
+
+  try {
+    if (input.type === 'playerPaused') return await handlePause(deps, caller, input);
+    return await handleAttendance(deps, caller, input);
+  } catch (error) {
+    // No raw database or runtime details, neither in the answer nor the log.
+    const code = (error as { code?: unknown })?.code;
+    log(`[quick-processor] failed${typeof code === 'string' && /^[A-Za-z0-9_]{1,16}$/.test(code) ? ` code=${code}` : ''}`);
+    return json({ error: 'internal_error' }, 500);
+  }
+}
