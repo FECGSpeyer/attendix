@@ -253,7 +253,9 @@ class ReleaseScriptTest(unittest.TestCase):
 
     def test_trigger_no_longer_on_master(self):
         self.add_fragment(at(15))
-        gone = self.git('commit-tree', '-m', 'gone', 'HEAD^{tree}')
+        gone = self.git('commit-tree', '-m', 'gone', 'HEAD^{tree}',
+                        env={'GIT_AUTHOR_NAME': 'Dev', 'GIT_AUTHOR_EMAIL': 'dev@example.org',
+                             'GIT_COMMITTER_NAME': 'Dev', 'GIT_COMMITTER_EMAIL': 'dev@example.org'})
         self.assertRelease(self.merged(trigger=gone), False, 'nicht (mehr) Teil von master')
         self.assertRelease(self.merged(trigger='not-a-sha'), False, 'nicht (mehr) Teil von master')
         self.assertRelease(self.merged(trigger=''), False, 'nicht (mehr) Teil von master')
