@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent, AuthState;
 
 import '../../helpers/source_reader.dart';
 import '../../mocks/supabase_mocks.dart';
@@ -47,15 +49,39 @@ RdSibeliusCheckout _copy(
   failCount: failedModified == null ? 0 : 1,
 );
 
-ProviderContainer _container() {
+/// Signs in `u1`; [signIn] switches the account (as a sign-in on the device).
+({ProviderContainer container, void Function(String userId) signIn}) _signedIn() {
   final auth = MockGoTrueClient();
   setupMockUser(auth, userId: 'u1');
-  return ProviderContainer(
+  final changes = StreamController<AuthState>.broadcast();
+  final container = ProviderContainer(
     overrides: [
       supabaseClientProvider.overrideWithValue(createMockSupabaseClient(auth: auth)),
+      authStateProvider.overrideWith((ref) => changes.stream),
       connectivityProvider.overrideWith((ref) => const Stream<bool>.empty()),
     ],
   );
+  container.listen(authStateProvider, (_, _) {});
+  return (
+    container: container,
+    signIn: (userId) {
+      setupMockUser(auth, userId: userId);
+      changes.add(const AuthState(AuthChangeEvent.signedIn, null));
+    },
+  );
+}
+
+/// Hands out [bytes] for every file (no network).
+class _FakeFiles extends Fake implements SongFileService {
+  _FakeFiles(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  int? get tenantId => 7;
+
+  @override
+  Future<Uint8List?> downloadFileBytes(String url) async => bytes;
 }
 
 void main() {
@@ -66,6 +92,14 @@ void main() {
 
     test('a copy missing for a minute is let go, a short gap (Sibelius saving) is not', () {
       final copy = _copy('/a.sib', modified: now);
+      expect(rdSibeliusCheckoutStale(copy, now, missingSince: now - 10 * 1000), isFalse);
+      expect(rdSibeliusCheckoutStale(copy, now, missingSince: now - rdSibeliusMissingGrace.inMilliseconds), isTrue);
+    });
+
+    test('a short gap while saving a copy idle for two weeks does not let it go', () {
+      final idle = now - 15 * _day;
+      final copy = _copy('/a.sib', modified: idle, openedAt: idle);
+      expect(rdSibeliusCheckoutStale(copy, now), isTrue);
       expect(rdSibeliusCheckoutStale(copy, now, missingSince: now - 10 * 1000), isFalse);
       expect(rdSibeliusCheckoutStale(copy, now, missingSince: now - rdSibeliusMissingGrace.inMilliseconds), isTrue);
     });
@@ -98,13 +132,24 @@ void main() {
       dir.deleteSync(recursive: true);
     });
 
+    late void Function(String userId) signIn;
+
     Future<ProviderContainer> start(List<RdSibeliusCheckout> copies) async {
       SharedPreferences.setMockInitialValues({'rd_sibelius_state_v1': rdSibeliusStateJson(copies, const {})});
-      final container = _container();
+      final signedIn = _signedIn();
+      final container = signedIn.container;
+      signIn = signedIn.signIn;
       addTearDown(container.dispose);
       await container.read(rdSibeliusSyncProvider.notifier).start();
       return container;
     }
+
+    Future<List<String>> stored() async => [
+      for (final c in rdSibeliusStateFromJson(
+        (await SharedPreferences.getInstance()).getString('rd_sibelius_state_v1'),
+      ).checkouts)
+        c.path,
+    ];
 
     test('only own open copies show; "Bearbeitung abschließen" lets the copy go and keeps the file', () async {
       final file = File('${dir.path}/Partitur.sib')..writeAsStringSync('score');
@@ -137,20 +182,40 @@ void main() {
       file.writeAsStringSync('score, saved in Sibelius');
       expect(await sync.hasChangesNotUploaded(file.path), isTrue);
       expect(await sync.hasChangesNotUploaded('${dir.path}/Wartet.sib'), isTrue);
+
+      // Missing for a moment while Sibelius saves: asked rather than lost.
+      file.deleteSync();
+      expect(await sync.hasChangesNotUploaded(file.path), isTrue);
     });
 
     test('idle copies and copies whose folder is gone are let go on the next comparison', () async {
       final file = File('${dir.path}/Partitur.sib')..writeAsStringSync('score');
       final now = DateTime.now().millisecondsSinceEpoch;
       final modified = file.statSync().modified.millisecondsSinceEpoch;
+      // Unchanged since it was opened 15 days ago.
+      final old = File('${dir.path}/Alt.sib')..writeAsStringSync('old score');
+      old.setLastModifiedSync(DateTime.fromMillisecondsSinceEpoch(now - 15 * _day));
+      final oldModified = old.statSync().modified.millisecondsSinceEpoch;
       final container = await start([
         _copy(file.path, modified: modified, openedAt: now),
-        _copy('${dir.path}/Alt.sib', modified: now - 15 * _day, openedAt: now - 15 * _day),
+        _copy(old.path, modified: oldModified, openedAt: oldModified),
         _copy('${dir.path}/weg/Weg.sib', modified: now),
       ]);
       await container.read(rdSibeliusSyncProvider.notifier).scanNow();
 
       expect([for (final c in container.read(rdSibeliusSyncProvider).open) c.path], [file.path]);
+      expect(old.existsSync(), isTrue);
+    });
+
+    test('a copy idle for two weeks stays while Sibelius replaces its file (save comes up)', () async {
+      final path = '${dir.path}/Alt.sib';
+      final old = DateTime.now().millisecondsSinceEpoch - 15 * _day;
+      // Its file is missing for a moment (Sibelius writes the new one).
+      final container = await start([_copy(path, modified: old, openedAt: old)]);
+      await container.read(rdSibeliusSyncProvider.notifier).scanNow();
+
+      expect([for (final c in container.read(rdSibeliusSyncProvider).open) c.path], [path]);
+      expect(await stored(), [path]);
     });
 
     test('an idle copy saved meanwhile (app closed) is not let go before its save is compared', () async {
@@ -161,6 +226,98 @@ void main() {
 
       expect(container.read(rdSibeliusSyncProvider).open, hasLength(1));
       expect(await container.read(rdSibeliusSyncProvider.notifier).hasChangesNotUploaded(file.path), isTrue);
+    });
+
+    test('another account sees nothing of the first: no copies, no notices, no parts', () async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final work = Directory('${dir.path}/Werk')..createSync();
+      final score = File('${work.path}/Partitur.sib')..writeAsStringSync('score');
+      final parts = Directory('${work.path}/$rdSibeliusPartsFolder')..createSync();
+      File('${parts.path}/Violine.pdf').writeAsStringSync('pdf');
+      File('${parts.path}/$rdSibeliusExportDone').writeAsStringSync('');
+      final bringToFront = RdSibeliusSync.bringToFront;
+      RdSibeliusSync.bringToFront = () async {};
+      addTearDown(() => RdSibeliusSync.bringToFront = bringToFront);
+      final modified = score.statSync().modified.millisecondsSinceEpoch;
+      final container = await start([
+        _copy(score.path, modified: modified, openedAt: now, failedModified: modified + 1),
+      ]);
+      final sync = container.read(rdSibeliusSyncProvider.notifier);
+      sync.addConflictForTest(
+        const RdSibeliusConflict(
+          tenantId: 7,
+          songId: 1,
+          userId: 'u1',
+          fileName: 'Partitur.sib',
+          copyName: 'Partitur (aus Sibelius).sib',
+        ),
+      );
+      await sync.scanNow();
+      var state = container.read(rdSibeliusSyncProvider);
+      expect(state.open, hasLength(1));
+      expect(state.waiting, hasLength(1));
+      expect(state.conflicts, hasLength(1));
+      expect(state.partsFor(7, 1), isNotNull);
+
+      signIn('u2');
+      await Future<void>.delayed(Duration.zero);
+      state = container.read(rdSibeliusSyncProvider);
+      expect(state.open, isEmpty);
+      expect(state.waiting, isEmpty);
+      expect(state.conflicts, isEmpty);
+      expect(state.parts, isEmpty);
+      await sync.scanNow();
+      expect(container.read(rdSibeliusSyncProvider).parts, isEmpty);
+      expect(await sync.takeParts(parts.path), isNull);
+
+      // Back to the first account: all of it shows again.
+      signIn('u1');
+      await Future<void>.delayed(Duration.zero);
+      await sync.scanNow();
+      state = container.read(rdSibeliusSyncProvider);
+      expect(state.open, hasLength(1));
+      expect(state.conflicts, hasLength(1));
+    });
+
+    group('a file that does not open (Sibelius or Word missing)', () {
+      const file = SongFile(fileName: 'Partitur.sib', fileType: '', url: 'https://x/partitur.sib');
+      final bytes = Uint8List.fromList(utf8.encode('score'));
+
+      final openFile = RdSibeliusSync.openFile;
+      final downloads = RdSibeliusSync.downloadsDirectory;
+      setUp(() => RdSibeliusSync.downloadsDirectory = () async => dir);
+      tearDown(() {
+        RdSibeliusSync.openFile = openFile;
+        RdSibeliusSync.downloadsDirectory = downloads;
+      });
+
+      Future<RdSibeliusOpen> edit(ProviderContainer container) => container
+          .read(rdSibeliusSyncProvider.notifier)
+          .edit(service: _FakeFiles(bytes), songId: 1, songName: 'Ouvertüre', groupName: 'Orchester', file: file);
+
+      test('is not shown as opened: the new copy is taken back', () async {
+        RdSibeliusSync.openFile = (_) async => false;
+        final container = await start(const []);
+
+        expect(await edit(container), RdSibeliusOpen.notOpened);
+        expect(container.read(rdSibeliusSyncProvider).open, isEmpty);
+        expect(await stored(), isEmpty);
+        // Its fresh file goes too (no "Partitur (2).sib" next time).
+        final left = dir.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.sib'));
+        expect(left, isEmpty);
+      });
+
+      test('a copy open before stays when it does not come to the front', () async {
+        RdSibeliusSync.openFile = (_) async => true;
+        final container = await start(const []);
+        expect(await edit(container), RdSibeliusOpen.opened);
+        final path = container.read(rdSibeliusSyncProvider).open.single.path;
+
+        RdSibeliusSync.openFile = (_) async => false;
+        expect(await edit(container), RdSibeliusOpen.notOpened);
+        expect([for (final c in container.read(rdSibeliusSyncProvider).open) c.path], [path]);
+        expect(File(path).existsSync(), isTrue);
+      });
     });
 
     test('only the own copy is finished', () async {
@@ -240,6 +397,28 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('a save still to upload stays when the file was replaced or deleted in Attendix', (tester) async {
+      // The copy's file is no longer among the files of the Werk.
+      final gone = _copy('/a/Alt.sib', fileName: 'Alt.sib', url: 'https://x/alt.sib', failedModified: 5);
+      await pump(tester, RdSibeliusState(open: [gone]));
+      expect(find.text('Alt.sib'), findsOneWidget);
+      expect(find.text('Erneut hochladen'), findsOneWidget);
+
+      await pump(
+        tester,
+        RdSibeliusState(
+          open: [_copy('/a/Alt.sib', fileName: 'Alt.sib', url: 'https://x/alt.sib')],
+          uploading: const {'/a/Alt.sib'},
+        ),
+      );
+      expect(find.text('Lädt hoch …'), findsOneWidget);
+
+      // Nothing waits: not listed (the file is gone).
+      await pump(tester, RdSibeliusState(open: [_copy('/a/Alt.sib', fileName: 'Alt.sib', url: 'https://x/alt.sib')]));
+      expect(find.byKey(const Key('rd-continue-editing')), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('is gone when nothing is open; a conflict is noted until closed', (tester) async {
       await pump(tester, const RdSibeliusState());
       expect(find.byKey(const Key('rd-continue-editing')), findsNothing);
@@ -247,6 +426,7 @@ void main() {
       const conflict = RdSibeliusConflict(
         tenantId: 7,
         songId: 1,
+        userId: 'u1',
         fileName: 'Partitur.sib',
         copyName: 'Partitur (aus Sibelius).sib',
       );
@@ -257,6 +437,43 @@ void main() {
       expect(find.byKey(const Key('rd-continue-editing')), findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });
+  });
+
+  testWidgets('the open dot keeps the icon in its column and sits at its corner', (tester) async {
+    Future<(Rect, Rect?)> place(RdSibeliusCheckout? copy) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(
+                  width: 36,
+                  child: RdOpenDot(copy: copy, child: const Icon(Icons.music_note_outlined, size: 22)),
+                ),
+                const Expanded(child: Text('Partitur.sib')),
+              ],
+            ),
+          ),
+        ),
+      );
+      final dot = find.byKey(const Key('rd-open-dot'));
+      return (tester.getRect(find.byType(Icon)), dot.evaluate().isEmpty ? null : tester.getRect(dot));
+    }
+
+    final (plain, _) = await place(null);
+    final (icon, dot) = await place(_copy('/a/Partitur.sib'));
+    // The glyph stays centred in the column (as without the dot).
+    expect(icon.center, plain.center);
+    expect(icon.width, 22);
+    expect(dot!.right, icon.right + 2);
+    expect(dot.right, lessThanOrEqualTo(36));
+  });
+
+  test('a click on an open Word file in the table brings it back in Word', () {
+    final table = readDartLibrary('lib/features/songs/presentation/widgets/work/work_files.dart');
+    expect(table, contains('if (rdOpensInSibelius(file) || rdReadOpenCopy(ref, widget.data.song.id, file) != null)'));
   });
 
   test('UI texts stay short: no explanations, no "Mac", "Finder" or "Abgleich"', () {

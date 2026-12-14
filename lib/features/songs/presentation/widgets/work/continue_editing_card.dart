@@ -35,7 +35,9 @@ class RdContinueEditingCard extends ConsumerWidget {
     final rows = [
       for (final copy in state.open)
         if (copy.tenantId == tenantId && copy.songId == songId)
-          if (files.where((f) => copy.matches(tenantId, songId, f)).firstOrNull case final file?) (copy, file),
+          if (files.where((f) => copy.matches(tenantId, songId, f)).firstOrNull ?? _unsaved(copy, state)
+              case final file?)
+            (copy, file),
     ];
     final conflicts = [
       for (final c in state.conflicts)
@@ -68,6 +70,21 @@ class RdContinueEditingCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The file of [copy] as it was opened, when it is no longer among the files
+/// of the Werk (replaced or deleted in Attendix meanwhile) but a save of it
+/// still waits or goes up (as a copy then): it stays in the card until then.
+SongFile? _unsaved(RdSibeliusCheckout copy, RdSibeliusState state) {
+  if (!rdSibeliusUploadPending(copy) && !state.uploading.contains(copy.path)) return null;
+  return SongFile(
+    fileName: copy.fileName,
+    fileType: '',
+    url: copy.url,
+    storageName: copy.storageName,
+    instrumentId: copy.instrumentId,
+    note: copy.note,
+  );
 }
 
 /// "14:05" today, else "12.12.".
@@ -364,28 +381,34 @@ class RdOpenDot extends StatelessWidget {
     if (copy == null) return child;
     final p = context.rd;
     final failed = rdSibeliusUploadPending(copy);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        Positioned(
-          top: -2,
-          right: -2,
-          child: Semantics(
-            label: failed ? context.l10n.redesignFilesSibeliusWaiting : context.l10n.redesignFilesContinueTitle,
-            child: Container(
-              key: const Key('rd-open-dot'),
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(
-                color: failed ? p.late : p.primary,
-                shape: BoxShape.circle,
-                border: Border.all(color: p.surface, width: 1.5),
+    // Sized by [child] (also in a wider slot such as the 36 px icon column
+    // of the table): the child keeps its place, the dot sits at its corner.
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          Positioned(
+            top: -2,
+            right: -2,
+            child: Semantics(
+              label: failed ? context.l10n.redesignFilesSibeliusWaiting : context.l10n.redesignFilesContinueTitle,
+              child: Container(
+                key: const Key('rd-open-dot'),
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: failed ? p.late : p.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: p.surface, width: 1.5),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

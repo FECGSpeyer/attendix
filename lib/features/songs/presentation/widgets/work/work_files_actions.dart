@@ -9,8 +9,9 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
   }
 
   Future<void> _open(SongFile file) async {
-    if (rdOpensInSibelius(file)) {
-      await rdEditInSibelius(context, ref, widget.data, file);
+    if (rdOpensInSibelius(file) || rdReadOpenCopy(ref, widget.data.song.id, file) != null) {
+      // A Word document opened through Attendix comes back too ("Weiter in Word").
+      await rdContinueEditing(context, ref, widget.data, file);
       return;
     }
     if (SongUtils.isAudio(file) || AudioPlayerService.isAudioFile(file.fileName)) {

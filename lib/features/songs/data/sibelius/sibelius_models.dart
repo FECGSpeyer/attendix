@@ -64,11 +64,15 @@ class RdSibeliusConflict {
   const RdSibeliusConflict({
     required this.tenantId,
     required this.songId,
+    required this.userId,
     required this.fileName,
     required this.copyName,
   });
   final int tenantId;
   final int songId;
+
+  /// The account whose save it was (only it sees the notice).
+  final String userId;
   final String fileName;
   final String copyName;
 }
@@ -82,11 +86,12 @@ class RdSibeliusState {
     this.conflicts = const [],
   });
 
-  /// Exported parts per parts folder, waiting for their Werk page.
+  /// Exported parts per parts folder of the signed-in user, waiting for
+  /// their Werk page.
   final Map<String, RdSibeliusParts> parts;
 
-  /// Copies whose last save is only on this device so far (upload failed,
-  /// tried again by itself).
+  /// Copies of the signed-in user whose last save is only on this device so
+  /// far (upload failed, tried again by itself).
   final List<RdSibeliusCheckout> waiting;
 
   /// Copies of the signed-in user that are kept in step ("Weiterbearbeiten").
@@ -95,7 +100,7 @@ class RdSibeliusState {
   /// Paths of copies whose save is being uploaded right now.
   final Set<String> uploading;
 
-  /// Saves that went up as a copy, not closed yet.
+  /// Saves of the signed-in user that went up as a copy, not closed yet.
   final List<RdSibeliusConflict> conflicts;
 
   bool isWaiting(int tenantId, int songId, SongFile file) => waiting.any((c) => c.matches(tenantId, songId, file));

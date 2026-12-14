@@ -282,7 +282,9 @@ const Duration rdSibeliusIdleLimit = Duration(days: 14);
 /// since [missingSince] for [rdSibeliusMissingGrace], or it was neither
 /// opened nor saved for [rdSibeliusIdleLimit] and nothing waits for upload.
 bool rdSibeliusCheckoutStale(RdSibeliusCheckout checkout, int now, {int? missingSince}) {
-  if (missingSince != null && now - missingSince >= rdSibeliusMissingGrace.inMilliseconds) return true;
+  // A missing copy is let go only after the grace (Sibelius replaces the
+  // file while saving): never by the idle limit meanwhile.
+  if (missingSince != null) return now - missingSince >= rdSibeliusMissingGrace.inMilliseconds;
   if (rdSibeliusUploadPending(checkout)) return false;
   final active = (checkout.openedAt ?? 0) > checkout.modified ? checkout.openedAt! : checkout.modified;
   return now - active >= rdSibeliusIdleLimit.inMilliseconds;
@@ -315,13 +317,22 @@ String rdSibeliusAttemptName(String fileName, int stamp) {
 /// Exported parts waiting to be taken over: the PDFs in a work folder's
 /// [rdSibeliusPartsFolder] that are newer than what was taken last.
 class RdSibeliusParts {
-  const RdSibeliusParts({required this.folder, required this.tenantId, required this.songId, required this.paths});
+  const RdSibeliusParts({
+    required this.folder,
+    required this.tenantId,
+    required this.songId,
+    required this.paths,
+    this.userId,
+  });
 
   /// The parts folder (key).
   final String folder;
   final int tenantId;
   final int songId;
   final List<String> paths;
+
+  /// The account whose copy exported them (only it is offered them).
+  final String? userId;
 }
 
 /// The PDFs of a parts folder ([entries]: path, modification time in ms)

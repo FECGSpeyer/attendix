@@ -66,6 +66,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   /// Copies being uploaded right now.
   final Set<String> _uploading = {};
 
+  /// Saves that went up as a copy, of every account (the state shows only
+  /// those of the signed-in one).
+  List<RdSibeliusConflict> _conflicts = const [];
+
   /// Copies not found: path → since when (ms).
   final Map<String, int> _missingSince = {};
 
@@ -83,8 +87,12 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       _events.close();
     });
     if (rdSibeliusSupported) {
-      // Another account signed in: its own open copies show.
-      ref.listen(authStateProvider, (_, _) => _publish());
+      // Another account signed in: only its own copies, notices and parts
+      // show (its parts folders are looked at again right away).
+      ref.listen(authStateProvider, (_, _) {
+        _publish();
+        if (_checkouts.isNotEmpty) unawaited(_scan());
+      });
       // Back online: saves that are only on the Mac go up right away.
       ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
         if (next.valueOrNull == true && previous?.valueOrNull != true) _retryNow();
@@ -117,9 +125,15 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   void retry() => _retryNow();
 
   /// Tries failed uploads again now instead of after their pause.
+  /// Waits for a comparison that runs (its failed try would set the pause
+  /// again afterwards).
   void _retryNow() {
-    _checkouts = [for (final c in _checkouts) c.failedModified == null ? c : c.copyWith(failedAt: 0)];
-    _schedule();
+    unawaited(
+      _exclusive(() async {
+        _checkouts = [for (final c in _checkouts) c.failedModified == null ? c : c.copyWith(failedAt: 0)];
+        _schedule();
+      }),
+    );
     unawaited(_scan());
   }
 
@@ -213,6 +227,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       // Only an own copy is reused: saves of a copy of another account (switched
       // accounts) are uploaded only when that account is back.
       var checkout = _checkouts.where((c) => c.userId == userId && c.matches(tenantId, songId, file)).firstOrNull;
+      // Whether this opening starts a new copy (taken back when the file
+      // does not open).
+      var created = false;
       final local = checkout == null ? null : File(checkout.path);
       var localChanged = false;
       if (checkout != null && local != null && await local.exists()) {
@@ -223,10 +240,16 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       } else {
         // Its file was deleted in the Finder: a fresh copy takes its place.
         final stale = checkout?.path;
-        _checkouts = [
-          for (final c in _checkouts)
-            if (c.path != stale) c,
-        ];
+        if (stale != null) {
+          _checkouts = [
+            for (final c in _checkouts)
+              if (c.path != stale) c,
+          ];
+          _pending.remove(stale);
+          _missingSince.remove(stale);
+          await _save();
+          _publish();
+        }
         checkout = null;
       }
 
@@ -239,6 +262,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         if (checkout != null) {
           path = checkout.path;
         } else {
+          created = true;
           var folder =
               '${root.path}/${rdSafePathSegment(groupName, fallback: 'Gruppe')}/'
               '${rdSibeliusWorkFolder(number: songNumber, name: songName)}';
@@ -299,12 +323,40 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       }
       _publish();
       _schedule();
-      return checkout.path;
+      return (path: checkout.path, created: created);
     });
     if (prepared is RdSibeliusOpen) return prepared;
+    final (:path, :created) = prepared as ({String path, bool created});
 
-    final opened = await openFile(Uri.file(prepared as String));
+    final opened = await openFile(Uri.file(path));
+    if (!opened && created) await _takeBack(path);
     return opened ? RdSibeliusOpen.opened : RdSibeliusOpen.notOpened;
+  }
+
+  /// The new copy at [path] did not open (Sibelius or Word missing): it is
+  /// not kept in step, and its file goes again while it is unchanged.
+  Future<void> _takeBack(String path) async {
+    await _exclusive(() async {
+      final checkout = _checkouts.where((c) => c.path == path).firstOrNull;
+      if (checkout == null) return;
+      _checkouts = [
+        for (final c in _checkouts)
+          if (c.path != path) c,
+      ];
+      _pending.remove(path);
+      _missingSince.remove(path);
+      try {
+        final file = File(path);
+        if (await file.exists() && sha256.convert(await file.readAsBytes()).toString() == checkout.hash) {
+          await file.delete();
+        }
+      } catch (e) {
+        debugPrint('[RdSibeliusSync] $path: $e');
+      }
+      await _save();
+      _publish();
+      _schedule();
+    });
   }
 
   /// [name] in [dir], with " (2)" … when another copy or file has that path.
@@ -321,7 +373,15 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// Runs [task] after the comparison that runs (and before the next one).
   Future<T> _exclusive<T>(Future<T> Function() task) {
-    final result = _scanning.then((_) => task());
+    // The timer skips its ticks meanwhile.
+    final result = _scanning.then((_) async {
+      _busy = true;
+      try {
+        return await task();
+      } finally {
+        _busy = false;
+      }
+    });
     _scanning = result.then<void>(
       (_) {},
       onError: (Object e) {
@@ -431,18 +491,27 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     return await _upload(checkout, bytes, hash, modified) ? true : null;
   }
 
-  /// Shows the copies in [state]: the waiting ones, the open ones of the
-  /// signed-in user and the ones being uploaded.
+  /// Shows the copies of the signed-in user in [state] (open, waiting and
+  /// being uploaded) with its conflict notices and parts; nothing of
+  /// another account on this device.
   void _publish() {
     final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
-    final waiting = [
-      for (final c in _checkouts)
-        if (rdSibeliusUploadPending(c)) c,
-    ];
     final open = [
       for (final c in _checkouts)
         if (userId != null && c.userId == userId) c,
     ];
+    final waiting = [
+      for (final c in open)
+        if (rdSibeliusUploadPending(c)) c,
+    ];
+    final conflicts = [
+      for (final c in _conflicts)
+        if (userId != null && c.userId == userId) c,
+    ];
+    final parts = {
+      for (final e in state.parts.entries)
+        if (userId != null && e.value.userId == userId) e.key: e.value,
+    };
     final uploading = {
       for (final c in open)
         if (_uploading.contains(c.path) || _pending.containsKey(c.path)) c.path,
@@ -452,8 +521,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     ].join('\n');
     if (key(waiting) != key(state.waiting) ||
         key(open) != key(state.open) ||
-        !setEquals(uploading, state.uploading)) {
-      state = state.copyWith(waiting: waiting, open: open, uploading: uploading);
+        !setEquals(uploading, state.uploading) ||
+        !listEquals(conflicts, state.conflicts) ||
+        parts.length != state.parts.length) {
+      state = state.copyWith(waiting: waiting, open: open, uploading: uploading, conflicts: conflicts, parts: parts);
     }
   }
 
@@ -477,27 +548,39 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   }
 
   /// Whether the copy at [path] has changes that are not in Attendix yet
-  /// (a failed upload, or a save not uploaded so far).
+  /// (a failed upload, a save being uploaded or not uploaded so far). When
+  /// that cannot be told (the copy is missing for a moment while Sibelius
+  /// saves, or it cannot be read) it counts as changed: better asked once
+  /// too often than a save lost.
   Future<bool> hasChangesNotUploaded(String path) async {
     final checkout = _checkouts.where((c) => c.path == path).firstOrNull;
     if (checkout == null) return false;
-    if (rdSibeliusUploadPending(checkout)) return true;
+    if (rdSibeliusUploadPending(checkout) || _uploading.contains(path) || _pending.containsKey(path)) return true;
     try {
       final file = File(path);
-      if (!await file.exists()) return false;
+      // Its whole folder is gone: nothing left to upload.
+      if (!await file.exists()) return await file.parent.exists();
       return sha256.convert(await file.readAsBytes()).toString() != checkout.hash;
     } catch (e) {
       debugPrint('[RdSibeliusSync] $path: $e');
-      return false;
+      return true;
     }
+  }
+
+  /// A save of another account that went up as a copy (tests).
+  @visibleForTesting
+  void addConflictForTest(RdSibeliusConflict conflict) {
+    _conflicts = [..._conflicts, conflict];
+    _publish();
   }
 
   /// The conflict notice [conflict] was closed.
   void dismissConflict(RdSibeliusConflict conflict) {
-    state = state.copyWith(conflicts: [
-      for (final c in state.conflicts)
+    _conflicts = [
+      for (final c in _conflicts)
         if (!identical(c, conflict)) c,
-    ]);
+    ];
+    _publish();
   }
 
   void _replace(RdSibeliusCheckout next) {
@@ -569,17 +652,16 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           ),
         );
         _events.add(RdSibeliusSavedAsCopy(checkout.fileName, copyName));
-        state = state.copyWith(
-          conflicts: [
-            ...state.conflicts,
-            RdSibeliusConflict(
-              tenantId: checkout.tenantId,
-              songId: checkout.songId,
-              fileName: checkout.fileName,
-              copyName: copyName,
-            ),
-          ],
-        );
+        _conflicts = [
+          ..._conflicts,
+          RdSibeliusConflict(
+            tenantId: checkout.tenantId,
+            songId: checkout.songId,
+            userId: checkout.userId,
+            fileName: checkout.fileName,
+            copyName: copyName,
+          ),
+        ];
       }
       _refresh(checkout.songId);
     } on SongNotFoundException {
@@ -612,12 +694,15 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   }
 
   /// New PDFs in the parts folders (kept in [state] until taken).
+  /// Only the folders of the signed-in user's copies count.
   Future<void> _scanParts(int now) async {
+    final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
     final next = <String, RdSibeliusParts>{};
     final ready = <RdSibeliusParts>[];
     var front = false;
     final folders = <String, RdSibeliusCheckout>{
-      for (final c in _checkouts) '${File(c.path).parent.path}/$rdSibeliusPartsFolder': c,
+      for (final c in _checkouts)
+        if (userId != null && c.userId == userId) '${File(c.path).parent.path}/$rdSibeliusPartsFolder': c,
     };
     for (final entry in folders.entries) {
       final dir = Directory(entry.key);
@@ -676,6 +761,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         tenantId: entry.value.tenantId,
         songId: entry.value.songId,
         paths: paths,
+        userId: entry.value.userId,
       );
       // A new export while the last one still waits counts as new too.
       final newExport = finished && _exportDone[entry.key] != done;
