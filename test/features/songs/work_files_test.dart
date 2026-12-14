@@ -284,7 +284,7 @@ class _FakeZip extends Fake implements ZipService {
   final zipped = <List<String>>[];
 
   @override
-  Future<void> downloadSongFilesAsZip({
+  Future<String?> downloadSongFilesAsZip({
     required List<SongFile> files,
     required String songName,
     void Function(int done, int total)? onProgress,
@@ -293,6 +293,7 @@ class _FakeZip extends Fake implements ZipService {
     zipped.add([for (final f in files) f.fileName]);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     onPacked?.call();
+    return null;
   }
 }
 
