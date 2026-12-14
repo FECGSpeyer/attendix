@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Shared helpers for the release workflow (.github/workflows/deploy-cloudflare.yml).
-# Sourced by tool/release/plan_release.sh and tool/release/ci_gate.sh.
+# Sourced by tool/release/plan_release.sh, tool/release/ci_gate.sh and the
+# version job of the workflow.
 # Tests: tool/release/test_release_scripts.py
 
 RELEASE_BOT_EMAIL='41898283+github-actions[bot]@users.noreply.github.com'
@@ -38,42 +39,72 @@ is_version_commit() {
   return 0
 }
 
-# Unfinished runs of this workflow on master, apart from this run, in one
-# request. Prints "<release> <skip_version> <scheduled>": releases by hand
-# (without dry_run/skip_version), releases by hand with skip_version, and
-# scheduled runs. dry_run runs are never counted (they publish nothing; the
-# run name carries "(dry_run)"). Fails (status 1, no output) when the API
-# does not answer properly, so callers can fail closed.
-active_runs() {
-  local out
-  # shellcheck disable=SC2016  # $r is a jq variable
-  out=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?branch=master&per_page=100" \
-    --jq '[.workflow_runs[]
-        | select(.id != (env.RUN_ID | tonumber) and .status != "completed")] as $r
-      | [([$r[] | select(.event == "workflow_dispatch"
-            and (.display_title | test("\\((dry_run|skip_version)\\)") | not))] | length),
-         ([$r[] | select(.event == "workflow_dispatch"
-            and (.display_title | contains("(skip_version)"))
-            and (.display_title | contains("(dry_run)") | not))] | length),
-         ([$r[] | select(.event == "schedule")] | length)]
-      | map(tostring) | join(" ")') || return 1
-  [[ "$out" =~ ^[0-9]+\ [0-9]+\ [0-9]+$ ]] || return 1
-  printf '%s\n' "$out"
+# True when commit $1 only changes docs (CI's paths-ignore: **/*.md, docs/**),
+# so CI never runs for it. False for the first commit and on git errors.
+is_docs_only_commit() {
+  local files
+  git rev-parse -q --verify "$1^" > /dev/null || return 1
+  files=$(git -c core.quotePath=false diff --name-only "$1^" "$1") || return 1
+  [ -z "$(printf '%s\n' "$files" | grep -vE '(^docs/|\.md$|^$)' || true)" ]
 }
 
-# Scheduled runs of this workflow that failed for commit $1 since the epoch
-# second $2 (to report a red CI once per slot instead of every half hour).
-# Fails like active_runs.
-failed_scheduled_runs() {
-  local since out
-  since=$(date -u -d "@$2" +%Y-%m-%dT%H:%M:%SZ)
-  out=$(SINCE="$since" HEAD_SHA="$1" gh api \
-    "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-cloudflare.yml/runs?branch=master&event=schedule&per_page=100" \
-    --jq '[.workflow_runs[]
-        | select(.id != (env.RUN_ID | tonumber) and .event == "schedule" and .conclusion == "failure"
-          and .head_sha == env.HEAD_SHA and .created_at >= env.SINCE)] | length') || return 1
-  [[ "$out" =~ ^[0-9]+$ ]] || return 1
-  printf '%s\n' "$out"
+# master moved from $1 to $2 while a release ran. Prints "newer" when a
+# newer state takes over: a commit in between changes code (its own CI
+# starts a release after the merge) or is a version commit (another release
+# already ran). Prints "docs" when only docs-only commits came in (they get
+# no CI, so nothing starts a release for them). Status 1 when $1 is no
+# longer part of master or git fails.
+moved_on() {
+  local old=$1 new=$2 commits commit
+  git merge-base --is-ancestor "$old" "$new" || return 1
+  commits=$(git rev-list "$old..$new") || return 1
+  for commit in $commits; do
+    if is_version_commit "$commit" || ! is_docs_only_commit "$commit"; then
+      echo newer
+      return 0
+    fi
+  done
+  echo docs
+}
+
+# Version job: master is no longer the checked commit $1 (seen before the
+# version commit or when its push was rejected). Ends the step:
+#   - after a merge (EVENT=workflow_run) green without release (deploy=false)
+#     when a newer state takes over (moved_on: newer); it never publishes an
+#     older state,
+#   - red otherwise: by hand (start again for the new state), after a merge
+#     when only docs-only commits came in ("Re-run all jobs" plans with the
+#     new master), or when master did not move or cannot be read.
+master_moved() {
+  local gated=$1 head state
+  if ! git fetch -q --filter=blob:none origin master || ! head=$(git rev-parse FETCH_HEAD); then
+    echo "::error title=Release gestoppt::master ließ sich nicht abrufen."
+    exit 1
+  fi
+  if [ "$head" = "$gated" ]; then
+    echo "::error title=Release gestoppt::Der Versions-Commit ließ sich nicht auf master (${gated:0:8}) pushen."
+    exit 1
+  fi
+  if [ "${EVENT:-}" = workflow_run ] && state=$(moved_on "$gated" "$head") && [ "$state" = newer ]; then
+    echo "Kein Release: master ist von ${gated:0:8} auf ${head:0:8} weitergezogen; der neuere Stand wird nach seiner CI veröffentlicht."
+    summary "Kein Release: master ist von ${gated:0:8} auf ${head:0:8} weitergezogen; der neuere Stand wird nach seiner CI veröffentlicht."
+    output deploy false
+    exit 0
+  fi
+  if [ "${EVENT:-}" = workflow_run ]; then
+    echo "::error title=Release gestoppt::master ist von ${gated:0:8} auf ${head:0:8} weitergezogen (nur Doku oder nicht mehr Teil von master). Im Lauf \"Re-run all jobs\" wählen: er plant mit dem neuen Stand."
+  else
+    echo "::error title=Release gestoppt::master hat sich seit dem Start geändert (${gated:0:8} → ${head:0:8}). Nach grüner CI erneut starten."
+  fi
+  exit 1
+}
+
+# Number of changelog fragments in commit $1 (quotePath off: names with
+# umlauts stay unquoted and end in .json).
+fragments_at() {
+  local files
+  files=$(git -c core.quotePath=false ls-tree --name-only "$1" changelog/unreleased/) || return 1
+  printf '%s\n' "$files" | grep -c '\.json$' || true   # grep -c: 0 hits = status 1
 }
 
 # Writes key=value to the step outputs.

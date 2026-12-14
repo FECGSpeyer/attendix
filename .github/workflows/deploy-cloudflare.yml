@@ -1,19 +1,23 @@
 name: Deploy to Cloudflare Pages
 
-# Releases are not made by every merge (docs/release/release.md): merges to
-# master only collect changelog fragments, CI tests them and builds the web app
-# without publishing it. A release happens
-#   - on schedule for the slots 12:00 and 17:00 Berlin time, only when there
-#     are changelog fragments and CI on master is green (a late scheduled run
-#     catches its slot up, a slot never releases twice), or
-#   - when the owner asks for one: the release bot starts it by hand,
-#     gh workflow run "Deploy to Cloudflare Pages" -R FECGSpeyer/attendix --ref master
-# Its version commit changes pubspec.yaml on master, which starts Xcode Cloud
-# (iOS & macOS TestFlight).
+# Every green merge (push) to master releases (docs/release/release.md): when
+# the CI workflow finished green for a push to master of this repository
+# and there are changelog fragments, this workflow turns them into a version
+# commit and publishes the web app (Cloudflare Pages and own server). Its
+# version commit changes pubspec.yaml on master, which starts Xcode Cloud
+# (iOS & macOS TestFlight). [skip ci] pushes get no CI run and therefore no
+# release; their changes go out with the next green merge.
+# Pause: repository variable AUTO_RELEASES=off.
+# The release bot can also start a release by hand after the owner agreed:
+#   gh workflow run "Deploy to Cloudflare Pages" -R FECGSpeyer/attendix --ref master
 run-name: >-
   ${{ github.event_name == 'pull_request'
   && format('Vorschau PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
-  || github.event_name == 'schedule' && 'Fester Release (Zeitplan)'
+  || github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'success'
+    && github.event.workflow_run.event == 'push'
+    && format('Release nach Merge: {0}', github.event.workflow_run.display_title)
+    || format('Ohne Release (CI {0}, {1}): {2}', github.event.workflow_run.event,
+      github.event.workflow_run.conclusion, github.event.workflow_run.display_title))
   || github.ref != 'refs/heads/master' && format('Vorschau {0}', github.ref_name)
   || inputs.dry_run && 'Release von Hand (dry_run)'
   || inputs.skip_version && 'Release von Hand (skip_version)'
@@ -29,12 +33,16 @@ on:
       - master
     types: [opened, synchronize, reopened, labeled]
     paths-ignore: ['**/*.md', 'docs/**']
-  # Fixed release slots 12:00 and 17:00 Europe/Berlin. GitHub often starts
-  # scheduled runs late (up to hours), so the workflow runs every half hour
-  # and tool/release/plan_release.sh releases once per due slot (caught up
-  # for up to 5 hours). Pause: repository variable SCHEDULED_RELEASES=off.
-  schedule:
-    - cron: '7,37 * * * *'
+  # Release after every merge: CI finished for master. Only a green CI run
+  # of a push to master of this repository releases (job "Release planen"
+  # and tool/release/plan_release.sh check it again). CI runs started by
+  # hand, also the one the release starts for its own version commit, never
+  # release, so a release never starts the next one. The workflow file of
+  # master is used, never one of a PR.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -50,32 +58,46 @@ on:
 permissions:
   contents: read
 
+# - Releases (after a merge, and by hand on master without dry_run) share
+#   the group "deploy-release": they run one after the other, a running
+#   release is never cancelled. GitHub keeps only the newest WAITING run of a
+#   group, so a newer release replaces a waiting one, never the running one;
+#   the newer one plans with master as it is then and takes all fragments.
+# - workflow_run events that cannot release (CI red or cancelled, CI started
+#   by hand, e.g. for a version commit) get a group of their own (run_id), so
+#   they never replace a waiting release.
 # - PR previews (group per PR number): a new push cancels the running preview.
 #   Adding any other label to a PR gets a group of its own (run_id), so it
 #   does not cancel a running preview; its run skips the build anyway.
-# - Release by hand (master): a running release is never cancelled. GitHub
-#   keeps only the newest WAITING run of a group, so a second release started
-#   meanwhile replaces the waiting one, never the running one.
-# - Scheduled runs have a group of their own, so they never replace a
-#   waiting release by hand (and the other way round). That the two never
-#   publish at the same time is ensured by the plan job: a scheduled run
-#   skips while a release by hand (not dry_run) is queued or running (a later
-#   run catches the slot up), and a release by hand waits until a running
-#   scheduled run has finished.
 # - dry_run on master has a group of its own, so it never replaces a waiting
 #   real release (and a release never replaces a waiting dry run).
 # - Hand-started previews: one group per ref.
 concurrency:
-  group: deploy-${{ github.event_name == 'pull_request' && (github.event.action == 'labeled' && github.event.label.name != 'preview' && github.run_id || format('pr-{0}', github.event.pull_request.number)) || github.event_name == 'schedule' && 'schedule' || (inputs.dry_run && format('{0}-dry-run', github.ref) || github.ref) }}
+  group: >-
+    deploy-${{ github.event_name == 'pull_request'
+    && (github.event.action == 'labeled' && github.event.label.name != 'preview' && github.run_id || format('pr-{0}', github.event.pull_request.number))
+    || github.event_name == 'workflow_run'
+    && (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && 'release' || github.run_id)
+    || github.ref == 'refs/heads/master' && (inputs.dry_run && 'master-dry-run' || 'release')
+    || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
     # Decides whether this run releases, and which master commit
-    # (tool/release/plan_release.sh): scheduled runs once per due slot with
-    # fragments, releases by hand on the commit they were started on.
+    # (tool/release/plan_release.sh): after a merge master as it is now when
+    # there are fragments, by hand the commit it was started on.
     name: Release planen
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/master'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+      || (github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:
@@ -84,13 +106,13 @@ jobs:
     outputs:
       release: ${{ steps.plan.outputs.release }}
       sha: ${{ steps.plan.outputs.sha }}
-      slot: ${{ steps.plan.outputs.slot }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Scheduled: master as it is now (after any release that ran before).
-          ref: ${{ github.event_name == 'schedule' && 'master' || github.sha }}
+          # After a merge: master as it is now (after any release that ran
+          # before); by hand: the commit it was started on.
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || github.sha }}
           # Whole history without file contents: finds the last version commit.
           fetch-depth: 0
           filter: blob:none
@@ -98,13 +120,16 @@ jobs:
       - name: Plan the release
         id: plan
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          RUN_ID: ${{ github.run_id }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+          TRIGGER_EVENT: ${{ github.event.workflow_run.event }}
+          TRIGGER_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          TRIGGER_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          AUTO_RELEASES: ${{ vars.AUTO_RELEASES }}
           DISPATCH_SHA: ${{ github.sha }}
           DRY_RUN: ${{ inputs.dry_run }}
           SKIP_VERSION: ${{ inputs.skip_version }}
-          SCHEDULED_RELEASES: ${{ vars.SCHEDULED_RELEASES }}
         run: bash tool/release/plan_release.sh
 
   ci-gate:
@@ -134,9 +159,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.plan.outputs.sha }}
-          SLOT: ${{ needs.plan.outputs.slot }}
           EVENT: ${{ github.event_name }}
-          RUN_ID: ${{ github.run_id }}
         run: bash tool/release/ci_gate.sh
 
   version:
@@ -145,6 +168,7 @@ jobs:
     # (tool/release/release_version.py). A push with GITHUB_TOKEN starts no
     # new workflow run, so the build below deploys that commit directly; the
     # changed pubspec.yaml on master starts Xcode Cloud (TestFlight).
+    # deploy=true: the build below publishes sha.
     needs: [plan, ci-gate]
     if: needs.plan.outputs.release == 'true' && needs.ci-gate.outputs.ok == 'true'
     runs-on: ubuntu-latest
@@ -156,40 +180,51 @@ jobs:
       actions: write
     outputs:
       sha: ${{ steps.release.outputs.sha }}
+      deploy: ${{ steps.release.outputs.deploy }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.ci-gate.outputs.sha }}
+          # History without file contents: tells a newer merge from docs-only
+          # commits when master moved on (release_lib.sh, master_moved).
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Release version from changelog fragments
         id: release
         env:
           GATED_SHA: ${{ needs.ci-gate.outputs.sha }}
+          EVENT: ${{ github.event_name }}
           DRY_RUN: ${{ inputs.dry_run }}
           SKIP_VERSION: ${{ inputs.skip_version }}
         run: |
+          source tool/release/release_lib.sh
           # Publish only the checked commit, and only while it is still the
           # newest master: an older commit must never overwrite a newer
-          # release (e.g. one that ran while this run was waiting).
+          # state. After a merge, a newer merge takes over (its own CI starts
+          # the next run, which waits for this one); this run ends without
+          # release (master_moved).
           if [ "$DRY_RUN" != true ]; then
             head=$(git ls-remote origin refs/heads/master | cut -f1)
             if [ "$head" != "$GATED_SHA" ]; then
-              echo "::error title=Release gestoppt::master hat sich seit dem Start geändert (${GATED_SHA:0:8} → ${head:0:8}). Nach grüner CI erneut starten."
-              exit 1
+              master_moved "$GATED_SHA"
             fi
           fi
           if [ "$SKIP_VERSION" = true ]; then
             echo "skip_version: keine neue Version, $GATED_SHA wird ausgerollt" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
+            output sha "$GATED_SHA"
+            output deploy true
             exit 0
           fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git config user.email "$RELEASE_BOT_EMAIL"
           version=$(python3 tool/release/release_version.py)
           if [ -z "$version" ]; then
+            # Only by hand: after a merge the plan needs a fragment.
             echo "Keine Changelog-Fragmente, Version bleibt gleich" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
+            output sha "$GATED_SHA"
+            output deploy true
             exit 0
           fi
           git add -A pubspec.yaml lib/core/constants/app_constants.dart \
@@ -205,24 +240,28 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             echo "dry_run: Version $version würde entstehen, nichts gepusht"
-            echo "sha=$GATED_SHA" >> "$GITHUB_OUTPUT"
+            output sha "$GATED_SHA"
+            output deploy true
             exit 0
           fi
-          # No force: if master moved since the dispatch, the push fails and
-          # the release has to be started again (the new commit is untested).
+          # No force: if master moved since the check above, the push fails
+          # (the new commit is untested) and master_moved decides.
           if ! git push origin HEAD:master; then
-            echo "::error title=Release gestoppt::master hat sich seit dem Start des Release geändert. Release nach grüner CI erneut starten."
-            exit 1
+            master_moved "$GATED_SHA"
           fi
           echo "Version $version veröffentlicht (Commit $(git rev-parse --short HEAD))" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          output sha "$(git rev-parse HEAD)"
+          output deploy true
+          output pushed true
 
       - name: Start CI for the version commit
         # A push with GITHUB_TOKEN starts no CI, so without this the next
         # release (also skip_version) would stop at the CI check. CI only
         # tests and builds; it publishes nothing but the test dashboard.
-        # Failing to start it does not fail the release.
+        # This CI run (event workflow_dispatch) never starts a release: the
+        # plan job only releases after CI of a push, and the fragments are
+        # gone with the version commit anyway. Failing to start it does not
+        # fail the release.
         if: steps.release.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -238,8 +277,10 @@ jobs:
     # - PRs from this repository: only with the label "preview" (adding the
     #   label starts it).
     # - "Run workflow" on another branch (not on tags): preview of that branch.
-    # - Release (by hand or scheduled, on master): only when the plan, the CI
-    #   check and the version job passed; a failed version bump stops it.
+    # - Release (after a merge or by hand, on master): only when the plan,
+    #   the CI check and the version job passed and the version job still
+    #   wants to deploy (deploy=true; not when a newer merge took over); a
+    #   failed version bump stops it.
     if: >-
       ${{ !cancelled() && (
       (github.event_name == 'pull_request'
@@ -248,12 +289,13 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'preview'))
       || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
       && github.ref != 'refs/heads/master')
-      || ((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+      || ((github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run')
       && github.ref == 'refs/heads/master' && needs.plan.outputs.release == 'true'
-      && needs.ci-gate.outputs.ok == 'true' && needs.version.result == 'success')) }}
+      && needs.ci-gate.outputs.ok == 'true' && needs.version.result == 'success'
+      && needs.version.outputs.deploy == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Production releases (scheduled, by hand, re-runs) never deploy at the
+    # Production releases (after a merge, by hand, re-runs) never deploy at the
     # same time; a running one is never cancelled. Previews and dry runs get
     # a group of their own.
     concurrency:
@@ -340,7 +382,7 @@ jobs:
           bash tool/release/check_well_known.sh build/web
 
       - name: Pages branch
-        # Production only for a release (by hand or scheduled, on master). Previews get
+        # Production only for a release (after a merge or by hand, on master). Previews get
         # a cleaned-up name that can never be "master": pr-<number> or
         # preview-<branch>.
         id: pages
@@ -350,7 +392,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if { [ "$EVENT" = workflow_dispatch ] || [ "$EVENT" = schedule ]; } && [ "$REF" = refs/heads/master ]; then
+          if { [ "$EVENT" = workflow_dispatch ] || [ "$EVENT" = workflow_run ]; } && [ "$REF" = refs/heads/master ]; then
             branch=master
           elif [ "$EVENT" = pull_request ]; then
             branch="pr-${PR_NUMBER//[^0-9]/}"
@@ -411,7 +453,7 @@ jobs:
         # nginx + link preview behind Traefik). Skipped until the secret
         # VPS_HOST is set. Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY,
         # VPS_WEB_DIR (e.g. /opt/attendix/web/www), optional VPS_KNOWN_HOSTS.
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/master' && !inputs.dry_run
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run') && github.ref == 'refs/heads/master' && !inputs.dry_run
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}

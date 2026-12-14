@@ -29,7 +29,7 @@ dart run tool/web/write_service_worker.dart build/web                      # eig
 
 Der Build enthält eine WebAssembly- und eine JavaScript-Variante; Flutter wählt pro Browser (Chrome/Edge und Safari ab 26.2 WebAssembly, sonst JavaScript). Beide Teile sind für den Offline-Start der installierten App nötig: `--no-web-resources-cdn` legt CanvasKit/Skwasm in den eigenen Build, statt sie vom Google-CDN zu laden, und der zweite Befehl ersetzt den Service Worker von Flutter 3.47, der sich nur selbst abmeldet.
 
-Merges auf `master` werden nicht mehr automatisch veröffentlicht: Releases (Web und TestFlight) laufen fest um 12 und 17 Uhr (nur mit neuen Changelog-Fragmenten und grüner CI) oder auf Anforderung des Owners von Hand (`.github/workflows/deploy-cloudflare.yml`, Ablauf in [`docs/release/release.md`](docs/release/release.md)). Eine Vorschau eines PRs auf Cloudflare Pages gibt es mit dem Label `preview`.
+Jeder grüne Merge auf `master` ohne `[skip ci]` mit mindestens einem Changelog-Fragment wird veröffentlicht: Nach grüner CI erzeugt `.github/workflows/deploy-cloudflare.yml` die neue Version, veröffentlicht Web (Cloudflare Pages und eigener Server) und stößt über den Versions-Commit TestFlight an (Ablauf in [`docs/release/release.md`](docs/release/release.md), Pause über die Repository-Variable `AUTO_RELEASES=off`). Eine Vorschau eines PRs auf Cloudflare Pages gibt es mit dem Label `preview`.
 
 ### macOS (Desktop)
 

@@ -18,48 +18,37 @@
 #   as tested when the commit before it is; if its CI finished red, that
 #   counts.
 # - Any other commit without a CI run (e.g. [skip ci]) stops the release.
-# - CI still running: a release by hand stops (start again later); a
-#   scheduled run ends green without release (ok=false), a later run catches
-#   the slot up.
-# - Scheduled runs: an API error ends green without release (a later run
-#   tries again). A red CI stops the run, but only once per slot and commit:
-#   when a scheduled run of this slot already failed for this commit, later
-#   runs end green without release until master or the CI result changes.
+# - After a merge (EVENT=workflow_run) SHA may be newer than the commit whose
+#   CI started the run. CI still running, red or missing for SHA: the run
+#   ends green without release (ok=false); the CI of the newer merge starts
+#   its own run, a red CI is already reported by CI itself. Only API errors
+#   stop it (nothing else would try again; "Re-run all jobs" does).
+# - Releases by hand stop in all these cases.
 #
-# Environment: SHA, EVENT, SLOT (scheduled: slot time, epoch seconds),
-# RUN_ID, GITHUB_REPOSITORY, GH_TOKEN.
+# Environment: SHA, EVENT, GITHUB_REPOSITORY, GH_TOKEN.
 set -uo pipefail
 
 # shellcheck source=tool/release/release_lib.sh
 source "$(dirname "$0")/release_lib.sh"
 
-start_ci="CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`, nach grüner CI den Release erneut starten (ein fester Release holt den Slot selbst nach)."
+start_ci="CI auf master von Hand starten: \`gh workflow run CI -R $GITHUB_REPOSITORY --ref master\`; ein Release von Hand danach erneut starten."
 
+# After a merge: no release, green (see above). By hand: stop.
 stop() {
-  local failed
-  if [ "${EVENT:-}" = schedule ]; then
-    # Report a red CI once per slot and commit, not every half hour.
-    if failed=$(failed_scheduled_runs "$SHA" "${SLOT:?}") && [ "$failed" -gt 0 ]; then
-      echo "Kein Release: $1 (schon gemeldet von einem früheren geplanten Lauf dieses Slots)."
-      summary "Kein Release: $1 (schon gemeldet von einem früheren geplanten Lauf dieses Slots)."
-      exit 0
-    fi
+  if [ "${EVENT:-}" = workflow_run ]; then
+    echo "Kein Release: $1"
+    summary "Kein Release: $1" "" "$2"
+    exit 0
   fi
   echo "::error title=Release gestoppt::$1"
   summary "### Release gestoppt" "" "$1" "" "$2"
   exit 1
 }
 
-# API errors: a scheduled run ends green without release (a later run tries
-# again); a release by hand stops.
+# API errors stop every run (fail closed).
 api_error() {
-  if [ "${EVENT:-}" = schedule ]; then
-    echo "Kein Release: $1; ein späterer Lauf versucht es erneut."
-    summary "Kein Release: $1; ein späterer Lauf versucht es erneut."
-    exit 0
-  fi
   echo "::error title=Release gestoppt::$1"
-  summary "### Release gestoppt" "" "$1" "" "Später erneut starten."
+  summary "### Release gestoppt" "" "$1" "" "Später erneut starten (nach einem Merge: im Lauf \"Re-run all jobs\")."
   exit 1
 }
 
@@ -120,17 +109,12 @@ for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
   fi
   if [ -n "$run" ]; then
     if [ "$state" = running ]; then
-      if [ "${EVENT:-}" = schedule ]; then
-        echo "CI für master-Commit $short läuft noch ($url); ein späterer Lauf holt den Slot nach."
-        summary "Kein Release: CI für master-Commit $short läuft noch ($url); ein späterer Lauf holt den Slot nach."
-        exit 0
-      fi
       stop "CI für master-Commit $short läuft noch: $url" \
-        "Nach dem Ende der CI den Release erneut starten."
+        "Nach einem Merge übernimmt der Lauf, den das Ende dieser CI startet; ein Release von Hand danach erneut starten."
     fi
     if [ "$state" != green ]; then
       stop "CI für master-Commit $short ist nicht grün ($detail): $url" \
-        "War es ein vorübergehender Fehler: im Lauf \"Re-run failed jobs\" (oder \`gh run rerun --failed <id> -R $GITHUB_REPOSITORY\`), sonst erst den Fehler beheben. Danach den Release erneut starten (ein fester Release holt den Slot nach, sobald ein neuer Commit auf master grün ist)."
+        "War es ein vorübergehender Fehler: im Lauf \"Re-run failed jobs\" (oder \`gh run rerun --failed <id> -R $GITHUB_REPOSITORY\`), sonst erst den Fehler beheben. Danach veröffentlicht der nächste grüne CI-Lauf auf master (auch der wiederholte) von selbst; ein Release von Hand danach erneut starten."
     fi
     if [ "$commit" = "$SHA" ]; then
       echo "CI für $short ist grün (Prüf-Jobs): $url"
@@ -144,10 +128,7 @@ for commit in $(git rev-list --first-parent -n 100 "$SHA"); do
   if ! git rev-parse -q --verify "$commit^" > /dev/null; then
     stop "Kein CI-Lauf für master-Commit $short gefunden." "$start_ci"
   fi
-  files=$(git -c core.quotePath=false diff --name-only "$commit^" "$commit") \
-    || stop "Die Änderungen von master-Commit $short sind nicht lesbar." "Später erneut starten."
-  code=$(printf '%s\n' "$files" | grep -vE '(^docs/|\.md$|^$)' || true)
-  if [ -n "$code" ]; then
+  if ! is_docs_only_commit "$commit"; then
     subject=$(git log -1 --format=%s "$commit")
     stop "Für master-Commit $short ($subject) gibt es keinen CI-Lauf, er ändert aber Code (z. B. [skip ci])." "$start_ci"
   fi
