@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -172,9 +173,32 @@ class TelegramService {
 
   static const String botUsername = 'attendix_bot';
 
-  /// Get the Telegram bot link for connecting
-  String getBotLink(String userId) {
-    return 'https://t.me/$botUsername?start=$userId';
+  /// One-time link that connects Telegram to the signed-in account.
+  ///
+  /// The `attendix-bot` Edge Function (action `link_token`, with the user's
+  /// JWT) answers `https://t.me/attendix_bot?start=<token>`; the token is
+  /// valid 15 minutes and only once. Links with the account id are refused
+  /// by the bot (anyone knowing an id could otherwise take over its
+  /// Telegram notifications). Returns null for an unexpected answer;
+  /// throws when the function fails.
+  Future<Uri?> createLinkUrl() async {
+    final response = await _supabase.functions.invoke(
+      'attendix-bot',
+      body: const {'action': 'link_token'},
+    );
+    return parseLinkUrl(response.data);
+  }
+
+  /// Only `https://t.me/<bot>?start=<token>` is opened.
+  @visibleForTesting
+  static Uri? parseLinkUrl(Object? data) {
+    final url = data is Map ? data['url'] : null;
+    if (url is! String) return null;
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || uri.host != 't.me') return null;
+    final token = uri.queryParameters['start'] ?? '';
+    if (!RegExp(r'^l[A-Za-z0-9_-]{43}$').hasMatch(token)) return null;
+    return uri;
   }
 
   /// Get notification config for user

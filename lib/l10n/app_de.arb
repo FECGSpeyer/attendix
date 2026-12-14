@@ -9199,6 +9199,22 @@
       "error": {}
     }
   },
+  "notifFlutterTelegramLinkFailed": "Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.",
+  "@notifFlutterTelegramLinkFailed": {
+    "description": "notif.flutter.telegramLinkFailed"
+  },
+  "notifFlutterTelegramLinkHint": "Tippe in Telegram auf „Starten“. Der Link gilt 15 Minuten und nur einmal.",
+  "@notifFlutterTelegramLinkHint": {
+    "description": "notif.flutter.telegramLinkHint"
+  },
+  "notifFlutterTelegramLinkOpen": "Telegram öffnen",
+  "@notifFlutterTelegramLinkOpen": {
+    "description": "notif.flutter.telegramLinkOpen"
+  },
+  "notifFlutterTelegramLinkTitle": "Telegram verbinden",
+  "@notifFlutterTelegramLinkTitle": {
+    "description": "notif.flutter.telegramLinkTitle"
+  },
   "notifFlutterTelegramOpenFailed": "Konnte Telegram nicht öffnen",
   "@notifFlutterTelegramOpenFailed": {
     "description": "notif.flutter.telegramOpenFailed"

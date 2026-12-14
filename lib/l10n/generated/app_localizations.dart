@@ -11967,6 +11967,30 @@ abstract class AppLocalizations {
   /// **'Fehler beim Laden: {error}'**
   String notifFlutterLoadFailed(Object error);
 
+  /// notif.flutter.telegramLinkFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.'**
+  String get notifFlutterTelegramLinkFailed;
+
+  /// notif.flutter.telegramLinkHint
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe in Telegram auf „Starten“. Der Link gilt 15 Minuten und nur einmal.'**
+  String get notifFlutterTelegramLinkHint;
+
+  /// notif.flutter.telegramLinkOpen
+  ///
+  /// In de, this message translates to:
+  /// **'Telegram öffnen'**
+  String get notifFlutterTelegramLinkOpen;
+
+  /// notif.flutter.telegramLinkTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Telegram verbinden'**
+  String get notifFlutterTelegramLinkTitle;
+
   /// notif.flutter.telegramOpenFailed
   ///
   /// In de, this message translates to:

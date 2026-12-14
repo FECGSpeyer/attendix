@@ -13,6 +13,7 @@ import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/push_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/error_reporter.dart';
 import '../../../../core/services/live_activity_service.dart';
 import '../../../../core/services/telegram_service.dart';
 import '../../../../core/services/tracking/tracking_event.dart';
@@ -22,6 +23,8 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../core/utils/dialog_helper.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/adaptive/adaptive.dart';
+import '../../../../shared/widgets/adaptive/ion_loading.dart' show showIonLoading;
 import '../../../../shared/widgets/components/components.dart';
 
 /// REDESIGN: Ich › Benachrichtigungen (canvas "Benachrichtigungen"): the
@@ -45,6 +48,9 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
 
   /// "Weitere" in "Für mich" is open.
   bool _showMore = false;
+
+  /// A link for Telegram is being created (no second request meanwhile).
+  bool _creatingTelegramLink = false;
   late final SupabaseClient _supabase;
 
   @override
@@ -170,15 +176,52 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     }
   }
 
+  /// Asks the bot for a one-time link of this account, then opens it from
+  /// the dialog's button, so browsers keep the user gesture a new window
+  /// needs (same as the Telegram card of a Termin).
   Future<void> _connectTelegram() async {
-    final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return;
-    final uri = Uri.parse(ref.read(telegramServiceProvider).getBotLink(userId));
+    if (_creatingTelegramLink || _supabase.auth.currentUser == null) return;
+    _creatingTelegramLink = true;
+    Uri? target;
+    final loading = showIonLoading(context);
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      if (mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
+      target = await ref.read(telegramServiceProvider).createLinkUrl();
+    } catch (e, st) {
+      ErrorReporter.report(e, st, where: 'notifications_page.connectTelegram');
+    } finally {
+      loading.dismiss();
+      _creatingTelegramLink = false;
     }
+    if (!mounted) return;
+    if (target == null) {
+      ToastHelper.showError(context, context.l10n.notifFlutterTelegramLinkFailed);
+      return;
+    }
+    final link = target;
+    await showAppDialog<void>(
+      context: context,
+      builder: (ctx) => AppAlertDialog(
+        title: Text(ctx.l10n.notifFlutterTelegramLinkTitle),
+        content: Text(ctx.l10n.notifFlutterTelegramLinkHint),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(ctx.l10n.commonCancel),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              var opened = false;
+              try {
+                opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+              } catch (_) {}
+              if (!opened && mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
+            },
+            child: Text(ctx.l10n.notifFlutterTelegramLinkOpen),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _disconnectTelegram(NotificationConfig config) async {
