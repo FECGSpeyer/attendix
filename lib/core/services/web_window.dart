@@ -22,6 +22,18 @@ bool openInNewTab(String url) => impl.openInNewTab(url);
 bool downloadBytesInBrowser(Uint8List bytes, String fileName) =>
     impl.downloadBytesInBrowser(bytes, fileName);
 
+/// Opens the browser's print dialog for the PDF [bytes] through a hidden
+/// iframe (blob URL). When the iframe cannot print, the PDF opens in a new
+/// tab instead (its viewer prints). Completes once the dialog or the tab is
+/// open; fails when the PDF does not load within [timeout] or nothing
+/// could be opened. The iframe and the blob URL are removed afterwards.
+/// Fails outside the web.
+Future<void> printPdfInBrowser(
+  Uint8List bytes, {
+  Duration timeout = const Duration(seconds: 20),
+}) =>
+    impl.printPdfInBrowser(bytes, timeout: timeout);
+
 /// Ionic `@HostListener('window:beforeunload')` on the settings pages:
 /// while any [owner] has unsaved changes, closing or reloading the browser
 /// tab asks first. Call with `false` (or from dispose) to release it.

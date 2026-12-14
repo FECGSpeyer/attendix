@@ -1,10 +1,11 @@
 part of 'sign_in_out_repository.dart';
 
-/// Previous status of a sign-in – selects the notification text.
+/// Previous status of a sign-in – selects the notification text. The values
+/// are the types of the Edge Function quick-processor (`SIGNIN_TYPES`).
 enum SignInType {
   normal('signin'),
   neutral('neutralSignin'),
-  late('lateSignIn');
+  late('lateSignin');
 
   const SignInType(this.telegramType);
 
