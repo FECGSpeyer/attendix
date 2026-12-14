@@ -180,19 +180,26 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
   /// the dialog's button, so browsers keep the user gesture a new window
   /// needs (same as the Telegram card of a Termin).
   Future<void> _connectTelegram() async {
-    if (_creatingTelegramLink || _supabase.auth.currentUser == null) return;
+    final userId = _supabase.auth.currentUser?.id;
+    if (_creatingTelegramLink || userId == null) return;
     _creatingTelegramLink = true;
     Uri? target;
     final loading = showIonLoading(context);
     try {
       target = await ref.read(telegramServiceProvider).createLinkUrl();
+      if (target == null) {
+        ErrorReporter.report(StateError('unexpected link_token answer'), StackTrace.current,
+            where: 'notifications_page.connectTelegram');
+      }
     } catch (e, st) {
       ErrorReporter.report(e, st, where: 'notifications_page.connectTelegram');
     } finally {
       loading.dismiss();
       _creatingTelegramLink = false;
     }
-    if (!mounted) return;
+    // The link belongs to the account that asked for it.
+    bool isCurrent() => mounted && _supabase.auth.currentUser?.id == userId;
+    if (!mounted || !isCurrent()) return;
     if (target == null) {
       ToastHelper.showError(context, context.l10n.notifFlutterTelegramLinkFailed);
       return;
@@ -200,26 +207,33 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     final link = target;
     await showAppDialog<void>(
       context: context,
-      builder: (ctx) => AppAlertDialog(
-        title: Text(ctx.l10n.notifFlutterTelegramLinkTitle),
-        content: Text(ctx.l10n.notifFlutterTelegramLinkHint),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(ctx.l10n.commonCancel),
+      builder: (ctx) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: AppAlertDialog(
+            title: Text(ctx.l10n.notifFlutterTelegramLinkTitle),
+            content: Text(ctx.l10n.notifFlutterTelegramLinkHint),
+            scrollable: true,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(ctx.l10n.commonCancel),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.of(ctx).pop();
+                  if (!isCurrent()) return;
+                  var opened = false;
+                  try {
+                    opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+                  } catch (_) {}
+                  if (!opened && mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
+                },
+                child: Text(ctx.l10n.notifFlutterTelegramLinkOpen),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              var opened = false;
-              try {
-                opened = await launchUrl(link, mode: LaunchMode.externalApplication);
-              } catch (_) {}
-              if (!opened && mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
-            },
-            child: Text(ctx.l10n.notifFlutterTelegramLinkOpen),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -233,7 +247,17 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
       confirmText: l10n.redesignNotifTelegramDisconnect,
       isDestructive: true,
     );
-    if (confirmed) await _update(config.copyWith(telegramChatId: ''));
+    if (!confirmed || !mounted) return;
+    final previous = _config;
+    setState(() => _config = config.copyWith(telegramChatId: ''));
+    try {
+      await ref.read(telegramServiceProvider).disconnectTelegram(config.id);
+    } catch (e, st) {
+      ErrorReporter.report(e, st, where: 'notifications_page.disconnectTelegram');
+      if (!mounted) return;
+      setState(() => _config = previous);
+      ToastHelper.showError(context, l10n.notifFlutterUpdateFailed);
+    }
   }
 
   Widget _switch(String title, bool value, ValueChanged<bool> onChanged, {String? subtitle}) {

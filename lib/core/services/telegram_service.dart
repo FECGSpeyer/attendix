@@ -195,7 +195,8 @@ class TelegramService {
     final url = data is Map ? data['url'] : null;
     if (url is! String) return null;
     final uri = Uri.tryParse(url);
-    if (uri == null || uri.scheme != 'https' || uri.host != 't.me') return null;
+    if (uri == null || uri.scheme != 'https' || uri.host != 't.me' || uri.hasPort) return null;
+    if (uri.userInfo.isNotEmpty || uri.path != '/$botUsername') return null;
     final token = uri.queryParameters['start'] ?? '';
     if (!RegExp(r'^l[A-Za-z0-9_-]{43}$').hasMatch(token)) return null;
     return uri;
@@ -227,11 +228,16 @@ class TelegramService {
     return NotificationConfig.fromJson(response);
   }
 
-  /// Update notification config
+  /// Update notification config.
+  ///
+  /// Never writes `telegram_chat_id`: only the bot sets a chat (one-time
+  /// link) and [disconnectTelegram] clears it. A page that loaded before the
+  /// bot linked the chat would otherwise wipe the new link with its stale
+  /// value when a switch is saved.
   Future<void> updateNotificationConfig(NotificationConfig config) async {
     await _supabase
         .from('notifications')
-        .update(config.toJson())
+        .update(config.toJson()..remove('telegram_chat_id'))
         .eq('id', config.id);
   }
 

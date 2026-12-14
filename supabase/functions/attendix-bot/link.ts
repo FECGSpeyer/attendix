@@ -88,14 +88,34 @@ export async function linkTelegramChat(
   text: string,
   chatId: number,
   now: Date = new Date(),
-): Promise<{ outcome: LinkOutcome; language: string | null }> {
+): Promise<{ outcome: LinkOutcome; language: string | null; userId: string | null }> {
   const payload = parseStartPayload(text);
-  if (payload.kind === 'none') { return { outcome: 'welcome', language: null }; }
-  if (payload.kind === 'invalid') { return { outcome: 'invalid', language: null }; }
+  if (payload.kind === 'none') { return { outcome: 'welcome', language: null, userId: null }; }
+  if (payload.kind === 'invalid') { return { outcome: 'invalid', language: null, userId: null }; }
   const userId = await store.consumeToken(await hashLinkToken(payload.token), now.toISOString());
-  if (!userId) { return { outcome: 'invalid', language: null }; }
+  if (!userId) { return { outcome: 'invalid', language: null, userId: null }; }
   const { found, language } = await store.setChatId(userId, String(chatId));
-  return { outcome: found ? 'linked' : 'notFound', language };
+  return { outcome: found ? 'linked' : 'notFound', language, userId: found ? userId : null };
+}
+
+/** "anna@example.org" → "an***@example.org"; null when it is no e-mail address. */
+export function maskEmail(email: string | null | undefined): string | null {
+  const m = /^([^@\s]+)@([^@\s]+)$/.exec(String(email ?? '').trim());
+  if (!m) { return null; }
+  return `${m[1].slice(0, Math.min(2, m[1].length - 1 || 1))}***@${m[2]}`;
+}
+
+const LINKED_ACCOUNT: Record<string, string> = {
+  de: 'Konto: {email}. Nicht dein Konto? Trenne Telegram in Attendix unter Benachrichtigungen.',
+  en: 'Account: {email}. Not your account? Disconnect Telegram in Attendix under Notifications.',
+};
+
+/**
+ * Names the linked account in the bot's answer, so whoever opened a link
+ * that was forwarded to them sees whose notifications they now get.
+ */
+export function linkedAccountText(lang: string, maskedEmail: string): string {
+  return (LINKED_ACCOUNT[lang] ?? LINKED_ACCOUNT.de).replace('{email}', maskedEmail);
 }
 
 function sameText(a: string, b: string): boolean {

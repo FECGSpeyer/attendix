@@ -3,6 +3,7 @@
 // link from the account id (anyone knowing an id could take over that
 // account's Telegram notifications). Server side: supabase/functions/
 // attendix-bot/link.test.ts.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:attendix/core/config/supabase_config.dart';
@@ -61,7 +62,7 @@ void main() {
 
     test('throws when the function fails (no link is made up)', () async {
       final service = TelegramService(client([], {'error': 'unauthorized'}, status: 401));
-      await expectLater(service.createLinkUrl(), throwsA(anything));
+      await expectLater(service.createLinkUrl(), throwsA(isA<FunctionException>()));
     });
 
     test('only https://t.me/…?start=<token> is accepted', () {
@@ -72,10 +73,30 @@ void main() {
       expect(parse('https://t.me/attendix_bot'), isNull);
       expect(parse('http://t.me/attendix_bot?start=$_token'), isNull);
       expect(parse('https://evil.example/attendix_bot?start=$_token'), isNull);
+      expect(parse('https://t.me/other_bot?start=$_token'), isNull);
+      expect(parse('https://t.me:8443/attendix_bot?start=$_token'), isNull);
+      expect(parse('https://user@t.me/attendix_bot?start=$_token'), isNull);
       expect(parse('javascript:alert(1)'), isNull);
       expect(parse(42), isNull);
       expect(TelegramService.parseLinkUrl(null), isNull);
       expect(TelegramService.parseLinkUrl('https://t.me/attendix_bot?start=$_token'), isNull);
+    });
+
+    test('saving the settings never writes telegram_chat_id, "Trennen" only clears it', () async {
+      final requests = <http.Request>[];
+      final service = TelegramService(client(requests, const <Object>[]));
+      await service.updateNotificationConfig(
+        NotificationConfig(id: _userId, telegramChatId: '6666', enabled: false),
+      );
+      expect(requests.single.method, 'PATCH');
+      expect(requests.single.url.queryParameters['id'], 'eq.$_userId');
+      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(body.containsKey('telegram_chat_id'), isFalse);
+      expect(body['enabled'], false);
+
+      await service.disconnectTelegram(_userId);
+      expect(requests.last.url.queryParameters['id'], 'eq.$_userId');
+      expect(jsonDecode(requests.last.body), {'telegram_chat_id': ''});
     });
 
     test('source: no link is built from the account id any more', () {
@@ -119,6 +140,33 @@ void main() {
       await tester.tap(find.text('Abbrechen'));
       await settle(tester);
       expect(find.text('Telegram öffnen'), findsNothing);
+    });
+
+    testWidgets('a second tap while the link is created makes no second link', (tester) async {
+      final pending = Completer<Uri?>();
+      final fake = await pumpPage(tester, () => pending.future);
+      await tester.tap(find.text('Verbinden'));
+      await tester.pump();
+      await tester.tap(find.text('Verbinden'), warnIfMissed: false);
+      await tester.pump();
+      expect(fake.calls, 1);
+      pending.complete(Uri.parse('https://t.me/attendix_bot?start=$_token'));
+      await settle(tester);
+      expect(find.text('Telegram öffnen'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await settle(tester);
+    });
+
+    testWidgets('an unexpected answer shows an error instead of a dialog', (tester) async {
+      await pumpPage(tester, () async => null);
+      await tester.tap(find.text('Verbinden'));
+      await settle(tester);
+      expect(find.text('Telegram öffnen'), findsNothing);
+      expect(
+        find.text('Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
     });
 
     testWidgets('a failed link shows an error instead of a dialog', (tester) async {

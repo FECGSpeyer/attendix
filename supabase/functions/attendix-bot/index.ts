@@ -42,7 +42,15 @@ import {
   personsForTelegramUser,
   renderCard,
 } from './card.ts';
-import { issueLinkToken, linkInvalidText, linkTelegramChat, type LinkTokenStore, webhookAuthorized } from './link.ts';
+import {
+  issueLinkToken,
+  linkedAccountText,
+  linkInvalidText,
+  linkTelegramChat,
+  type LinkTokenStore,
+  maskEmail,
+  webhookAuthorized,
+} from './link.ts';
 import { MINIAPP_HTML } from './miniapp.ts';
 import { cardSignature, randomKey, tg, verifyCardSignature, verifyInitData } from './telegram.ts';
 
@@ -121,7 +129,20 @@ async function handleLink(token: string, chatId: number, text: string, lang: Lan
     case 'welcome': return reply(token, chatId, t(lang, 'bot.welcome'));
     case 'invalid': return reply(token, chatId, linkInvalidText(lang));
     case 'notFound': return reply(token, chatId, t(lang, 'bot.notFound'));
-    case 'linked': return reply(token, chatId, t(lang, 'bot.linked'));
+    case 'linked': {
+      const masked = await maskedEmailOf(result.userId);
+      return reply(token, chatId, t(lang, 'bot.linked') + (masked ? `\n${linkedAccountText(lang, masked)}` : ''));
+    }
+  }
+}
+
+async function maskedEmailOf(userId: string | null): Promise<string | null> {
+  if (!userId) { return null; }
+  try {
+    const { data } = await supabase.auth.admin.getUserById(userId);
+    return maskEmail(data?.user?.email);
+  } catch {
+    return null;
   }
 }
 

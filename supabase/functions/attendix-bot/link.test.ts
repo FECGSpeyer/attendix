@@ -10,8 +10,10 @@ import {
   issueLinkToken,
   LINK_TOKEN_KEEP_MS,
   LINK_TOKEN_TTL_MS,
+  linkedAccountText,
   linkInvalidText,
   linkTelegramChat,
+  maskEmail,
   parseStartPayload,
   webhookAuthorized,
 } from "./link.ts";
@@ -82,7 +84,7 @@ test("a token links exactly the account it was made for", async () => {
   const now = new Date("2026-12-14T10:00:00Z");
   const { url } = await issueLinkToken(store, MEMBER, BOT, now);
   const result = await linkTelegramChat(store, startOf(url), 4242, new Date(now.getTime() + 60_000));
-  assert.deepEqual(result, { outcome: "linked", language: "en" });
+  assert.deepEqual(result, { outcome: "linked", language: "en", userId: MEMBER });
   assert.equal(notifications.get(MEMBER)!.telegram_chat_id, "4242");
   assert.equal(notifications.get(ADMIN)!.telegram_chat_id, String(ADMIN_CHAT));
 });
@@ -196,4 +198,13 @@ test("index.ts: the queries keep the guarantees the memory store assumes", () =>
   const handler = source.slice(start, source.indexOf("\n}\n", start));
   assert.match(handler, /userIdFromJwt\(req\)/);
   assert.match(handler, /issueLinkToken\(linkStore, userId, BOT_USERNAME\)/);
+});
+
+test("the bot names the linked account, masked", () => {
+  assert.equal(maskEmail("anna@example.org"), "an***@example.org");
+  assert.equal(maskEmail("a@example.org"), "a***@example.org");
+  assert.equal(maskEmail(null), null);
+  assert.equal(maskEmail("no-mail"), null);
+  assert.ok(linkedAccountText("de", "an***@example.org").startsWith("Konto: an***@example.org."));
+  assert.ok(linkedAccountText("en", "an***@example.org").startsWith("Account: an***@example.org."));
 });

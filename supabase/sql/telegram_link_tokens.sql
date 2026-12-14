@@ -31,10 +31,11 @@ revoke all on public.telegram_link_tokens from anon, authenticated;
 -- notifications.telegram_chat_id: only the bot (service role) sets a chat.
 -- The policy users_manage_own_notifications lets an account update its whole
 -- own row, so without this an account could put any Telegram id there
--- itself. The apps still save the whole row (with the chat they loaded) and
--- disconnect by writing ''; both keep working: clearing is allowed, any other
--- change by a signed-in user keeps the stored value instead of failing the
--- save (e.g. a page that loaded before the bot linked the chat).
+-- itself. Clearing ('' or null, "Trennen") stays allowed; any other change
+-- by a signed-in user keeps the stored value instead of failing the save.
+-- The Flutter app no longer sends telegram_chat_id when it saves the
+-- settings. The old Ionic app still saves the whole row: a page there that
+-- loaded before the bot linked the chat still clears it (as before).
 create or replace function public.notifications_guard_telegram_chat_id()
 returns trigger
 language plpgsql
