@@ -149,6 +149,11 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
   String? _cursor;
   String? _anchor;
 
+  /// The keyboard row is marked only once the keyboard is used (↑ ↓, or a
+  /// first Enter / Entf / F2); a click moves it without a mark, so a file
+  /// opened with the mouse does not stay grey once its PDF closes again.
+  bool _cursorShown = false;
+
   /// File being renamed (by URL).
   String? _renaming;
   bool _busy = false;
@@ -173,11 +178,12 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
 
   List<SongFile> get _current => _files(ref.read(rdWorkFilesProvider(_songId)).hidden);
 
-  /// The files an action is about: the selection, else the keyboard row.
+  /// The files an action is about: the selection, else the keyboard row
+  /// (only while it is marked).
   List<SongFile> _targets() {
     final files = _current;
     final selected = files.where((f) => _selected.contains(f.url)).toList();
-    if (selected.isNotEmpty) return selected;
+    if (selected.isNotEmpty || !_cursorShown) return selected;
     return files.where((f) => f.url == _cursor).toList();
   }
 
@@ -321,7 +327,7 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                           onlyOnMac: waiting.any((c) => c.matches(c.tenantId, _songId, file)),
                           offerPlugin: !pluginInstalled,
                           selected: selected.contains(file.url),
-                          cursor: _cursor == file.url,
+                          cursor: _cursorShown && _cursor == file.url,
                           renaming: _renaming == file.url,
                           renameController: _rename,
                           renameFocus: _renameFocus,
