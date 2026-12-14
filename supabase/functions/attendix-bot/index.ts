@@ -228,11 +228,11 @@ async function postCard(token: string, chatId: number, text: string, lang: Lang)
   const loaded = att ? await loadCardAttendance(supabase, { attendance_id: att.id, tenant_id: att.tenantId }) : null;
   if (!att || !loaded) {
     await reply(token, chatId, t(lang, 'tgcard.notFound'));
-    return;
+    return true;
   }
   const key = randomKey();
   const sent = await tg(token, 'sendMessage', { chat_id: chatId, ...(await renderCard(supabase, loaded, key)) });
-  if (!sent?.message_id) { return; }
+  if (!sent?.message_id) { return true; }
   const { error } = await supabase.from('telegram_cards').insert({
     key,
     attendance_id: att.id,

@@ -56,6 +56,9 @@ test("index.ts: a card link is used once, before the card is posted", () => {
   assert.ok(use > 0, "postCard uses the link");
   assert.ok(use < post.indexOf("'sendMessage'"), "before the card is sent");
   assert.match(post, /OLD_CARD_START_RE\.test\(text\)/);
+  // Promise<boolean>: true = the message was handled, a bare `return;` would
+  // make the caller answer a second time.
+  assert.ok(!/return;/.test(post), "postCard never returns without a value");
   const once = source.slice(source.indexOf("async function useCardLink"), source.indexOf("async function postCard"));
   assert.match(once, /from\('telegram_card_link_uses'\)\.insert\(/);
   assert.match(once, /'23505'/);

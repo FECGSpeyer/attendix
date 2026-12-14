@@ -46,13 +46,14 @@ where coalesce(n.telegram_chat_id, '') <> ''
 --    the chat; age(xmin) is the number of transactions since the row was last
 --    written (any column, e.g. a switch in the settings), so the smallest
 --    values are the most recent writes. Leader accounts first; compare with
---    what you know (who connected Telegram lately). telegram_linked_at is
---    only filled for links made by the new bot.
+--    what you know (who connected Telegram lately). Runs on the schema from
+--    before telegram_link_tokens.sql (no telegram_linked_at yet); after that
+--    script ran, add `n.telegram_linked_at,` to the select list to see the
+--    link date of links made by the new bot.
 select
   n.id as user_id,
   u.email,
   n.telegram_chat_id,
-  n.telegram_linked_at,
   age(n.xmin) as transactions_since_last_write,
   exists (select 1 from public."tenantUsers" tu where tu."userId" = n.id and tu.role in (1, 5)) as admin_or_responsible
 from public.notifications n
