@@ -296,6 +296,14 @@ class _RdOrgSettingsPageState extends ConsumerState<RdOrgSettingsPage> {
             title: l10n.orgOrgPlans,
             onTap: () => context.push('/settings/org-plans'),
           ),
+          if (lead)
+            RdListRow(
+              key: const Key('rd-org-share-settings'),
+              leading: const RdRowIcon(Icons.visibility_outlined),
+              title: l10n.orgAreaShareTitle,
+              subtitle: l10n.orgAreaShareRowHint,
+              onTap: () => context.push('/settings/org-settings/overview'),
+            ),
           if (lead && others.isNotEmpty)
             RdListRow(
               leading: const RdRowIcon(Icons.search),

@@ -77,6 +77,8 @@ import '../../features/people/presentation/pages/handover_detail_page.dart';
 import '../../features/people/presentation/pages/handover_page.dart';
 import '../../features/people/presentation/pages/link_persons_page.dart';
 import '../../features/organisation/presentation/pages/org_settings_page.dart';
+import '../../features/organisation/presentation/area/org_area_page.dart';
+import '../../features/organisation/presentation/pages/org_share_settings_page.dart';
 import '../../features/songs/presentation/pages/org_songs_page.dart';
 import '../../features/settings/presentation/pages/branding_page.dart';
 import '../../features/settings/presentation/pages/general_settings_page.dart';

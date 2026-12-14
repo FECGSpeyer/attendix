@@ -14,6 +14,10 @@ extension _RdEventEditForm on _RdEventEditPageState {
         _buildMembersSection(context, att, type),
         const SizedBox(height: 20),
         _buildLeadersSection(context),
+        if ((role.isAdmin || role.isResponsible) && ref.watch(currentOrganisationProvider).valueOrNull != null) ...[
+          const SizedBox(height: 20),
+          _buildOrgSection(context),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
           child: Text(l10n.redesignEventEditHint, style: RdType.meta(p, size: 13)),
@@ -226,6 +230,41 @@ extension _RdEventEditForm on _RdEventEditPageState {
                 style: TextStyle(fontSize: 17, color: p.text),
                 decoration: rdInputDecoration(p, ''),
               ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Bereich „Organisation“: show this Termin to the organisation leads.
+  /// Follows its Termin-Art until switched here; switching back to the
+  /// Termin-Art's value clears the Termin's own setting.
+  Widget _buildOrgSection(BuildContext context) {
+    final l10n = context.l10n;
+    final setting = ref.watch(eventOrgShareProvider(_id)).valueOrNull;
+    if (setting == null) return const SizedBox.shrink();
+    final byType = !setting.typeHidden;
+    final value = setting.showInOrg ?? byType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RdGroupLabel(l10n.orgAreaEventSection),
+        RdGroupedList(
+          children: [
+            RdSwitchRow(
+              key: const Key('rd-edit-show-in-org'),
+              title: l10n.orgAreaEventShow,
+              subtitle: setting.showInOrg == null
+                  ? (byType ? l10n.orgAreaEventByTypeShown : l10n.orgAreaEventByTypeHidden)
+                  : l10n.orgAreaEventOwn,
+              value: value,
+              onChanged: (v) async {
+                final ok = await ref
+                    .read(orgShareNotifierProvider.notifier)
+                    .setEventShowInOrg(_id, v == byType ? null : v);
+                if (!ok && context.mounted) ToastHelper.showError(context, l10n.orgAreaShareSaveFailed);
+              },
             ),
           ],
         ),

@@ -23,6 +23,11 @@ Schaltern fest (siehe unten).
 
 In dieser Doku heißt **Leitung**: Administrator und Verantwortlicher.
 
+Neben den Rollen der Gruppe gibt es **Organisationsverantwortliche**. Diese
+Rolle gehört zur Organisation: Sie sehen Termine, Ablaufpläne und Mitglieder
+aller Gruppen, die mit der Organisation teilen, nur lesend, und drucken
+Monats- und Jahrespläne. Siehe [Organisationsverantwortliche](szenarien/organisationsverantwortliche.md).
+
 ## Welche Reiter sieht wer?
 
 | Rolle | Heute | Termine | Mitglieder | Werke | Ich | Verwaltung |

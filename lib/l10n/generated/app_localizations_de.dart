@@ -7611,6 +7611,406 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orgAppearancePlans => 'Darstellung & Pläne';
 
   @override
+  String get orgAreaAllDay => 'Ganztägig';
+
+  @override
+  String get orgAreaAllEvents => 'Alle Termine';
+
+  @override
+  String get orgAreaAllGroups => 'Alle Gruppen';
+
+  @override
+  String get orgAreaBackToGroups => 'Zu meinen Gruppen';
+
+  @override
+  String get orgAreaDayNone => 'An diesem Tag gibt es keine Termine.';
+
+  @override
+  String get orgAreaEventByTypeHidden => 'Wie die Termin-Art: ausgeblendet';
+
+  @override
+  String get orgAreaEventByTypeShown => 'Wie die Termin-Art: wird gezeigt';
+
+  @override
+  String get orgAreaEventOwn => 'Für diesen Termin eigens eingestellt';
+
+  @override
+  String get orgAreaEventSection => 'Organisation';
+
+  @override
+  String get orgAreaEventShow => 'In der Organisation zeigen';
+
+  @override
+  String orgAreaEventsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Termine',
+      one: '1 Termin',
+      zero: 'keine Termine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaExportCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Termine im Zeitraum',
+      one: '1 Termin im Zeitraum',
+      zero: 'Keine Termine im Zeitraum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaExportFailed => 'Das PDF konnte nicht erstellt werden.';
+
+  @override
+  String get orgAreaExportFormat => 'Format';
+
+  @override
+  String get orgAreaExportMonth => 'Monat';
+
+  @override
+  String get orgAreaExportPrint => 'Drucken';
+
+  @override
+  String get orgAreaExportShare => 'PDF teilen';
+
+  @override
+  String get orgAreaExportTypes => 'Termin-Arten';
+
+  @override
+  String get orgAreaExportYear => 'Jahr';
+
+  @override
+  String get orgAreaFormatMonth => 'Monatsübersicht';
+
+  @override
+  String get orgAreaFormatMonthHint => 'Kalenderblatt, A4 quer';
+
+  @override
+  String get orgAreaFormatYearGrid => 'Jahresplan als Raster';
+
+  @override
+  String get orgAreaFormatYearGridHint => '12 Monate auf einer Seite, A3 quer';
+
+  @override
+  String get orgAreaFormatYearList => 'Jahresplan als Liste';
+
+  @override
+  String get orgAreaFormatYearListHint => 'Alle Termine nach Monat, A4 hoch';
+
+  @override
+  String get orgAreaGroupNoNext => 'Keine Termine geplant';
+
+  @override
+  String get orgAreaGroupNotShared => 'Teilt keine Termine';
+
+  @override
+  String orgAreaGroupsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen',
+      one: '1 Gruppe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaGroupsSummary(num groups, num persons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups Gruppen',
+      one: '1 Gruppe',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      persons,
+      locale: localeName,
+      other: '$persons Personen',
+      one: '1 Person',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get orgAreaLeads => 'Organisationsverantwortliche';
+
+  @override
+  String get orgAreaLeadsAdd => 'Hinzufügen';
+
+  @override
+  String get orgAreaLeadsAdded => 'Hinzugefügt';
+
+  @override
+  String get orgAreaLeadsEmail => 'E-Mail-Adresse des Kontos';
+
+  @override
+  String get orgAreaLeadsFailed => 'Hinzufügen hat nicht geklappt.';
+
+  @override
+  String get orgAreaLeadsHint => 'Wer diesen Bereich sehen darf';
+
+  @override
+  String get orgAreaLeadsIntro =>
+      'Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.';
+
+  @override
+  String get orgAreaLeadsInvalidEmail => 'Bitte gib eine E-Mail-Adresse ein.';
+
+  @override
+  String get orgAreaLeadsManage => 'Organisationsverantwortliche';
+
+  @override
+  String get orgAreaLeadsNotFound =>
+      'Zu dieser E-Mail-Adresse gibt es kein Konto.';
+
+  @override
+  String get orgAreaLeadsRemove => 'Entfernen';
+
+  @override
+  String get orgAreaLeadsRemoveFailed =>
+      'Entfernen hat nicht geklappt. Eine Person muss bleiben.';
+
+  @override
+  String get orgAreaMemberSearch => 'Name suchen';
+
+  @override
+  String get orgAreaMembers => 'Mitglieder';
+
+  @override
+  String orgAreaMembersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaMembersMore(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Personen: Suche verfeinern',
+      one: '1 weitere Person: Suche verfeinern',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaMembersNone => 'Keine Personen gefunden.';
+
+  @override
+  String get orgAreaMembersPrivacy =>
+      'Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.';
+
+  @override
+  String get orgAreaMonthNone => 'In diesem Monat gibt es keine Termine.';
+
+  @override
+  String get orgAreaNextDays => 'Nächste Tage';
+
+  @override
+  String get orgAreaNextMonth => 'Nächster Monat';
+
+  @override
+  String get orgAreaNextNone =>
+      'In den nächsten zwei Wochen sind keine weiteren Termine eingetragen.';
+
+  @override
+  String get orgAreaNextPeriod => 'Weiter';
+
+  @override
+  String get orgAreaNoAccess =>
+      'Diesen Bereich sehen nur Organisationsverantwortliche dieser Organisation.';
+
+  @override
+  String get orgAreaNoAccessTitle => 'Kein Zugriff';
+
+  @override
+  String get orgAreaNoPlan => 'Kein Ablauf';
+
+  @override
+  String get orgAreaNoPlanHint =>
+      'Für diesen Termin gibt es keinen Ablaufplan. Ändern kann ihn nur die Gruppe selbst.';
+
+  @override
+  String get orgAreaPdfColDate => 'Datum';
+
+  @override
+  String get orgAreaPdfColGroup => 'Gruppe';
+
+  @override
+  String get orgAreaPdfColPlace => 'Ort';
+
+  @override
+  String get orgAreaPdfColTime => 'Zeit';
+
+  @override
+  String get orgAreaPdfColTitle => 'Termin';
+
+  @override
+  String get orgAreaPdfEmpty => 'Keine Termine im Zeitraum.';
+
+  @override
+  String orgAreaPdfFileMonth(Object name, Object month) {
+    return '$name Termine $month';
+  }
+
+  @override
+  String orgAreaPdfFileYear(Object name, Object year) {
+    return '$name Jahresplan $year';
+  }
+
+  @override
+  String orgAreaPdfMore(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count weitere',
+      one: '+1 weiterer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaPdfSubtitle(Object name) {
+    return 'Termine aller Gruppen von $name';
+  }
+
+  @override
+  String orgAreaPdfWithout(Object types) {
+    return 'ohne $types';
+  }
+
+  @override
+  String orgAreaPdfYearTitle(Object year) {
+    return 'Jahresplan $year';
+  }
+
+  @override
+  String orgAreaPersonsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '1 Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaPlanPoints(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte',
+      one: '1 Punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaPrevMonth => 'Vorheriger Monat';
+
+  @override
+  String get orgAreaPrevPeriod => 'Zurück';
+
+  @override
+  String get orgAreaShareGroup => 'In der Organisation zeigen';
+
+  @override
+  String get orgAreaShareGroupHint =>
+      'Termine, Ablaufpläne und Mitgliederliste dieser Gruppe';
+
+  @override
+  String orgAreaShareIntro(Object org, Object group) {
+    return 'Organisationsverantwortliche von $org sehen Termine, Ablaufpläne und Mitglieder von $group, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.';
+  }
+
+  @override
+  String get orgAreaShareRowHint =>
+      'Was die Organisationsverantwortlichen sehen';
+
+  @override
+  String get orgAreaShareSaveFailed => 'Speichern hat nicht geklappt.';
+
+  @override
+  String get orgAreaShareTitle => 'Übersicht der Organisation';
+
+  @override
+  String get orgAreaShareTypeHidden => 'Erscheint nicht in der Organisation';
+
+  @override
+  String get orgAreaShareTypes => 'Termin-Arten';
+
+  @override
+  String get orgAreaShareTypesHint =>
+      'Blende z. B. Proben aus, damit der Jahresplan übersichtlich bleibt. Einzelne Termine schaltest du beim Termin unter „Bearbeiten“.';
+
+  @override
+  String get orgAreaSwitchGroups => 'Gruppen';
+
+  @override
+  String orgAreaSwitchHint(Object name) {
+    return 'Organisation $name. Tippen, um zu einer Gruppe zu wechseln.';
+  }
+
+  @override
+  String get orgAreaSwitchSection => 'Organisation';
+
+  @override
+  String orgAreaSwitchSubtitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Übersicht über $count Gruppen',
+      one: 'Übersicht über 1 Gruppe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaTabEvents => 'Termine';
+
+  @override
+  String get orgAreaTabExport => 'Export';
+
+  @override
+  String get orgAreaTabGroups => 'Gruppen';
+
+  @override
+  String get orgAreaTabToday => 'Heute';
+
+  @override
+  String orgAreaTodayEyebrow(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Heute in der Organisation · $count Termine',
+      one: 'Heute in der Organisation · 1 Termin',
+      zero: 'Heute in der Organisation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaTodayNone => 'Heute hat keine Gruppe einen Termin.';
+
+  @override
+  String get orgAreaViewList => 'Liste';
+
+  @override
+  String get orgAreaViewMonth => 'Monat';
+
+  @override
   String get orgChoose => 'Auswählen';
 
   @override

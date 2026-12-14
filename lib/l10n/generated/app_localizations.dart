@@ -12087,6 +12087,564 @@ abstract class AppLocalizations {
   /// **'Darstellung & Pläne'**
   String get orgAppearancePlans;
 
+  /// orgArea.allDay
+  ///
+  /// In de, this message translates to:
+  /// **'Ganztägig'**
+  String get orgAreaAllDay;
+
+  /// orgArea.allEvents
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Termine'**
+  String get orgAreaAllEvents;
+
+  /// orgArea.allGroups
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Gruppen'**
+  String get orgAreaAllGroups;
+
+  /// orgArea.backToGroups
+  ///
+  /// In de, this message translates to:
+  /// **'Zu meinen Gruppen'**
+  String get orgAreaBackToGroups;
+
+  /// orgArea.dayNone
+  ///
+  /// In de, this message translates to:
+  /// **'An diesem Tag gibt es keine Termine.'**
+  String get orgAreaDayNone;
+
+  /// orgArea.eventByTypeHidden
+  ///
+  /// In de, this message translates to:
+  /// **'Wie die Termin-Art: ausgeblendet'**
+  String get orgAreaEventByTypeHidden;
+
+  /// orgArea.eventByTypeShown
+  ///
+  /// In de, this message translates to:
+  /// **'Wie die Termin-Art: wird gezeigt'**
+  String get orgAreaEventByTypeShown;
+
+  /// orgArea.eventOwn
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Termin eigens eingestellt'**
+  String get orgAreaEventOwn;
+
+  /// orgArea.eventSection
+  ///
+  /// In de, this message translates to:
+  /// **'Organisation'**
+  String get orgAreaEventSection;
+
+  /// orgArea.eventShow
+  ///
+  /// In de, this message translates to:
+  /// **'In der Organisation zeigen'**
+  String get orgAreaEventShow;
+
+  /// orgArea.eventsCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{keine Termine} =1{1 Termin} other{{count} Termine}}'**
+  String orgAreaEventsCount(num count);
+
+  /// orgArea.exportCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Termine im Zeitraum} =1{1 Termin im Zeitraum} other{{count} Termine im Zeitraum}}'**
+  String orgAreaExportCount(num count);
+
+  /// orgArea.exportFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Das PDF konnte nicht erstellt werden.'**
+  String get orgAreaExportFailed;
+
+  /// orgArea.exportFormat
+  ///
+  /// In de, this message translates to:
+  /// **'Format'**
+  String get orgAreaExportFormat;
+
+  /// orgArea.exportMonth
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get orgAreaExportMonth;
+
+  /// orgArea.exportPrint
+  ///
+  /// In de, this message translates to:
+  /// **'Drucken'**
+  String get orgAreaExportPrint;
+
+  /// orgArea.exportShare
+  ///
+  /// In de, this message translates to:
+  /// **'PDF teilen'**
+  String get orgAreaExportShare;
+
+  /// orgArea.exportTypes
+  ///
+  /// In de, this message translates to:
+  /// **'Termin-Arten'**
+  String get orgAreaExportTypes;
+
+  /// orgArea.exportYear
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get orgAreaExportYear;
+
+  /// orgArea.formatMonth
+  ///
+  /// In de, this message translates to:
+  /// **'Monatsübersicht'**
+  String get orgAreaFormatMonth;
+
+  /// orgArea.formatMonthHint
+  ///
+  /// In de, this message translates to:
+  /// **'Kalenderblatt, A4 quer'**
+  String get orgAreaFormatMonthHint;
+
+  /// orgArea.formatYearGrid
+  ///
+  /// In de, this message translates to:
+  /// **'Jahresplan als Raster'**
+  String get orgAreaFormatYearGrid;
+
+  /// orgArea.formatYearGridHint
+  ///
+  /// In de, this message translates to:
+  /// **'12 Monate auf einer Seite, A3 quer'**
+  String get orgAreaFormatYearGridHint;
+
+  /// orgArea.formatYearList
+  ///
+  /// In de, this message translates to:
+  /// **'Jahresplan als Liste'**
+  String get orgAreaFormatYearList;
+
+  /// orgArea.formatYearListHint
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Termine nach Monat, A4 hoch'**
+  String get orgAreaFormatYearListHint;
+
+  /// orgArea.groupNoNext
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Termine geplant'**
+  String get orgAreaGroupNoNext;
+
+  /// orgArea.groupNotShared
+  ///
+  /// In de, this message translates to:
+  /// **'Teilt keine Termine'**
+  String get orgAreaGroupNotShared;
+
+  /// orgArea.groupsCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Gruppe} other{{count} Gruppen}}'**
+  String orgAreaGroupsCount(num count);
+
+  /// orgArea.groupsSummary
+  ///
+  /// In de, this message translates to:
+  /// **'{groups, plural, =1{1 Gruppe} other{{groups} Gruppen}} · {persons, plural, =1{1 Person} other{{persons} Personen}}'**
+  String orgAreaGroupsSummary(num groups, num persons);
+
+  /// orgArea.leads
+  ///
+  /// In de, this message translates to:
+  /// **'Organisationsverantwortliche'**
+  String get orgAreaLeads;
+
+  /// orgArea.leadsAdd
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get orgAreaLeadsAdd;
+
+  /// orgArea.leadsAdded
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzugefügt'**
+  String get orgAreaLeadsAdded;
+
+  /// orgArea.leadsEmail
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail-Adresse des Kontos'**
+  String get orgAreaLeadsEmail;
+
+  /// orgArea.leadsFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen hat nicht geklappt.'**
+  String get orgAreaLeadsFailed;
+
+  /// orgArea.leadsHint
+  ///
+  /// In de, this message translates to:
+  /// **'Wer diesen Bereich sehen darf'**
+  String get orgAreaLeadsHint;
+
+  /// orgArea.leadsIntro
+  ///
+  /// In de, this message translates to:
+  /// **'Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.'**
+  String get orgAreaLeadsIntro;
+
+  /// orgArea.leadsInvalidEmail
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib eine E-Mail-Adresse ein.'**
+  String get orgAreaLeadsInvalidEmail;
+
+  /// orgArea.leadsManage
+  ///
+  /// In de, this message translates to:
+  /// **'Organisationsverantwortliche'**
+  String get orgAreaLeadsManage;
+
+  /// orgArea.leadsNotFound
+  ///
+  /// In de, this message translates to:
+  /// **'Zu dieser E-Mail-Adresse gibt es kein Konto.'**
+  String get orgAreaLeadsNotFound;
+
+  /// orgArea.leadsRemove
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get orgAreaLeadsRemove;
+
+  /// orgArea.leadsRemoveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen hat nicht geklappt. Eine Person muss bleiben.'**
+  String get orgAreaLeadsRemoveFailed;
+
+  /// orgArea.memberSearch
+  ///
+  /// In de, this message translates to:
+  /// **'Name suchen'**
+  String get orgAreaMemberSearch;
+
+  /// orgArea.members
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get orgAreaMembers;
+
+  /// orgArea.membersCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}'**
+  String orgAreaMembersCount(num count);
+
+  /// orgArea.membersMore
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 weitere Person: Suche verfeinern} other{{count} weitere Personen: Suche verfeinern}}'**
+  String orgAreaMembersMore(num count);
+
+  /// orgArea.membersNone
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Personen gefunden.'**
+  String get orgAreaMembersNone;
+
+  /// orgArea.membersPrivacy
+  ///
+  /// In de, this message translates to:
+  /// **'Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.'**
+  String get orgAreaMembersPrivacy;
+
+  /// orgArea.monthNone
+  ///
+  /// In de, this message translates to:
+  /// **'In diesem Monat gibt es keine Termine.'**
+  String get orgAreaMonthNone;
+
+  /// orgArea.nextDays
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Tage'**
+  String get orgAreaNextDays;
+
+  /// orgArea.nextMonth
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Monat'**
+  String get orgAreaNextMonth;
+
+  /// orgArea.nextNone
+  ///
+  /// In de, this message translates to:
+  /// **'In den nächsten zwei Wochen sind keine weiteren Termine eingetragen.'**
+  String get orgAreaNextNone;
+
+  /// orgArea.nextPeriod
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get orgAreaNextPeriod;
+
+  /// orgArea.noAccess
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Bereich sehen nur Organisationsverantwortliche dieser Organisation.'**
+  String get orgAreaNoAccess;
+
+  /// orgArea.noAccessTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Zugriff'**
+  String get orgAreaNoAccessTitle;
+
+  /// orgArea.noPlan
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Ablauf'**
+  String get orgAreaNoPlan;
+
+  /// orgArea.noPlanHint
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Termin gibt es keinen Ablaufplan. Ändern kann ihn nur die Gruppe selbst.'**
+  String get orgAreaNoPlanHint;
+
+  /// orgArea.pdfColDate
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get orgAreaPdfColDate;
+
+  /// orgArea.pdfColGroup
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe'**
+  String get orgAreaPdfColGroup;
+
+  /// orgArea.pdfColPlace
+  ///
+  /// In de, this message translates to:
+  /// **'Ort'**
+  String get orgAreaPdfColPlace;
+
+  /// orgArea.pdfColTime
+  ///
+  /// In de, this message translates to:
+  /// **'Zeit'**
+  String get orgAreaPdfColTime;
+
+  /// orgArea.pdfColTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Termin'**
+  String get orgAreaPdfColTitle;
+
+  /// orgArea.pdfEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Termine im Zeitraum.'**
+  String get orgAreaPdfEmpty;
+
+  /// orgArea.pdfFileMonth
+  ///
+  /// In de, this message translates to:
+  /// **'{name} Termine {month}'**
+  String orgAreaPdfFileMonth(Object name, Object month);
+
+  /// orgArea.pdfFileYear
+  ///
+  /// In de, this message translates to:
+  /// **'{name} Jahresplan {year}'**
+  String orgAreaPdfFileYear(Object name, Object year);
+
+  /// orgArea.pdfMore
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{+1 weiterer} other{+{count} weitere}}'**
+  String orgAreaPdfMore(num count);
+
+  /// orgArea.pdfSubtitle
+  ///
+  /// In de, this message translates to:
+  /// **'Termine aller Gruppen von {name}'**
+  String orgAreaPdfSubtitle(Object name);
+
+  /// orgArea.pdfWithout
+  ///
+  /// In de, this message translates to:
+  /// **'ohne {types}'**
+  String orgAreaPdfWithout(Object types);
+
+  /// orgArea.pdfYearTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Jahresplan {year}'**
+  String orgAreaPdfYearTitle(Object year);
+
+  /// orgArea.personsCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person} other{{count} Personen}}'**
+  String orgAreaPersonsCount(num count);
+
+  /// orgArea.planPoints
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Punkt} other{{count} Punkte}}'**
+  String orgAreaPlanPoints(num count);
+
+  /// orgArea.prevMonth
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Monat'**
+  String get orgAreaPrevMonth;
+
+  /// orgArea.prevPeriod
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get orgAreaPrevPeriod;
+
+  /// orgArea.shareGroup
+  ///
+  /// In de, this message translates to:
+  /// **'In der Organisation zeigen'**
+  String get orgAreaShareGroup;
+
+  /// orgArea.shareGroupHint
+  ///
+  /// In de, this message translates to:
+  /// **'Termine, Ablaufpläne und Mitgliederliste dieser Gruppe'**
+  String get orgAreaShareGroupHint;
+
+  /// orgArea.shareIntro
+  ///
+  /// In de, this message translates to:
+  /// **'Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group}, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.'**
+  String orgAreaShareIntro(Object org, Object group);
+
+  /// orgArea.shareRowHint
+  ///
+  /// In de, this message translates to:
+  /// **'Was die Organisationsverantwortlichen sehen'**
+  String get orgAreaShareRowHint;
+
+  /// orgArea.shareSaveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern hat nicht geklappt.'**
+  String get orgAreaShareSaveFailed;
+
+  /// orgArea.shareTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht der Organisation'**
+  String get orgAreaShareTitle;
+
+  /// orgArea.shareTypeHidden
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint nicht in der Organisation'**
+  String get orgAreaShareTypeHidden;
+
+  /// orgArea.shareTypes
+  ///
+  /// In de, this message translates to:
+  /// **'Termin-Arten'**
+  String get orgAreaShareTypes;
+
+  /// orgArea.shareTypesHint
+  ///
+  /// In de, this message translates to:
+  /// **'Blende z. B. Proben aus, damit der Jahresplan übersichtlich bleibt. Einzelne Termine schaltest du beim Termin unter „Bearbeiten“.'**
+  String get orgAreaShareTypesHint;
+
+  /// orgArea.switchGroups
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get orgAreaSwitchGroups;
+
+  /// orgArea.switchHint
+  ///
+  /// In de, this message translates to:
+  /// **'Organisation {name}. Tippen, um zu einer Gruppe zu wechseln.'**
+  String orgAreaSwitchHint(Object name);
+
+  /// orgArea.switchSection
+  ///
+  /// In de, this message translates to:
+  /// **'Organisation'**
+  String get orgAreaSwitchSection;
+
+  /// orgArea.switchSubtitle
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Übersicht über 1 Gruppe} other{Übersicht über {count} Gruppen}}'**
+  String orgAreaSwitchSubtitle(num count);
+
+  /// orgArea.tabEvents
+  ///
+  /// In de, this message translates to:
+  /// **'Termine'**
+  String get orgAreaTabEvents;
+
+  /// orgArea.tabExport
+  ///
+  /// In de, this message translates to:
+  /// **'Export'**
+  String get orgAreaTabExport;
+
+  /// orgArea.tabGroups
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get orgAreaTabGroups;
+
+  /// orgArea.tabToday
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get orgAreaTabToday;
+
+  /// orgArea.todayEyebrow
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Heute in der Organisation} =1{Heute in der Organisation · 1 Termin} other{Heute in der Organisation · {count} Termine}}'**
+  String orgAreaTodayEyebrow(num count);
+
+  /// orgArea.todayNone
+  ///
+  /// In de, this message translates to:
+  /// **'Heute hat keine Gruppe einen Termin.'**
+  String get orgAreaTodayNone;
+
+  /// orgArea.viewList
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get orgAreaViewList;
+
+  /// orgArea.viewMonth
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get orgAreaViewMonth;
+
   /// org.choose
   ///
   /// In de, this message translates to:

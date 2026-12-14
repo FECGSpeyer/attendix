@@ -23,7 +23,7 @@ Leitung nicht.
 | [Mitteilungen](#mitteilungen) | L-40 bis L-42 |
 | [Auswertung](#auswertung) | L-43 bis L-45 |
 | [Gruppe einrichten](#gruppe-einrichten) | L-46 bis L-58 |
-| [Organisation](#organisation) | L-59 bis L-60, L-66 bis L-67 |
+| [Organisation](#organisation) | L-59 bis L-60, L-66 bis L-67, L-70 bis L-71 |
 | [Team](#team) | L-61 bis L-63 |
 | [Dienste](#dienste) | L-64 |
 
@@ -919,6 +919,31 @@ Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
 - **Ergebnis:** Ausgeschaltet zeigt dieses Gerät nur noch Live Activities der
   eigenen Gruppe; eingeschaltet erscheinen auch laufende Org-Pläne anderer
   Gruppen mit klarer „ORG“-Kennzeichnung.
+
+### L-70 Festlegen, was die Organisation von der Gruppe sieht
+
+- **Wo:** Verwaltung › „Organisation“ › „Übersicht der Organisation“
+- **Voraussetzung:** Die Gruppe gehört zu einer Organisation.
+- **Schritte:**
+  1. Schalte „In der Organisation zeigen“ aus, wenn die ganze Gruppe nicht
+     erscheinen soll.
+  2. Schalte unter „Termin-Arten“ einzelne Arten aus, zum Beispiel Proben.
+- **Ergebnis:** Die [Organisationsverantwortlichen](organisationsverantwortliche.md)
+  sehen nur die freigegebenen Termine. Ausgeblendete Arten stehen mit
+  „Erscheint nicht in der Organisation“ in der Liste.
+- **Gut zu wissen:** Zu Beginn ist alles an. Zusagen, Notizen und Kontaktdaten
+  sehen die Organisationsverantwortlichen nie.
+
+### L-71 Einen einzelnen Termin in der Organisation zeigen oder ausblenden
+
+- **Wo:** Termine › ein Termin › „Bearbeiten“ › „Organisation“
+- **Schritte:**
+  1. Schalte „In der Organisation zeigen“ ein oder aus.
+- **Ergebnis:** Der Termin erscheint im Bereich der Organisation und im
+  Jahresplan, auch wenn seine Termin-Art ausgeblendet ist, oder eben nicht.
+  Darunter steht „Für diesen Termin eigens eingestellt“.
+- **Gut zu wissen:** Stellst du den Schalter wieder so wie die Termin-Art,
+  folgt der Termin wieder ihr.
 
 ---
 

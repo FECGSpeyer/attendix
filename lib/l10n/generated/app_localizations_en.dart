@@ -7520,6 +7520,404 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orgAppearancePlans => 'Appearance & plans';
 
   @override
+  String get orgAreaAllDay => 'All day';
+
+  @override
+  String get orgAreaAllEvents => 'All events';
+
+  @override
+  String get orgAreaAllGroups => 'All groups';
+
+  @override
+  String get orgAreaBackToGroups => 'To my groups';
+
+  @override
+  String get orgAreaDayNone => 'No events on this day.';
+
+  @override
+  String get orgAreaEventByTypeHidden => 'Like the event type: hidden';
+
+  @override
+  String get orgAreaEventByTypeShown => 'Like the event type: shown';
+
+  @override
+  String get orgAreaEventOwn => 'Set for this event';
+
+  @override
+  String get orgAreaEventSection => 'Organisation';
+
+  @override
+  String get orgAreaEventShow => 'Show in the organisation';
+
+  @override
+  String orgAreaEventsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+      zero: 'no events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaExportCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events in this period',
+      one: '1 event in this period',
+      zero: 'No events in this period',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaExportFailed => 'The PDF could not be created.';
+
+  @override
+  String get orgAreaExportFormat => 'Format';
+
+  @override
+  String get orgAreaExportMonth => 'Month';
+
+  @override
+  String get orgAreaExportPrint => 'Print';
+
+  @override
+  String get orgAreaExportShare => 'Share PDF';
+
+  @override
+  String get orgAreaExportTypes => 'Event types';
+
+  @override
+  String get orgAreaExportYear => 'Year';
+
+  @override
+  String get orgAreaFormatMonth => 'Month overview';
+
+  @override
+  String get orgAreaFormatMonthHint => 'Calendar page, A4 landscape';
+
+  @override
+  String get orgAreaFormatYearGrid => 'Year planner as grid';
+
+  @override
+  String get orgAreaFormatYearGridHint => '12 months on one page, A3 landscape';
+
+  @override
+  String get orgAreaFormatYearList => 'Year planner as list';
+
+  @override
+  String get orgAreaFormatYearListHint => 'All events by month, A4 portrait';
+
+  @override
+  String get orgAreaGroupNoNext => 'No events planned';
+
+  @override
+  String get orgAreaGroupNotShared => 'Shares no events';
+
+  @override
+  String orgAreaGroupsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaGroupsSummary(num groups, num persons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: '$groups groups',
+      one: '1 group',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      persons,
+      locale: localeName,
+      other: '$persons people',
+      one: '1 person',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get orgAreaLeads => 'Organisation leads';
+
+  @override
+  String get orgAreaLeadsAdd => 'Add';
+
+  @override
+  String get orgAreaLeadsAdded => 'Added';
+
+  @override
+  String get orgAreaLeadsEmail => 'E-mail address of the account';
+
+  @override
+  String get orgAreaLeadsFailed => 'Adding did not work.';
+
+  @override
+  String get orgAreaLeadsHint => 'Who may see this area';
+
+  @override
+  String get orgAreaLeadsIntro =>
+      'Organisation leads see events, run sheets and members of all groups that share with the organisation. They cannot change anything there.';
+
+  @override
+  String get orgAreaLeadsInvalidEmail => 'Please enter an e-mail address.';
+
+  @override
+  String get orgAreaLeadsManage => 'Organisation leads';
+
+  @override
+  String get orgAreaLeadsNotFound =>
+      'There is no account with this e-mail address.';
+
+  @override
+  String get orgAreaLeadsRemove => 'Remove';
+
+  @override
+  String get orgAreaLeadsRemoveFailed =>
+      'Removing did not work. One person must remain.';
+
+  @override
+  String get orgAreaMemberSearch => 'Search name';
+
+  @override
+  String get orgAreaMembers => 'Members';
+
+  @override
+  String orgAreaMembersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaMembersMore(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more people: refine the search',
+      one: '1 more person: refine the search',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaMembersNone => 'No people found.';
+
+  @override
+  String get orgAreaMembersPrivacy =>
+      'Shown are name, group, voice or instrument and role. Contact details stay in the groups.';
+
+  @override
+  String get orgAreaMonthNone => 'No events in this month.';
+
+  @override
+  String get orgAreaNextDays => 'Next days';
+
+  @override
+  String get orgAreaNextMonth => 'Next month';
+
+  @override
+  String get orgAreaNextNone => 'No further events in the next two weeks.';
+
+  @override
+  String get orgAreaNextPeriod => 'Next';
+
+  @override
+  String get orgAreaNoAccess =>
+      'Only the organisation leads of this organisation can see this area.';
+
+  @override
+  String get orgAreaNoAccessTitle => 'No access';
+
+  @override
+  String get orgAreaNoPlan => 'No run sheet';
+
+  @override
+  String get orgAreaNoPlanHint =>
+      'This event has no run sheet. Only the group itself can change it.';
+
+  @override
+  String get orgAreaPdfColDate => 'Date';
+
+  @override
+  String get orgAreaPdfColGroup => 'Group';
+
+  @override
+  String get orgAreaPdfColPlace => 'Place';
+
+  @override
+  String get orgAreaPdfColTime => 'Time';
+
+  @override
+  String get orgAreaPdfColTitle => 'Event';
+
+  @override
+  String get orgAreaPdfEmpty => 'No events in this period.';
+
+  @override
+  String orgAreaPdfFileMonth(Object name, Object month) {
+    return '$name events $month';
+  }
+
+  @override
+  String orgAreaPdfFileYear(Object name, Object year) {
+    return '$name year planner $year';
+  }
+
+  @override
+  String orgAreaPdfMore(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+      one: '+1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaPdfSubtitle(Object name) {
+    return 'Events of all groups of $name';
+  }
+
+  @override
+  String orgAreaPdfWithout(Object types) {
+    return 'without $types';
+  }
+
+  @override
+  String orgAreaPdfYearTitle(Object year) {
+    return 'Year planner $year';
+  }
+
+  @override
+  String orgAreaPersonsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgAreaPlanPoints(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaPrevMonth => 'Previous month';
+
+  @override
+  String get orgAreaPrevPeriod => 'Back';
+
+  @override
+  String get orgAreaShareGroup => 'Show in the organisation';
+
+  @override
+  String get orgAreaShareGroupHint =>
+      'Events, run sheets and member list of this group';
+
+  @override
+  String orgAreaShareIntro(Object org, Object group) {
+    return 'Organisation leads of $org see events, run sheets and members of $group, read only. They do not see responses, notes or contact details.';
+  }
+
+  @override
+  String get orgAreaShareRowHint => 'What the organisation leads see';
+
+  @override
+  String get orgAreaShareSaveFailed => 'Saving did not work.';
+
+  @override
+  String get orgAreaShareTitle => 'Organisation overview';
+
+  @override
+  String get orgAreaShareTypeHidden => 'Not shown in the organisation';
+
+  @override
+  String get orgAreaShareTypes => 'Event types';
+
+  @override
+  String get orgAreaShareTypesHint =>
+      'Hide rehearsals, for example, to keep the year planner clear. Switch single events in the event under “Edit”.';
+
+  @override
+  String get orgAreaSwitchGroups => 'Groups';
+
+  @override
+  String orgAreaSwitchHint(Object name) {
+    return 'Organisation $name. Tap to switch to a group.';
+  }
+
+  @override
+  String get orgAreaSwitchSection => 'Organisation';
+
+  @override
+  String orgAreaSwitchSubtitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overview of $count groups',
+      one: 'Overview of 1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaTabEvents => 'Events';
+
+  @override
+  String get orgAreaTabExport => 'Export';
+
+  @override
+  String get orgAreaTabGroups => 'Groups';
+
+  @override
+  String get orgAreaTabToday => 'Today';
+
+  @override
+  String orgAreaTodayEyebrow(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Today in the organisation · $count events',
+      one: 'Today in the organisation · 1 event',
+      zero: 'Today in the organisation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgAreaTodayNone => 'No group has an event today.';
+
+  @override
+  String get orgAreaViewList => 'List';
+
+  @override
+  String get orgAreaViewMonth => 'Month';
+
+  @override
   String get orgChoose => 'Select';
 
   @override

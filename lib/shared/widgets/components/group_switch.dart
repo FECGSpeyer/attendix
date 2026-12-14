@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/enums.dart';
 import '../../../core/providers/debug_providers.dart';
+import '../../../core/providers/org_area_providers.dart' show myAdminOrgsProvider;
 import '../../../core/providers/organisation_providers.dart';
+import '../../../data/models/org_area/org_area.dart' show OrgAreaOrg;
 import '../../../core/providers/tenant_providers.dart';
 import '../../../core/providers/user_preferences_provider.dart';
 import '../../../core/router/app_routes.dart';
@@ -173,6 +175,18 @@ class _RdGroupSwitchSheetState extends ConsumerState<_RdGroupSwitchSheet> {
     router.push('/settings/org-settings');
   }
 
+  /// Bereich „Organisation“ (organisation leads): leaves the group view
+  /// for the overview of all groups of [orgId].
+  Future<void> _openOrgArea(int orgId) async {
+    final navigator = Navigator.of(context);
+    final sheet = ModalRoute.of(context);
+    final router = GoRouter.of(context);
+    final guards = ref.read(routeLeaveGuardRegistryProvider);
+    if (guards.hasGuards && !await guards.canLeave()) return;
+    if (sheet != null && sheet.isCurrent) navigator.pop();
+    router.go('/organisation/$orgId');
+  }
+
   /// "Neue Gruppe gründen": like "Gruppen verwalten", a page with unsaved
   /// input or a running save is asked first.
   Future<void> _create() async {
@@ -199,6 +213,7 @@ class _RdGroupSwitchSheetState extends ConsumerState<_RdGroupSwitchSheet> {
     };
     final role = ref.watch(effectiveRoleProvider);
     final isOrgLead = role.isAdmin || role.isResponsible;
+    final adminOrgs = ref.watch(myAdminOrgsProvider).valueOrNull ?? const <OrgAreaOrg>[];
 
     Widget tenantRow(Tenant t) => RdListRow(
           leading: RdInitials(
@@ -256,6 +271,21 @@ class _RdGroupSwitchSheetState extends ConsumerState<_RdGroupSwitchSheet> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (adminOrgs.isNotEmpty) ...[
+                        RdGroupLabel(l10n.orgAreaSwitchSection),
+                        RdGroupedList(children: [
+                          for (final o in adminOrgs)
+                            RdListRow(
+                              key: Key('rd-group-switch-org-area-${o.id}'),
+                              leading: RdRowIcon(Icons.hub_outlined, color: p.softText, background: p.soft),
+                              title: o.name,
+                              subtitle: l10n.orgAreaSwitchSubtitle(o.groupCount),
+                              onTap: _switchingTo == null ? () => _openOrgArea(o.id) : null,
+                            ),
+                        ]),
+                        const SizedBox(height: 14),
+                        RdGroupLabel(l10n.orgAreaSwitchGroups),
+                      ],
                       tenants.when(
                         loading:
                             () => const Padding(

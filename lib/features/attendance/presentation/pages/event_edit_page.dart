@@ -12,6 +12,8 @@ import '../../../../core/providers/role_permission_providers.dart';
 import '../../../../core/providers/self_service_providers.dart' show allPersonAttendancesAcrossTenantsProvider;
 import '../../../../core/providers/signout_providers.dart' show signoutDataProvider;
 import '../../../../core/providers/tenant_providers.dart';
+import '../../../../core/providers/org_area_providers.dart' show eventOrgShareProvider, orgShareNotifierProvider;
+import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/offline_queue_service.dart';
 import '../../../../core/providers/debug_providers.dart';

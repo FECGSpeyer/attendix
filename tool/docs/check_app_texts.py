@@ -68,7 +68,7 @@ def normalise(text):
 
 
 SCENARIO = re.compile(r'^### ([A-Z]-\d{2}) ', re.M)
-SCENARIO_REF = re.compile(r'(?<![\w-])([MSHBLAEN]-\d{2})(?!\d)')
+SCENARIO_REF = re.compile(r'(?<![\w-])([MSHBLAENO]-\d{2})(?!\d)')
 LINK = re.compile(r'\[[^\]]*\]\(([^)\s]+)\)')
 HEADING = re.compile(r'^#{1,6} (.+)$', re.M)
 
