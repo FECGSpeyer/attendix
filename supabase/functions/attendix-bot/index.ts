@@ -11,6 +11,8 @@
 //      https://t.me/<bot>?start=<one-time token>, valid 15 minutes. Telegram then posts
 //      "/start <token>" here and we store the chat id in notifications.telegram_chat_id of
 //      the account the token was made for. The old links ?start=<userId> are refused.
+//      At most 5 links per account in 15 minutes (429 rate_limited; RPC telegram_link_token_issue).
+// "/trennen" (also /unlink, /stop) in the private chat disconnects it from every account.
 //
 // Required secret TELEGRAM_WEBHOOK_SECRET: Telegram updates must carry the same value in
 // X-Telegram-Bot-Api-Secret-Token (pass it as secret_token to setWebhook); without it
@@ -18,8 +20,9 @@
 //
 // Termin card in Telegram groups (22.11.2026, table telegram_cards, supabase/sql/telegram_cards.sql):
 // POST { action: 'card_link', attendanceId }  (app, with the user's JWT) → { url }:
-//      https://t.me/<bot>?startgroup=c<attendanceId>_<signature>. Telegram lets the leader pick a
-//      group, adds the bot and posts "/start@<bot> c…" there; the bot then posts the card.
+//      https://t.me/<bot>?startgroup=c<attendanceId>_<expiry>_<signature>, valid 30 minutes and
+//      once (table telegram_card_link_uses). Telegram lets the leader pick a group, adds the bot
+//      and posts "/start@<bot> c…" there; the bot then posts the card.
 // Card buttons: "Zusagen" (callback p:<key>) signs in right away, "Später" / "Absagen" open the
 //      Mini App (t.me/<bot>/<app>?startapp=<key>-l|x) to give a reason, "Aktualisieren" (r:<key>).
 // GET                                          the Mini App page (miniapp.ts).
@@ -43,18 +46,22 @@ import {
   renderCard,
 } from './card.ts';
 import {
+  isUnlinkCommand,
   issueLinkToken,
   linkedAccountText,
   linkInvalidText,
   linkTelegramChat,
   type LinkTokenStore,
   maskEmail,
+  unlinkedText,
+  unlinkTelegramChat,
   webhookAuthorized,
 } from './link.ts';
 import { MINIAPP_HTML } from './miniapp.ts';
-import { cardSignature, randomKey, tg, verifyCardSignature, verifyInitData } from './telegram.ts';
+import { CARD_LINK_TTL_MS, cardLinkPayload, randomKey, tg, verifyCardStart, verifyInitData } from './telegram.ts';
 
-const CARD_START_RE = /^\/start(?:@\w+)?\s+c(\d{1,15})_([A-Za-z0-9_-]{16})$/;
+// Card links from before the expiry (c<id>_<signature>): answered as invalid.
+const OLD_CARD_START_RE = /^\/start(?:@\w+)?\s+c\d{1,15}_[A-Za-z0-9_-]{16}$/;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -82,15 +89,18 @@ async function reply(token: string, chatId: number, text: string): Promise<void>
 // Account link (private chat), see link.ts
 
 const linkStore: LinkTokenStore = {
-  async deleteOldTokens(userId, expiredBefore) {
-    const own = await supabase.from('telegram_link_tokens').delete().eq('user_id', userId).is('used_at', null);
-    if (own.error) { throw own.error; }
-    const old = await supabase.from('telegram_link_tokens').delete().lt('expires_at', expiredBefore);
-    if (old.error) { throw old.error; }
-  },
-  async insertToken(row) {
-    const { error } = await supabase.from('telegram_link_tokens').insert(row);
+  async issueToken({ userId, tokenHash, ttlMs, max, windowMs }) {
+    // RPC: rate limit, end the open links, insert and clean up in one transaction
+    // per account (supabase/sql/telegram_link_tokens.sql).
+    const { data, error } = await supabase.rpc('telegram_link_token_issue', {
+      p_user_id: userId,
+      p_token_hash: tokenHash,
+      p_ttl_seconds: Math.round(ttlMs / 1000),
+      p_max: max,
+      p_window_seconds: Math.round(windowMs / 1000),
+    });
     if (error) { throw error; }
+    return data ? String(data) : null;
   },
   async consumeToken(tokenHash, now) {
     // One UPDATE: two parallel "/start <token>" can never both get the account.
@@ -107,13 +117,35 @@ const linkStore: LinkTokenStore = {
   async setChatId(userId, chatId) {
     const { data, error } = await supabase
       .from('notifications')
-      .update({ telegram_chat_id: chatId })
+      .update({ telegram_chat_id: chatId, telegram_linked_at: new Date().toISOString() })
       .eq('id', userId)
       .select('id, language');
     if (error) { throw error; }
     return { found: Boolean(data?.length), language: data?.[0]?.language ?? null };
   },
+  async clearChat(chatId) {
+    const { data, error } = await supabase
+      .from('notifications')
+      .update({ telegram_chat_id: '', telegram_linked_at: null })
+      .eq('telegram_chat_id', chatId)
+      .select('id');
+    if (error) { throw error; }
+    return data?.length ?? 0;
+  },
 };
+
+/** "/trennen": disconnects this chat from every account (also one whose link was forwarded). */
+async function handleUnlink(token: string, chatId: number, lang: Lang): Promise<void> {
+  let count: number;
+  try {
+    count = await unlinkTelegramChat(linkStore, chatId);
+  } catch (error) {
+    console.error('Telegram unlink failed:', error);
+    await reply(token, chatId, t(lang, 'bot.failed'));
+    return;
+  }
+  await reply(token, chatId, unlinkedText(lang, count));
+}
 
 async function handleLink(token: string, chatId: number, text: string, lang: Lang): Promise<void> {
   let result;
@@ -157,17 +189,39 @@ async function userIdFromJwt(req: Request): Promise<string | null> {
 async function handleLinkToken(req: Request): Promise<Response> {
   const userId = await userIdFromJwt(req);
   if (!userId) { return json({ error: 'unauthorized' }, 401); }
-  return json(await issueLinkToken(linkStore, userId, BOT_USERNAME));
+  const result = await issueLinkToken(linkStore, userId, BOT_USERNAME);
+  if (!result.ok) { return json({ error: result.error }, 429); }
+  return json({ url: result.url, expiresAt: result.expiresAt });
 }
 
 // ---------------------------------------------------------------------------
 // Card
 
-async function postCard(token: string, chatId: number, attendanceId: number, sig: string, lang: Lang): Promise<void> {
-  if (!(await verifyCardSignature(token, attendanceId, sig))) {
-    await reply(token, chatId, t(lang, 'tgcard.invalidLink'));
-    return;
+/**
+ * Uses a "send card" link once: the signature is stored in
+ * telegram_card_link_uses (primary key), a second "/start@bot c…" with the
+ * same link (it is visible in the group) is refused. false = already used.
+ */
+async function useCardLink(signature: string, attendanceId: number): Promise<boolean> {
+  const { error } = await supabase.from('telegram_card_link_uses').insert({ signature, attendance_id: attendanceId });
+  if (!error) {
+    // Rows are only needed while a link could still be valid.
+    const cutoff = new Date(Date.now() - 2 * CARD_LINK_TTL_MS).toISOString();
+    await supabase.from('telegram_card_link_uses').delete().lt('used_at', cutoff);
+    return true;
   }
+  if (error.code === '23505') { return false; }
+  throw error;
+}
+
+async function postCard(token: string, chatId: number, text: string, lang: Lang): Promise<boolean> {
+  const start = await verifyCardStart(token, text);
+  if (!start && !OLD_CARD_START_RE.test(text)) { return false; }
+  if (!start || !start.ok || !(await useCardLink(start.signature, start.attendanceId))) {
+    await reply(token, chatId, t(lang, 'tgcard.invalidLink'));
+    return true;
+  }
+  const attendanceId = start.attendanceId;
   const { data: att } = await supabase.from('attendance').select('id, tenantId').eq('id', attendanceId).maybeSingle();
   const loaded = att ? await loadCardAttendance(supabase, { attendance_id: att.id, tenant_id: att.tenantId }) : null;
   if (!att || !loaded) {
@@ -185,6 +239,7 @@ async function postCard(token: string, chatId: number, attendanceId: number, sig
     message_id: sent.message_id,
   });
   if (error) { console.error('telegram_cards insert failed', error); }
+  return true;
 }
 
 async function cardByKey(key: string): Promise<CardRow | null> {
@@ -304,10 +359,10 @@ async function handleCardLink(req: Request, body: Record<string, unknown>, token
     .eq('tenantId', att.tenantId)
     .eq('userId', userId)
     .maybeSingle();
-  if (!tu || !MANAGER_ROLES.includes(Number(tu.role))) { return json({ error: 'forbidden' }, 403); }
+  // Same answer as for a Termin that does not exist: no hint which ids exist in other tenants.
+  if (!tu || !MANAGER_ROLES.includes(Number(tu.role))) { return json({ error: 'not_found' }, 404); }
 
-  const sig = await cardSignature(token, att.id);
-  return json({ url: `https://t.me/${BOT_USERNAME}?startgroup=c${att.id}_${sig}` });
+  return json({ url: `https://t.me/${BOT_USERNAME}?startgroup=${await cardLinkPayload(token, att.id)}` });
 }
 
 // ---------------------------------------------------------------------------
@@ -402,13 +457,13 @@ async function handleUpdate(token: string, update: any): Promise<void> {
   const lang = normalizeLang(message?.from?.language_code);
   if (!chatId) { return; }
 
-  const card = CARD_START_RE.exec(text);
-  if (card) {
-    await postCard(token, chatId, Number(card[1]), card[2], lang);
-    return;
-  }
+  if (await postCard(token, chatId, text, lang)) { return; }
   // In groups the bot stays quiet (joins, other commands, replies).
   if (!isPrivate) { return; }
+  if (isUnlinkCommand(text)) {
+    await handleUnlink(token, chatId, lang);
+    return;
+  }
   if (!text.startsWith('/start')) {
     await reply(token, chatId, t(lang, 'bot.hello'));
     return;
@@ -432,7 +487,7 @@ Deno.serve(async (req) => {
   const token = Deno.env.get('TELEGRAM_BOT_TOKEN');
   if (!token) {
     console.error('TELEGRAM_BOT_TOKEN not configured');
-    return new Response('ok');
+    return json({ error: 'not_configured' }, 503);
   }
 
   let body: any;

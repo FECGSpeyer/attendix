@@ -9211,6 +9211,10 @@
   "@notifFlutterTelegramLinkOpen": {
     "description": "notif.flutter.telegramLinkOpen"
   },
+  "notifFlutterTelegramLinkRateLimited": "Du hast gerade mehrere Telegram-Links erstellt. Bitte warte ein paar Minuten.",
+  "@notifFlutterTelegramLinkRateLimited": {
+    "description": "notif.flutter.telegramLinkRateLimited"
+  },
   "notifFlutterTelegramLinkTitle": "Telegram verbinden",
   "@notifFlutterTelegramLinkTitle": {
     "description": "notif.flutter.telegramLinkTitle"

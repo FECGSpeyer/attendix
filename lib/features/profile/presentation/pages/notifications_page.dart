@@ -184,6 +184,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     if (_creatingTelegramLink || userId == null) return;
     _creatingTelegramLink = true;
     Uri? target;
+    var rateLimited = false;
     final loading = showIonLoading(context);
     try {
       target = await ref.read(telegramServiceProvider).createLinkUrl();
@@ -191,6 +192,9 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
         ErrorReporter.report(StateError('unexpected link_token answer'), StackTrace.current,
             where: 'notifications_page.connectTelegram');
       }
+    } on FunctionException catch (e) {
+      rateLimited = e.status == 429;
+      if (!rateLimited) ErrorReporter.report(e, StackTrace.current, where: 'notifications_page.connectTelegram');
     } catch (e, st) {
       ErrorReporter.report(e, st, where: 'notifications_page.connectTelegram');
     } finally {
@@ -201,7 +205,10 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     bool isCurrent() => mounted && _supabase.auth.currentUser?.id == userId;
     if (!mounted || !isCurrent()) return;
     if (target == null) {
-      ToastHelper.showError(context, context.l10n.notifFlutterTelegramLinkFailed);
+      ToastHelper.showError(
+        context,
+        rateLimited ? context.l10n.notifFlutterTelegramLinkRateLimited : context.l10n.notifFlutterTelegramLinkFailed,
+      );
       return;
     }
     final link = target;

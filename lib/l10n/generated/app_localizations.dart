@@ -11985,6 +11985,12 @@ abstract class AppLocalizations {
   /// **'Telegram öffnen'**
   String get notifFlutterTelegramLinkOpen;
 
+  /// notif.flutter.telegramLinkRateLimited
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast gerade mehrere Telegram-Links erstellt. Bitte warte ein paar Minuten.'**
+  String get notifFlutterTelegramLinkRateLimited;
+
   /// notif.flutter.telegramLinkTitle
   ///
   /// In de, this message translates to:

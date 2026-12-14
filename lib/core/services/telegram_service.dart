@@ -180,7 +180,8 @@ class TelegramService {
   /// valid 15 minutes and only once. Links with the account id are refused
   /// by the bot (anyone knowing an id could otherwise take over its
   /// Telegram notifications). Returns null for an unexpected answer;
-  /// throws when the function fails.
+  /// throws when the function fails ([FunctionException] with status 429
+  /// when the account asked for too many links in a short time).
   Future<Uri?> createLinkUrl() async {
     final response = await _supabase.functions.invoke(
       'attendix-bot',
@@ -197,6 +198,7 @@ class TelegramService {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme != 'https' || uri.host != 't.me' || uri.hasPort) return null;
     if (uri.userInfo.isNotEmpty || uri.path != '/$botUsername') return null;
+    if (uri.hasFragment || uri.queryParametersAll.length != 1) return null;
     final token = uri.queryParameters['start'] ?? '';
     if (!RegExp(r'^l[A-Za-z0-9_-]{43}$').hasMatch(token)) return null;
     return uri;

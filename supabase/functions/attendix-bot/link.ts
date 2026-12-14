@@ -18,7 +18,7 @@
 
 export const LINK_TOKEN_TTL_MS = 15 * 60 * 1000;
 
-/** Used and expired tokens are deleted this long after they expired. */
+/** Used and expired tokens are deleted this long after they expired (and count for the rate limit until then). */
 export const LINK_TOKEN_KEEP_MS = 24 * 60 * 60 * 1000;
 
 /** "l" + 32 random bytes, base64url: 44 of the 64 characters Telegram allows for start. */
@@ -52,11 +52,28 @@ export async function hashLinkToken(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** At most this many links per account within LINK_TOKEN_WINDOW_MS (used, expired or open). */
+export const LINK_TOKEN_MAX_PER_WINDOW = 5;
+export const LINK_TOKEN_WINDOW_MS = 15 * 60 * 1000;
+
 /** Database access of the link flow (service role); index.ts implements it with supabase-js. */
 export interface LinkTokenStore {
-  /** Deletes the account's unused tokens and every token that expired before [expiredBefore]. */
-  deleteOldTokens(userId: string, expiredBefore: string): Promise<void>;
-  insertToken(row: { token_hash: string; user_id: string; expires_at: string }): Promise<void>;
+  /**
+   * In one transaction per account (RPC telegram_link_token_issue): refuses
+   * when the account already made [max] links within [windowMs]; otherwise
+   * ends the account's open links, stores the new hash valid for [ttlMs],
+   * deletes rows that expired more than LINK_TOKEN_KEEP_MS ago and returns
+   * the expiry. null = refused (rate limit). The database clock counts;
+   * [now] is only for the tests' memory store.
+   */
+  issueToken(args: {
+    userId: string;
+    tokenHash: string;
+    ttlMs: number;
+    max: number;
+    windowMs: number;
+    now: Date;
+  }): Promise<string | null>;
   /**
    * Marks the token as used in one statement, but only when it is unused and
    * not expired at [now]; returns its account, else null.
@@ -64,20 +81,48 @@ export interface LinkTokenStore {
   consumeToken(tokenHash: string, now: string): Promise<string | null>;
   /** Stores the chat for the account; found = the account has a notifications row. */
   setChatId(userId: string, chatId: string): Promise<{ found: boolean; language: string | null }>;
+  /** Clears the chat on every account linked to it; returns how many. */
+  clearChat(chatId: string): Promise<number>;
 }
+
+export type IssueResult =
+  | { ok: true; url: string; expiresAt: string }
+  | { ok: false; error: 'rate_limited' };
 
 export async function issueLinkToken(
   store: LinkTokenStore,
   userId: string,
   botUsername: string,
   now: Date = new Date(),
-): Promise<{ url: string; expiresAt: string }> {
+): Promise<IssueResult> {
   if (!userId) { throw new Error('userId required'); }
-  await store.deleteOldTokens(userId, new Date(now.getTime() - LINK_TOKEN_KEEP_MS).toISOString());
   const token = newLinkToken();
-  const expiresAt = new Date(now.getTime() + LINK_TOKEN_TTL_MS).toISOString();
-  await store.insertToken({ token_hash: await hashLinkToken(token), user_id: userId, expires_at: expiresAt });
-  return { url: `https://t.me/${botUsername}?start=${token}`, expiresAt };
+  const expiresAt = await store.issueToken({
+    userId,
+    tokenHash: await hashLinkToken(token),
+    ttlMs: LINK_TOKEN_TTL_MS,
+    max: LINK_TOKEN_MAX_PER_WINDOW,
+    windowMs: LINK_TOKEN_WINDOW_MS,
+    now,
+  });
+  if (!expiresAt) { return { ok: false, error: 'rate_limited' }; }
+  return { ok: true, url: `https://t.me/${botUsername}?start=${token}`, expiresAt };
+}
+
+const UNLINK_RE = /^\/(?:trennen|unlink|stop)(?:@\w+)?\s*$/i;
+
+/** "/trennen" (also "/unlink", "/stop"): disconnects this chat from every account. */
+export function isUnlinkCommand(text: string): boolean {
+  return UNLINK_RE.test(text.trim());
+}
+
+/**
+ * Disconnects the chat from all accounts it is linked to, also from an
+ * account whose link someone else opened (a forwarded link): the person in
+ * the chat can always undo a link, without access to that account.
+ */
+export async function unlinkTelegramChat(store: LinkTokenStore, chatId: number): Promise<number> {
+  return store.clearChat(String(chatId));
 }
 
 export type LinkOutcome = 'welcome' | 'invalid' | 'linked' | 'notFound';
@@ -106,22 +151,41 @@ export function maskEmail(email: string | null | undefined): string | null {
 }
 
 const LINKED_ACCOUNT: Record<string, string> = {
-  de: 'Konto: {email}. Nicht dein Konto? Trenne Telegram in Attendix unter Benachrichtigungen.',
-  en: 'Account: {email}. Not your account? Disconnect Telegram in Attendix under Notifications.',
+  de: 'Konto: {email}. Nicht dein Konto? Sende /trennen, dann ist dieser Chat von allen Konten getrennt.',
+  en: 'Account: {email}. Not your account? Send /trennen to disconnect this chat from every account.',
 };
+
+const UNLINKED: Record<string, (count: number) => string> = {
+  de: count => `Dieser Chat ist von ${count === 1 ? 'einem Attendix-Konto' : `${count} Attendix-Konten`} getrennt. `
+    + 'Du bekommst hier keine Benachrichtigungen mehr. Verbinden kannst du ihn jederzeit wieder in der App.',
+  en: count => `This chat is disconnected from ${count === 1 ? 'one Attendix account' : `${count} Attendix accounts`}. `
+    + 'You no longer get notifications here. You can connect it again in the app at any time.',
+};
+
+const NOT_LINKED: Record<string, string> = {
+  de: 'Dieser Chat ist mit keinem Attendix-Konto verbunden.',
+  en: 'This chat is not connected to any Attendix account.',
+};
+
+export function unlinkedText(lang: string, count: number): string {
+  if (count <= 0) { return NOT_LINKED[lang] ?? NOT_LINKED.de; }
+  return (UNLINKED[lang] ?? UNLINKED.de)(count);
+}
 
 /**
  * Names the linked account in the bot's answer, so whoever opened a link
- * that was forwarded to them sees whose notifications they now get.
+ * that was forwarded to them sees whose notifications they now get, and how
+ * to undo it (/trennen).
  */
 export function linkedAccountText(lang: string, maskedEmail: string): string {
   return (LINKED_ACCOUNT[lang] ?? LINKED_ACCOUNT.de).replace('{email}', maskedEmail);
 }
 
-function sameText(a: string, b: string): boolean {
-  if (a.length !== b.length) { return false; }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) { diff |= a.charCodeAt(i) ^ b.charCodeAt(i); }
+/** Constant time, also for different lengths (no early return on the length). */
+export function sameText(a: string, b: string): boolean {
+  const n = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < n; i++) { diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); }
   return diff === 0;
 }
 

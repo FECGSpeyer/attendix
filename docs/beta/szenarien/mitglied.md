@@ -370,7 +370,8 @@ Nicht in allgemeinen Gruppen.
   Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die unter
   „Gruppen“ eingeschaltet sind. Der Link zu Telegram gilt 15 Minuten und nur
   einmal. Ist er abgelaufen, tippst du noch einmal auf „Verbinden“. Ein schon
-  verbundenes Telegram bleibt verbunden.
+  verbundenes Telegram bleibt verbunden. Im Chat mit dem Attendix-Bot trennst
+  du Telegram mit /trennen von allen Konten.
 
 ### M-27 Benachrichtigungen lesen
 

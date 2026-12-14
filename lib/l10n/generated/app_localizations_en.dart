@@ -7467,6 +7467,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifFlutterTelegramLinkOpen => 'Open Telegram';
 
   @override
+  String get notifFlutterTelegramLinkRateLimited =>
+      'You just created several Telegram links. Please wait a few minutes.';
+
+  @override
   String get notifFlutterTelegramLinkTitle => 'Connect Telegram';
 
   @override

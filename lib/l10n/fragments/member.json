@@ -113,6 +113,7 @@
         "telegramLinkHint": "Tippe in Telegram auf „Starten“. Der Link gilt 15 Minuten und nur einmal.",
         "telegramLinkOpen": "Telegram öffnen",
         "telegramLinkFailed": "Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.",
+        "telegramLinkRateLimited": "Du hast gerade mehrere Telegram-Links erstellt. Bitte warte ein paar Minuten.",
         "configNotFound": "Konfiguration nicht gefunden",
         "userIdCopied": "Benutzer-Id kopiert"
       }
@@ -247,6 +248,7 @@
         "telegramLinkHint": "Tap “Start” in Telegram. The link is valid for 15 minutes and only once.",
         "telegramLinkOpen": "Open Telegram",
         "telegramLinkFailed": "The Telegram link could not be created. Please try again later.",
+        "telegramLinkRateLimited": "You just created several Telegram links. Please wait a few minutes.",
         "configNotFound": "Configuration not found",
         "userIdCopied": "User ID copied"
       }

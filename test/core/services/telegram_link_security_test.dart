@@ -76,6 +76,8 @@ void main() {
       expect(parse('https://t.me/other_bot?start=$_token'), isNull);
       expect(parse('https://t.me:8443/attendix_bot?start=$_token'), isNull);
       expect(parse('https://user@t.me/attendix_bot?start=$_token'), isNull);
+      expect(parse('https://t.me/attendix_bot?start=$_token&startgroup=x'), isNull);
+      expect(parse('https://t.me/attendix_bot?start=$_token#x'), isNull);
       expect(parse('javascript:alert(1)'), isNull);
       expect(parse(42), isNull);
       expect(TelegramService.parseLinkUrl(null), isNull);
@@ -164,6 +166,18 @@ void main() {
       expect(find.text('Telegram öffnen'), findsNothing);
       expect(
         find.text('Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('too many links: says to wait instead of a generic error', (tester) async {
+      await pumpPage(tester, () async => throw FunctionException(status: 429, details: {'error': 'rate_limited'}));
+      await tester.tap(find.text('Verbinden'));
+      await settle(tester);
+      expect(find.text('Telegram öffnen'), findsNothing);
+      expect(
+        find.text('Du hast gerade mehrere Telegram-Links erstellt. Bitte warte ein paar Minuten.'),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 5));
