@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.179.0",
+      "date": "14.12.2026",
+      "changes": [
+        "✨ Bereich der Organisation: Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen und drucken Monats- und Jahrespläne als PDF",
+        "✨ Gruppen legen fest, welche Termin-Arten und Termine die Organisation sieht"
+      ]
+    },
+    {
       "version": "0.178.3",
       "date": "13.12.2026",
       "changes": [
