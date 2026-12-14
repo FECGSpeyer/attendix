@@ -9,7 +9,7 @@ Die App meldet unerwartete Fehler an [Sentry](https://sentry.io), sobald ein `SE
 3. Im GitHub-Repo unter *Settings › Secrets and variables › Actions* ein Secret `SENTRY_DSN` mit diesem Wert anlegen.
 4. Für lokale Builds auf dem iPhone oder Mac: `SENTRY_DSN=...` in `.env.app` eintragen.
 
-Der Deploy-Workflow schreibt den DSN in die Web-App. Previews melden als Umgebung `preview`, master als `production`.
+Der Deploy-Workflow schreibt den DSN in die Web-App. Previews melden als Umgebung `preview`, Releases von master als `production`.
 
 ## Was gemeldet wird
 

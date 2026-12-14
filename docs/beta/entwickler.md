@@ -250,5 +250,6 @@ Mehr zur Test-Infrastruktur: [`test/README.md`](../../test/README.md).
 | Live Activities | [`docs/live-activity-setup.md`](../live-activity-setup.md) |
 | Fehler-Überwachung | [`docs/error-monitoring.md`](../error-monitoring.md) |
 | Noten-Import | [`docs/werke-import.md`](../werke-import.md) |
+| Release starten | [`docs/release/release.md`](../release/release.md) |
 | Updates ohne Store | [`docs/release/shorebird.md`](../release/shorebird.md) |
 | Hilfe in der App erzeugen | `tool/help/build_help.mjs` |

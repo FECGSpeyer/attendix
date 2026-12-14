@@ -178,7 +178,7 @@ Mehr Details: `test/README.md`
 
 **WICHTIG:** PRs und direkte Feature-/Fix-Commits erhöhen die Version **nicht** selbst (kein Ändern von `version:` in `pubspec.yaml`, `AppConstants.appVersion` oder `assets/version_history.json`). Sonst kollidiert jeder parallele PR nach jedem Merge.
 
-Stattdessen legt **jeder PR und jeder direkte Feature-/Fix-Commit auf `master`** **eine** Changelog-Datei an, damit automatisch eine neue Version gebaut wird (reine Doku-, Test- oder CI-Commits ohne App-Änderung brauchen keine):
+Stattdessen legt **jeder PR und jeder direkte Feature-/Fix-Commit auf `master`** **eine** Changelog-Datei an, damit die Änderung in die nächste Version kommt (reine Doku-, Test- oder CI-Commits ohne App-Änderung brauchen keine):
 
 ```json
 // changelog/unreleased/<kurzer-name>.json
@@ -186,8 +186,10 @@ Stattdessen legt **jeder PR und jeder direkte Feature-/Fix-Commit auf `master`**
 ```
 
 - `bump`: `minor` für Features, `patch` für Fixes (Standard).
-- Nach dem Merge bzw. Push auf `master` macht der Deploy-Workflow daraus automatisch eine Version (`tool/release/release_version.py`): `pubspec.yaml` (inkl. Build-Nummer), `appVersion` und `version_history.json` werden erhöht, die Fragmente gelöscht.
-- **Xcode Cloud (`iOS TestFlight` & `macOS TestFlight`)** reagiert auf genau diese Änderung an `pubspec.yaml` auf `master` und baut erst dann eine neue TestFlight-Version – ohne Changelog-Fragment erscheint ein Feature/Fix also nicht in TestFlight.
+- Ein Merge bzw. Push auf `master` veröffentlicht **nichts**: Die CI testet und baut die Web-App nur zur Prüfung, die Fragmente sammeln sich in `changelog/unreleased/`. **Ausnahme:** Ändert ein Merge `pubspec.yaml` selbst (Pakete, Assets), startet Xcode Cloud trotzdem sofort einen TestFlight-Build.
+- Veröffentlicht wird nur bei einem **Release** (`docs/release/release.md`): automatisch **um 12:00 und 17:00 Uhr** (Europe/Berlin; ein verspäteter Lauf holt den Slot bis zu 5 Stunden nach, nie zwei Releases pro Slot), aber nur wenn zum Slot-Zeitpunkt unveröffentlichte Fragmente auf `master` lagen und die CI grün ist; nach einem leeren Slot Gemergtes wartet auf den nächsten Slot (Pause: Repository-Variable `SCHEDULED_RELEASES=off`); sonst nur auf ausdrückliche Anforderung des Owners, dann startet der Release-Bot nach Zustimmung den Workflow `Deploy to Cloudflare Pages` von Hand auf `master`. Der Release macht aus allen gesammelten Fragmenten eine Version (`tool/release/release_version.py`): `pubspec.yaml` (inkl. Build-Nummer), `appVersion` und `version_history.json` werden erhöht, die Fragmente gelöscht, dann wird die Web-App veröffentlicht. Ohne grüne CI auf `master` bricht er ab.
+- **Xcode Cloud (`iOS TestFlight` & `macOS TestFlight`)** reagiert auf genau diese Änderung an `pubspec.yaml` auf `master` und baut erst dann eine neue TestFlight-Version – ohne Changelog-Fragment und Release erscheint ein Feature/Fix also nicht in TestFlight.
+- Workflows nie selbst starten, um zu veröffentlichen: Das tun nur die festen Releases und der Release-Bot nach Zustimmung des Owners.
 - In PR-Titel und -Beschreibung keine Versionsnummer nennen.
 - PRs bauen keine Cloudflare-Vorschau mehr. Wer eine braucht: Label `preview` an den PR hängen (oder „Run workflow“ auf dem Branch); die URL steht dann im Deploy-Run.
 - Ein master-Merge in den PR-Branch ohne Konflikt im eigenen Code braucht kein neues Review, nur grüne CI. Ohne Konflikt muss master vor dem Merge gar nicht reingeholt werden.
