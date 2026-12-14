@@ -10,6 +10,15 @@ export interface BirthdayTenantUser {
 export interface BirthdayPerson {
   tenantId: number;
   appId: string | null;
+  /// Unconfirmed applicant (player.pending): never in a list, no wish.
+  pending?: boolean | null;
+}
+
+/// A `player` row of a member account (archive state per tenant).
+export interface BirthdayPlayerLink {
+  tenantId: number;
+  appId: string | null;
+  left: string | null;
 }
 
 export interface BirthdayNotificationConfig {
@@ -23,70 +32,110 @@ export interface BirthdayNotificationConfig {
 /// Attendix, the Ionic dashboard), so only they get its birthday list.
 export const BIRTHDAY_LIST_ROLES = [1, 5]; // ADMIN, RESPONSIBLE
 
-/// Beobachter get no birthday notification at all (not even their own).
-const VIEWER_ROLE = 3;
+/// No own birthday wish: Beobachter (3) and not yet accepted applicants (7).
+const NO_WISH_ROLES = [3, 7];
 
 /// UUIDs stored with embedded newlines/spaces are stripped (see index.ts).
-const normalizeId = (id: string): string => id.replace(/\s+/g, '');
+export const normalizeId = (id: string): string => id.replace(/\s+/g, '');
+
+/// Today's birthdays of [tenantId] that may be shown: other tenants and
+/// unconfirmed applicants are dropped. bigint ids may come back as strings.
+export function birthdaysOfTenant<B extends BirthdayPerson>(all: B[], tenantId: number): B[] {
+  const tenant = Number(tenantId);
+  return all.filter((b) => Number(b.tenantId) === tenant && b.pending !== true);
+}
+
+/// Accounts of [tenantId] that only have archived `player` rows there
+/// (left set, no active row): handed over or archived former members. An
+/// account without any player row (non-playing Admin) or with an active row
+/// next to an old archived one (reactivated) is not archived.
+export function archivedAccounts(players: BirthdayPlayerLink[], tenantId: number): Set<string> {
+  const tenant = Number(tenantId);
+  const archived = new Set<string>();
+  const active = new Set<string>();
+  for (const p of players) {
+    if (Number(p.tenantId) !== tenant || !p.appId) continue;
+    const appId = normalizeId(p.appId);
+    if (!appId) continue;
+    if (p.left == null) active.add(appId);
+    else archived.add(appId);
+  }
+  for (const appId of active) archived.delete(appId);
+  return archived;
+}
 
 /// What one recipient gets: `list` = today's birthdays of the tenant (only
-/// Admins/Verantwortliche), `self` = only the own birthday wish ([entry]).
+/// Admins/Verantwortliche), `self` = only the own birthday wish. [entry] is
+/// null when several of today's birthday persons share the account (the
+/// wish then names no age).
 export type BirthdayRecipient<T, B> =
   | { config: T; kind: 'list' }
-  | { config: T; kind: 'self'; entry: B };
+  | { config: T; kind: 'self'; entry: B | null };
+
+export interface BirthdayRecipientInput<T, B> {
+  tenantId: number;
+  /// tenantUsers rows of the tenant(s): the leads plus the birthday persons.
+  tenantUsers: BirthdayTenantUser[];
+  /// Today's birthdays (all tenants are fine, filtered here).
+  birthdays: B[];
+  /// `player` rows of the recipient accounts, for the archive state.
+  players: BirthdayPlayerLink[];
+  configs: T[];
+}
 
 /// The recipients of the birthday notification of [tenantId]: the user must
-/// be a member of exactly this tenant and either Admin/Verantwortliche there (the
-/// list of today's birthdays) or one of today's birthday persons of this
-/// tenant (only the own birthday wish – also for an Admin/Verantwortliche, as
-/// before). A role in another tenant never counts. Channels and
-/// `enabled_tenants` (empty = all tenants) apply as before.
+/// be a member of exactly this tenant, not archived there, and either
+/// Admin/Verantwortliche there (the list of today's birthdays) or one of
+/// today's birthday persons of this tenant (only the own birthday wish – also
+/// for an Admin/Verantwortliche, as before). A role in another tenant never
+/// counts. Channels and `enabled_tenants` (empty = all tenants) apply as
+/// before.
 export function birthdayRecipients<
   T extends BirthdayNotificationConfig,
   B extends BirthdayPerson,
->(
-  tenantId: number,
-  tenantUsers: BirthdayTenantUser[],
-  tenantBirthdays: B[],
-  configs: T[],
-): BirthdayRecipient<T, B>[] {
-  // bigint columns may come back as strings: compare ids as numbers.
-  const tenant = Number(tenantId);
-  const birthdayByAppId = new Map<string, B>();
-  for (const b of tenantBirthdays) {
-    if (Number(b.tenantId) !== tenant || !b.appId) continue;
+>(input: BirthdayRecipientInput<T, B>): BirthdayRecipient<T, B>[] {
+  const tenant = Number(input.tenantId);
+  const birthdays = birthdaysOfTenant(input.birthdays, tenant);
+  const archived = archivedAccounts(input.players, tenant);
+
+  // appId -> its birthday entry; null when several entries share the account.
+  const birthdayByAppId = new Map<string, B | null>();
+  for (const b of birthdays) {
+    if (!b.appId) continue;
     const appId = normalizeId(b.appId);
-    if (appId && !birthdayByAppId.has(appId)) birthdayByAppId.set(appId, b);
+    if (!appId) continue;
+    birthdayByAppId.set(appId, birthdayByAppId.has(appId) ? null : b);
   }
 
   const leads = new Set<string>();
-  const members = new Set<string>();
-  for (const tu of tenantUsers) {
+  const wishes = new Set<string>();
+  for (const tu of input.tenantUsers) {
     if (Number(tu.tenantId) !== tenant) continue;
-    const role = Number(tu.role);
-    if (role === VIEWER_ROLE) continue;
     const userId = normalizeId(tu.userId);
-    members.add(userId);
+    if (!userId || archived.has(userId)) continue;
+    const role = Number(tu.role);
     if (BIRTHDAY_LIST_ROLES.includes(role)) leads.add(userId);
+    if (!NO_WISH_ROLES.includes(role) && birthdayByAppId.has(userId)) wishes.add(userId);
   }
 
   const result: BirthdayRecipient<T, B>[] = [];
-  for (const config of configs) {
-    // Must have at least one notification channel
+  const seen = new Set<string>();
+  for (const config of input.configs) {
+    const userId = normalizeId(config.id);
+    if (seen.has(userId)) continue;
+
+    // Must have at least one notification channel ('' = Telegram disconnected)
     if (!config.telegram_chat_id && !config.push_enabled) continue;
 
     // enabled_tenants null or empty = all tenants, otherwise this tenant must be in it
     if (config.enabled_tenants && config.enabled_tenants.length > 0 &&
         !config.enabled_tenants.map(Number).includes(tenant)) continue;
 
-    // Must be a member of exactly this tenant
-    const userId = normalizeId(config.id);
-    if (!members.has(userId)) continue;
-
-    const entry = birthdayByAppId.get(userId);
-    if (entry) {
-      result.push({ config, kind: 'self', entry });
-    } else if (leads.has(userId)) {
+    if (wishes.has(userId)) {
+      seen.add(userId);
+      result.push({ config, kind: 'self', entry: birthdayByAppId.get(userId) ?? null });
+    } else if (leads.has(userId) && birthdays.length > 0) {
+      seen.add(userId);
       result.push({ config, kind: 'list' });
     }
   }

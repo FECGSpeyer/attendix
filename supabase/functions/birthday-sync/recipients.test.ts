@@ -1,9 +1,17 @@
 // Multi-tenant checks of the birthday recipients (recipients.ts).
-// Run: node --experimental-strip-types --test supabase/functions/birthday-sync/recipients.test.ts
-//  or: deno test supabase/functions/birthday-sync/recipients.test.ts
+// Run: node --experimental-strip-types --test supabase/functions/birthday-sync/*.test.ts
+//  or: deno test supabase/functions/birthday-sync/
+// CI runs them in .github/workflows/ci.yml (job "Analyze").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { birthdayRecipients } from "./recipients.ts";
+import {
+  archivedAccounts,
+  birthdayRecipients,
+  birthdaysOfTenant,
+  type BirthdayPerson,
+  type BirthdayPlayerLink,
+  type BirthdayTenantUser,
+} from "./recipients.ts";
 
 const ADMIN = 1;
 const PLAYER = 2;
@@ -20,12 +28,21 @@ const TENANT_B = 20; // the owner is only a member here
 
 const config = (id: string, enabled_tenants: number[] | null = null) => ({
   id,
-  telegram_chat_id: null,
-  push_enabled: true,
+  telegram_chat_id: null as string | null,
+  push_enabled: true as boolean | null,
   enabled_tenants,
 });
+type Config = ReturnType<typeof config>;
 
-type Result = ReturnType<typeof birthdayRecipients>;
+const run = (
+  tenantId: number,
+  tenantUsers: BirthdayTenantUser[],
+  birthdays: BirthdayPerson[],
+  configs: Config[],
+  players: BirthdayPlayerLink[] = [],
+) => birthdayRecipients({ tenantId, tenantUsers, birthdays, players, configs });
+
+type Result = ReturnType<typeof run>;
 const ids = (list: Result) => list.map((r) => r.config.id).sort();
 /// "id:kind" per recipient, sorted.
 const kinds = (list: Result) => list.map((r) => `${r.config.id}:${r.kind}`).sort();
@@ -42,12 +59,9 @@ const birthdaysA = [{ tenantId: TENANT_A, appId: null }];
 const birthdaysB = [{ tenantId: TENANT_B, appId: "birthday-b" }];
 
 test("a user gets the birthdays of a tenant only where they are Admin or Verantwortliche", () => {
-  assert.deepEqual(kinds(birthdayRecipients(TENANT_A, tenantUsers, birthdaysA, configs)), ["owner:list"]);
+  assert.deepEqual(kinds(run(TENANT_A, tenantUsers, birthdaysA, configs)), ["owner:list"]);
   // B: the owner is only a player there – nothing about B's people.
-  assert.deepEqual(
-    kinds(birthdayRecipients(TENANT_B, tenantUsers, birthdaysB, configs)),
-    ["birthday-b:self", "lead-b:list"],
-  );
+  assert.deepEqual(kinds(run(TENANT_B, tenantUsers, birthdaysB, configs)), ["birthday-b:self", "lead-b:list"]);
 });
 
 test("members without a leading role get nothing, only the birthday person their own wish", () => {
@@ -63,16 +77,13 @@ test("members without a leading role get nothing, only the birthday person their
     { userId: "birthday-b", tenantId: TENANT_B, role: PLAYER },
   ];
   const all = users.map((u) => config(u.userId));
-  assert.deepEqual(
-    kinds(birthdayRecipients(TENANT_B, users, birthdaysB, all)),
-    ["birthday-b:self", "lead:list"],
-  );
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, all)), ["birthday-b:self", "lead:list"]);
 });
 
 test("the own birthday wish needs membership in exactly that tenant", () => {
   // The birthday person of B is a member of A only – no wish via B.
   const users = [{ userId: "birthday-b", tenantId: TENANT_A, role: PLAYER }];
-  assert.deepEqual(birthdayRecipients(TENANT_B, users, birthdaysB, [config("birthday-b")]), []);
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [config("birthday-b")]), []);
 });
 
 test("an Admin role in another tenant does not count", () => {
@@ -80,7 +91,7 @@ test("an Admin role in another tenant does not count", () => {
     { userId: "owner", tenantId: TENANT_A, role: ADMIN },
     { userId: "owner", tenantId: TENANT_B, role: VIEWER },
   ];
-  assert.deepEqual(birthdayRecipients(TENANT_B, users, birthdaysB, [config("owner")]), []);
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [config("owner")]), []);
 });
 
 test("enabled_tenants and the channels still apply", () => {
@@ -94,16 +105,26 @@ test("enabled_tenants and the channels still apply", () => {
     config("muted", [TENANT_A]),
     { ...config("nochannel"), push_enabled: false },
   ];
-  assert.deepEqual(ids(birthdayRecipients(TENANT_B, users, birthdaysB, list)), ["lead"]);
-  assert.deepEqual(
-    ids(birthdayRecipients(TENANT_B, users, birthdaysB, [config("lead", [TENANT_B])])),
-    ["lead"],
-  );
+  assert.deepEqual(ids(run(TENANT_B, users, birthdaysB, list)), ["lead"]);
+  assert.deepEqual(ids(run(TENANT_B, users, birthdaysB, [config("lead", [TENANT_B])])), ["lead"]);
+});
+
+test("an empty telegram_chat_id (disconnected) is no channel", () => {
+  const users = [
+    { userId: "telegram", tenantId: TENANT_B, role: ADMIN },
+    { userId: "disconnected", tenantId: TENANT_B, role: ADMIN },
+  ];
+  const list = [
+    { ...config("telegram"), push_enabled: false, telegram_chat_id: "4711" },
+    { ...config("disconnected"), push_enabled: false, telegram_chat_id: "" },
+    { ...config("disconnected-null"), push_enabled: null, telegram_chat_id: "" },
+  ];
+  assert.deepEqual(ids(run(TENANT_B, users, birthdaysB, list)), ["telegram"]);
 });
 
 test("user ids with stray whitespace still match", () => {
   const users = [{ userId: " lead\n", tenantId: TENANT_B, role: ADMIN }];
-  assert.deepEqual(ids(birthdayRecipients(TENANT_B, users, birthdaysB, [config("lead")])), ["lead"]);
+  assert.deepEqual(ids(run(TENANT_B, users, birthdaysB, [config("lead")])), ["lead"]);
 });
 
 test("a birthday person never gets the list, whatever the id spelling", () => {
@@ -112,17 +133,17 @@ test("a birthday person never gets the list, whatever the id spelling", () => {
     { userId: "other", tenantId: TENANT_B, role: PLAYER },
   ];
   const birthdays = [{ tenantId: TENANT_B, appId: " birthday-b" }, { tenantId: TENANT_B, appId: "Other" }];
-  const result = birthdayRecipients(TENANT_B, users, birthdays, [config("birthday-b"), config("other")]);
+  const result = run(TENANT_B, users, birthdays, [config("birthday-b"), config("other")]);
   // "other" matches no birthday (case differs) and is no lead: nothing.
   assert.deepEqual(kinds(result), ["birthday-b:self"]);
   const self = result[0];
-  assert.equal(self.kind === "self" && self.entry.appId, " birthday-b");
+  assert.equal(self.kind === "self" && self.entry?.appId, " birthday-b");
 });
 
 test("an Admin/Verantwortliche with an own birthday gets the own wish (as before)", () => {
   const users = [{ userId: "lead", tenantId: TENANT_B, role: ADMIN }];
   const birthdays = [{ tenantId: TENANT_B, appId: "lead" }, { tenantId: TENANT_B, appId: null }];
-  assert.deepEqual(kinds(birthdayRecipients(TENANT_B, users, birthdays, [config("lead")])), ["lead:self"]);
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdays, [config("lead")])), ["lead:self"]);
 });
 
 test("roles stored as strings are read as numbers", () => {
@@ -130,28 +151,27 @@ test("roles stored as strings are read as numbers", () => {
     { userId: "lead", tenantId: TENANT_B, role: "5" as unknown as number },
     { userId: "player", tenantId: TENANT_B, role: "2" as unknown as number },
   ];
-  assert.deepEqual(
-    kinds(birthdayRecipients(TENANT_B, users, birthdaysB, [config("lead"), config("player")])),
-    ["lead:list"],
-  );
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [config("lead"), config("player")])), ["lead:list"]);
 });
 
-test("own wish for every member role except Beobachter, no recipient without appId", () => {
+test("own wish for members, not for Beobachter, applicants or entries without appId", () => {
   const users = [
     { userId: "viewer", tenantId: TENANT_B, role: VIEWER },
     { userId: "parent", tenantId: TENANT_B, role: PARENT },
     { userId: "applicant", tenantId: TENANT_B, role: APPLICANT },
+    { userId: "helper", tenantId: TENANT_B, role: HELPER },
   ];
   const birthdays = [
     { tenantId: TENANT_B, appId: "viewer" },
     { tenantId: TENANT_B, appId: "parent" },
     { tenantId: TENANT_B, appId: "applicant" },
+    { tenantId: TENANT_B, appId: "helper" },
     { tenantId: TENANT_B, appId: null },
     { tenantId: TENANT_B, appId: "  " },
   ];
   assert.deepEqual(
-    kinds(birthdayRecipients(TENANT_B, users, birthdays, users.map((u) => config(u.userId)))),
-    ["applicant:self", "parent:self"],
+    kinds(run(TENANT_B, users, birthdays, users.map((u) => config(u.userId)))),
+    ["helper:self", "parent:self"],
   );
 });
 
@@ -162,6 +182,97 @@ test("tenant ids returned as strings still separate the tenants", () => {
     { userId: "owner", tenantId: asString(TENANT_B), role: PLAYER },
   ];
   const list = [config("owner", [asString(TENANT_A), TENANT_B])];
-  assert.deepEqual(kinds(birthdayRecipients(TENANT_A, users, birthdaysA, list)), ["owner:list"]);
-  assert.deepEqual(birthdayRecipients(TENANT_B, users, birthdaysB, list), []);
+  assert.deepEqual(kinds(run(TENANT_A, users, birthdaysA, list)), ["owner:list"]);
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, list), []);
+});
+
+// --- archived / handed over members (player.left) ---------------------------
+
+test("an archived (handed over) former lead gets no list any more", () => {
+  const users = [
+    { userId: "ex-lead", tenantId: TENANT_B, role: RESPONSIBLE },
+    { userId: "lead", tenantId: TENANT_B, role: ADMIN },
+  ];
+  const players = [
+    { tenantId: TENANT_B, appId: "ex-lead", left: "2026-11-01T00:00:00Z" },
+    { tenantId: TENANT_B, appId: "lead", left: null },
+  ];
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [config("ex-lead"), config("lead")], players)), ["lead:list"]);
+});
+
+test("an Admin without a player row and a reactivated account keep the list", () => {
+  const users = [
+    { userId: "admin-no-player", tenantId: TENANT_B, role: ADMIN },
+    { userId: "reactivated", tenantId: TENANT_B, role: RESPONSIBLE },
+  ];
+  // Several player rows per appId: an old archived one next to the new active one.
+  const players = [
+    { tenantId: TENANT_B, appId: "reactivated", left: "2025-01-01T00:00:00Z" },
+    { tenantId: TENANT_B, appId: "reactivated", left: null },
+  ];
+  assert.deepEqual(
+    kinds(run(TENANT_B, users, birthdaysB, [config("admin-no-player"), config("reactivated")], players)),
+    ["admin-no-player:list", "reactivated:list"],
+  );
+});
+
+test("archived in one tenant does not affect another tenant", () => {
+  const users = [
+    { userId: "owner", tenantId: TENANT_A, role: ADMIN },
+    { userId: "owner", tenantId: TENANT_B, role: ADMIN },
+  ];
+  const players = [
+    { tenantId: TENANT_A, appId: "owner", left: null },
+    { tenantId: TENANT_B, appId: "owner", left: "2026-10-01T00:00:00Z" },
+  ];
+  assert.deepEqual(kinds(run(TENANT_A, users, birthdaysA, [config("owner")], players)), ["owner:list"]);
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [config("owner")], players), []);
+});
+
+test("archivedAccounts: only accounts with archived and no active rows", () => {
+  const players = [
+    { tenantId: TENANT_B, appId: "a", left: "x" },
+    { tenantId: TENANT_B, appId: "a", left: "y" },
+    { tenantId: TENANT_B, appId: "b", left: "x" },
+    { tenantId: TENANT_B, appId: " b ", left: null },
+    { tenantId: TENANT_A, appId: "c", left: "x" },
+    { tenantId: TENANT_B, appId: null, left: "x" },
+  ];
+  assert.deepEqual([...archivedAccounts(players, TENANT_B)], ["a"]);
+});
+
+// --- unconfirmed applicants, several entries per account -------------------
+
+test("unconfirmed applicants (pending) are in no list and get no wish", () => {
+  const users = [
+    { userId: "lead", tenantId: TENANT_B, role: ADMIN },
+    { userId: "pending-person", tenantId: TENANT_B, role: PLAYER },
+  ];
+  const birthdays = [{ tenantId: TENANT_B, appId: "pending-person", pending: true }];
+  // Only a pending birthday: nobody is notified at all.
+  assert.deepEqual(run(TENANT_B, users, birthdays, [config("lead"), config("pending-person")]), []);
+  assert.deepEqual(birthdaysOfTenant([...birthdays, ...birthdaysB], TENANT_B), birthdaysB);
+});
+
+test("several birthday entries for one account: one wish without an age", () => {
+  const users = [{ userId: "shared", tenantId: TENANT_B, role: PARENT }];
+  const birthdays = [
+    { tenantId: TENANT_B, appId: "shared" },
+    { tenantId: TENANT_B, appId: "shared" },
+  ];
+  const result = run(TENANT_B, users, birthdays, [config("shared"), config("shared")]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].kind, "self");
+  assert.equal(result[0].kind === "self" && result[0].entry, null);
+});
+
+test("no list without birthdays of this tenant", () => {
+  const users = [{ userId: "lead", tenantId: TENANT_B, role: ADMIN }];
+  assert.deepEqual(run(TENANT_B, users, birthdaysA, [config("lead")]), []);
+});
+
+test("an archived row with a badly stored appId still hides the former lead", () => {
+  const users = [{ userId: "ex-lead", tenantId: TENANT_B, role: ADMIN }];
+  const players = [{ tenantId: TENANT_B, appId: " ex-lead\n", left: "2026-11-01T00:00:00Z" }];
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [config("ex-lead")], players), []);
 });
