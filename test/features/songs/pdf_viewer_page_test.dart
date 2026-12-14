@@ -65,6 +65,22 @@ class _PdfClient extends http.BaseClient {
       http.StreamedResponse(Stream.value(Uint8List.fromList(body.codeUnits)), 200);
 }
 
+/// Runs [body] with [client] for HTTP. `PdfDocument.openData` first checks
+/// the real operating system without waiting for it; on Linux (CI) that
+/// check fails as an uncaught error although [_FakePdfx] opens the PDF.
+/// Only that error is dropped.
+Future<void> _withPdf(Future<void> Function() body, http.Client Function() client) {
+  final zone = Zone.current.fork(
+    specification: ZoneSpecification(
+      handleUncaughtError: (self, parent, zone, error, stack) {
+        if (error is PlatformNotSupportedException) return;
+        parent.handleUncaughtError(zone, error, stack);
+      },
+    ),
+  );
+  return zone.run(() => http.runWithClient(body, client));
+}
+
 /// PDF_SCROLL: the PDF viewer is a full-screen page (no bottom sheet whose
 /// drag-to-close gesture takes the vertical swipes) with a scroll and a
 /// page-by-page mode.
@@ -154,7 +170,7 @@ void main() {
     }) async {
       PdfViewerPage.debugIsWebOverride = web;
       debugDefaultTargetPlatformOverride = platform;
-      await http.runWithClient(() async {
+      await _withPdf(() async {
         await tester.pumpWidget(app());
         await tester.tap(find.text('open'));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
@@ -311,7 +327,7 @@ void main() {
       };
       PdfViewerPage.debugIsWebOverride = true;
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      await http.runWithClient(() async {
+      await _withPdf(() async {
         await tester.pumpWidget(MaterialApp(
           locale: const Locale('de'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
