@@ -178,11 +178,12 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
 
   List<SongFile> get _current => _files(ref.read(rdWorkFilesProvider(_songId)).hidden);
 
-  /// The files an action is about: the selection, else the keyboard row.
+  /// The files an action is about: the selection, else the keyboard row
+  /// (only while it is marked).
   List<SongFile> _targets() {
     final files = _current;
     final selected = files.where((f) => _selected.contains(f.url)).toList();
-    if (selected.isNotEmpty) return selected;
+    if (selected.isNotEmpty || !_cursorShown) return selected;
     return files.where((f) => f.url == _cursor).toList();
   }
 

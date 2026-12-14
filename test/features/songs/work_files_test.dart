@@ -221,6 +221,7 @@ Widget _app(
   _FakeGroupNotifier? groupNotifier,
   _FakeVision? vision,
   RdImportAi? ai,
+  List<Override> overrides = const [],
 }) {
   final router = GoRouter(
     initialLocation: '/werke/5',
@@ -266,6 +267,7 @@ Widget _app(
       currentOrganisationProvider.overrideWith((ref) async => null),
       missingGroupsPlayerCountsProvider.overrideWithValue(null),
       currentTenantIdProvider.overrideWithValue(7),
+      ...overrides,
     ],
     child: MaterialApp.router(
       locale: const Locale('de'),
@@ -275,6 +277,39 @@ Widget _app(
       routerConfig: router,
     ),
   );
+}
+
+/// Records the files of a ZIP download.
+class _FakeZip extends Fake implements ZipService {
+  final zipped = <List<String>>[];
+
+  @override
+  Future<void> downloadSongFilesAsZip({
+    required List<SongFile> files,
+    required String songName,
+    void Function(int done, int total)? onProgress,
+    VoidCallback? onPacked,
+  }) async {
+    zipped.add([for (final f in files) f.fileName]);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    onPacked?.call();
+  }
+}
+
+/// Opens "klar.pdf" with a mouse click and closes its PDF again; the
+/// mouse ends outside the table.
+Future<void> _openAndCloseWithMouse(WidgetTester tester) async {
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: tester.getCenter(find.text('klar.pdf')));
+  addTearDown(mouse.removePointer);
+  await tester.pump();
+  await mouse.down(tester.getCenter(find.text('klar.pdf')));
+  await mouse.up();
+  await _settle(tester);
+  Navigator.of(tester.element(find.text('klar.pdf').last), rootNavigator: true).pop();
+  await mouse.moveTo(Offset.zero);
+  await _settle(tester);
+  expect(find.text('klar.pdf'), findsOneWidget);
 }
 
 /// A long press on "klar.pdf" starts selecting with that file.
@@ -658,6 +693,88 @@ void main() {
       await _settle(tester);
       expect(find.text('1 ausgewählt'), findsNothing);
       await mouse.moveTo(Offset.zero);
+      await _settle(tester);
+      expect(marked(), isEmpty);
+    });
+
+    testWidgets('Enter on a control Tab moved to belongs to it, not to the keyboard row; ↓ takes the focus back', (
+      tester,
+    ) async {
+      _desktop(tester);
+      final files = _FakeFiles();
+      await tester.pumpWidget(_app(Role.admin, files));
+      await _settle(tester);
+      await _openAndCloseWithMouse(tester);
+
+      final upload = Focus.of(tester.element(find.text('Hochladen')));
+      upload.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(files.calls, ['pick'], reason: 'the first Enter presses "Hochladen"');
+      expect(find.text('klar.pdf'), findsOneWidget, reason: 'no PDF opened');
+
+      upload.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await _settle(tester);
+      expect(files.calls, ['pick', 'pick']);
+
+      upload.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(upload.hasFocus, isFalse, reason: 'only the keyboard row looks focused');
+    });
+
+    testWidgets('⌘/Strg+D after a mouse open loads all files, not the unmarked row', (tester) async {
+      _desktop(tester);
+      final zip = _FakeZip();
+      await tester.pumpWidget(_app(Role.admin, _FakeFiles(), overrides: [zipServiceProvider.overrideWithValue(zip)]));
+      await _settle(tester);
+      await _openAndCloseWithMouse(tester);
+      await _withCtrl(tester, LogicalKeyboardKey.keyD);
+      await _settle(tester);
+      expect(zip.zipped, hasLength(1));
+      expect(zip.zipped.single, hasLength(3));
+    });
+
+    testWidgets('Esc, select all and rename from the menu leave no keyboard mark', (tester) async {
+      _desktop(tester);
+      await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+      await _settle(tester);
+      List<String> marked() => [
+        for (final name in ['klar.pdf', 'floete.pdf', 'partitur.pdf'])
+          if (find.text(name).evaluate().isNotEmpty &&
+              tester.widget<Material>(find.ancestor(of: find.text(name), matching: find.byType(Material)).first).color !=
+                  Colors.transparent)
+            name,
+      ];
+      await _startSelecting(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(marked(), hasLength(1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      // Esc outside selection mode does nothing: the mark stays.
+      expect(marked(), hasLength(1));
+
+      // Select all, then clear it with Esc: no mark is left.
+      await _withCtrl(tester, LogicalKeyboardKey.keyA);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(marked(), isEmpty);
+
+      // ↓ marks again; "Umbenennen" from the menu leaves no mark after it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(marked(), hasLength(1));
+      await tester.tap(find.byTooltip('Aktionen für klar.pdf'));
+      await _settle(tester);
+      await tester.tap(find.text('Umbenennen'));
+      await _settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await _settle(tester);
       expect(marked(), isEmpty);
     });
