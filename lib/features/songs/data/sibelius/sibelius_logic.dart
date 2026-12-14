@@ -1,6 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../data/models/song/song.dart';
 
 /// REDESIGN (Mac app): "In Sibelius bearbeiten". A Sibelius score of a Werk
@@ -35,9 +37,9 @@ const String rdSibeliusPluginFileName = 'AttendixStimmen.plg';
 /// Whether [file] is a Sibelius score (.sib).
 bool rdIsSibeliusFile(SongFile file) {
   for (final name in [file.fileName, file.storageName ?? '']) {
-    if (name.toLowerCase().endsWith('.sib')) return true;
+    if (rdIsSibeliusName(name)) return true;
   }
-  return Uri.tryParse(file.url)?.path.toLowerCase().endsWith('.sib') ?? false;
+  return rdIsSibeliusName(Uri.tryParse(file.url)?.path ?? '');
 }
 
 /// Whether [file] is a Word document (.docx): the Mac app opens it in Word
@@ -49,26 +51,54 @@ bool rdIsWordFile(SongFile file) {
   return rdIsWordName(Uri.tryParse(file.url)?.path ?? '');
 }
 
+bool rdIsSibeliusName(String name) => name.toLowerCase().endsWith('.sib');
+
 bool rdIsWordName(String name) => name.toLowerCase().endsWith('.docx');
 
-/// [name] as one segment of a macOS path: no "/" or ":" (Finder shows ":" as
-/// "/"), no control characters, no leading dots, at most 80 characters.
-String rdSafePathSegment(String name, {String fallback = 'Werk'}) {
-  var s =
-      name
-          .replaceAll(RegExp(r'[/:\\]'), '-')
-          .replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '')
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .trim()
-          .replaceFirst(RegExp(r'^\.+'), '')
-          .trim();
-  if (s.length > 80) {
+/// Whether paths are Windows paths here (the Windows app).
+bool get _onWindows => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+
+/// Longest path segment: 80 characters, on Windows 60 (Sibelius and Word
+/// there may not open a path longer than 260 characters:
+/// `C:\Users\<name>\Downloads\Attendix Noten\` plus group, Werk and file).
+int rdMaxPathSegment({bool? windows}) => (windows ?? _onWindows) ? 60 : 80;
+
+/// [name] as one segment of a path on this device: no "/" or ":" (Finder
+/// shows ":" as "/"), no "\", no control or invisible characters (as in
+/// "Downloads", [stripUnsafeNameChars]), no leading dots, at most
+/// [rdMaxPathSegment] characters. On Windows ([windows], default: this
+/// device) also none of `< > " | ? *`, no trailing dots or spaces and no
+/// reserved device name ("CON", "AUX.sib", "COM1" …, [windowsSafeName]).
+String rdSafePathSegment(String name, {String fallback = 'Werk', bool? windows}) {
+  final win = windows ?? _onWindows;
+  var s = stripUnsafeNameChars(
+    name
+        .replaceAll(win ? windowsForbiddenNameChars : RegExp(r'[/:\\]'), '-')
+        .replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '')
+        .replaceAll(RegExp(r'\s+'), ' '),
+  );
+  final max = rdMaxPathSegment(windows: win);
+  if (s.length > max) {
     // Shortened before the extension (".sib" decides which app opens it).
     final dot = s.lastIndexOf('.');
     final ext = dot > 0 && s.length - dot <= 6 ? s.substring(dot) : '';
-    s = s.substring(0, 80 - ext.length).trim() + ext;
+    s = s.substring(0, max - ext.length).trim() + ext;
   }
+  if (win) s = windowsSafeName(s, replacement: '-');
   return s.isEmpty ? fallback : s;
+}
+
+/// Last segment of [path] (the file name). On Windows a path may hold "\"
+/// and "/" (folders listed by Windows use "\", Attendix joins with "/").
+String rdBaseName(String path, {bool? windows}) =>
+    path.split((windows ?? _onWindows) ? RegExp(r'[/\\]') : RegExp('/')).last;
+
+/// Whether [a] and [b] name the same path (on Windows "\" and "/" alike,
+/// letters in any case, as Windows compares them).
+bool rdSamePath(String a, String b, {bool? windows}) {
+  if (!(windows ?? _onWindows)) return a == b;
+  String norm(String p) => p.replaceAll('/', r'\').toLowerCase();
+  return norm(a) == norm(b);
 }
 
 /// Work folder of a Werk: "Nr Titel", as in the Werke list.

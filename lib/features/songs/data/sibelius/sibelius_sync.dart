@@ -24,7 +24,7 @@ import 'sibelius_logic.dart';
 part 'sibelius_models.dart';
 part 'sibelius_hint.dart';
 
-/// REDESIGN (Mac app): keeps the scores opened with "In Sibelius bearbeiten"
+/// REDESIGN (Mac and Windows app): keeps the scores opened with "In Sibelius bearbeiten"
 /// in step with Attendix (see rd_sibelius_logic.dart).
 ///
 /// While any copy is open the copies are compared every
@@ -179,10 +179,14 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     final downloads = await downloadsDirectory();
     if (downloads == null) return null;
     var path = downloads.path;
-    try {
-      path = await Directory(path).resolveSymbolicLinks();
-    } catch (_) {
-      // Keep the path as it is.
+    // Windows: the path as Windows names "Downloads" (also when it was moved
+    // to another drive), as "Im Ordner zeigen" checks it.
+    if (defaultTargetPlatform != TargetPlatform.windows) {
+      try {
+        path = await Directory(path).resolveSymbolicLinks();
+      } catch (_) {
+        // Keep the path as it is.
+      }
     }
     // Still inside the container (no link there): the real Downloads.
     final container = path.indexOf('/Library/Containers/');
@@ -262,6 +266,14 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         if (checkout != null) {
           path = checkout.path;
         } else {
+          // With the stored extension (the app that opens it is picked by it).
+          final name = rdSafePathSegment(
+            SongFileService.withStoredExtension(file.fileName, file.storageName ?? Uri.parse(file.url).path),
+            fallback: 'Partitur.sib',
+          );
+          // Only a score or a Word document goes to the app that opens it
+          // (on Windows a stored ".exe" or ".bat" would run).
+          if (!rdIsSibeliusName(name) && !rdIsWordName(name)) return RdSibeliusOpen.notOpened;
           created = true;
           var folder =
               '${root.path}/${rdSafePathSegment(groupName, fallback: 'Gruppe')}/'
@@ -269,7 +281,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           // Another Werk with the same name and number has its own folder (its
           // Stimmen folder must not be offered here).
           if (_checkouts.any(
-            (c) => File(c.path).parent.path == folder && (c.tenantId != tenantId || c.songId != songId),
+            (c) => rdSamePath(File(c.path).parent.path, folder) && (c.tenantId != tenantId || c.songId != songId),
           )) {
             folder = '$folder ($songId)';
           }
@@ -280,9 +292,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
             debugPrint('[RdSibeliusSync] no work folder: $e');
             return RdSibeliusOpen.noFolder;
           }
-          // With the stored extension (the app that opens it is picked by it).
-          final name = SongFileService.withStoredExtension(file.fileName, file.storageName ?? Uri.parse(file.url).path);
-          path = _freePath(dir.path, rdSafePathSegment(name, fallback: 'Partitur.sib'));
+          path = _freePath(dir.path, name);
         }
         final target = File(path);
         try {
@@ -714,7 +724,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         await for (final f in dir.list(recursive: true, followLinks: false)) {
           if (f is! File) continue;
           final modified = (await f.stat()).modified.millisecondsSinceEpoch;
-          if (f.path == '${entry.key}/$rdSibeliusExportDone') {
+          if (rdSamePath(f.path, '${entry.key}/$rdSibeliusExportDone')) {
             done = modified;
           } else {
             pdfs[f.path] = modified;
@@ -794,7 +804,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     for (final path in parts.paths) {
       try {
         final bytes = await File(path).readAsBytes();
-        files.add(PlatformFile(name: path.split('/').last, size: bytes.length, bytes: bytes, path: path));
+        files.add(PlatformFile(name: rdBaseName(path), size: bytes.length, bytes: bytes, path: path));
       } catch (e) {
         debugPrint('[RdSibeliusSync] part not readable: $e');
       }

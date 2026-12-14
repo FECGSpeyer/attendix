@@ -199,7 +199,7 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
     var open = const <RdSibeliusCheckout>[];
     var pluginInstalled = true;
     if (rdSibeliusSupported) {
-      if (files.any(rdIsSibeliusFile)) {
+      if (rdSibeliusPluginSupported && files.any(rdIsSibeliusFile)) {
         pluginInstalled = ref.watch(rdSibeliusPluginInstalledProvider).valueOrNull ?? true;
       }
       final tenantId = rdSongTenantId(ref);

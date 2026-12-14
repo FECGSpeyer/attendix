@@ -523,7 +523,8 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-72 Eine Partitur in Sibelius oder ein Dokument in Word bearbeiten
 
-- **Wo:** Werke › ein Werk › „Noten & Dateien“ (nur in der Mac-App)
+- **Wo:** Werke › ein Werk › „Noten & Dateien“ (nur in der Mac- und der
+  Windows-App)
 - **Schritte:**
   1. Tippe auf eine .sib-Datei oder bei einer .docx im ••• auf „In Word
      bearbeiten“. Attendix legt die Datei in den Ordner Downloads › Attendix
@@ -544,7 +545,9 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   Datei in Attendix inzwischen geändert, legt Attendix deine Fassung als
   Kopie daneben und sagt es einmal in der Karte. Eine Datei, die du aus dem
   Ordner verschiebst oder löschst, oder die zwei Wochen weder geöffnet noch
-  gespeichert wurde, fällt von selbst aus „Weiterbearbeiten“.
+  gespeichert wurde, fällt von selbst aus „Weiterbearbeiten“. „Im Ordner
+  zeigen“ öffnet den Finder bzw. den Explorer mit der Datei. Das
+  Sibelius-Plugin für neue Stimmen gibt es nur in der Mac-App.
 
 ### L-32 Sehen, für welche Stimmen noch Noten fehlen
 

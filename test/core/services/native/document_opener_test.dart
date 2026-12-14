@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:attendix/core/services/native/document_opener.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -26,5 +28,91 @@ void main() {
     expect(opened, isTrue);
     expect(sent?.method, 'open');
     expect(sent?.arguments, {'path': '/Users/x/Downloads/Attendix Noten/A/1 Werk/Partitur.sib'});
+  });
+
+  group('Windows app: "Im Ordner zeigen" (explorer /select,)', () {
+    final starter = windowsProcessStarter;
+    final exists = windowsFileExists;
+    final downloads = windowsDownloadsDirectory;
+    final started = <(String, List<String>)>[];
+    final present = <String>{};
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      started.clear();
+      present
+        ..clear()
+        ..add(r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Partitur.sib');
+      windowsProcessStarter = (exe, args) async => started.add((exe, args));
+      windowsFileExists = (path) async => present.contains(path);
+      windowsDownloadsDirectory = () async => Directory(r'C:\Users\x\Downloads');
+      messenger.setMockMethodCallHandler(channel, (call) async => fail('no channel on Windows'));
+    });
+
+    tearDown(() {
+      windowsProcessStarter = starter;
+      windowsFileExists = exists;
+      windowsDownloadsDirectory = downloads;
+    });
+
+    test('opens Explorer with the file selected ("/" become "\\")', () async {
+      expect(await revealInFolder(r'C:\Users\x\Downloads/Attendix Noten/Chor/12 Werk/Partitur.sib'), isTrue);
+      expect(started.single.$1, windowsExplorer());
+      expect(windowsExplorer(), matches(RegExp(r'^[A-Za-z]:\\.*\\explorer\.exe$', caseSensitive: false)));
+      expect(started.single.$2, ['/select,', r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Partitur.sib']);
+    });
+
+    test('Downloads is compared without regard to case', () async {
+      windowsDownloadsDirectory = () async => Directory(r'c:\users\X\downloads\');
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Partitur.sib'), isTrue);
+    });
+
+    test('only an existing file inside Downloads', () async {
+      for (final path in [
+        r'C:\Windows\System32\cmd.exe',
+        r'C:\Users\x\Downloads\..\Desktop\a.sib',
+        r'C:\Users\x\Downloads\.\a.sib',
+        r'C:\Users\x\DownloadsX\a.sib',
+        r'\\server\share\Downloads\a.sib',
+        r'C:\Users\x\Downloads\a"b.sib',
+        r'C:\Users\x\Downloads\.. \Desktop\a.sib',
+        r'C:\Users\x\Downloads\Attendix Noten.\a.sib',
+        r'Downloads\a.sib',
+      ]) {
+        present.add(path);
+        expect(await revealInFolder(path), isFalse, reason: path);
+      }
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Fehlt.sib'), isFalse);
+      expect(started, isEmpty);
+    });
+
+    test('opening hands the plain path to Explorer (no file: URL, "ü" stays), only inside Downloads', () async {
+      const path = r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Ouvertüre\Partitur.sib';
+      present.add(path);
+      expect(await openDocumentInApp(Uri.file(path, windows: true)), isTrue);
+      expect(started.single.$1, windowsExplorer());
+      expect(started.single.$2, [path]);
+
+      started.clear();
+      present.add(r'C:\Windows\System32\calc.exe');
+      expect(await openDocumentInApp(Uri.file(r'C:\Windows\System32\calc.exe', windows: true)), isFalse);
+      expect(await openDocumentInApp(Uri.file(r'C:\Users\x\Downloads\Fehlt.sib', windows: true)), isFalse);
+      expect(started, isEmpty);
+    });
+
+    test('a path with a comma but no space is not shown (Explorer would cut it there)', () async {
+      present.add(r'C:\Users\x\Downloads\a,b.sib');
+      expect(await revealInFolder(r'C:\Users\x\Downloads\a,b.sib'), isFalse);
+      present.add(r'C:\Users\x\Downloads\Attendix Noten\a,b.sib');
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\a,b.sib'), isTrue);
+    });
+
+    test('no Downloads folder or Explorer failing to start: false instead of an error', () async {
+      windowsDownloadsDirectory = () async => null;
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Partitur.sib'), isFalse);
+      windowsDownloadsDirectory = () async => Directory(r'C:\Users\x\Downloads');
+      windowsProcessStarter = (exe, args) async => throw const ProcessException('explorer.exe', []);
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\Chor\12 Werk\Partitur.sib'), isFalse);
+    });
   });
 }

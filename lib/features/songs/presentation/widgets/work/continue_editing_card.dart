@@ -11,7 +11,7 @@ import '../../../data/sibelius/sibelius_logic.dart';
 import '../../../data/sibelius/sibelius_sync.dart';
 import 'sibelius_actions.dart';
 
-/// "Weiterbearbeiten" above "Noten & Dateien" (Mac app): the files of this
+/// "Weiterbearbeiten" above "Noten & Dateien" (Mac and Windows app): the files of this
 /// Werk the signed-in user opened in Sibelius or Word through Attendix, each
 /// with "Weiter in Sibelius" / "Weiter in Word". Shows "Lädt hoch …" while
 /// a save goes up and "Noch nicht hochgeladen" with "Erneut hochladen" when
@@ -58,12 +58,7 @@ class RdContinueEditingCard extends ConsumerWidget {
             for (final conflict in conflicts) _ConflictNote(conflict: conflict),
             for (final (i, (copy, file)) in rows.indexed) ...[
               if (i > 0) Divider(height: 1, thickness: 0.5, color: p.line),
-              _OpenFileRow(
-                data: data,
-                copy: copy,
-                file: file,
-                uploading: state.uploading.contains(copy.path),
-              ),
+              _OpenFileRow(data: data, copy: copy, file: file, uploading: state.uploading.contains(copy.path)),
             ],
           ],
         ),
@@ -140,20 +135,22 @@ class _OpenFileRow extends ConsumerWidget {
     final more = PopupMenuButton<_Action>(
       tooltip: l10n.redesignFilesContinueMore(copy.fileName),
       icon: Icon(Icons.more_horiz, color: p.text2),
-      onSelected: (action) => switch (action) {
-        _Action.reveal => rdRevealOpenCopy(context, copy),
-        _Action.finish => rdFinishEditing(context, ref, copy),
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: _Action.reveal,
-          child: _MenuLabel(icon: Icons.folder_open_outlined, label: l10n.redesignFilesContinueReveal),
-        ),
-        PopupMenuItem(
-          value: _Action.finish,
-          child: _MenuLabel(icon: Icons.task_alt, label: l10n.redesignFilesContinueFinish),
-        ),
-      ],
+      onSelected:
+          (action) => switch (action) {
+            _Action.reveal => rdRevealOpenCopy(context, copy),
+            _Action.finish => rdFinishEditing(context, ref, copy),
+          },
+      itemBuilder:
+          (_) => [
+            PopupMenuItem(
+              value: _Action.reveal,
+              child: _MenuLabel(icon: Icons.folder_open_outlined, label: l10n.redesignFilesContinueReveal),
+            ),
+            PopupMenuItem(
+              value: _Action.finish,
+              child: _MenuLabel(icon: Icons.task_alt, label: l10n.redesignFilesContinueFinish),
+            ),
+          ],
     );
     final button = RdContinueButton(
       label: word ? l10n.redesignFilesContinueWord : l10n.redesignFilesContinueSibelius,
@@ -172,37 +169,38 @@ class _OpenFileRow extends ConsumerWidget {
         if (status != null) ...[const SizedBox(height: 2), status],
       ],
     );
-    final actions = failed
-        ? Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                RdOutlineButton(
-                  label: l10n.redesignFilesContinueRetry,
-                  color: p.late,
-                  height: 36,
-                  onPressed: () => ref.read(rdSibeliusSyncProvider.notifier).retry(),
-                ),
-                TextButton(
-                  style: TextButton.styleFrom(foregroundColor: p.link, minimumSize: const Size(0, 36)),
-                  onPressed: () => rdRevealOpenCopy(context, copy),
-                  child: Text(
-                    l10n.redesignFilesContinueReveal,
-                    // Theme font (web font on the PWA), like RdOutlineButton.
-                    style: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: p.link,
+    final actions =
+        failed
+            ? Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  RdOutlineButton(
+                    label: l10n.redesignFilesContinueRetry,
+                    color: p.late,
+                    height: 36,
+                    onPressed: () => ref.read(rdSibeliusSyncProvider.notifier).retry(),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: p.link, minimumSize: const Size(0, 36)),
+                    onPressed: () => rdRevealOpenCopy(context, copy),
+                    child: Text(
+                      l10n.redesignFilesContinueReveal,
+                      // Theme font (web font on the PWA), like RdOutlineButton.
+                      style: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: p.link,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          )
-        : null;
+                ],
+              ),
+            )
+            : null;
 
     final row = LayoutBuilder(
       builder: (context, c) {
@@ -232,28 +230,44 @@ class _OpenFileRow extends ConsumerWidget {
             ],
           );
         }
+        final lead = [Padding(padding: const EdgeInsets.only(top: 2), child: icon), const SizedBox(width: 12)];
+        if (actions != null) {
+          // With "Erneut hochladen" below the name the row is taller: the
+          // button and ••• sit in its middle, icon and name stay at the top.
+          return Row(
+            children: [
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ...lead,
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, actions])),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              button,
+              more,
+            ],
+          );
+        }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(padding: const EdgeInsets.only(top: 2), child: icon),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, if (actions != null) actions])),
-            const SizedBox(width: 8),
-            button,
-            more,
-          ],
+          children: [...lead, Expanded(child: text), const SizedBox(width: 8), button, more],
         );
       },
     );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: failed
-          ? DecoratedBox(
-              decoration: BoxDecoration(color: p.lateSoft, borderRadius: BorderRadius.circular(12)),
-              child: Padding(padding: const EdgeInsets.fromLTRB(8, 8, 0, 8), child: row),
-            )
-          : row,
+      child:
+          failed
+              ? DecoratedBox(
+                key: const Key('rd-continue-failed'),
+                decoration: BoxDecoration(color: p.lateSoft, borderRadius: BorderRadius.circular(12)),
+                child: Padding(padding: const EdgeInsets.fromLTRB(8, 8, 0, 8), child: row),
+              )
+              : row,
     );
   }
 }
@@ -268,11 +282,7 @@ class _MenuLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.rd;
     return Row(
-      children: [
-        Icon(icon, size: 20, color: p.text2),
-        const SizedBox(width: 12),
-        Flexible(child: Text(label)),
-      ],
+      children: [Icon(icon, size: 20, color: p.text2), const SizedBox(width: 12), Flexible(child: Text(label))],
     );
   }
 }
@@ -351,10 +361,7 @@ class RdContinueButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.softText),
-                  ),
+                  child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.softText)),
                 ),
                 const SizedBox(width: 4),
                 Icon(Icons.north_east, size: 16, color: p.softText),

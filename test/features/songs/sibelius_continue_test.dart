@@ -115,7 +115,10 @@ void main() {
       final copy = _copy('/a.sib', openedAt: 12345);
       final restored = rdSibeliusStateFromJson(rdSibeliusStateJson([copy], const {}));
       expect(restored.checkouts.single.openedAt, 12345);
-      expect(rdSibeliusStateFromJson(rdSibeliusStateJson([_copy('/b.sib')], const {})).checkouts.single.openedAt, isNull);
+      expect(
+        rdSibeliusStateFromJson(rdSibeliusStateJson([_copy('/b.sib')], const {})).checkouts.single.openedAt,
+        isNull,
+      );
     });
   });
 
@@ -145,9 +148,10 @@ void main() {
     }
 
     Future<List<String>> stored() async => [
-      for (final c in rdSibeliusStateFromJson(
-        (await SharedPreferences.getInstance()).getString('rd_sibelius_state_v1'),
-      ).checkouts)
+      for (final c
+          in rdSibeliusStateFromJson(
+            (await SharedPreferences.getInstance()).getString('rd_sibelius_state_v1'),
+          ).checkouts)
         c.path,
     ];
 
@@ -359,7 +363,9 @@ void main() {
             locale: const Locale('de'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: SingleChildScrollView(child: RdContinueEditingCard(data: data, files: const [score, word]))),
+            home: Scaffold(
+              body: SingleChildScrollView(child: RdContinueEditingCard(data: data, files: const [score, word])),
+            ),
           ),
         ),
       );
@@ -394,6 +400,28 @@ void main() {
       expect(find.textContaining('Noch nicht hochgeladen'), findsOneWidget);
       expect(find.text('Erneut hochladen'), findsOneWidget);
       expect(find.text('Im Ordner zeigen'), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a failed upload: "Weiter in Sibelius" and ••• sit in the middle of the taller row', (tester) async {
+      await pump(tester, RdSibeliusState(open: [_copy('/a/Partitur.sib', failedModified: 5)]));
+      final row = tester.getRect(find.byKey(const Key('rd-continue-failed')));
+      final button = tester.getRect(find.byType(RdContinueButton));
+      final more = tester.getRect(find.byIcon(Icons.more_horiz));
+      expect(button.center.dy, moreOrLessEquals(row.center.dy, epsilon: 0.5));
+      expect(more.center.dy, moreOrLessEquals(row.center.dy, epsilon: 0.5));
+      // Icon and name stay at the top, "Erneut hochladen" below the name.
+      expect(tester.getRect(find.byIcon(Icons.cloud_off_outlined)).top, lessThan(button.top));
+      expect(
+        tester.getRect(find.text('Erneut hochladen')).top,
+        greaterThan(tester.getRect(find.text('Partitur.sib')).bottom),
+      );
+
+      // Without a failed upload the row stays as before: the button at the top.
+      await pump(tester, RdSibeliusState(open: [_copy('/a/Partitur.sib')]));
+      final plain = tester.getRect(find.byType(RdContinueButton));
+      final name = tester.getRect(find.text('Partitur.sib'));
+      expect(plain.top, lessThanOrEqualTo(name.top));
       debugDefaultTargetPlatformOverride = null;
     });
 

@@ -558,7 +558,7 @@ class _ShortcutsDialog extends StatelessWidget {
                   child: Text(line, style: const TextStyle(fontSize: 14)),
                 ),
               // Mac app: how to give the Attendix plug-in a shortcut.
-              if (rdSibeliusSupported) ...[
+              if (rdSibeliusPluginSupported) ...[
                 const SizedBox(height: 10),
                 Text(
                   l10n.redesignFilesSibeliusShortcutTitle,

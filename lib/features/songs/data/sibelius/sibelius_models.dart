@@ -1,8 +1,15 @@
 part of 'sibelius_sync.dart';
 
-/// "In Sibelius bearbeiten" (and "In Word bearbeiten") exist only in the
-/// Mac app (the app may open files in other apps and see their saves).
-bool get rdSibeliusSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+/// "In Sibelius bearbeiten" (and "In Word bearbeiten") with the card
+/// "Weiterbearbeiten" exist in the Mac and the Windows app (the app may
+/// open files in other apps and see their saves).
+bool get rdSibeliusSupported =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows);
+
+/// The Attendix plug-in for Sibelius (Stimmen export) only in the Mac app:
+/// it starts the app by its Mac path and is installed into the Mac plug-ins
+/// folder. On Windows a score is only kept in step (no plug-in, no intro).
+bool get rdSibeliusPluginSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
 
 /// How often the copies are compared while any is open.
 const Duration rdSibeliusPollInterval = Duration(seconds: 3);
