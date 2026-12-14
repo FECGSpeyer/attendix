@@ -185,6 +185,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
       _update(() {
         _cursor = file.url;
         _anchor = file.url;
+        _cursorShown = false;
       });
       _focus.requestFocus();
       _open(file);
@@ -200,6 +201,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
         _anchor = file.url;
       }
       _cursor = file.url;
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -219,6 +221,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
       value == true ? _selected.add(file.url) : _selected.remove(file.url);
       _anchor = file.url;
       _cursor = file.url;
+      _cursorShown = false;
     });
     _focus.requestFocus();
   }
@@ -273,6 +276,7 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
           _anchor = next;
         }
         _cursor = next;
+        _cursorShown = true;
       });
       return KeyEventResult.handled;
     }
@@ -283,6 +287,12 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     }
 
     final cursorFile = files.where((f) => f.url == _cursor).firstOrNull;
+    // After a click the keyboard row is not marked: the first Enter, Entf
+    // or F2 only shows it, so no key acts on a row nobody sees.
+    if (!_cursorShown && cursorFile != null && _selected.isEmpty && _rowKeys.contains(key)) {
+      _update(() => _cursorShown = true);
+      return KeyEventResult.handled;
+    }
     switch (key) {
       case LogicalKeyboardKey.enter:
       case LogicalKeyboardKey.numpadEnter:
@@ -305,6 +315,15 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     }
     return KeyEventResult.handled;
   }
+
+  static final _rowKeys = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.delete,
+    LogicalKeyboardKey.backspace,
+    LogicalKeyboardKey.f2,
+  };
 
   KeyEventResult _onModKey(LogicalKeyboardKey key, List<SongFile> files) {
     switch (key) {

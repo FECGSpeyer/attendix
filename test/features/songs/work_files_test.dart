@@ -587,6 +587,81 @@ void main() {
       expect(files.calls.single, startsWith('delete '));
     });
 
+    testWidgets('a row opened with the mouse is not left marked after the PDF closes; Entf first marks it', (tester) async {
+      _desktop(tester);
+      await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+      await _settle(tester);
+      Color? rowColor() =>
+          tester.widget<Material>(find.ancestor(of: find.text('klar.pdf'), matching: find.byType(Material)).first).color;
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.text('klar.pdf')));
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+      await mouse.down(tester.getCenter(find.text('klar.pdf')));
+      await mouse.up();
+      await _settle(tester);
+      // The PDF viewer is open: close it, the mouse ends outside the row.
+      Navigator.of(tester.element(find.text('klar.pdf').last), rootNavigator: true).pop();
+      await mouse.moveTo(Offset.zero);
+      await _settle(tester);
+      expect(find.text('klar.pdf'), findsOneWidget);
+      expect(rowColor(), Colors.transparent);
+
+      // Entf first only shows the row it is about, then deletes it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+      await tester.pump();
+      expect(find.text('Noten & Dateien · 3'), findsOneWidget);
+      expect(rowColor(), isNot(Colors.transparent));
+      await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+      await tester.pump();
+      expect(find.text('Noten & Dateien · 2'), findsOneWidget);
+      expect(find.text('klar.pdf'), findsNothing);
+      await tester.pump(rdFileUndoDelay + const Duration(seconds: 1));
+      await _settle(tester);
+    });
+
+    testWidgets('↓ marks the keyboard row; a click on a checkbox takes the mark away', (tester) async {
+      _desktop(tester);
+      await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+      await _settle(tester);
+      List<String> marked() => [
+        for (final name in ['klar.pdf', 'floete.pdf', 'partitur.pdf'])
+          if (tester.widget<Material>(find.ancestor(of: find.text(name), matching: find.byType(Material)).first).color !=
+              Colors.transparent)
+            name,
+      ];
+      expect(marked(), isEmpty);
+      // A long press focuses the table, Esc ends selecting.
+      await _startSelecting(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(marked(), isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(marked(), hasLength(1));
+
+      // Select a row with its checkbox and unselect it again: it ends plain.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('klar.pdf')));
+      await _settle(tester);
+      final klarCheck = find.descendant(
+        of: find.byKey(const ValueKey('rd-file-https://x/klar.pdf')),
+        matching: find.byType(Checkbox),
+      );
+      await tester.tap(klarCheck);
+      await _settle(tester);
+      expect(find.text('1 ausgewählt'), findsOneWidget);
+      await tester.tap(klarCheck);
+      await _settle(tester);
+      expect(find.text('1 ausgewählt'), findsNothing);
+      await mouse.moveTo(Offset.zero);
+      await _settle(tester);
+      expect(marked(), isEmpty);
+    });
+
     testWidgets('a held Entf deletes only once', (tester) async {
       _desktop(tester);
       await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
