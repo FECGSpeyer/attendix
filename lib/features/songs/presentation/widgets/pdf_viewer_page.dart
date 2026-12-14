@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:attendix/core/theme/app_icons.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:printing/printing.dart' show Printing;
@@ -8,10 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../l10n/l10n.dart';
-import '../../../../core/utils/error_message.dart';
 import '../../../../core/services/pdf_bytes_loader.dart';
+import '../../../../core/services/web_window.dart' as web_window;
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/error_message.dart';
+import '../../../../core/utils/toast_helper.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../shared/widgets/common/escape_to_close.dart';
 
@@ -43,11 +47,27 @@ class PdfViewerPage extends StatefulWidget {
     required this.fileName,
   });
 
+  /// Tests: treat the platform as the web (`kIsWeb` is fixed per build).
+  @visibleForTesting
+  static bool? debugIsWebOverride;
+
+  /// Tests: stands in for the print dialog. Completes with false when the
+  /// person cancelled.
+  @visibleForTesting
+  static Future<bool> Function(Uint8List bytes, String fileName)? debugPrintOverride;
+
+  /// The web print gives up after this (the browser never loaded the PDF),
+  /// so the button never stays locked.
+  @visibleForTesting
+  static const webPrintTimeout = Duration(seconds: 25);
+
   @override
   State<PdfViewerPage> createState() => _PdfViewerPageState();
 }
 
 class _PdfViewerPageState extends State<PdfViewerPage> {
+  static bool get _isWeb => PdfViewerPage.debugIsWebOverride ?? kIsWeb;
+
   PdfDocument? _document;
   Uint8List? _bytes;
   PdfControllerPinch? _scrollController;
@@ -57,6 +77,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   String? _error;
   int _currentPage = 1;
   int _totalPages = 0;
+  bool _isPrinting = false;
 
   @override
   void initState() {
@@ -122,7 +143,12 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     try {
       // Cached on iOS/Android: opens offline after the first time.
       final bytes = await PdfBytesLoader.load(widget.url);
-      final document = await PdfDocument.openData(bytes);
+      // pdf.js (web) takes over the buffer it gets and leaves it empty: keep
+      // an own copy, but only where print or share needs it (no second copy
+      // in a phone browser's memory).
+      final keepBytes = _needsBytes;
+      final document =
+          await PdfDocument.openData(_isWeb && keepBytes ? Uint8List.fromList(bytes) : bytes);
       final stored = await _storedMode();
 
       if (!mounted) {
@@ -134,7 +160,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
           (MediaQuery.sizeOf(context).shortestSide >= 600 ? PdfViewMode.pages : PdfViewMode.scroll);
       setState(() {
         _document = document;
-        _bytes = bytes;
+        _bytes = keepBytes ? bytes : null;
         _totalPages = document.pagesCount;
         _mode = mode;
         _createController();
@@ -162,31 +188,74 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   }
 
   /// iPhone/iPad and Android: the system share sheet (on iOS also print,
-  /// AirDrop, mail, save in Dateien …). Web keeps "open externally" (the
-  /// browser prints).
+  /// AirDrop, mail, save in Dateien …). Not on the web.
   static bool get _canShareFile =>
-      !kIsWeb &&
+      !_isWeb &&
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.android);
 
   /// Mac, Android (and other desktops): print straight from the app, their
-  /// share menus have no print. "Open externally" stays only on the web and
-  /// as the fallback when loading failed.
-  static bool get _canPrintDirectly =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.macOS ||
-          defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.windows ||
-          defaultTargetPlatform == TargetPlatform.linux);
+  /// share menus have no print. Web on a computer (Chrome, Safari, Firefox,
+  /// Edge): print through the browser's print dialog; phone and tablet
+  /// browsers keep "open externally" only (`printing` would just download the
+  /// file there, their PDF viewer prints or shares it).
+  static bool get _canPrintDirectly {
+    final desktop = defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    if (_isWeb) return desktop;
+    return desktop || defaultTargetPlatform == TargetPlatform.android;
+  }
+
+  /// Print and share work on the loaded bytes; elsewhere they are not kept.
+  static bool get _needsBytes => _canShareFile || _canPrintDirectly;
+
+  /// "Open externally" only where neither print nor share exists (phone and
+  /// tablet browsers: the only way to download or open the file there) and
+  /// when loading failed.
+  bool get _canOpenExternally => !_needsBytes || _error != null;
+
+  /// The file name with ".pdf" (also when it is empty).
+  String get _pdfFileName {
+    final name = widget.fileName.trim();
+    if (name.isEmpty) return 'datei.pdf';
+    return name.toLowerCase().endsWith('.pdf') ? name : '$name.pdf';
+  }
+
+  /// Opens the print dialog. False when the person cancelled it.
+  Future<bool> _sendToPrinter(Uint8List bytes) async {
+    final override = PdfViewerPage.debugPrintOverride;
+    if (_isWeb) {
+      final printing = override != null
+          ? override(bytes, _pdfFileName)
+          : web_window.printPdfInBrowser(bytes).then((_) => true);
+      return printing.timeout(PdfViewerPage.webPrintTimeout);
+    }
+    if (override != null) return override(bytes, _pdfFileName);
+    return Printing.layoutPdf(onLayout: (_) async => bytes, name: _pdfFileName);
+  }
 
   Future<void> _print() async {
     final bytes = _bytes;
-    if (bytes == null) return;
+    if (bytes == null || _isPrinting) return;
+    setState(() => _isPrinting = true);
     try {
-      await Printing.layoutPdf(onLayout: (_) async => bytes, name: widget.fileName);
+      if (bytes.isEmpty) throw StateError('PDF bytes are empty');
+      // False: cancelled by the person, nothing to report.
+      await _sendToPrinter(bytes);
     } catch (_) {
-      // No printer dialog here: fall back to the external viewer.
-      await _openExternally();
+      if (!mounted) return;
+      ToastHelper.showError(context, context.l10n.songsFlutterPrintFileFailed);
+      // No printer dialog here: the external viewer can still print.
+      if (!_isWeb) {
+        try {
+          await _openExternally();
+        } catch (_) {
+          // The message above already tells what failed.
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isPrinting = false);
     }
   }
 
@@ -196,9 +265,7 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     // Measured on tap: the iPad popover points at the button.
     final box = button.findRenderObject() as RenderBox?;
     final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
-    final name = widget.fileName.toLowerCase().endsWith('.pdf')
-        ? widget.fileName
-        : '${widget.fileName.isEmpty ? 'datei' : widget.fileName}.pdf';
+    final name = _pdfFileName;
     try {
       final result = await Share.shareXFiles(
         [XFile.fromData(bytes, name: name, mimeType: 'application/pdf')],
@@ -232,6 +299,8 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        // Same distance to the edge as the close button on the left.
+        actionsPadding: const EdgeInsets.only(right: 8),
         actions: [
           if (_document != null && _totalPages > 1)
             IconButton(
@@ -255,9 +324,9 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
             IconButton(
               icon: Icon(AppIcons.printOutlined),
               tooltip: context.l10n.redesignWorkFilePrint,
-              onPressed: _bytes == null ? null : _print,
+              onPressed: _bytes == null || _isPrinting ? null : _print,
             ),
-          if (!(_canShareFile || _canPrintDirectly) || _error != null)
+          if (_canOpenExternally)
             IconButton(
               icon: Icon(AppIcons.openInNew),
               tooltip: context.l10n.coreFlutterOpenExternally,
