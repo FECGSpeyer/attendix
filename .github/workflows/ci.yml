@@ -103,6 +103,17 @@ jobs:
         # times and a fake GitHub API.
         run: python3 -m unittest tool/release/test_release_scripts.py
 
+      - name: Setup Node (Edge Function tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Test the Edge Functions (TypeScript)
+        # Every supabase/functions/**/*.test.ts with node:test (no Deno
+        # needed: the tested modules import nothing from Deno or Supabase),
+        # e.g. the Telegram link of attendix-bot (link.test.ts).
+        run: node --experimental-strip-types --test $(find supabase/functions -name '*.test.ts' | sort)
+
   test-shard:
     # The suite (~365 files) is split over 4 runners; most of the time is
     # compiling each test file, so 4 shards take about a quarter of it.

@@ -87,6 +87,9 @@ class AppAlertDialog extends StatelessWidget {
       for (var i = 0; i < list.length; i++)
         rdAlertActionFrom(context, rd, list[i], filled: i == list.length - 1),
     ];
+    final inset = insetPadding ?? _defaultInset;
+    final actionsInset = (actionsPadding ?? _defaultActionsPadding).resolve(Directionality.of(context));
+    final maxButtonWidth = (MediaQuery.sizeOf(context).width - inset.horizontal - actionsInset.horizontal - 8) / 2;
     return AlertDialog(
       icon: icon,
       title: title,
@@ -95,33 +98,30 @@ class AppAlertDialog extends StatelessWidget {
           ? null
           : [
               if (buttons.length > 2)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < buttons.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 8),
-                      buttons[i],
-                    ],
-                  ],
-                )
+                _stacked(buttons)
               else
-                Row(
-                  children: [
-                    for (var i = 0; i < buttons.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      Expanded(child: buttons[i]),
-                    ],
-                  ],
-                ),
+                // Side by side only while every label fits on one line;
+                // otherwise (narrow screen, large text) one under the other,
+                // so no word is broken and both buttons are equally high.
+                // (AlertDialog measures intrinsic sizes: no LayoutBuilder, the
+                // widest the dialog can get is the screen minus its insets.)
+                buttons.length == 2 && !_labelsFitOneLine(context, list, maxButtonWidth)
+                    ? _stacked(buttons)
+                    : Row(
+                        children: [
+                          for (var i = 0; i < buttons.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Expanded(child: buttons[i]),
+                          ],
+                        ],
+                      ),
             ],
       contentPadding:
           contentPadding ?? EdgeInsets.fromLTRB(22, title == null ? 22 : 0, 22, 18),
       titlePadding:
           titlePadding ?? EdgeInsets.fromLTRB(22, 22, 22, content == null ? 18 : 10),
-      actionsPadding: actionsPadding ?? const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      insetPadding:
-          insetPadding ?? const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+      actionsPadding: actionsPadding ?? _defaultActionsPadding,
+      insetPadding: insetPadding ?? _defaultInset,
       scrollable: scrollable,
       backgroundColor: backgroundColor ?? rd.surface,
       shape:
@@ -133,6 +133,53 @@ class AppAlertDialog extends StatelessWidget {
       semanticLabel: semanticLabel,
     );
   }
+}
+
+const _defaultActionsPadding = EdgeInsets.fromLTRB(16, 0, 16, 16);
+const _defaultInset = EdgeInsets.symmetric(horizontal: 32, vertical: 24);
+
+Widget _stacked(List<Widget> buttons) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          buttons[i],
+        ],
+      ],
+    );
+
+/// Text style of the dialog buttons ([rdAlertActionFrom]).
+const _actionTextStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+
+/// Horizontal padding of the dialog buttons, per side.
+const _actionPaddingX = 12.0;
+
+/// Whether every action label fits on one line in a button [width] wide
+/// (labels that are no plain text are assumed to fit).
+bool _labelsFitOneLine(BuildContext context, List<Widget> actions, double width) {
+  if (!width.isFinite) return true;
+  final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
+  for (final action in actions) {
+    final raw = action is ButtonStyleButton ? action.child : null;
+    final label = switch (raw) {
+      final Text t => t.data,
+      final IonButtonLabel l => l.toText(context).data,
+      _ => null,
+    };
+    if (label == null) continue;
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _actionTextStyle),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final needed = painter.width + 2 * _actionPaddingX + 2; // + outline
+    painter.dispose();
+    if (needed > width) return false;
+  }
+  return true;
 }
 
 /// Marker interface implemented by alert option/input groups.
@@ -166,7 +213,10 @@ Widget rdAlertActionFrom(
   };
   final shape =
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(rd.buttonRadius));
-  const text = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+  const text = _actionTextStyle;
+  // Several lines (very long label) stay centred and keep air to the edges.
+  final label = DefaultTextStyle.merge(textAlign: TextAlign.center, child: child);
+  const padding = EdgeInsets.symmetric(horizontal: _actionPaddingX, vertical: 10);
   if (filled) {
     return FilledButton(
       onPressed: onPressed,
@@ -177,11 +227,11 @@ Widget rdAlertActionFrom(
         disabledBackgroundColor: rd.track,
         disabledForegroundColor: rd.text2,
         minimumSize: const Size(64, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: padding,
         shape: shape,
         textStyle: text,
       ),
-      child: child,
+      child: label,
     );
   }
   return OutlinedButton(
@@ -192,11 +242,11 @@ Widget rdAlertActionFrom(
       backgroundColor: rd.surface,
       side: BorderSide(color: destructive ? rd.absent : rd.offBorder, width: 1.5),
       minimumSize: const Size(64, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: padding,
       shape: shape,
       textStyle: text,
     ),
-    child: child,
+    child: label,
   );
 }
 

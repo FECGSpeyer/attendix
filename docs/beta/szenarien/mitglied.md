@@ -355,7 +355,9 @@ Nicht in allgemeinen Gruppen.
 
 - **Wo:** Ich › „Benachrichtigungen“
 - **Schritte:**
-  1. Unter „Wie“ wählst du „Push“ und auf Wunsch „Telegram“.
+  1. Unter „Wie“ wählst du „Push“ und auf Wunsch „Telegram“. Für Telegram
+     tippst du auf „Verbinden“, dann auf „Telegram öffnen“ und in Telegram auf
+     Starten. Zurück in Attendix zeigt die Seite Telegram als verbunden.
   2. Unter „Für mich“ schaltest du einzeln: „Terminerinnerungen“,
      „Mitteilungen“, „Dienste“, „Geburtstage“.
   3. Unter „Gruppen“ schaltest du einzelne Gruppen stumm.
@@ -366,7 +368,10 @@ Nicht in allgemeinen Gruppen.
   bekommst du an deinem Geburtstag einen Glückwunsch. Wer heute in einer
   Gruppe Geburtstag hat, erfährst du nur in Gruppen, in denen du Admin oder
   Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die unter
-  „Gruppen“ eingeschaltet sind.
+  „Gruppen“ eingeschaltet sind. Der Link zu Telegram gilt 15 Minuten und nur
+  einmal. Ist er abgelaufen, tippst du noch einmal auf „Verbinden“. Ein schon
+  verbundenes Telegram bleibt verbunden. Im Chat mit dem Attendix-Bot trennst
+  du Telegram mit /trennen von allen Konten.
 
 ### M-27 Benachrichtigungen lesen
 
