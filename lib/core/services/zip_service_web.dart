@@ -31,10 +31,24 @@ Future<void> saveZipFile(
   anchor.click();
   web.document.body?.removeChild(anchor);
 
-  // Revoke object URL after a delay
-  Future.delayed(const Duration(seconds: 1), () {
+  // Revoke the object URL only after a minute: Safari and slow disks may
+  // still be reading a large ZIP from it after the click.
+  Future.delayed(const Duration(seconds: 60), () {
     web.URL.revokeObjectURL(url);
   });
+}
+
+/// "Herunterladen" of Werk files: the browser downloads the file (Safari
+/// and Chrome on the Mac put it into "Downloads" themselves, no share
+/// sheet). Returns null: the app does not know where the file went.
+Future<String?> saveDownload(
+  Uint8List data,
+  String fileName, {
+  String? text,
+  Rect? sharePositionOrigin,
+}) async {
+  await saveZipFile(data, fileName);
+  return null;
 }
 
 String _mimeType(String fileName) {

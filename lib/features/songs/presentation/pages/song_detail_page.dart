@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers/song_providers.dart';
 import '../../../../core/services/audio_player/audio_player_service.dart';
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/services/song_file_service.dart';
 import '../../../../core/services/tracking/tracking_event.dart';
@@ -30,6 +31,7 @@ import '../../../../shared/widgets/common/error_state_view.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../data/song_print_service.dart';
 import '../utils/song_utils.dart';
+import '../widgets/saved_to_downloads_toast.dart';
 import '../widgets/song_file_opener.dart';
 
 /// Public read-only song detail page for the share link
@@ -315,17 +317,23 @@ class _PublicFilesSectionState extends ConsumerState<_PublicFilesSection> {
     try {
       await action();
     } catch (e) {
-      if (mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
+      if (mounted) {
+        ToastHelper.showError(
+          context,
+          e is DownloadsFolderException ? e.message(context.l10n) : friendlyErrorMessage(e),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _downloadAll() => _run(() async {
-        await ref.read(zipServiceProvider).downloadSongFilesAsZip(
+        final path = await ref.read(zipServiceProvider).downloadSongFilesAsZip(
               files: _files,
               songName: _song.name.isEmpty ? 'songs' : _song.name,
             );
+        if (mounted) showSavedToDownloads(context, path);
       });
 
   Future<void> _openActions(SongFile file) async {
@@ -377,11 +385,14 @@ class _PublicFilesSectionState extends ConsumerState<_PublicFilesSection> {
           ToastHelper.showWarning(context, context.l10n.songsFlutterPrintFileFailed);
         }
       case 'download':
+        // A download is still running: no second copy ("Noten (1).pdf").
+        if (_busy) return;
         if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return;
         await _run(() async {
           final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
           if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
-          await file_saver.saveZipFile(bytes, file.fileName);
+          final path = await file_saver.saveDownload(bytes, file.fileName);
+          if (mounted) showSavedToDownloads(context, path);
         });
     }
   }
