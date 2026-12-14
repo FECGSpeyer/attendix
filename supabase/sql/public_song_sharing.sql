@@ -19,6 +19,26 @@
 -- Funktionen veröffentlicht und die Link-Vorschau (deploy/vps/web/
 -- link-preview/server.mjs) neu gestartet ist.
 --
+-- Diese Datei ersetzt auch public.song_collection_visible (Eltern 6,
+-- Bewerber 7 und Mitglieder ohne Rolle 99 sehen Sammlungen "für alle" nur
+-- noch über den öffentlichen Link). Ist song_collections_stufe2.sql in
+-- Produktion schon eingespielt, filtert die Policy
+-- "songs_collection_visibility" auf songs mit dieser Funktion: Die Änderung
+-- wirkt dann sofort für alle angemeldeten Nutzer, nicht erst nach dem
+-- App-Release. Vorher prüfen, ob Stufe 2 aktiv ist:
+--   select policyname, permissive, roles, cmd, qual
+--   from pg_policies
+--   where schemaname = 'public'
+--     and tablename = 'songs'
+--     and policyname = 'songs_collection_visibility';
+--   select tgname from pg_trigger
+--   where tgrelid = 'public.songs'::regclass
+--     and tgname = 'songs_collection_same_tenant';
+-- Eine Zeile mit permissive = 'RESTRICTIVE' und
+-- qual = 'song_collection_visible(collection_id)' (und der Trigger) heißt:
+-- Stufe 2 ist aktiv. Keine Zeile: Stufe 2 fehlt, die Funktion wirkt dann
+-- nur in den Funktionen dieser Datei und von song_collections_stufe1.sql.
+--
 -- Rückbau:
 --   drop function if exists public.public_song_share_tenant(text);
 --   drop function if exists public.public_song_share_songs(text, bigint);
@@ -253,8 +273,9 @@ grant execute on function public.public_song_share_group_categories(text) to ano
 grant execute on function public.public_song_share_current(text, text) to anon, authenticated;
 grant execute on function public.public_register_tenant(text) to anon, authenticated;
 
--- Parents (6) and applicants (7) see a Sammlung "für alle" only when it is
--- part of the public link (same as song_collections.sql).
+-- Parents (6), applicants (7) and members without a role (99) see a
+-- Sammlung "für alle" only when it is part of the public link (same as
+-- song_collections.sql).
 create or replace function public.song_collection_visible(p_collection_id bigint)
 returns boolean
 language sql
@@ -276,7 +297,7 @@ as $$
               from "tenantUsers" tu
               join tenants t on t.id = tu."tenantId"
               where tu."userId" = auth.uid()::text
-                and tu.role not in (6, 7)
+                and tu.role not in (6, 7, 99)
                 and (tu."tenantId" = c.tenant_id or t.song_source_tenant_id = c.tenant_id)
             )
           )

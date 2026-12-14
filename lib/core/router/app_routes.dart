@@ -320,6 +320,8 @@ class RedesignRoutes {
     return uri.replace(path: mapped).toString();
   }
 
+  static final _positiveIdPattern = RegExp(r'^[1-9]\d*$');
+
   /// The Werk in the app for the public Werk link `/<sharingId>/<songId>`,
   /// opened by someone signed in to the group the link belongs to
   /// ([groupSharingId] is that group's `song_sharing_id`) who may open Werke
@@ -330,10 +332,14 @@ class RedesignRoutes {
     required String? groupSharingId,
     required Role role,
   }) {
+    // No role yet (99) or applicant: no Werke in the app, keep the page.
+    if (!role.canView) return null;
+    // Only a plain positive id (no sign, no leading zero, no spaces).
+    if (!_positiveIdPattern.hasMatch(songId)) return null;
     final id = int.tryParse(songId);
     // Like the database (uuid): the id in any letter case.
     final own = (groupSharingId ?? '').trim().toLowerCase();
-    if (id == null || id <= 0 || role == Role.none) return null;
+    if (id == null) return null;
     if (own.isEmpty || own != sharingId.trim().toLowerCase()) return null;
     final target = work(id);
     return roleRedirect(target, role) == null ? target : null;

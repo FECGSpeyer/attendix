@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/logic/words.dart';
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/providers/appearance_providers.dart';
+import 'package:attendix/core/providers/branding_providers.dart';
 import 'package:attendix/core/providers/debug_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
 import 'package:attendix/core/providers/organisation_providers.dart';
@@ -12,8 +14,12 @@ import 'package:attendix/core/providers/self_service_providers.dart';
 import 'package:attendix/core/providers/song_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
+import 'package:attendix/core/services/audio_player/audio_player_service.dart';
+import 'package:attendix/core/services/audio_player/media_session.dart';
+import 'package:attendix/core/services/song_file_service.dart';
 import 'package:attendix/core/services/tracking/tracking_event.dart';
 import 'package:attendix/core/services/tracking/tracking_service.dart';
+import 'package:attendix/core/services/zip_service_io.dart' as saver;
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/instrument/instrument.dart';
@@ -22,13 +28,16 @@ import 'package:attendix/data/repositories/public_song_repository.dart';
 import 'package:attendix/features/songs/data/providers/shared_library.dart';
 import 'package:attendix/features/songs/data/works_logic.dart';
 import 'package:attendix/features/songs/presentation/pages/work_page.dart';
+import 'package:attendix/features/songs/presentation/widgets/work/work_file_actions.dart' show rdDownloadsInFlight;
 import 'package:attendix/l10n/l10n.dart';
 import 'package:attendix/shared/widgets/audio_player/audio_player_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../factories/test_factories.dart';
@@ -176,6 +185,72 @@ class _ChoirRepo extends Fake implements PublicSongRepository {
 
   @override
   Future<List<SongCategory>> getSongCategories(SharedSongTenant shared) async => const [];
+}
+
+/// Only the download (by URL) is used by the public page.
+class _PublicFiles implements SongFileService {
+  final downloads = <String>[];
+
+  @override
+  int? get tenantId => null;
+
+  @override
+  Future<Uint8List?> downloadFileBytes(String url) async {
+    downloads.add(url);
+    return Uint8List.fromList([1, 2, 3]);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A player that plays without a device.
+class _FakePlayer implements AudioPlayer {
+  final _playing = StreamController<bool>.broadcast();
+
+  @override
+  bool playing = false;
+  @override
+  Duration position = Duration.zero;
+  @override
+  Stream<bool> get playingStream => _playing.stream;
+  @override
+  Stream<Duration> get positionStream => const Stream.empty();
+  @override
+  Stream<Duration?> get durationStream => const Stream.empty();
+  @override
+  Stream<ProcessingState> get processingStateStream => const Stream.empty();
+  @override
+  Future<Duration?> setUrl(String url, {Map<String, String>? headers, Duration? initialPosition, bool preload = true, dynamic tag}) async =>
+      const Duration(minutes: 3);
+  @override
+  Future<void> setWebCrossOrigin(WebCrossOrigin? webCrossOrigin) async {}
+  @override
+  Future<void> play() async {
+    playing = true;
+    _playing.add(true);
+  }
+
+  @override
+  Future<void> pause() async => playing = false;
+  @override
+  Future<void> stop() async => playing = false;
+  @override
+  Future<void> dispose() async => _playing.close();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());
+}
+
+/// The system player (lock screen): records the cover.
+class _Session implements MediaSessionBridge {
+  final covers = <String?>[];
+
+  @override
+  bool get isSupported => true;
+  @override
+  void setMetadata(String title, String artist, {String? coverUrl}) => covers.add(coverUrl);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 /// Desktop app and desktop browser on Mac and Windows behave the same.
@@ -401,6 +476,107 @@ void main() {
       expect(reads.added.where((p) => p.from == songDetailDataProvider), isNotEmpty);
     });
 
+    testWidgets('playing, sharing and downloading read nothing of the signed-in group', (tester) async {
+      _phone(tester);
+      final downloadsDir = Directory.systemTemp.createTempSync('public_work');
+      addTearDown(() => downloadsDir.deleteSync(recursive: true));
+      final original = saver.downloadsDirectoryLookup;
+      saver.downloadsDirectoryLookup = () async => downloadsDir;
+      addTearDown(() => saver.downloadsDirectoryLookup = original);
+      const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathChannel, (call) async => downloadsDir.path);
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathChannel, null));
+      const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        shareChannel,
+        (call) async => 'net.whatsapp.WhatsApp.ShareExtension',
+      );
+      addTearDown(rdDownloadsInFlight.clear);
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(shareChannel, null));
+
+      final reads = _Reads();
+      final files = _PublicFiles();
+      final session = _Session();
+      final tracking = <(TrackingEvent, int?)>[];
+      await tester.pumpWidget(_app(
+        song: _work.copyWith(files: [
+          ..._work.files!,
+          const SongFile(fileName: 'alt.mp3', fileType: 'audio/mpeg', url: 'https://x/alt.mp3', note: 'Alt'),
+        ]),
+        observer: reads,
+        overrides: [
+          currentTenantProvider.overrideWith((ref) => _ForeignTenant(ref)),
+          currentTenantIdProvider.overrideWithValue(99),
+          effectiveRoleProvider.overrideWithValue(Role.admin),
+          // The visitor's group has its own logo and song settings.
+          brandingSourceProvider.overrideWith((ref) async => (logoUrl: 'https://x/fremd-logo.png', text: null)),
+          songFileServiceProvider.overrideWith((ref) => throw StateError('song files of the own group')),
+          publicSongFileServiceProvider.overrideWithValue(files),
+          audioPlayerFactoryProvider.overrideWithValue(_FakePlayer.new),
+          mediaSessionBridgeProvider.overrideWithValue(session),
+          trackingServiceProvider.overrideWith((ref) => _Tracking(ref, tracking)),
+        ],
+      ));
+      await _settle(tester);
+
+      // Play the recording, then a second audio file from the file list:
+      // the system player gets no group logo.
+      await tester.tap(find.bySemanticsLabel('Abspielen').first);
+      await _settle(tester);
+      await tester.tap(find.text('Alt'));
+      // Closing the first player takes real time.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _settle(tester);
+      expect(session.covers, [null, null]);
+
+      // Download a part.
+      await tester.tap(find.byTooltip('Mehr zu Violine'));
+      await _settle(tester);
+      await tester.tap(find.text('Herunterladen'));
+      // Real file IO: let it run until the download is done.
+      for (var i = 0; i < 50 && (files.downloads.isEmpty || rdDownloadsInFlight.isNotEmpty); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await _settle(tester);
+      // Share another one (the app sends the file itself).
+      await tester.tap(find.byTooltip('Mehr zu Flöte'));
+      await _settle(tester);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Teilen'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await _settle(tester);
+      expect(files.downloads, ['https://x/violine.pdf', 'https://x/floete.pdf']);
+      expect(rdDownloadsInFlight, isEmpty);
+      // Share the link to the Werk.
+      await tester.tap(find.byKey(const Key('rd-work-share-link')));
+      await _settle(tester);
+      expect(tracking, [(TrackingEvent.songShared, 7)]);
+
+      final forbidden = <ProviderOrFamily>{
+        currentTenantProvider,
+        currentTenantIdProvider,
+        effectiveRoleProvider,
+        currentRoleProvider,
+        brandingSourceProvider,
+        songFileServiceProvider,
+        readySongFileServiceProvider,
+        songTenantSettingsProvider,
+        currentTenantUserProvider,
+        rdLibraryEditableProvider,
+        rdGroupKindProvider,
+      };
+      final hits = [
+        for (final p in reads.added)
+          if (forbidden.contains(p) || forbidden.contains(p.from)) p.name ?? p.runtimeType.toString(),
+      ];
+      expect(hits, isEmpty);
+      expect(reads.added, contains(publicSongFileServiceProvider));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 7));
+    }, variant: _desktops);
+
     test('the public page reads no provider of the signed-in group (source)', () {
       final source = readDartLibrary('lib/features/songs/presentation/pages/work_page_public.dart');
       final providers = RegExp(r'\b([a-z]\w*Provider)\b').allMatches(source).map((m) => m.group(1)!).toSet();
@@ -437,6 +613,14 @@ void main() {
       expect(target(_sharing, Role.player, songId: '-1'), isNull);
       expect(target(_sharing, Role.parent), isNull);
       expect(target(_sharing, Role.player, songId: 'x'), isNull);
+      expect(target(_sharing, Role.applicant), isNull);
+    });
+
+    test('only a plain positive id redirects', () {
+      for (final id in ['05', '+5', ' 5', '5 ', '5.0', '0x5', '', '99999999999999999999']) {
+        expect(target(_sharing, Role.admin, songId: id), isNull, reason: id);
+      }
+      expect(target(_sharing, Role.admin, songId: '12'), '/werke/12');
     });
   });
 
@@ -487,6 +671,32 @@ void main() {
       expect(lookup, isNot(contains(".select('*')")));
     });
 
+    test('the direct fallback queries name their columns (no select(*), no select())', () {
+      final repo = readDartLibrary('lib/data/repositories/public_song_repository.dart');
+      // Every select with its argument, in any spelling ('*', "*", ' * ',
+      // 'a, *', an empty select() that also reads all columns).
+      final selects = RegExp(r'\.select\(([^)]*)\)').allMatches(repo).map((m) => m.group(1)!.trim()).toList();
+      expect(selects, isNotEmpty);
+      const named = {'publicTenantColumns', 'publicSongColumns', 'publicGroupColumns'};
+      for (final arg in selects) {
+        expect(arg, isNotEmpty, reason: 'select() reads every column');
+        expect(arg, isNot(contains('*')), reason: 'select($arg)');
+        expect(
+          named.contains(arg) || RegExp(r"^'[A-Za-z_, ]+'$").hasMatch(arg),
+          isTrue,
+          reason: 'select($arg): only fixed column lists',
+        );
+      }
+      // The column constants themselves are plain lists without the secrets.
+      for (final columns in [publicTenantColumns, publicSongColumns, publicGroupColumns]) {
+        expect(columns, isNot(contains('*')));
+        expect(columns, matches(RegExp(r'^[A-Za-z_, ]+$')));
+        for (final secret in ['register_id', 'removed_files', 'copied_from', 'auto_approve', 'notes']) {
+          expect(columns, isNot(contains(secret)));
+        }
+      }
+    });
+
     test('the SQL functions return only public columns and check the Sammlung', () {
       final sql = File('supabase/sql/public_song_sharing.sql').readAsStringSync();
       for (final fn in [
@@ -503,13 +713,16 @@ void main() {
       expect(sql, contains('public.song_collection_visible(s.collection_id)'));
       expect(sql, isNot(contains("'register_id'")));
       expect(sql, isNot(contains("'removed_files'")));
-      expect(sql, contains('tu.role not in (6, 7)'));
+      expect(sql, contains('tu.role not in (6, 7, 99)'));
       // Applicants (pending) see no Sammlung of their groups yet.
       expect(sql, contains('not coalesce(p.pending, false)'));
       final stage2 = File('supabase/sql/public_song_sharing_stufe2.sql').readAsStringSync();
       expect(stage2, contains('revoke all on public.tenants from anon;'));
       expect(stage2, contains('revoke all on public.songs from anon;'));
-      expect(File('supabase/sql/song_collections.sql').readAsStringSync(), contains('tu.role not in (6, 7)'));
+      expect(File('supabase/sql/song_collections.sql').readAsStringSync(), contains('tu.role not in (6, 7, 99)'));
+      expect(File('supabase/sql/song_collections_stufe1.sql').readAsStringSync(), contains('tu.role not in (6, 7, 99)'));
+      // How to check whether song_collections_stufe2.sql is live.
+      expect(sql, contains("policyname = 'songs_collection_visibility'"));
     });
   });
 

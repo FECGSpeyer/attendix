@@ -119,11 +119,13 @@ Future<void> rdShareSongFile(
   SongFile file, {
   String? subject,
   required String copiedMessage,
+  bool public = false,
 }) async {
   final title = (subject ?? '').trim().isEmpty ? file.fileName : subject!.trim();
   if (!kIsWeb) {
     try {
-      final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
+      final service = ref.read(public ? publicSongFileServiceProvider : songFileServiceProvider);
+      final bytes = await service.downloadFileBytes(file.url);
       // Page or sheet closed during the download: no share sheet any more.
       if (!button.mounted) return;
       if (bytes != null) {

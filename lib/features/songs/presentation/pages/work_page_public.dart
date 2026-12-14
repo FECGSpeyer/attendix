@@ -163,7 +163,9 @@ class RdPublicWorkPage extends ConsumerWidget {
         const SizedBox(height: 14),
         if (recording != null) ...[
           _RecordingsCard(
-            rows: [_RecordingRow(song: song, file: recording, onMore: (button) => more(button, recording))],
+            rows: [
+              _RecordingRow(song: song, file: recording, public: true, onMore: (button) => more(button, recording)),
+            ],
           ),
           const SizedBox(height: 12),
         ],
@@ -180,7 +182,7 @@ class RdPublicWorkPage extends ConsumerWidget {
                   file: f,
                   label: labels[f.url]!,
                   detail: twins.contains(f.url) ? f.fileName : rdFileKind(f),
-                  onOpen: () => rdOpenWorkFile(context, ref, song, f),
+                  onOpen: () => rdOpenWorkFile(context, ref, song, f, public: true),
                   onMore: (button) => more(button, f),
                 ),
             ],

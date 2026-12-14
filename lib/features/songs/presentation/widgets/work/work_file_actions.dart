@@ -54,12 +54,15 @@ bool rdIsAudioFile(SongFile file) => SongUtils.isAudio(file) || AudioPlayerServi
 /// everything else opens in the viewer. In the Mac app a Sibelius score of a
 /// Werk the person may edit ([editable]) opens in Sibelius and is kept in
 /// step, as in "Noten & Dateien"; so does a file opened there before.
+/// [public]: the public Werk page, the system player gets no group logo (see
+/// [AudioPlayerService.playFromUrl]).
 Future<void> rdOpenWorkFile(
   BuildContext context,
   WidgetRef ref,
   Song song,
   SongFile file, {
   SongDetailData? editable,
+  bool public = false,
 }) async {
   if (editable != null && (rdOpensInSibelius(file) || rdReadOpenCopy(ref, editable.song.id, file) != null)) {
     // A Word document opened through Attendix comes back too ("Weiter in Word").
@@ -72,7 +75,7 @@ Future<void> rdOpenWorkFile(
     if (audio.currentUrl == file.url) {
       await service.togglePlayPause();
     } else {
-      await service.playFromUrl(file.url, file.fileName, song.name);
+      await service.playFromUrl(file.url, file.fileName, song.name, brandedCover: !public);
     }
     return;
   }
@@ -179,9 +182,16 @@ Future<void> rdShowWorkFileActions(
 
   switch (action) {
     case _FileAction.share:
-      await rdShareSongFile(button, ref, file, subject: '${song.name} · $label', copiedMessage: l10n.songsLinkCopied);
+      await rdShareSongFile(
+        button,
+        ref,
+        file,
+        subject: '${song.name} · $label',
+        copiedMessage: l10n.songsLinkCopied,
+        public: data.isPublic,
+      );
     case _FileAction.download:
-      await rdDownloadWorkFiles(button, ref, song, [file]);
+      await rdDownloadWorkFiles(button, ref, song, [file], public: data.isPublic);
     case _FileAction.print:
       final base = (file.fileName.isNotEmpty ? file.fileName : song.name).replaceAll(RegExp(r'\.[^.]+$'), '');
       await run(() async {
@@ -400,7 +410,7 @@ Future<void> rdShowWorkMenu(
   if (action == null || !button.mounted) return;
   switch (action) {
     case _WorkAction.zip:
-      await rdDownloadWorkFiles(button, ref, song, files);
+      await rdDownloadWorkFiles(button, ref, song, files, public: data.isPublic);
     case _WorkAction.copy:
       await showModalBottomSheet<void>(
         context: button,
@@ -426,10 +436,17 @@ Future<void> rdShowWorkMenu(
 /// ("Alle Dateien herunterladen" and the selection). For a ZIP a small
 /// window with "3 von 19" appears right away while the files load, then the
 /// share sheet (Mac app: "Downloads" with a toast; web: download). Returns
-/// true on success.
-Future<bool> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
+/// true on success. [public]: the public Werk page (no tenant, see
+/// [publicSongFileServiceProvider]).
+Future<bool> rdDownloadWorkFiles(
+  BuildContext context,
+  WidgetRef ref,
+  Song song,
+  List<SongFile> files, {
+  bool public = false,
+}) async {
   if (files.isEmpty) return false;
-  if (files.length == 1) return _downloadOne(context, ref, files.single);
+  if (files.length == 1) return _downloadOne(context, ref, files.single, public: public);
   final l10n = context.l10n;
   return _withLoadingOverlay(context, l10n.redesignWorkZipLoading(0, files.length), (progress, close) async {
     final path = await ref
@@ -554,21 +571,22 @@ Future<bool> _withLoadingOverlay(
 @visibleForTesting
 final Set<String> rdDownloadsInFlight = {};
 
-Future<bool> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) async {
+Future<bool> _downloadOne(BuildContext context, WidgetRef ref, SongFile file, {required bool public}) async {
   final key = file.url.isEmpty ? file.fileName : file.url;
   if (!rdDownloadsInFlight.add(key)) return false;
   try {
-    return await _downloadOneNow(context, ref, file);
+    return await _downloadOneNow(context, ref, file, public: public);
   } finally {
     rdDownloadsInFlight.remove(key);
   }
 }
 
-Future<bool> _downloadOneNow(BuildContext context, WidgetRef ref, SongFile file) async {
+Future<bool> _downloadOneNow(BuildContext context, WidgetRef ref, SongFile file, {required bool public}) async {
   // Ionic 4.17.23: iOS app on a Mac → the browser downloads the file.
   if (await NativeFileService.downloadInMacBrowser(file.url, file.fileName)) return true;
   try {
-    final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
+    final service = ref.read(public ? publicSongFileServiceProvider : songFileServiceProvider);
+    final bytes = await service.downloadFileBytes(file.url);
     if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
     final path = await file_saver.saveDownload(bytes, file.fileName);
     if (context.mounted) showSavedToDownloads(context, path);
