@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('team_org_utils', () {
+    test('formatShortWeekdayDate shows the year (past protocols)', () {
+      expect(formatShortWeekdayDate('2026-09-14'), 'Mo, 14.09.2026');
+      expect(formatShortWeekdayDate(null), '');
+    });
+
     final fields = <PlanField>[
       {'id': 'a', 'name': 'Begrüßung', 'time': '5'},
       {'id': agendaItemsPlaceholderId, 'name': 'Themen', 'time': '0'},
