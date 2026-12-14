@@ -52,6 +52,11 @@ Json? refNodeFromEmbed(dynamic insert) {
   return {'type': type, 'attrs': attrs};
 }
 
+/// The Ionic (Tiptap) editor stored many spaces as non-breaking spaces
+/// (U+00A0). Flutter cannot wrap at those, so long runs of words were broken
+/// mid-word ("Pro / ben"). Shown and re-saved as normal spaces.
+String _breakableSpaces(String text) => text.replaceAll('\u00A0', ' ');
+
 Json _map(dynamic v) => v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 List<Json> _children(Json node) =>
     ((node['content'] as List?) ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
@@ -76,7 +81,7 @@ TiptapDocParts tiptapToDelta(Map<String, dynamic>? doc) {
     for (final n in nodes) {
       final type = n['type'];
       if (type == 'text') {
-        final text = (n['text'] ?? '').toString();
+        final text = _breakableSpaces((n['text'] ?? '').toString());
         if (text.isEmpty) continue;
         final attrs = <String, dynamic>{};
         for (final m in ((n['marks'] as List?) ?? const []).whereType<Map>()) {
@@ -350,7 +355,7 @@ Map<String, dynamic> deltaToTiptap(List<dynamic> ops, [List<Json> refs = const [
 
 String _inlineText(Json node) {
   final type = node['type'];
-  if (type == 'text') return (node['text'] ?? '').toString();
+  if (type == 'text') return _breakableSpaces((node['text'] ?? '').toString());
   if (type == 'hardBreak') return '\n';
   if (type == 'taskRef') return l10nWithoutContext.protocolTaskRef(_map(node['attrs'])['title'] ?? '');
   if (type == 'agendaItemRef') return l10nWithoutContext.protocolTopicRef(_map(node['attrs'])['title'] ?? '');
