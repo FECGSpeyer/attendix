@@ -163,6 +163,17 @@ List<Group> rdFileGroups(List<SongFile> files, List<Group> groups) {
   ];
 }
 
+/// The groups a work was given as its Besetzung (`instrument_ids`, kept from
+/// the old app) in group order; the page shows them while the work has no
+/// Noten that tell the Besetzung ([rdFileGroups]).
+List<Group> rdGivenGroups(Song song, List<Group> groups) {
+  final ids = {...?song.instrumentIds};
+  return [
+    for (final g in groups)
+      if (g.maingroup != true && ids.contains(g.id)) g,
+  ];
+}
+
 /// Groups still without Noten: somebody plays in them ([playerCounts]
 /// active persons per group; null = unknown, every group counts) but no
 /// part is theirs. Empty while the work has no parts at all: then the page

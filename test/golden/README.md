@@ -1,6 +1,6 @@
 # Golden images
 
-Pictures of whole pages, subpages, and modals in `goldens/` (24 total),
+Pictures of whole pages, subpages, and modals in `goldens/` (25 total),
 rendered by widget tests with the app's real fonts and icons. A test fails
 when a screen no longer looks like its picture. They catch what behaviour
 tests do not see: spacing, colours, a missing button, a widget that moved.
@@ -8,7 +8,7 @@ tests do not see: spacing, colours, a missing button, a widget that moved.
 | File | Coverage | Count |
 |---|---|---|
 | `pages_beta_test.dart` | Main app pages (`beta_*`) | 8 |
-| `extended_goldens_test.dart` | Dark Mode (`beta_dark_*`), Desktop Split-Views (`beta_desktop_*`), Subpages & Forms (`beta_page_*`), Sheets & Modals (`beta_sheet_*`) | 16 |
+| `extended_goldens_test.dart` | Dark Mode (`beta_dark_*`), Desktop Split-Views (`beta_desktop_*`), Subpages & Forms (`beta_page_*`), Sheets & Modals (`beta_sheet_*`) | 17 |
 
 ## After an intended change
 

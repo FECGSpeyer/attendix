@@ -320,6 +320,23 @@ class RedesignRoutes {
     return uri.replace(path: mapped).toString();
   }
 
+  /// The Werk in the app for the public Werk link `/<sharingId>/<songId>`,
+  /// opened by someone signed in to the group the link belongs to
+  /// ([groupSharingId] is that group's `song_sharing_id`) who may open Werke
+  /// there; null keeps the public page (other groups, visitors, parents).
+  static String? sharedWorkTarget({
+    required String sharingId,
+    required String songId,
+    required String? groupSharingId,
+    required Role role,
+  }) {
+    final id = int.tryParse(songId);
+    final own = groupSharingId ?? '';
+    if (id == null || own.isEmpty || own != sharingId) return null;
+    final target = work(id);
+    return roleRedirect(target, role) == null ? target : null;
+  }
+
   /// Legacy song path mapper; equivalent paths are also handled by [legacyTarget].
   static String? oldSongTarget(String location) {
     final uri = Uri.tryParse(location);

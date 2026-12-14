@@ -14,7 +14,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Termine ansehen](#termine-ansehen) | M-07 bis M-11 |
 | [Länger abwesend](#länger-abwesend) | M-12 bis M-14 |
 | [Dienste](#dienste) | M-15, M-16 |
-| [Werke und Noten](#werke-und-noten) | M-17 bis M-21 |
+| [Werke und Noten](#werke-und-noten) | M-17 bis M-21, M-35 |
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
@@ -297,6 +297,21 @@ Nicht in allgemeinen Gruppen.
 - **Ergebnis:** Die Seite zeigt die Noten der gewählten Stimme.
 - **Gut zu wissen:** Ist dir noch keine Stimme zugeordnet, bittet die Seite
   dich gleich, eine zu wählen.
+
+### M-35 Einen geteilten Link zu einem Werk öffnen
+
+- **Wo:** ein Link, den jemand über „Link zum Werk teilen“ geschickt hat
+- **Schritte:**
+  1. Öffne den Link. Eine Anmeldung brauchst du dafür nicht.
+  2. Tippe auf eine Datei, um sie zu öffnen, oder bei der Aufnahme auf
+     „Abspielen“. Über ••• neben einer Datei lädst du sie herunter, teilst
+     oder druckst sie.
+- **Ergebnis:** Du siehst das Werk wie auf seiner Seite in der App: Aufnahme,
+  „Noten & Dateien“ und „Über das Werk“. Ändern kannst du hier nichts.
+- **Gut zu wissen:** Bist du in der Gruppe des Links angemeldet, öffnet sich
+  das Werk gleich in der App. „Werke“ oben führt zur geteilten Werkliste.
+  Ist das Teilen ausgeschaltet oder das Werk gelöscht, steht dort
+  „Ungültiger Freigabe-Link.“
 
 ---
 

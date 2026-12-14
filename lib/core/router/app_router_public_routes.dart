@@ -195,9 +195,25 @@ List<RouteBase> _publicTailRoutes(Ref ref) => [
     routes: [
       GoRoute(
         path: ':songId',
-        builder: (context, state) => SongDetailPage(
+        // Signed in to the group of the link: the Werk in the app.
+        redirect: (context, state) {
+          final authState = ref.read(authStateProvider);
+          final isLoggedIn = authState.whenOrNull(
+                data: (auth) => auth.session != null,
+              ) ??
+              _sessionRestoring(ref, authState);
+          if (!isLoggedIn || ref.read(isRoleLoadingProvider)) return null;
+          return RedesignRoutes.sharedWorkTarget(
+            sharingId: state.pathParameters['songSharingId'] ?? '',
+            songId: state.pathParameters['songId'] ?? '',
+            groupSharingId: ref.read(currentTenantProvider)?.songSharingId,
+            role: ref.read(currentRoleProvider),
+          );
+        },
+        // The Werk page without sign-in (old links keep working).
+        builder: (context, state) => RdPublicWorkPage(
+          sharingId: state.pathParameters['songSharingId'] ?? '',
           songId: state.pathParameters['songId'] ?? '',
-          songSharingId: state.pathParameters['songSharingId'] ?? '',
         ),
       ),
     ],

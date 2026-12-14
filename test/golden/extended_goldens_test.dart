@@ -1,5 +1,5 @@
 // Extended golden images: Dark Mode, Desktop Split-Views, Subpages/Forms, and
-// critical Sheets & Modals (16 screenshots alongside pages_beta_test.dart).
+// critical Sheets & Modals (17 screenshots alongside pages_beta_test.dart).
 // How to add or renew one: test/golden/README.md.
 @Tags(['golden'])
 library;
@@ -404,6 +404,33 @@ void main() {
         ],
       );
       await expectGolden(tester, _look, 'page_work_detail');
+    });
+
+    // The Werk behind its public link (no sign-in, no tabs).
+    testWidgets('page_work_public', (tester) async {
+      const sharing = '0f8fad5b-d9cb-469f-a165-70867728950e';
+      await pumpGolden(
+        tester,
+        const RdPublicWorkPage(sharingId: sharing, songId: '1'),
+        look: _look,
+        path: '/$sharing/1',
+        overrides: [
+          songDetailDataProvider((songId: 1, sharingId: sharing)).overrideWith(
+            (ref) async => SongDetailData(
+              song: _detailedWork.copyWith(withChoir: true),
+              tenantType: 'orchestra',
+              instruments: worldGroups,
+              categories: const [SongCategory(id: 'k', name: 'Konzert', index: 0)],
+              additionalFields: const [],
+              history: const [],
+              readOnly: true,
+              publicTenant: worldTenants(Role.player).first,
+              songSharingId: sharing,
+            ),
+          ),
+        ],
+      );
+      await expectGolden(tester, _look, 'page_work_public');
     });
 
     testWidgets('page_login', (tester) async {
