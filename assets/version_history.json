@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.180.0",
+      "date": "14.12.2026",
+      "changes": [
+        "✨ Organisationsverantwortliche entfernen Gruppen aus der Organisation; wer eine Organisation anlegt, wird automatisch Organisationsverantwortlicher"
+      ]
+    },
+    {
       "version": "0.179.0",
       "date": "14.12.2026",
       "changes": [
