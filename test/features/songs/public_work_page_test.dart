@@ -178,6 +178,9 @@ class _ChoirRepo extends Fake implements PublicSongRepository {
   Future<List<SongCategory>> getSongCategories(SharedSongTenant shared) async => const [];
 }
 
+/// Desktop app and desktop browser on Mac and Windows behave the same.
+final _desktops = TargetPlatformVariant(const {TargetPlatform.macOS, TargetPlatform.windows});
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -209,7 +212,7 @@ void main() {
       expect(find.byType(AudioPlayerWidget), findsOneWidget);
       // Inside the group only: difficulty and extra fields.
       expect(find.text('Schwierigkeit'), findsNothing);
-    });
+    }, variant: _desktops);
 
     testWidgets('Besetzung of a Werk without Noten comes from its instruments', (tester) async {
       _phone(tester);
@@ -236,7 +239,7 @@ void main() {
       await tester.tap(find.text('Zur Startseite'));
       await _settle(tester);
       expect(find.text('page login'), findsOneWidget);
-    });
+    }, variant: _desktops);
 
     testWidgets('a switched-off link or a deleted Werk is no valid link either', (tester) async {
       _phone(tester);
@@ -295,7 +298,7 @@ void main() {
       final sopran = tester.getTopLeft(find.text('Sopran')).dy;
       final alt = tester.getTopLeft(find.text('Alt')).dy;
       expect(sopran, lessThan(alt));
-    });
+    }, variant: _desktops);
 
     testWidgets('only web links open from "Link"', (tester) async {
       _phone(tester);
@@ -307,7 +310,7 @@ void main() {
       await tester.tap(find.text('javascript:alert(1)'));
       await _settle(tester);
       expect(find.text(lookupAppLocalizations(const Locale('de')).songsFlutterOpenFileFailed), findsOneWidget);
-    });
+    }, variant: _desktops);
 
     testWidgets('sharing the link counts for the shared group', (tester) async {
       _phone(tester);
@@ -331,7 +334,7 @@ void main() {
       await tester.tap(find.text('Werke'));
       await _settle(tester);
       expect(find.text('page list $_sharing'), findsOneWidget);
-    });
+    }, variant: _desktops);
   });
 
   group('Multi-Tenant Security: public Werk page', () {

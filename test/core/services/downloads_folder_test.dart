@@ -294,7 +294,7 @@ void main() {
     test('single file and ZIP go through saveDownload, not the share sheet', () {
       final actions = readDartLibrary('lib/features/songs/presentation/widgets/work/work_file_actions.dart');
       final zip = readDartLibrary('lib/core/services/zip_service.dart');
-      final publicPage = readDartLibrary('lib/features/songs/presentation/pages/song_detail_page.dart');
+      final publicPage = readDartLibrary('lib/features/songs/presentation/pages/work_page_public.dart');
 
       expect(actions, contains('file_saver.saveDownload('));
       expect(actions, isNot(contains('file_saver.saveZipFile(')));
