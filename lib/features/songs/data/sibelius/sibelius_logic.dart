@@ -119,6 +119,7 @@ class RdSibeliusCheckout {
     this.failedAt,
     this.failCount = 0,
     this.attempts = const [],
+    this.openedAt,
   });
 
   /// Real path of the copy (its key).
@@ -155,6 +156,10 @@ class RdSibeliusCheckout {
   /// have gone through although its answer got lost.
   final List<String> attempts;
 
+  /// When (ms) it was last opened through Attendix (null: copies stored
+  /// before Attendix kept it).
+  final int? openedAt;
+
   /// Whether [file] (of [songId] in [tenantId]) is the one this copy edits.
   bool matches(int tenantId, int songId, SongFile file) =>
       this.tenantId == tenantId &&
@@ -174,6 +179,7 @@ class RdSibeliusCheckout {
     int? failedAt,
     int? failCount,
     List<String>? attempts,
+    int? openedAt,
     bool clearFailed = false,
   }) => RdSibeliusCheckout(
     path: path,
@@ -192,6 +198,7 @@ class RdSibeliusCheckout {
     failedAt: clearFailed ? null : (failedAt ?? this.failedAt),
     failCount: clearFailed ? 0 : (failCount ?? this.failCount),
     attempts: attempts ?? this.attempts,
+    openedAt: openedAt ?? this.openedAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -211,6 +218,7 @@ class RdSibeliusCheckout {
     'failedAt': failedAt,
     'failCount': failCount,
     'attempts': attempts,
+    'openedAt': openedAt,
   };
 
   static RdSibeliusCheckout? fromJson(Object? json) {
@@ -253,8 +261,31 @@ class RdSibeliusCheckout {
         for (final a in (json['attempts'] as List?) ?? const [])
           if (a is String) a,
       ],
+      openedAt: json['openedAt'] as int?,
     );
   }
+}
+
+/// Whether a save of [checkout] is only on this device so far (its upload
+/// failed and is tried again).
+bool rdSibeliusUploadPending(RdSibeliusCheckout checkout) => checkout.failedModified != null;
+
+/// How long the copy may be missing before it is let go (Sibelius replaces
+/// the file while saving; a moved or deleted copy is let go after that).
+const Duration rdSibeliusMissingGrace = Duration(minutes: 1);
+
+/// How long a copy without a pending save is kept in step without being
+/// opened or saved.
+const Duration rdSibeliusIdleLimit = Duration(days: 14);
+
+/// Whether [checkout] is let go at [now] (ms): its copy has been missing
+/// since [missingSince] for [rdSibeliusMissingGrace], or it was neither
+/// opened nor saved for [rdSibeliusIdleLimit] and nothing waits for upload.
+bool rdSibeliusCheckoutStale(RdSibeliusCheckout checkout, int now, {int? missingSince}) {
+  if (missingSince != null && now - missingSince >= rdSibeliusMissingGrace.inMilliseconds) return true;
+  if (rdSibeliusUploadPending(checkout)) return false;
+  final active = (checkout.openedAt ?? 0) > checkout.modified ? checkout.openedAt! : checkout.modified;
+  return now - active >= rdSibeliusIdleLimit.inMilliseconds;
 }
 
 /// Pause before a failed upload is tried again: 15 s, 30 s, then every

@@ -19,7 +19,7 @@ Leitung nicht.
 | [Heute](#heute) | L-01 bis L-03 |
 | [Termine](#termine) | L-04 bis L-13, L-65 |
 | [Mitglieder](#mitglieder) | L-14 bis L-28 |
-| [Werke](#werke) | L-29 bis L-39 |
+| [Werke](#werke) | L-29 bis L-39, L-69, L-72 |
 | [Mitteilungen](#mitteilungen) | L-40 bis L-42 |
 | [Auswertung](#auswertung) | L-43 bis L-45 |
 | [Gruppe einrichten](#gruppe-einrichten) | L-46 bis L-58 |
@@ -520,6 +520,31 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   endgültig weg. Speicherst du in Sibelius mehrmals kurz hintereinander, wird
   nur der Stand vor dieser Sitzung aufgehoben. Mitglieder sehen die Liste
   nicht.
+
+### L-72 Eine Partitur in Sibelius oder ein Dokument in Word bearbeiten
+
+- **Wo:** Werke › ein Werk › „Noten & Dateien“ (nur in der Mac-App)
+- **Schritte:**
+  1. Tippe auf eine .sib-Datei oder bei einer .docx im ••• auf „In Word
+     bearbeiten“. Attendix legt die Datei in den Ordner Downloads › Attendix
+     Noten und öffnet sie in Sibelius bzw. Word.
+  2. Speichere dort wie gewohnt. Attendix lädt jede gespeicherte Fassung
+     hoch, solange steht in der Karte „Weiterbearbeiten“ „Lädt hoch …“.
+  3. Zurück in Attendix holt „Weiter in Sibelius“ bzw. „Weiter in Word“ in
+     der Karte (oder oben bei der Partitur) dieselbe Datei wieder nach vorn.
+  4. Bist du fertig, wähle im ••• der Datei „Bearbeitung abschließen“.
+- **Ergebnis:** Die gespeicherte Fassung ersetzt die Datei im Werk. Nach
+  „Bearbeitung abschließen“ verschwindet sie aus „Weiterbearbeiten“, die
+  Datei bleibt im Ordner.
+- **Gut zu wissen:** Offene Dateien haben in der Liste einen Punkt am
+  Symbol. Klappt das Hochladen nicht, steht in der Karte „Noch nicht
+  hochgeladen“ mit „Erneut hochladen“ und „Im Ordner zeigen“; Attendix
+  versucht es auch von selbst wieder. Sind beim Abschließen noch Änderungen
+  nicht hochgeladen, fragt Attendix nach („Trotzdem abschließen“). Wurde die
+  Datei in Attendix inzwischen geändert, legt Attendix deine Fassung als
+  Kopie daneben und sagt es einmal in der Karte. Eine Datei, die du aus dem
+  Ordner verschiebst oder löschst, oder die zwei Wochen weder geöffnet noch
+  gespeichert wurde, fällt von selbst aus „Weiterbearbeiten“.
 
 ### L-32 Sehen, für welche Stimmen noch Noten fehlen
 

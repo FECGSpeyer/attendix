@@ -58,20 +58,65 @@ class RdSibeliusPartsReady extends RdSibeliusEvent {
   final RdSibeliusParts parts;
 }
 
+/// A save that went up as a copy because the file changed in Attendix
+/// meanwhile: shown once on the Werk page until closed.
+class RdSibeliusConflict {
+  const RdSibeliusConflict({
+    required this.tenantId,
+    required this.songId,
+    required this.fileName,
+    required this.copyName,
+  });
+  final int tenantId;
+  final int songId;
+  final String fileName;
+  final String copyName;
+}
+
 class RdSibeliusState {
-  const RdSibeliusState({this.parts = const {}, this.waiting = const []});
+  const RdSibeliusState({
+    this.parts = const {},
+    this.waiting = const [],
+    this.open = const [],
+    this.uploading = const {},
+    this.conflicts = const [],
+  });
 
   /// Exported parts per parts folder, waiting for their Werk page.
   final Map<String, RdSibeliusParts> parts;
 
-  /// Copies whose last save is only on the Mac so far (upload failed, tried
-  /// again by itself).
+  /// Copies whose last save is only on this device so far (upload failed,
+  /// tried again by itself).
   final List<RdSibeliusCheckout> waiting;
+
+  /// Copies of the signed-in user that are kept in step ("Weiterbearbeiten").
+  final List<RdSibeliusCheckout> open;
+
+  /// Paths of copies whose save is being uploaded right now.
+  final Set<String> uploading;
+
+  /// Saves that went up as a copy, not closed yet.
+  final List<RdSibeliusConflict> conflicts;
 
   bool isWaiting(int tenantId, int songId, SongFile file) => waiting.any((c) => c.matches(tenantId, songId, file));
 
-  RdSibeliusState copyWith({Map<String, RdSibeliusParts>? parts, List<RdSibeliusCheckout>? waiting}) =>
-      RdSibeliusState(parts: parts ?? this.parts, waiting: waiting ?? this.waiting);
+  /// The open copy of [file] of [songId] in [tenantId], if any.
+  RdSibeliusCheckout? openCopy(int tenantId, int songId, SongFile file) =>
+      open.where((c) => c.matches(tenantId, songId, file)).firstOrNull;
+
+  RdSibeliusState copyWith({
+    Map<String, RdSibeliusParts>? parts,
+    List<RdSibeliusCheckout>? waiting,
+    List<RdSibeliusCheckout>? open,
+    Set<String>? uploading,
+    List<RdSibeliusConflict>? conflicts,
+  }) => RdSibeliusState(
+    parts: parts ?? this.parts,
+    waiting: waiting ?? this.waiting,
+    open: open ?? this.open,
+    uploading: uploading ?? this.uploading,
+    conflicts: conflicts ?? this.conflicts,
+  );
 
   RdSibeliusParts? partsFor(int tenantId, int songId) {
     for (final p in parts.values) {
