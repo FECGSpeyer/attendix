@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/enums.dart';
+import '../../../../core/providers/org_area_providers.dart' show myAdminOrgsProvider;
 import '../../../../core/providers/user_preferences_provider.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/design_theme.dart';
@@ -56,6 +57,7 @@ class RdTenantsView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(l10n.redesignTenantsIntro, style: RdType.meta(p, size: 14)),
         const SizedBox(height: 16),
+        const _OrgAreaEntries(),
         if (tenants.isLoading && list.isEmpty)
           RdInfoCard(text: l10n.redesignTodayLoading, loading: true)
         else if (tenants.hasError && list.isEmpty)
@@ -223,6 +225,37 @@ class _AskOnStartRowState extends ConsumerState<_AskOnStartRow> {
       subtitle: l10n.redesignTenantsAskOnStartHint,
       showChevron: false,
       trailing: Switch.adaptive(value: value, activeTrackColor: p.primary, onChanged: _onChanged),
+    );
+  }
+}
+
+/// Bereich „Organisation“ above the groups (organisation leads only).
+class _OrgAreaEntries extends ConsumerWidget {
+  const _OrgAreaEntries();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final orgs = ref.watch(myAdminOrgsProvider).valueOrNull ?? const [];
+    if (orgs.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RdGroupLabel(l10n.orgAreaSwitchSection),
+        RdGroupedList(children: [
+          for (final o in orgs)
+            RdListRow(
+              key: Key('rd-tenants-org-area-${o.id}'),
+              leading: RdRowIcon(Icons.hub_outlined, color: p.softText, background: p.soft),
+              title: o.name,
+              subtitle: l10n.orgAreaSwitchSubtitle(o.groupCount),
+              onTap: () => context.go('/organisation/${o.id}'),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        RdGroupLabel(l10n.orgAreaSwitchGroups),
+      ],
     );
   }
 }

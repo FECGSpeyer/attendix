@@ -9279,6 +9279,460 @@
   "@orgAppearancePlans": {
     "description": "org.appearancePlans"
   },
+  "orgAreaAllDay": "Ganztägig",
+  "@orgAreaAllDay": {
+    "description": "orgArea.allDay"
+  },
+  "orgAreaAllEvents": "Alle Termine",
+  "@orgAreaAllEvents": {
+    "description": "orgArea.allEvents"
+  },
+  "orgAreaAllGroups": "Alle Gruppen",
+  "@orgAreaAllGroups": {
+    "description": "orgArea.allGroups"
+  },
+  "orgAreaBackToGroups": "Zu meinen Gruppen",
+  "@orgAreaBackToGroups": {
+    "description": "orgArea.backToGroups"
+  },
+  "orgAreaDayNone": "An diesem Tag gibt es keine Termine.",
+  "@orgAreaDayNone": {
+    "description": "orgArea.dayNone"
+  },
+  "orgAreaEventByTypeHidden": "Wie die Termin-Art: ausgeblendet",
+  "@orgAreaEventByTypeHidden": {
+    "description": "orgArea.eventByTypeHidden"
+  },
+  "orgAreaEventByTypeShown": "Wie die Termin-Art: wird gezeigt",
+  "@orgAreaEventByTypeShown": {
+    "description": "orgArea.eventByTypeShown"
+  },
+  "orgAreaEventOwn": "Für diesen Termin eigens eingestellt",
+  "@orgAreaEventOwn": {
+    "description": "orgArea.eventOwn"
+  },
+  "orgAreaEventSection": "Organisation",
+  "@orgAreaEventSection": {
+    "description": "orgArea.eventSection"
+  },
+  "orgAreaEventShow": "In der Organisation zeigen",
+  "@orgAreaEventShow": {
+    "description": "orgArea.eventShow"
+  },
+  "orgAreaEventsCount": "{count, plural, =0{keine Termine} =1{1 Termin} other{{count} Termine}}",
+  "@orgAreaEventsCount": {
+    "description": "orgArea.eventsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaExportCount": "{count, plural, =0{Keine Termine im Zeitraum} =1{1 Termin im Zeitraum} other{{count} Termine im Zeitraum}}",
+  "@orgAreaExportCount": {
+    "description": "orgArea.exportCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaExportFailed": "Das PDF konnte nicht erstellt werden.",
+  "@orgAreaExportFailed": {
+    "description": "orgArea.exportFailed"
+  },
+  "orgAreaExportFormat": "Format",
+  "@orgAreaExportFormat": {
+    "description": "orgArea.exportFormat"
+  },
+  "orgAreaExportMonth": "Monat",
+  "@orgAreaExportMonth": {
+    "description": "orgArea.exportMonth"
+  },
+  "orgAreaExportPrint": "Drucken",
+  "@orgAreaExportPrint": {
+    "description": "orgArea.exportPrint"
+  },
+  "orgAreaExportShare": "PDF teilen",
+  "@orgAreaExportShare": {
+    "description": "orgArea.exportShare"
+  },
+  "orgAreaExportTypes": "Termin-Arten",
+  "@orgAreaExportTypes": {
+    "description": "orgArea.exportTypes"
+  },
+  "orgAreaExportYear": "Jahr",
+  "@orgAreaExportYear": {
+    "description": "orgArea.exportYear"
+  },
+  "orgAreaFormatMonth": "Monatsübersicht",
+  "@orgAreaFormatMonth": {
+    "description": "orgArea.formatMonth"
+  },
+  "orgAreaFormatMonthHint": "Kalenderblatt, A4 quer",
+  "@orgAreaFormatMonthHint": {
+    "description": "orgArea.formatMonthHint"
+  },
+  "orgAreaFormatYearGrid": "Jahresplan als Raster",
+  "@orgAreaFormatYearGrid": {
+    "description": "orgArea.formatYearGrid"
+  },
+  "orgAreaFormatYearGridHint": "12 Monate auf einer Seite, A3 quer",
+  "@orgAreaFormatYearGridHint": {
+    "description": "orgArea.formatYearGridHint"
+  },
+  "orgAreaFormatYearList": "Jahresplan als Liste",
+  "@orgAreaFormatYearList": {
+    "description": "orgArea.formatYearList"
+  },
+  "orgAreaFormatYearListHint": "Alle Termine nach Monat, A4 hoch",
+  "@orgAreaFormatYearListHint": {
+    "description": "orgArea.formatYearListHint"
+  },
+  "orgAreaGroupNoNext": "Keine Termine geplant",
+  "@orgAreaGroupNoNext": {
+    "description": "orgArea.groupNoNext"
+  },
+  "orgAreaGroupNotShared": "Teilt keine Termine",
+  "@orgAreaGroupNotShared": {
+    "description": "orgArea.groupNotShared"
+  },
+  "orgAreaGroupsCount": "{count, plural, =1{1 Gruppe} other{{count} Gruppen}}",
+  "@orgAreaGroupsCount": {
+    "description": "orgArea.groupsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaGroupsSummary": "{groups, plural, =1{1 Gruppe} other{{groups} Gruppen}} · {persons, plural, =1{1 Person} other{{persons} Personen}}",
+  "@orgAreaGroupsSummary": {
+    "description": "orgArea.groupsSummary",
+    "placeholders": {
+      "groups": {
+        "type": "num"
+      },
+      "persons": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaLeads": "Organisationsverantwortliche",
+  "@orgAreaLeads": {
+    "description": "orgArea.leads"
+  },
+  "orgAreaLeadsAdd": "Hinzufügen",
+  "@orgAreaLeadsAdd": {
+    "description": "orgArea.leadsAdd"
+  },
+  "orgAreaLeadsAdded": "Hinzugefügt",
+  "@orgAreaLeadsAdded": {
+    "description": "orgArea.leadsAdded"
+  },
+  "orgAreaLeadsEmail": "E-Mail-Adresse des Kontos",
+  "@orgAreaLeadsEmail": {
+    "description": "orgArea.leadsEmail"
+  },
+  "orgAreaLeadsFailed": "Hinzufügen hat nicht geklappt.",
+  "@orgAreaLeadsFailed": {
+    "description": "orgArea.leadsFailed"
+  },
+  "orgAreaLeadsHint": "Wer diesen Bereich sehen darf",
+  "@orgAreaLeadsHint": {
+    "description": "orgArea.leadsHint"
+  },
+  "orgAreaLeadsIntro": "Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.",
+  "@orgAreaLeadsIntro": {
+    "description": "orgArea.leadsIntro"
+  },
+  "orgAreaLeadsInvalidEmail": "Bitte gib eine E-Mail-Adresse ein.",
+  "@orgAreaLeadsInvalidEmail": {
+    "description": "orgArea.leadsInvalidEmail"
+  },
+  "orgAreaLeadsManage": "Organisationsverantwortliche",
+  "@orgAreaLeadsManage": {
+    "description": "orgArea.leadsManage"
+  },
+  "orgAreaLeadsNotFound": "Zu dieser E-Mail-Adresse gibt es kein Konto.",
+  "@orgAreaLeadsNotFound": {
+    "description": "orgArea.leadsNotFound"
+  },
+  "orgAreaLeadsRemove": "Entfernen",
+  "@orgAreaLeadsRemove": {
+    "description": "orgArea.leadsRemove"
+  },
+  "orgAreaLeadsRemoveFailed": "Entfernen hat nicht geklappt. Eine Person muss bleiben.",
+  "@orgAreaLeadsRemoveFailed": {
+    "description": "orgArea.leadsRemoveFailed"
+  },
+  "orgAreaMemberSearch": "Name suchen",
+  "@orgAreaMemberSearch": {
+    "description": "orgArea.memberSearch"
+  },
+  "orgAreaMembers": "Mitglieder",
+  "@orgAreaMembers": {
+    "description": "orgArea.members"
+  },
+  "orgAreaMembersCount": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",
+  "@orgAreaMembersCount": {
+    "description": "orgArea.membersCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaMembersMore": "{count, plural, =1{1 weitere Person: Suche verfeinern} other{{count} weitere Personen: Suche verfeinern}}",
+  "@orgAreaMembersMore": {
+    "description": "orgArea.membersMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaMembersNone": "Keine Personen gefunden.",
+  "@orgAreaMembersNone": {
+    "description": "orgArea.membersNone"
+  },
+  "orgAreaMembersPrivacy": "Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.",
+  "@orgAreaMembersPrivacy": {
+    "description": "orgArea.membersPrivacy"
+  },
+  "orgAreaMonthNone": "In diesem Monat gibt es keine Termine.",
+  "@orgAreaMonthNone": {
+    "description": "orgArea.monthNone"
+  },
+  "orgAreaNextDays": "Nächste Tage",
+  "@orgAreaNextDays": {
+    "description": "orgArea.nextDays"
+  },
+  "orgAreaNextMonth": "Nächster Monat",
+  "@orgAreaNextMonth": {
+    "description": "orgArea.nextMonth"
+  },
+  "orgAreaNextNone": "In den nächsten zwei Wochen sind keine weiteren Termine eingetragen.",
+  "@orgAreaNextNone": {
+    "description": "orgArea.nextNone"
+  },
+  "orgAreaNextPeriod": "Weiter",
+  "@orgAreaNextPeriod": {
+    "description": "orgArea.nextPeriod"
+  },
+  "orgAreaNoAccess": "Diesen Bereich sehen nur Organisationsverantwortliche dieser Organisation.",
+  "@orgAreaNoAccess": {
+    "description": "orgArea.noAccess"
+  },
+  "orgAreaNoAccessTitle": "Kein Zugriff",
+  "@orgAreaNoAccessTitle": {
+    "description": "orgArea.noAccessTitle"
+  },
+  "orgAreaNoPlan": "Kein Ablauf",
+  "@orgAreaNoPlan": {
+    "description": "orgArea.noPlan"
+  },
+  "orgAreaNoPlanHint": "Für diesen Termin gibt es keinen Ablaufplan. Ändern kann ihn nur die Gruppe selbst.",
+  "@orgAreaNoPlanHint": {
+    "description": "orgArea.noPlanHint"
+  },
+  "orgAreaPdfColDate": "Datum",
+  "@orgAreaPdfColDate": {
+    "description": "orgArea.pdfColDate"
+  },
+  "orgAreaPdfColGroup": "Gruppe",
+  "@orgAreaPdfColGroup": {
+    "description": "orgArea.pdfColGroup"
+  },
+  "orgAreaPdfColPlace": "Ort",
+  "@orgAreaPdfColPlace": {
+    "description": "orgArea.pdfColPlace"
+  },
+  "orgAreaPdfColTime": "Zeit",
+  "@orgAreaPdfColTime": {
+    "description": "orgArea.pdfColTime"
+  },
+  "orgAreaPdfColTitle": "Termin",
+  "@orgAreaPdfColTitle": {
+    "description": "orgArea.pdfColTitle"
+  },
+  "orgAreaPdfEmpty": "Keine Termine im Zeitraum.",
+  "@orgAreaPdfEmpty": {
+    "description": "orgArea.pdfEmpty"
+  },
+  "orgAreaPdfFileMonth": "{name} Termine {month}",
+  "@orgAreaPdfFileMonth": {
+    "description": "orgArea.pdfFileMonth",
+    "placeholders": {
+      "name": {},
+      "month": {}
+    }
+  },
+  "orgAreaPdfFileYear": "{name} Jahresplan {year}",
+  "@orgAreaPdfFileYear": {
+    "description": "orgArea.pdfFileYear",
+    "placeholders": {
+      "name": {},
+      "year": {}
+    }
+  },
+  "orgAreaPdfMore": "{count, plural, =1{+1 weiterer} other{+{count} weitere}}",
+  "@orgAreaPdfMore": {
+    "description": "orgArea.pdfMore",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaPdfSubtitle": "Termine aller Gruppen von {name}",
+  "@orgAreaPdfSubtitle": {
+    "description": "orgArea.pdfSubtitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "orgAreaPdfWithout": "ohne {types}",
+  "@orgAreaPdfWithout": {
+    "description": "orgArea.pdfWithout",
+    "placeholders": {
+      "types": {}
+    }
+  },
+  "orgAreaPdfYearTitle": "Jahresplan {year}",
+  "@orgAreaPdfYearTitle": {
+    "description": "orgArea.pdfYearTitle",
+    "placeholders": {
+      "year": {}
+    }
+  },
+  "orgAreaPersonsCount": "{count, plural, =1{1 Person} other{{count} Personen}}",
+  "@orgAreaPersonsCount": {
+    "description": "orgArea.personsCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaPlanPoints": "{count, plural, =1{1 Punkt} other{{count} Punkte}}",
+  "@orgAreaPlanPoints": {
+    "description": "orgArea.planPoints",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaPrevMonth": "Vorheriger Monat",
+  "@orgAreaPrevMonth": {
+    "description": "orgArea.prevMonth"
+  },
+  "orgAreaPrevPeriod": "Zurück",
+  "@orgAreaPrevPeriod": {
+    "description": "orgArea.prevPeriod"
+  },
+  "orgAreaShareGroup": "In der Organisation zeigen",
+  "@orgAreaShareGroup": {
+    "description": "orgArea.shareGroup"
+  },
+  "orgAreaShareGroupHint": "Termine, Ablaufpläne und Mitgliederliste dieser Gruppe",
+  "@orgAreaShareGroupHint": {
+    "description": "orgArea.shareGroupHint"
+  },
+  "orgAreaShareIntro": "Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group}, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.",
+  "@orgAreaShareIntro": {
+    "description": "orgArea.shareIntro",
+    "placeholders": {
+      "org": {},
+      "group": {}
+    }
+  },
+  "orgAreaShareRowHint": "Was die Organisationsverantwortlichen sehen",
+  "@orgAreaShareRowHint": {
+    "description": "orgArea.shareRowHint"
+  },
+  "orgAreaShareSaveFailed": "Speichern hat nicht geklappt.",
+  "@orgAreaShareSaveFailed": {
+    "description": "orgArea.shareSaveFailed"
+  },
+  "orgAreaShareTitle": "Übersicht der Organisation",
+  "@orgAreaShareTitle": {
+    "description": "orgArea.shareTitle"
+  },
+  "orgAreaShareTypeHidden": "Erscheint nicht in der Organisation",
+  "@orgAreaShareTypeHidden": {
+    "description": "orgArea.shareTypeHidden"
+  },
+  "orgAreaShareTypes": "Termin-Arten",
+  "@orgAreaShareTypes": {
+    "description": "orgArea.shareTypes"
+  },
+  "orgAreaShareTypesHint": "Blende z. B. Proben aus, damit der Jahresplan übersichtlich bleibt. Einzelne Termine schaltest du beim Termin unter „Bearbeiten“.",
+  "@orgAreaShareTypesHint": {
+    "description": "orgArea.shareTypesHint"
+  },
+  "orgAreaSwitchGroups": "Gruppen",
+  "@orgAreaSwitchGroups": {
+    "description": "orgArea.switchGroups"
+  },
+  "orgAreaSwitchHint": "Organisation {name}. Tippen, um zu einer Gruppe zu wechseln.",
+  "@orgAreaSwitchHint": {
+    "description": "orgArea.switchHint",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "orgAreaSwitchSection": "Organisation",
+  "@orgAreaSwitchSection": {
+    "description": "orgArea.switchSection"
+  },
+  "orgAreaSwitchSubtitle": "{count, plural, =1{Übersicht über 1 Gruppe} other{Übersicht über {count} Gruppen}}",
+  "@orgAreaSwitchSubtitle": {
+    "description": "orgArea.switchSubtitle",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaTabEvents": "Termine",
+  "@orgAreaTabEvents": {
+    "description": "orgArea.tabEvents"
+  },
+  "orgAreaTabExport": "Export",
+  "@orgAreaTabExport": {
+    "description": "orgArea.tabExport"
+  },
+  "orgAreaTabGroups": "Gruppen",
+  "@orgAreaTabGroups": {
+    "description": "orgArea.tabGroups"
+  },
+  "orgAreaTabToday": "Heute",
+  "@orgAreaTabToday": {
+    "description": "orgArea.tabToday"
+  },
+  "orgAreaTodayEyebrow": "{count, plural, =0{Heute in der Organisation} =1{Heute in der Organisation · 1 Termin} other{Heute in der Organisation · {count} Termine}}",
+  "@orgAreaTodayEyebrow": {
+    "description": "orgArea.todayEyebrow",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "orgAreaTodayNone": "Heute hat keine Gruppe einen Termin.",
+  "@orgAreaTodayNone": {
+    "description": "orgArea.todayNone"
+  },
+  "orgAreaViewList": "Liste",
+  "@orgAreaViewList": {
+    "description": "orgArea.viewList"
+  },
+  "orgAreaViewMonth": "Monat",
+  "@orgAreaViewMonth": {
+    "description": "orgArea.viewMonth"
+  },
   "orgChoose": "Auswählen",
   "@orgChoose": {
     "description": "org.choose"

@@ -207,6 +207,12 @@ List<RouteBase> _featureShellRoutes(Ref ref) => [
             name: 'orgPlanningTemplates',
             builder: (context, state) => const OrgPlanningTemplatesPage(),
           ),
+          // Bereich „Organisation“: what this group shows to the org leads
+          GoRoute(
+            path: 'overview',
+            name: 'orgShareSettings',
+            builder: (context, state) => const OrgShareSettingsPage(),
+          ),
           GoRoute(
             path: 'person-fields',
             name: 'orgPersonFields',

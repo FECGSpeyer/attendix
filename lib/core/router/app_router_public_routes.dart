@@ -103,6 +103,23 @@ List<RouteBase> _publicAuthRoutes(Ref ref) => [
     ),
   ),
 
+  // Bereich „Organisation“ (organisation leads, no current group needed)
+  GoRoute(
+    path: '/organisation/:orgId',
+    name: 'orgArea',
+    builder: (context, state) {
+      final id = int.tryParse(state.pathParameters['orgId'] ?? '');
+      if (id == null) {
+        return Scaffold(body: Center(child: Text(context.l10n.coreFlutterRouterInvalidTenantId)));
+      }
+      return OrgAreaPage(
+        key: ValueKey('org-area-$id'),
+        orgId: id,
+        initialTab: OrgAreaPage.tabFromQuery(state.uri.queryParameters['tab']),
+      );
+    },
+  ),
+
   // Tenant selection
   GoRoute(
     path: '/tenants',

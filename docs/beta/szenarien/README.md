@@ -12,10 +12,11 @@ Szenario aufgebaut ist und welche Regeln gelten, steht in der
 | Stimmführer | `S` | [stimmfuehrer.md](stimmfuehrer.md) | 3 |
 | Helfer | `H` | [helfer.md](helfer.md) | 15 |
 | Beobachter | `B` | [beobachter.md](beobachter.md) | 5 |
-| Leitung (Verantwortlicher und Administrator) | `L` | [leitung.md](leitung.md) | 64 |
+| Leitung (Verantwortlicher und Administrator) | `L` | [leitung.md](leitung.md) | 66 |
 | nur Administrator | `A` | [admin.md](admin.md) | 10 |
 | Elternteil | `E` | [eltern.md](eltern.md) | 11 |
 | Neu dabei (Registrieren, Beitreten, Bewerber) | `N` | [neu-dabei.md](neu-dabei.md) | 7 |
+| Organisationsverantwortliche | `O` | [organisationsverantwortliche.md](organisationsverantwortliche.md) | 6 |
 
 Ein Stichwort suchst du am schnellsten unter
 [Nachschlagen](../nachschlagen.md#stichwörter-von-a-bis-z).
@@ -30,6 +31,8 @@ Die Rollen wiederholen einander nicht:
   können. Was nur Admins dürfen, steht unter `A`.
 - **Beobachter** sehen, was die Leitung sieht, ohne etwas zu ändern.
 - **Elternteil** und **Neu dabei** stehen für sich.
+- **Organisationsverantwortliche** hängen an der Organisation, nicht an einer
+  Gruppe, und stehen ebenfalls für sich.
 
 ## Die Szenarien als Prüfliste
 
