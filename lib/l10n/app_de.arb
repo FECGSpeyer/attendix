@@ -9397,6 +9397,29 @@
   "@orgAreaGroupNotShared": {
     "description": "orgArea.groupNotShared"
   },
+  "orgAreaGroupRemove": "Aus der Organisation entfernen",
+  "@orgAreaGroupRemove": {
+    "description": "orgArea.groupRemove"
+  },
+  "orgAreaGroupRemoveFailed": "Entfernen hat nicht geklappt.",
+  "@orgAreaGroupRemoveFailed": {
+    "description": "orgArea.groupRemoveFailed"
+  },
+  "orgAreaGroupRemoveMessage": "Die Gruppe erscheint dann nicht mehr in diesem Bereich und im Jahresplan. Ihre Leitung kann sie später wieder mit der Organisation verknüpfen.",
+  "@orgAreaGroupRemoveMessage": {
+    "description": "orgArea.groupRemoveMessage"
+  },
+  "orgAreaGroupRemoveTitle": "{name} aus der Organisation entfernen?",
+  "@orgAreaGroupRemoveTitle": {
+    "description": "orgArea.groupRemoveTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "orgAreaGroupRemoved": "Gruppe entfernt",
+  "@orgAreaGroupRemoved": {
+    "description": "orgArea.groupRemoved"
+  },
   "orgAreaGroupsCount": "{count, plural, =1{1 Gruppe} other{{count} Gruppen}}",
   "@orgAreaGroupsCount": {
     "description": "orgArea.groupsCount",
@@ -9405,6 +9428,18 @@
         "type": "num"
       }
     }
+  },
+  "orgAreaGroupsManage": "Gruppen der Organisation",
+  "@orgAreaGroupsManage": {
+    "description": "orgArea.groupsManage"
+  },
+  "orgAreaGroupsManageHint": "Gruppen aus der Organisation entfernen",
+  "@orgAreaGroupsManageHint": {
+    "description": "orgArea.groupsManageHint"
+  },
+  "orgAreaGroupsManageIntro": "Entfernst du eine Gruppe, bleibt sie mit allen Daten bestehen. Sie gehört danach nur zu keiner Organisation mehr.",
+  "@orgAreaGroupsManageIntro": {
+    "description": "orgArea.groupsManageIntro"
   },
   "orgAreaGroupsSummary": "{groups, plural, =1{1 Gruppe} other{{groups} Gruppen}} · {persons, plural, =1{1 Person} other{{persons} Personen}}",
   "@orgAreaGroupsSummary": {

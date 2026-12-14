@@ -105,4 +105,17 @@ class OrgAreaRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  /// Removes the group [tenantId] from the organisation (the group itself
+  /// stays). False when it did not belong to the organisation.
+  Future<bool> removeGroup(int orgId, int tenantId) async {
+    ensureNotDemo('removeOrgGroup');
+    try {
+      final data = await supabase.rpc('org_remove_group', params: {'p_org_id': orgId, 'p_tenant_id': tenantId});
+      return data == true;
+    } catch (e, stack) {
+      handleError(e, stack, 'removeGroup');
+      rethrow;
+    }
+  }
 }
