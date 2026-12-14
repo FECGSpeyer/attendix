@@ -19,6 +19,9 @@ export interface BirthdayPlayerLink {
   tenantId: number;
   appId: string | null;
   left: string | null;
+  /// Unconfirmed application (pending not false): never makes an account
+  /// active, so it cannot bring back an archived former lead.
+  pending?: boolean | null;
 }
 
 export interface BirthdayNotificationConfig {
@@ -44,6 +47,26 @@ export const WISH_ROLES = [1, 2, 4, 5, 8, 9];
 export const normalizeId = (id: unknown): string =>
   typeof id === 'string' ? id.replace(/\s+/g, '').toLowerCase() : '';
 
+/// A normalized UUID (8-4-4-4-12 hex). Only these go into `.in(...)` filters
+/// on uuid columns: one broken id there fails the whole query with 22P02 and
+/// with it the run of every tenant.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const isUuid = (id: string): boolean => UUID.test(id);
+
+/// The distinct normalized UUIDs of [ids]; empty, missing and malformed ids
+/// are dropped ([dropped] counts the malformed ones for the log).
+export function uuidsOnly(ids: unknown[]): { ids: string[]; dropped: number } {
+  const out = new Set<string>();
+  let dropped = 0;
+  for (const raw of ids) {
+    const id = normalizeId(raw);
+    if (!id) continue;
+    if (isUuid(id)) out.add(id);
+    else dropped++;
+  }
+  return { ids: [...out], dropped };
+}
+
 /// `enabled_tenants` as the app writes it: null/missing = every tenant
 /// (older configs), a list = exactly these tenants, so [] = none. Anything
 /// else (not a list) counts as none (fails closed). Ids may be strings.
@@ -64,7 +87,9 @@ export function birthdaysOfTenant<B extends BirthdayPerson>(all: B[], tenantId: 
 /// Accounts of [tenantId] that only have archived `player` rows there
 /// (left set, no active row): handed over or archived former members. An
 /// account without any player row (non-playing Admin) or with an active row
-/// next to an old archived one (reactivated) is not archived.
+/// next to an old archived one (reactivated) is not archived. Active means
+/// left null AND pending false: an unconfirmed (or unknown) application next
+/// to the archived row keeps the account archived (fails closed).
 export function archivedAccounts(players: BirthdayPlayerLink[], tenantId: number): Set<string> {
   const tenant = Number(tenantId);
   const archived = new Set<string>();
@@ -73,8 +98,8 @@ export function archivedAccounts(players: BirthdayPlayerLink[], tenantId: number
     if (Number(p.tenantId) !== tenant || !p.appId) continue;
     const appId = normalizeId(p.appId);
     if (!appId) continue;
-    if (p.left == null) active.add(appId);
-    else archived.add(appId);
+    if (p.left != null) archived.add(appId);
+    else if (p.pending === false) active.add(appId);
   }
   for (const appId of active) archived.delete(appId);
   return archived;

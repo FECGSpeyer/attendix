@@ -25,7 +25,8 @@ create table if not exists public.birthday_notifications_sent (
 alter table public.birthday_notifications_sent enable row level security;
 revoke all on table public.birthday_notifications_sent from anon, authenticated;
 
--- Old rows are not needed (the check only looks at today).
+-- Old rows are not needed (the check only looks at today); job 3 removes
+-- rows older than 30 days.
 create index if not exists birthday_notifications_sent_day_idx
   on public.birthday_notifications_sent (day);
 
@@ -74,9 +75,18 @@ begin
   $cron$);
 end $$;
 
+-- 3. Daily clean-up: rows older than 30 days are deleted (03:15 UTC, away
+--    from the send job). Scheduling by name replaces an existing job of
+--    that name, so running this file again keeps one job.
+select cron.schedule(
+  'birthday-notifications-sent-prune',
+  '15 3 * * *',
+  $prune$ delete from public.birthday_notifications_sent where day < current_date - 30 $prune$
+);
+
 -- Check:
---   select jobname, schedule from cron.job where command ilike '%birthday-sync%';
--- Old rows can be removed any time:
---   delete from public.birthday_notifications_sent where day < current_date - 7;
--- Undo the cron job:
+--   select jobname, schedule from cron.job
+--   where command ilike '%birthday-sync%' or jobname = 'birthday-notifications-sent-prune';
+-- Undo the cron jobs:
 --   select cron.unschedule('birthday-sync-job');
+--   select cron.unschedule('birthday-notifications-sent-prune');

@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// data lands in logs or responses. The behaviour itself is covered by
 /// `supabase/functions/birthday-sync/recipients.test.ts`, `guard.test.ts` and
 /// `paging.test.ts`
-/// (`node --experimental-strip-types --test …`, CI job "Analyze").
+/// (`node --experimental-strip-types --test …` and `deno check`, CI job
+/// "Analyze").
 void main() {
   final fn = File('supabase/functions/birthday-sync/index.ts').readAsStringSync();
   final recipients =
@@ -55,6 +56,28 @@ void main() {
       // Archived rows are loaded per tenant (not per appId), so a stored appId
       // with whitespace cannot hide an archived former lead.
       expect(fn, contains(".not('left', 'is', null)"));
+    });
+
+    test('an unconfirmed application never makes an archived former lead active', () {
+      // Only confirmed rows (pending false) are loaded as active …
+      expect(fn, contains(".select('id, tenantId, appId, left, pending')"));
+      final active = fn.indexOf(".is('left', null)");
+      expect(active, greaterThan(0));
+      expect(fn.indexOf(".eq('pending', false)", active), greaterThan(active));
+      // … and recipients.ts counts a row as active only when pending is false.
+      expect(recipients, contains('else if (p.pending === false) active.add(appId);'));
+      expect(recipients, isNot(contains('if (p.left == null) active.add(appId);')));
+    });
+
+    test('only well-formed UUIDs go into .in() filters (no 22P02 for the whole run)', () {
+      expect(recipients, contains('export function uuidsOnly('));
+      expect(recipients, contains('if (isUuid(id)) out.add(id);'));
+      expect(fn, contains('uuidsOnly(todaysBirthdays.map((b) => b.appId))'));
+      expect(fn, contains('uuidsOnly(tenantUsers.map((tu) => tu.userId))'));
+      expect(fn, contains('for (const chunk of chunked(birthdayAppIds.ids))'));
+      // userIds (members' appId, notifications id) come only from uuidsOnly.
+      expect(fn, contains('const userIds = recipientIds.ids;'));
+      expect(fn, isNot(contains('.filter((id) => id))]')));
     });
 
     test('unconfirmed applicants are dropped before anything is sent', () {
@@ -127,7 +150,7 @@ void main() {
       expect(fn, contains("cronSecret: Deno.env.get('BIRTHDAY_CRON_SECRET')"));
       final check = fn.indexOf('checkCaller(req.method');
       expect(check, greaterThan(0));
-      expect(check, lessThan(fn.indexOf('await getBirthdays()')));
+      expect(check, lessThan(fn.indexOf('await getBirthdays(supabase)')));
       expect(guard, contains("if (method.toUpperCase() !== 'POST') return { ok: false, status: 405 };"));
       expect(guard, contains("export const CRON_SECRET_HEADER = 'x-cron-secret';"));
     });
@@ -138,6 +161,9 @@ void main() {
       expect(sql, contains('primary key (tenant_id, user_id, day)'));
       expect(sql, contains('enable row level security'));
       expect(sql, contains("'x-cron-secret'"));
+      // Old rows are pruned daily (the check only looks at today).
+      expect(sql, contains("'birthday-notifications-sent-prune'"));
+      expect(sql, contains('delete from public.birthday_notifications_sent where day < current_date - 30'));
     });
 
     test('no names, ages, chat ids or user ids in logs, no DB details in responses', () {
@@ -150,10 +176,20 @@ void main() {
       expect(fn, contains("json({ error: 'birthday notifications failed' }, 500)"));
     });
 
-    test('the Edge Function tests run in CI', () {
-      expect(ci, contains('supabase/functions/birthday-sync/recipients.test.ts'));
-      expect(ci, contains('supabase/functions/birthday-sync/guard.test.ts'));
-      expect(ci, contains('supabase/functions/birthday-sync/paging.test.ts'));
+    test('the Edge Function tests and the type check run in CI', () {
+      expect(ci, contains("node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'"));
+      expect(ci, contains('deno check supabase/functions/birthday-sync/*.ts supabase/functions/_shared/*.ts'));
+    });
+
+    test('one supabase-js (npm:) for index.ts and _shared, env vars guarded', () {
+      for (final f in ['send-push.ts', 'log-notification.ts', 'i18n.ts']) {
+        final src = File('supabase/functions/_shared/$f').readAsStringSync();
+        expect(src, isNot(contains('esm.sh')), reason: f);
+        expect(src, contains("from 'npm:@supabase/supabase-js@2'"), reason: f);
+      }
+      expect(fn, contains("from 'npm:@supabase/supabase-js@2'"));
+      expect(fn, isNot(contains("createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get(")));
+      expect(fn, contains("if (!supabase) return json({ error: 'birthday notifications failed' }, 500);"));
     });
 
     test('select_todays_birthdays: service role only, active and confirmed persons', () {
@@ -172,6 +208,9 @@ void main() {
       expect(sendPush, contains(".eq('user_id', userId);"));
       // Exactly one read of device_tokens, and it is filtered by the user.
       expect(".select('id, user_id, token, platform')".allMatches(sendPush).length, 1);
+      // Every Google request has a timeout (a hanging call cannot hold the run).
+      expect('await fetch('.allMatches(sendPush).length, 3);
+      expect('signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)'.allMatches(sendPush).length, 3);
       expect(fn, contains("from '../_shared/send-push.ts'"));
     });
   });

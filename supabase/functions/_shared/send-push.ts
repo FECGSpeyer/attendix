@@ -1,7 +1,7 @@
 // supabase/functions/_shared/send-push.ts
 // Shared helper for sending FCM push notifications via Firebase Cloud Messaging v1 API
 
-import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 interface PushPayload {
   title: string;
@@ -24,6 +24,10 @@ interface DeviceToken {
   token: string;
   platform: string;
 }
+
+/** Each Google request gives up after this (a hanging FCM/OAuth call must not
+ * hold the whole run until the Edge Function is killed). */
+const FETCH_TIMEOUT_MS = 10000;
 
 let cachedAccessToken: { token: string; expiresAt: number } | null = null;
 
@@ -71,6 +75,7 @@ export async function getAccessToken(): Promise<string> {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   if (!tokenResponse.ok) {
@@ -176,6 +181,7 @@ export async function sendPushToUser(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(message),
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         }
       );
 
@@ -190,6 +196,7 @@ export async function sendPushToUser(
             method: 'POST',
             headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
             body: JSON.stringify(legacy),
+            signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
           }
         );
         if (retry.ok) sent++;

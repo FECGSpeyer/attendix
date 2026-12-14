@@ -18,7 +18,7 @@
 // Best-effort: this must never throw into the send flow. A failed log is logged
 // to the console and swallowed so it can't break notification delivery.
 
-import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 export interface LogNotificationParams {
   userId: string | null;

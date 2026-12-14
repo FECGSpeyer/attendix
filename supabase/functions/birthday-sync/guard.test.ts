@@ -27,13 +27,14 @@ test("the service role key may call", () => {
 });
 
 test("the anon key, a user JWT, a wrong secret or nothing are refused", () => {
-  for (const h of [
+  const refused: Record<string, string>[] = [
     { Authorization: `Bearer ${ANON}` },
     { Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.user.jwt" },
     { Authorization: `Bearer ${ANON}`, [CRON_SECRET_HEADER]: CRON + "x" },
     { [CRON_SECRET_HEADER]: "" },
     {},
-  ]) {
+  ];
+  for (const h of refused) {
     assert.deepEqual(checkCaller("POST", headers(h), secrets), { ok: false, status: 401 }, JSON.stringify(h));
   }
 });

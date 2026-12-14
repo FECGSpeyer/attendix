@@ -13,14 +13,20 @@
 //   - paging.ts: every read of tenantUsers, player and the RPC is paged by
 //     id (keyset, 1000 rows), PostgREST max_rows cuts larger responses
 //     silently.
-// Tests: recipients.test.ts, guard.test.ts, paging.test.ts (node --test, CI).
+//   - only well-formed UUIDs go into `.in(...)` (recipients.ts uuidsOnly), so
+//     one broken id cannot fail a query with 22P02 for every tenant; only
+//     confirmed player rows (pending false) count as active.
+// Tests: recipients.test.ts, guard.test.ts, paging.test.ts (node --test) and
+// `deno check` of this folder and _shared, both in CI.
 // The `_shared` modules (send-push, log-notification, i18n, server-texts)
-// are unchanged copies of FECGSpeyer/attendance a6099c6, so it is deployed
-// from this repo. Order (nothing else calls it, so a gap only delays one day):
+// are copies of FECGSpeyer/attendance a6099c6, changed only in importing
+// supabase-js from npm: (as here) and timeouts on the Google requests of
+// send-push, so it is deployed from this repo. Order (nothing else calls it, so a gap only delays one day):
 //   1. generate a secret (>= 16 chars, e.g. `openssl rand -hex 32`),
 //   2. `supabase secrets set BIRTHDAY_CRON_SECRET=<secret>` and
 //      `select vault.create_secret('<secret>', 'birthday_cron_secret');`,
-//   3. run supabase/sql/birthday_sync_guard.sql (table + cron job) and
+//   3. run supabase/sql/birthday_sync_guard.sql (table + cron job + daily
+//      clean-up of rows older than 30 days) and
 //      supabase/sql/select_todays_birthdays.sql (RPC without applicants,
 //      service role only; check queries at its end),
 //   4. `supabase functions deploy birthday-sync --project-ref <ref>` from
@@ -33,16 +39,30 @@
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { Telegraf } from 'npm:telegraf@4.16.3';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { sendPushToUser } from '../_shared/send-push.ts';
 import { logNotification } from '../_shared/log-notification.ts';
 import { intlLocale, Lang, normalizeLang, t } from '../_shared/i18n.ts';
-import { birthdayRecipients, birthdaysOfTenant, normalizeId } from './recipients.ts';
+import {
+  type BirthdayPlayerLink,
+  type BirthdayTenantUser,
+  birthdayRecipients,
+  birthdaysOfTenant,
+  normalizeId,
+  uuidsOnly,
+} from './recipients.ts';
 import { berlinDay, checkCaller, claimedOnly, SentClaim } from './guard.ts';
 import { fetchAllPages, PAGE_SIZE, PagingError } from './paging.ts';
 
 console.info('server started');
-const supabase = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
+// Set by the Edge Runtime; without them no client can be built, so every
+// call answers 500 with this log line instead of failing on first use.
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const supabase = SUPABASE_URL && SERVICE_ROLE_KEY
+  ? createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
+if (!supabase) console.error('[birthday-sync] SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing');
 
 const LEAD_ROLES = [1, 5]; // ADMIN, RESPONSIBLE – the only roles that get the list
 const SENT_TABLE = 'birthday_notifications_sent';
@@ -79,8 +99,9 @@ const chunked = <T>(list: T[]): T[][] => {
   return out;
 };
 
-/// A row of the untyped client (paged reads always select the id).
-type Row = { id: number } & Record<string, any>;
+/// Rows of the untyped client (paged reads always select the id).
+type TenantUserRow = { id: number } & BirthdayTenantUser;
+type PlayerRow = { id: number } & BirthdayPlayerLink;
 
 /// A row of select_todays_birthdays (+ pending, set here).
 interface TodayBirthday {
@@ -102,7 +123,7 @@ interface Stats {
   failed: number;
 }
 
-const getBirthdays = async (): Promise<Stats> => {
+const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   const startedAt = Date.now();
   const stats: Stats = { birthdays: 0, tenants: 0, recipients: 0, alreadySent: 0, sent: 0, failed: 0 };
 
@@ -127,7 +148,8 @@ const getBirthdays = async (): Promise<Stats> => {
 
   // Unconfirmed applicants (player.pending not false, like the people list
   // of Heute) appear in no list and get no wish.
-  const rawTenantIds: number[] = [...new Set(rawBirthdays.map((b) => Number(b.tenantId)))];
+  const rawTenantIds: number[] = [...new Set(rawBirthdays.map((b) => Number(b.tenantId)))]
+    .filter((id) => Number.isSafeInteger(id));
   const pendingIds = new Set<number>();
   for (const chunk of chunked(rawBirthdays.map((b) => b.id))) {
     const { data, error } = await supabase
@@ -141,7 +163,7 @@ const getBirthdays = async (): Promise<Stats> => {
   }
   const todaysBirthdays: TodayBirthday[] = rawBirthdays
     .map((b) => ({ ...b, pending: pendingIds.has(Number(b.id)) }))
-    .filter((b) => !b.pending);
+    .filter((b) => !b.pending && rawTenantIds.includes(Number(b.tenantId)));
   stats.birthdays = todaysBirthdays.length;
   if (!todaysBirthdays.length) return stats;
 
@@ -149,7 +171,7 @@ const getBirthdays = async (): Promise<Stats> => {
   stats.tenants = tenantIds.length;
 
   // Only the leads of these tenants (the list) …
-  const leadRows = await allRows<Row>('leads', (afterId) => supabase
+  const leadRows = await allRows<TenantUserRow>('leads', (afterId) => supabase
     .from('tenantUsers')
     .select('id, userId, tenantId, role')
     .in('tenantId', tenantIds)
@@ -158,13 +180,13 @@ const getBirthdays = async (): Promise<Stats> => {
     .order('id')
     .limit(PAGE_SIZE));
 
-  // … and the memberships of today's birthday persons (the own wish).
-  const birthdayAppIds: string[] = [...new Set(todaysBirthdays
-    .map((b) => (b.appId ? normalizeId(b.appId) : ''))
-    .filter((id) => id))];
-  const memberRows: Row[] = [];
-  for (const chunk of chunked(birthdayAppIds)) {
-    memberRows.push(...await allRows<Row>('members', (afterId) => supabase
+  // … and the memberships of today's birthday persons (the own wish). Only
+  // well-formed UUIDs go into `.in(...)` (uuidsOnly): a broken appId would
+  // fail the query with 22P02 and stop the run for every tenant.
+  const birthdayAppIds = uuidsOnly(todaysBirthdays.map((b) => b.appId));
+  const memberRows: TenantUserRow[] = [];
+  for (const chunk of chunked(birthdayAppIds.ids)) {
+    memberRows.push(...await allRows<TenantUserRow>('members', (afterId) => supabase
       .from('tenantUsers')
       .select('id, userId, tenantId, role')
       .in('tenantId', tenantIds)
@@ -177,16 +199,21 @@ const getBirthdays = async (): Promise<Stats> => {
   if (!tenantUsers.length) return stats;
 
   // Strip all whitespace and lowercase (normalizeId) to guard against UUIDs
-  // stored with embedded newlines/spaces that cause 22P02 from PostgREST; a
-  // row without a user id is skipped, it never stops the run.
-  const userIds = [...new Set(tenantUsers.map((tu) => normalizeId(tu.userId)).filter((id) => id))];
+  // stored with embedded newlines/spaces, then keep only well-formed UUIDs
+  // (uuidsOnly): a row without or with a broken user id is skipped, it never
+  // fails a query with 22P02 and so never stops the run.
+  const recipientIds = uuidsOnly(tenantUsers.map((tu) => tu.userId));
+  const userIds = recipientIds.ids;
+  const droppedIds = birthdayAppIds.dropped + recipientIds.dropped;
+  if (droppedIds) console.warn(`[birthday-sync] skipped malformed ids=${droppedIds}`);
 
   // player rows for the archive state (recipients.ts archivedAccounts):
   // every archived row of these tenants, matched in JS after normalizing the
   // appId (a stored appId with stray whitespace must not slip through), plus
-  // the active rows of the recipient accounts. A missed active row only
-  // drops a recipient (fails closed).
-  const players: Row[] = await allRows<Row>('archived', (afterId) => supabase
+  // the active, confirmed rows (pending false) of the recipient accounts: an
+  // unconfirmed application never makes an archived former lead active. A
+  // missed active row only drops a recipient (fails closed).
+  const players: PlayerRow[] = await allRows<PlayerRow>('archived', (afterId) => supabase
     .from('player')
     .select('id, tenantId, appId, left')
     .in('tenantId', tenantIds)
@@ -196,12 +223,13 @@ const getBirthdays = async (): Promise<Stats> => {
     .order('id')
     .limit(PAGE_SIZE));
   for (const chunk of chunked(userIds)) {
-    players.push(...await allRows<Row>('players', (afterId) => supabase
+    players.push(...await allRows<PlayerRow>('players', (afterId) => supabase
       .from('player')
-      .select('id, tenantId, appId, left')
+      .select('id, tenantId, appId, left, pending')
       .in('tenantId', tenantIds)
       .in('appId', chunk)
       .is('left', null)
+      .eq('pending', false)
       .gt('id', afterId)
       .order('id')
       .limit(PAGE_SIZE)));
@@ -369,8 +397,9 @@ Deno.serve(async (req) => {
     console.warn(`[birthday-sync] refused caller status=${caller.status}`);
     return json({ error: caller.status === 405 ? 'method not allowed' : 'unauthorized' }, caller.status);
   }
+  if (!supabase) return json({ error: 'birthday notifications failed' }, 500);
   try {
-    const stats = await getBirthdays();
+    const stats = await getBirthdays(supabase);
     return json({ ok: true, ...stats });
   } catch (error) {
     if (!(error instanceof StepError)) {

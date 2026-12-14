@@ -4,7 +4,7 @@
 // tenants.default_language (see supabase/sql/add_language_columns.sql).
 // German is the source and the fallback for every missing text.
 
-import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { SERVER_TEXTS } from './server-texts.ts'
 
 export type Lang = 'de' | 'en' | 'ru' | 'es';

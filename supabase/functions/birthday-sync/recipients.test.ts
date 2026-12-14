@@ -11,7 +11,9 @@ import {
   type BirthdayPerson,
   type BirthdayPlayerLink,
   type BirthdayTenantUser,
+  isUuid,
   normalizeId,
+  uuidsOnly,
   tenantEnabled,
   WISH_ROLES,
 } from "./recipients.ts";
@@ -222,7 +224,7 @@ test("an archived (handed over) former lead gets no list any more", () => {
   ];
   const players = [
     { tenantId: TENANT_B, appId: "ex-lead", left: "2026-11-01T00:00:00Z" },
-    { tenantId: TENANT_B, appId: "lead", left: null },
+    { tenantId: TENANT_B, appId: "lead", left: null, pending: false },
   ];
   assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [config("ex-lead"), config("lead")], players)), ["lead:list"]);
 });
@@ -235,7 +237,7 @@ test("an Admin without a player row and a reactivated account keep the list", ()
   // Several player rows per appId: an old archived one next to the new active one.
   const players = [
     { tenantId: TENANT_B, appId: "reactivated", left: "2025-01-01T00:00:00Z" },
-    { tenantId: TENANT_B, appId: "reactivated", left: null },
+    { tenantId: TENANT_B, appId: "reactivated", left: null, pending: false },
   ];
   assert.deepEqual(
     kinds(run(TENANT_B, users, birthdaysB, [config("admin-no-player"), config("reactivated")], players)),
@@ -249,7 +251,7 @@ test("archived in one tenant does not affect another tenant", () => {
     { userId: "owner", tenantId: TENANT_B, role: ADMIN },
   ];
   const players = [
-    { tenantId: TENANT_A, appId: "owner", left: null },
+    { tenantId: TENANT_A, appId: "owner", left: null, pending: false },
     { tenantId: TENANT_B, appId: "owner", left: "2026-10-01T00:00:00Z" },
   ];
   assert.deepEqual(kinds(run(TENANT_A, users, birthdaysA, [config("owner")], players)), ["owner:list"]);
@@ -261,11 +263,68 @@ test("archivedAccounts: only accounts with archived and no active rows", () => {
     { tenantId: TENANT_B, appId: "a", left: "x" },
     { tenantId: TENANT_B, appId: "a", left: "y" },
     { tenantId: TENANT_B, appId: "b", left: "x" },
-    { tenantId: TENANT_B, appId: " b ", left: null },
+    { tenantId: TENANT_B, appId: " b ", left: null, pending: false },
     { tenantId: TENANT_A, appId: "c", left: "x" },
     { tenantId: TENANT_B, appId: null, left: "x" },
   ];
   assert.deepEqual([...archivedAccounts(players, TENANT_B)], ["a"]);
+});
+
+test("an unconfirmed application does not bring back an archived former lead", () => {
+  const users = [
+    { userId: "ex-lead", tenantId: TENANT_B, role: ADMIN },
+    { userId: "lead", tenantId: TENANT_B, role: ADMIN },
+  ];
+  for (const pending of [true, null, undefined]) {
+    const players = [
+      { tenantId: TENANT_B, appId: "ex-lead", left: "2026-11-01T00:00:00Z" },
+      // A new application (pending true, or unknown) next to the archived row.
+      { tenantId: TENANT_B, appId: "ex-lead", left: null, pending },
+    ];
+    assert.deepEqual(
+      kinds(run(TENANT_B, users, birthdaysB, [config("ex-lead"), config("lead")], players)),
+      ["lead:list"],
+      String(pending),
+    );
+  }
+  // Confirmed (pending false): reactivated, gets the list again.
+  const confirmed = [
+    { tenantId: TENANT_B, appId: "ex-lead", left: "2026-11-01T00:00:00Z" },
+    { tenantId: TENANT_B, appId: "ex-lead", left: null, pending: false },
+  ];
+  assert.deepEqual(
+    kinds(run(TENANT_B, users, birthdaysB, [config("ex-lead"), config("lead")], confirmed)),
+    ["ex-lead:list", "lead:list"],
+  );
+});
+
+test("only a pending player row (no archived one) does not archive an account", () => {
+  const users = [{ userId: "lead", tenantId: TENANT_B, role: ADMIN }];
+  const players = [{ tenantId: TENANT_B, appId: "lead", left: null, pending: true }];
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [config("lead")], players)), ["lead:list"]);
+});
+
+// --- UUIDs before .in(...) filters ------------------------------------------
+
+test("isUuid: only normalized 8-4-4-4-12 hex ids", () => {
+  assert.equal(isUuid("8f14e45f-ceea-467a-9575-8d1b2c3a4e5f"), true);
+  assert.equal(isUuid("8F14E45F-CEEA-467A-9575-8D1B2C3A4E5F"), false); // normalize first
+  assert.equal(isUuid("8f14e45f-ceea-467a-9575-8d1b2c3a4e5"), false);
+  assert.equal(isUuid("8f14e45fceea467a95758d1b2c3a4e5f"), false);
+  assert.equal(isUuid("zf14e45f-ceea-467a-9575-8d1b2c3a4e5f"), false);
+  assert.equal(isUuid("lead"), false);
+  assert.equal(isUuid(""), false);
+});
+
+test("uuidsOnly: broken ids are dropped and counted, the valid ones stay", () => {
+  const good = "8f14e45f-ceea-467a-9575-8d1b2c3a4e5f";
+  const other = "11111111-2222-4333-8444-555555555555";
+  const result = uuidsOnly([
+    ` ${good.toUpperCase()}\n`, good, other, "not-a-uuid", "8f14e45f-ceea", null, undefined, 42, "", "  ",
+  ]);
+  assert.deepEqual(result.ids, [good, other]);
+  assert.equal(result.dropped, 2);
+  assert.deepEqual(uuidsOnly([]), { ids: [], dropped: 0 });
 });
 
 // --- unconfirmed applicants, several entries per account -------------------
