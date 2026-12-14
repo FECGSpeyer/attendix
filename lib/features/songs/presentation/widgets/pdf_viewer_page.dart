@@ -210,10 +210,10 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   /// Print and share work on the loaded bytes; elsewhere they are not kept.
   static bool get _needsBytes => _canShareFile || _canPrintDirectly;
 
-  /// "Open externally": on the web (also next to print, e.g. to download),
-  /// on platforms without share or print, and when loading failed.
-  bool get _canOpenExternally =>
-      _isWeb || !(_canShareFile || _canPrintDirectly) || _error != null;
+  /// "Open externally" only where neither print nor share exists (phone and
+  /// tablet browsers: the only way to download or open the file there) and
+  /// when loading failed.
+  bool get _canOpenExternally => !_needsBytes || _error != null;
 
   /// The file name with ".pdf" (also when it is empty).
   String get _pdfFileName {

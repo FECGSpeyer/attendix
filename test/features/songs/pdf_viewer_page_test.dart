@@ -190,11 +190,11 @@ void main() {
     const failed = 'Datei konnte nicht gedruckt werden';
 
     for (final platform in [TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux]) {
-      testWidgets('web on ${platform.name}: "Drucken" next to "Extern öffnen"', (tester) async {
+      testWidgets('web on ${platform.name}: "Drucken" instead of "Extern öffnen"', (tester) async {
         await openLoaded(tester, platform, web: true);
         expect(find.byTooltip('Drucken'), findsOneWidget);
         expect(printButton(tester).onPressed, isNotNull);
-        expect(find.byTooltip('Extern öffnen'), findsOneWidget);
+        expect(find.byTooltip('Extern öffnen'), findsNothing);
         debugDefaultTargetPlatformOverride = null;
       });
 
@@ -207,6 +207,13 @@ void main() {
     }
 
     for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      testWidgets('app on ${platform.name}: "Teilen", no "Extern öffnen"', (tester) async {
+        await openLoaded(tester, platform, web: false);
+        expect(find.byTooltip('Teilen'), findsOneWidget);
+        expect(find.byTooltip('Extern öffnen'), findsNothing);
+        debugDefaultTargetPlatformOverride = null;
+      });
+
       testWidgets('web on ${platform.name} (phone/tablet): unchanged, no print button', (tester) async {
         await openLoaded(tester, platform, web: true);
         expect(find.byTooltip('Drucken'), findsNothing);
