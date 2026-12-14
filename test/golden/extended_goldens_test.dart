@@ -113,6 +113,23 @@ final _detailedWork = worldSongs.first.copyWith(
   ],
 );
 
+/// The groups of the shared group on the public Werk page (ids above
+/// Aufnahme and Liedtext, so the files show their group).
+final _publicGroups = [for (final g in worldGroups) g.copyWith(id: g.id! + 10)];
+
+final _publicWork = worldSongs.first.copyWith(
+  categoryIds: const ['k'],
+  withChoir: true,
+  instrumentIds: const [11, 12],
+  link: 'https://www.youtube.com/watch?v=abc',
+  files: const [
+    SongFile(fileName: 'violine.pdf', fileType: 'application/pdf', url: 'https://x/violine.pdf', instrumentId: 11),
+    SongFile(fileName: 'floete.pdf', fileType: 'application/pdf', url: 'https://x/floete.pdf', instrumentId: 12),
+    SongFile(fileName: 'partitur.pdf', fileType: 'application/pdf', url: 'https://x/partitur.pdf', note: 'Partitur'),
+    SongFile(fileName: 'probe.mp3', fileType: 'audio/mpeg', url: 'https://x/probe.mp3', instrumentId: 1),
+  ],
+);
+
 class _FakeOrgSongRepository extends Fake implements OrgSongRepository {
   @override
   Future<List<Map<String, dynamic>>> getLibrarySongRows(int libraryId) async => const [
@@ -417,9 +434,9 @@ void main() {
         overrides: [
           songDetailDataProvider((songId: 1, sharingId: sharing)).overrideWith(
             (ref) async => SongDetailData(
-              song: _detailedWork.copyWith(withChoir: true),
+              song: _publicWork,
               tenantType: 'orchestra',
-              instruments: worldGroups,
+              instruments: _publicGroups,
               categories: const [SongCategory(id: 'k', name: 'Konzert', index: 0)],
               additionalFields: const [],
               history: const [],
