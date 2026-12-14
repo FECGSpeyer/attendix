@@ -8453,6 +8453,10 @@
   "@linkPersonsReasonNearlyIdentical": {
     "description": "linkPersons.reason.nearlyIdentical"
   },
+  "linkPersonsReasonSameAccount": "Gleiches Konto",
+  "@linkPersonsReasonSameAccount": {
+    "description": "linkPersons.reason.sameAccount"
+  },
   "linkPersonsReasonSameBirthday": "Gleicher Geburtstag",
   "@linkPersonsReasonSameBirthday": {
     "description": "linkPersons.reason.sameBirthday"
@@ -8468,6 +8472,14 @@
   "linkPersonsReasonSameLastName": "Nachname identisch",
   "@linkPersonsReasonSameLastName": {
     "description": "linkPersons.reason.sameLastName"
+  },
+  "linkPersonsReasonSameName": "Gleicher Name",
+  "@linkPersonsReasonSameName": {
+    "description": "linkPersons.reason.sameName"
+  },
+  "linkPersonsReasonSameNameOtherBirthday": "Gleicher Name, anderer Geburtstag",
+  "@linkPersonsReasonSameNameOtherBirthday": {
+    "description": "linkPersons.reason.sameNameOtherBirthday"
   },
   "linkPersonsReasonSimilarBirthday": "Ähnlicher Geburtstag",
   "@linkPersonsReasonSimilarBirthday": {
@@ -9477,7 +9489,7 @@
   "@orgAreaLeadsHint": {
     "description": "orgArea.leadsHint"
   },
-  "orgAreaLeadsIntro": "Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.",
+  "orgAreaLeadsIntro": "Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder mit ihrer Anwesenheit aus allen Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.",
   "@orgAreaLeadsIntro": {
     "description": "orgArea.leadsIntro"
   },
@@ -9500,6 +9512,54 @@
   "orgAreaLeadsRemoveFailed": "Entfernen hat nicht geklappt. Eine Person muss bleiben.",
   "@orgAreaLeadsRemoveFailed": {
     "description": "orgArea.leadsRemoveFailed"
+  },
+  "orgAreaMemberDetailCounts": "Entschuldigt {excused} · Abwesend {absent}",
+  "@orgAreaMemberDetailCounts": {
+    "description": "orgArea.memberDetailCounts",
+    "placeholders": {
+      "excused": {},
+      "absent": {}
+    }
+  },
+  "orgAreaMemberDetailHint": "Gezählt werden vergangene Termine, deren Termin-Art in den Durchschnitt zählt.",
+  "@orgAreaMemberDetailHint": {
+    "description": "orgArea.memberDetailHint"
+  },
+  "orgAreaMemberDetailJoined": "Dabei seit {date}",
+  "@orgAreaMemberDetailJoined": {
+    "description": "orgArea.memberDetailJoined",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "orgAreaMemberDetailLast": "Zuletzt da: {date}",
+  "@orgAreaMemberDetailLast": {
+    "description": "orgArea.memberDetailLast",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "orgAreaMemberDetailNoEvents": "Keine gezählten Termine in den letzten 12 Monaten.",
+  "@orgAreaMemberDetailNoEvents": {
+    "description": "orgArea.memberDetailNoEvents"
+  },
+  "orgAreaMemberDetailPaused": "Pausiert",
+  "@orgAreaMemberDetailPaused": {
+    "description": "orgArea.memberDetailPaused"
+  },
+  "orgAreaMemberDetailPeriod": "Anwesenheit der letzten 12 Monate",
+  "@orgAreaMemberDetailPeriod": {
+    "description": "orgArea.memberDetailPeriod"
+  },
+  "orgAreaMemberDetailRateOf": "{attended} von {total, plural, =1{1 Termin} other{{total} Terminen}}",
+  "@orgAreaMemberDetailRateOf": {
+    "description": "orgArea.memberDetailRateOf",
+    "placeholders": {
+      "attended": {},
+      "total": {
+        "type": "num"
+      }
+    }
   },
   "orgAreaMemberSearch": "Name suchen",
   "@orgAreaMemberSearch": {
@@ -9531,7 +9591,7 @@
   "@orgAreaMembersNone": {
     "description": "orgArea.membersNone"
   },
-  "orgAreaMembersPrivacy": "Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.",
+  "orgAreaMembersPrivacy": "Gezeigt werden Name, Gruppe, Stimme oder Instrument, Rolle und die Anwesenheit. Kontaktdaten bleiben in den Gruppen.",
   "@orgAreaMembersPrivacy": {
     "description": "orgArea.membersPrivacy"
   },
@@ -9675,7 +9735,7 @@
   "@orgAreaShareGroupHint": {
     "description": "orgArea.shareGroupHint"
   },
-  "orgAreaShareIntro": "Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group}, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.",
+  "orgAreaShareIntro": "Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group} mit ihrer Anwesenheit, nur lesend. Einzelne Zusagen, Notizen und Kontaktdaten sehen sie nicht.",
   "@orgAreaShareIntro": {
     "description": "orgArea.shareIntro",
     "placeholders": {

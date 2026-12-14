@@ -310,6 +310,62 @@ class OrgAreaPerson {
   }
 }
 
+/// Details of one membership: attendance of the last 12 months.
+class OrgAreaMemberDetail {
+  const OrgAreaMemberDetail({
+    required this.id,
+    required this.tenantId,
+    this.instrument,
+    this.role,
+    this.joined,
+    this.paused = false,
+    this.total = 0,
+    this.attended = 0,
+    this.excused = 0,
+    this.absent = 0,
+    this.lastAttended,
+  });
+
+  final int id;
+  final int tenantId;
+  final String? instrument;
+  final int? role;
+  final DateTime? joined;
+  final bool paused;
+
+  /// Counted past Termine of the last 12 months.
+  final int total;
+  final int attended;
+  final int excused;
+  final int absent;
+  final DateTime? lastAttended;
+
+  /// Rounded percentage, null without counted Termine.
+  int? get rate => total == 0 ? null : (attended / total * 100).round();
+
+  static List<OrgAreaMemberDetail> listFromJson(Object? data) {
+    if (data is! List) return const [];
+    return [
+      for (final row in data.whereType<Map>())
+        if (_int(row['id']) case final id?)
+          if (_int(row['tenant_id']) case final tenantId?)
+            OrgAreaMemberDetail(
+              id: id,
+              tenantId: tenantId,
+              instrument: _str(row['instrument']).isEmpty ? null : _str(row['instrument']),
+              role: _int(row['role']),
+              joined: DateTime.tryParse(_str(row['joined']))?.toLocal(),
+              paused: row['paused'] == true,
+              total: _int(row['total']) ?? 0,
+              attended: _int(row['attended']) ?? 0,
+              excused: _int(row['excused']) ?? 0,
+              absent: _int(row['absent']) ?? 0,
+              lastAttended: DateTime.tryParse(_str(row['last_attended']))?.toLocal(),
+            ),
+    ];
+  }
+}
+
 /// An organisation lead (account).
 class OrgAreaAdmin {
   const OrgAreaAdmin({required this.userId, required this.email, this.name});

@@ -108,4 +108,30 @@ void main() {
       expect(persons.last.tenantIds, {1, 2});
     });
   });
+
+  group('OrgAreaMemberDetail', () {
+    test('parses counts and computes the rate', () {
+      final list = OrgAreaMemberDetail.listFromJson([
+        {
+          'id': 1,
+          'tenant_id': 10,
+          'instrument': 'Sopran',
+          'role': 2,
+          'total': 8,
+          'attended': 6,
+          'excused': 1,
+          'absent': 1,
+          'last_attended': '2026-12-04T08:39:54+00:00',
+          'paused': true,
+        },
+        {'id': 2, 'tenant_id': 11, 'total': 0},
+        {'tenant_id': 12},
+      ]);
+      expect(list, hasLength(2));
+      expect(list.first.rate, 75);
+      expect(list.first.paused, isTrue);
+      expect(list.first.lastAttended, isNotNull);
+      expect(list.last.rate, isNull);
+    });
+  });
 }

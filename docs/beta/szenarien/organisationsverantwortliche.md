@@ -17,7 +17,7 @@ in keiner Gruppe Leitung sein. Was eine Gruppe zeigt, legt ihre Leitung fest
 |---------|-----------|
 | [Bereich öffnen](#bereich-öffnen) | O-01 |
 | [Termine](#termine) | O-02 bis O-03 |
-| [Gruppen und Mitglieder](#gruppen-und-mitglieder) | O-04 bis O-05, O-07 |
+| [Gruppen und Mitglieder](#gruppen-und-mitglieder) | O-04 bis O-05, O-07 bis O-08 |
 | [Export](#export) | O-06 |
 
 ---
@@ -72,6 +72,17 @@ in keiner Gruppe Leitung sein. Was eine Gruppe zeigt, legt ihre Leitung fest
   ist, mit Gruppe, Stimme oder Instrument und Rolle.
 - **Gut zu wissen:** Kontaktdaten zeigt die Liste nicht. Ein Tipp auf eine
   Gruppe oben zeigt ihre Termine.
+
+### O-08 Die Anwesenheit einer Person ansehen
+
+- **Wo:** Bereich der Organisation › „Gruppen“ › „Mitglieder“ › eine Person
+- **Schritte:**
+  1. Tippe auf die Person.
+- **Ergebnis:** Für jede Gruppe stehen Stimme oder Instrument, Rolle und die
+  „Anwesenheit der letzten 12 Monate“: Quote, entschuldigt, abwesend und
+  wann die Person zuletzt da war.
+- **Gut zu wissen:** Gezählt werden vergangene Termine, deren Termin-Art in
+  den Durchschnitt zählt. Einzelne Zusagen und Notizen sind nicht zu sehen.
 
 ### O-05 Weitere Organisationsverantwortliche eintragen
 

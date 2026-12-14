@@ -41,11 +41,11 @@
       "memberSearch": "Name suchen",
       "membersNone": "Keine Personen gefunden.",
       "membersMore": "{count, plural, =1{1 weitere Person: Suche verfeinern} other{{count} weitere Personen: Suche verfeinern}}",
-      "membersPrivacy": "Gezeigt werden Name, Gruppe, Stimme oder Instrument und Rolle. Kontaktdaten bleiben in den Gruppen.",
+      "membersPrivacy": "Gezeigt werden Name, Gruppe, Stimme oder Instrument, Rolle und die Anwesenheit. Kontaktdaten bleiben in den Gruppen.",
       "leads": "Organisationsverantwortliche",
       "leadsManage": "Organisationsverantwortliche",
       "leadsHint": "Wer diesen Bereich sehen darf",
-      "leadsIntro": "Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder aller Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.",
+      "leadsIntro": "Organisationsverantwortliche sehen Termine, Ablaufpläne und Mitglieder mit ihrer Anwesenheit aus allen Gruppen, die mit der Organisation teilen. Ändern können sie dort nichts.",
       "leadsEmail": "E-Mail-Adresse des Kontos",
       "leadsAdd": "Hinzufügen",
       "leadsAdded": "Hinzugefügt",
@@ -82,7 +82,7 @@
       "pdfFileYear": "{name} Jahresplan {year}",
       "shareTitle": "Übersicht der Organisation",
       "shareRowHint": "Was die Organisationsverantwortlichen sehen",
-      "shareIntro": "Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group}, nur lesend. Zusagen, Notizen und Kontaktdaten sehen sie nicht.",
+      "shareIntro": "Organisationsverantwortliche von {org} sehen Termine, Ablaufpläne und Mitglieder von {group} mit ihrer Anwesenheit, nur lesend. Einzelne Zusagen, Notizen und Kontaktdaten sehen sie nicht.",
       "shareGroup": "In der Organisation zeigen",
       "shareGroupHint": "Termine, Ablaufpläne und Mitgliederliste dieser Gruppe",
       "shareTypes": "Termin-Arten",
@@ -101,7 +101,22 @@
       "groupRemoveTitle": "{name} aus der Organisation entfernen?",
       "groupRemoveMessage": "Die Gruppe erscheint dann nicht mehr in diesem Bereich und im Jahresplan. Ihre Leitung kann sie später wieder mit der Organisation verknüpfen.",
       "groupRemoved": "Gruppe entfernt",
-      "groupRemoveFailed": "Entfernen hat nicht geklappt."
+      "groupRemoveFailed": "Entfernen hat nicht geklappt.",
+      "memberDetailPeriod": "Anwesenheit der letzten 12 Monate",
+      "memberDetailRateOf": "{attended} von {total, plural, =1{1 Termin} other{{total} Terminen}}",
+      "memberDetailCounts": "Entschuldigt {excused} · Abwesend {absent}",
+      "memberDetailLast": "Zuletzt da: {date}",
+      "memberDetailNoEvents": "Keine gezählten Termine in den letzten 12 Monaten.",
+      "memberDetailPaused": "Pausiert",
+      "memberDetailJoined": "Dabei seit {date}",
+      "memberDetailHint": "Gezählt werden vergangene Termine, deren Termin-Art in den Durchschnitt zählt."
+    },
+    "linkPersons": {
+      "reason": {
+        "sameName": "Gleicher Name",
+        "sameAccount": "Gleiches Konto",
+        "sameNameOtherBirthday": "Gleicher Name, anderer Geburtstag"
+      }
     }
   },
   "en": {
@@ -146,11 +161,11 @@
       "memberSearch": "Search name",
       "membersNone": "No people found.",
       "membersMore": "{count, plural, =1{1 more person: refine the search} other{{count} more people: refine the search}}",
-      "membersPrivacy": "Shown are name, group, voice or instrument and role. Contact details stay in the groups.",
+      "membersPrivacy": "Shown are name, group, voice or instrument, role and attendance. Contact details stay in the groups.",
       "leads": "Organisation leads",
       "leadsManage": "Organisation leads",
       "leadsHint": "Who may see this area",
-      "leadsIntro": "Organisation leads see events, run sheets and members of all groups that share with the organisation. They cannot change anything there.",
+      "leadsIntro": "Organisation leads see the events, run sheets and members with their attendance of all groups that share with the organisation. They cannot change anything there.",
       "leadsEmail": "E-mail address of the account",
       "leadsAdd": "Add",
       "leadsAdded": "Added",
@@ -187,7 +202,7 @@
       "pdfFileYear": "{name} year planner {year}",
       "shareTitle": "Organisation overview",
       "shareRowHint": "What the organisation leads see",
-      "shareIntro": "Organisation leads of {org} see events, run sheets and members of {group}, read only. They do not see responses, notes or contact details.",
+      "shareIntro": "Organisation leads of {org} see the events, run sheets and members of {group} with their attendance, read-only. They do not see single responses, notes or contact details.",
       "shareGroup": "Show in the organisation",
       "shareGroupHint": "Events, run sheets and member list of this group",
       "shareTypes": "Event types",
@@ -206,7 +221,22 @@
       "groupRemoveTitle": "Remove {name} from the organisation?",
       "groupRemoveMessage": "The group then no longer appears in this area or in the year planner. Its leaders can link it to the organisation again later.",
       "groupRemoved": "Group removed",
-      "groupRemoveFailed": "Removing did not work."
+      "groupRemoveFailed": "Removing did not work.",
+      "memberDetailPeriod": "Attendance over the last 12 months",
+      "memberDetailRateOf": "{attended} of {total, plural, =1{1 event} other{{total} events}}",
+      "memberDetailCounts": "Excused {excused} · Absent {absent}",
+      "memberDetailLast": "Last there: {date}",
+      "memberDetailNoEvents": "No counted events in the last 12 months.",
+      "memberDetailPaused": "Paused",
+      "memberDetailJoined": "Member since {date}",
+      "memberDetailHint": "Past events count if their event type counts towards the average."
+    },
+    "linkPersons": {
+      "reason": {
+        "sameName": "Same name",
+        "sameAccount": "Same account",
+        "sameNameOtherBirthday": "Same name, different birthday"
+      }
     }
   }
 }

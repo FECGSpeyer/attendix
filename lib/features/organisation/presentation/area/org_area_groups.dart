@@ -180,7 +180,12 @@ class _OrgAreaGroupsState extends ConsumerState<_OrgAreaGroups> {
               OrgAreaInfo(text: l10n.orgAreaMembersNone)
             else
               RdGroupedList(children: [
-                for (final person in shown.take(300)) _PersonRow(person: person, groups: groups),
+                for (final person in shown.take(300))
+                  _PersonRow(
+                    person: person,
+                    groups: groups,
+                    onTap: () => _showPersonSheet(context, widget.org, person, groups),
+                  ),
               ]),
             if (shown.length > 300) ...[
               const SizedBox(height: 8),
@@ -247,10 +252,11 @@ class _GroupTile extends StatelessWidget {
 }
 
 class _PersonRow extends StatelessWidget {
-  const _PersonRow({required this.person, required this.groups});
+  const _PersonRow({required this.person, required this.groups, this.onTap});
 
   final OrgAreaPerson person;
   final List<OrgAreaGroup> groups;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +264,7 @@ class _PersonRow extends StatelessWidget {
     return RdListRow(
       leading: RdInitials(rdInitialsOf(person.name), size: 38),
       title: person.name,
-      showChevron: false,
+      onTap: onTap,
       footer: Wrap(
         spacing: 12,
         runSpacing: 2,
@@ -502,6 +508,135 @@ class _GroupsSheetState extends ConsumerState<_GroupsSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Sheet with the details of one person: per group voice/instrument, role
+/// and the attendance of the last 12 months.
+Future<void> _showPersonSheet(
+  BuildContext context,
+  OrgAreaOrg org,
+  OrgAreaPerson person,
+  List<OrgAreaGroup> groups,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: context.rd.bg,
+    builder: (_) => RdSheetCap(child: _PersonSheet(org: org, person: person, groups: groups)),
+  );
+}
+
+class _PersonSheet extends ConsumerWidget {
+  const _PersonSheet({required this.org, required this.person, required this.groups});
+
+  final OrgAreaOrg org;
+  final OrgAreaPerson person;
+  final List<OrgAreaGroup> groups;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final ids = [for (final m in person.memberships) m.id]..sort();
+    final detailAsync = ref.watch(orgAreaMemberDetailProvider((orgId: org.id, playerIds: ids.join(','))));
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                RdInitials(rdInitialsOf(person.name), size: 44),
+                const SizedBox(width: 12),
+                Expanded(child: RdSheetTitle(person.name)),
+              ]),
+              Text(l10n.orgAreaMemberDetailPeriod, style: RdType.meta(p)),
+              const SizedBox(height: 12),
+              ...detailAsync.when(
+                loading: () => [OrgAreaInfo(text: l10n.redesignTodayLoading, loading: true)],
+                error: (_, __) => [OrgAreaInfo(text: l10n.redesignTodayLoadFailed)],
+                data: (details) => [
+                  for (final d in details)
+                    if (orgAreaGroupOf(groups, d.tenantId) case final g?) ...[
+                      _MembershipCard(group: g, detail: d),
+                      const SizedBox(height: 10),
+                    ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.orgAreaMemberDetailHint, style: RdType.meta(p, size: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MembershipCard extends StatelessWidget {
+  const _MembershipCard({required this.group, required this.detail});
+
+  final OrgAreaGroup group;
+  final OrgAreaMemberDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final date = DateFormat.yMd(currentIntlLocale());
+    final rate = detail.rate;
+    final meta = [
+      if ((detail.instrument ?? '').isNotEmpty) detail.instrument!,
+      if (detail.role != null && Role.fromValue(detail.role!) != Role.player) profileRoleName(Role.fromValue(detail.role!)),
+      if (detail.paused) l10n.orgAreaMemberDetailPaused,
+    ].join(' · ');
+    return RdCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            OrgAreaDot(orgAreaGroupColor(group.colorIndex), size: 10),
+            const SizedBox(width: 8),
+            Expanded(child: Text(group.name, style: RdType.section(p))),
+            if (rate != null)
+              Text('$rate %', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: p.text)),
+          ]),
+          if (meta.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(meta, style: RdType.meta(p, size: 13)),
+          ],
+          const SizedBox(height: 8),
+          if (detail.total == 0)
+            Text(l10n.orgAreaMemberDetailNoEvents, style: TextStyle(fontSize: 14, color: p.text))
+          else ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: detail.attended / detail.total,
+                minHeight: 6,
+                backgroundColor: p.track,
+                color: p.present,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.orgAreaMemberDetailRateOf(detail.attended, detail.total), style: TextStyle(fontSize: 14, color: p.text)),
+            Text(l10n.orgAreaMemberDetailCounts(detail.excused, detail.absent), style: RdType.meta(p, size: 13)),
+          ],
+          if (detail.lastAttended != null)
+            Text(l10n.orgAreaMemberDetailLast(date.format(detail.lastAttended!)), style: RdType.meta(p, size: 13)),
+          if (detail.joined != null)
+            Text(l10n.orgAreaMemberDetailJoined(date.format(detail.joined!)), style: RdType.meta(p, size: 13)),
+        ],
       ),
     );
   }

@@ -6843,6 +6843,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkPersonsReasonNearlyIdentical => 'Name nearly identical';
 
   @override
+  String get linkPersonsReasonSameAccount => 'Same account';
+
+  @override
   String get linkPersonsReasonSameBirthday => 'Same birthday';
 
   @override
@@ -6853,6 +6856,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkPersonsReasonSameLastName => 'Same last name';
+
+  @override
+  String get linkPersonsReasonSameName => 'Same name';
+
+  @override
+  String get linkPersonsReasonSameNameOtherBirthday =>
+      'Same name, different birthday';
 
   @override
   String get linkPersonsReasonSimilarBirthday => 'Similar birthday';
@@ -7694,7 +7704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orgAreaLeadsIntro =>
-      'Organisation leads see events, run sheets and members of all groups that share with the organisation. They cannot change anything there.';
+      'Organisation leads see the events, run sheets and members with their attendance of all groups that share with the organisation. They cannot change anything there.';
 
   @override
   String get orgAreaLeadsInvalidEmail => 'Please enter an e-mail address.';
@@ -7712,6 +7722,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orgAreaLeadsRemoveFailed =>
       'Removing did not work. One person must remain.';
+
+  @override
+  String orgAreaMemberDetailCounts(Object excused, Object absent) {
+    return 'Excused $excused · Absent $absent';
+  }
+
+  @override
+  String get orgAreaMemberDetailHint =>
+      'Past events count if their event type counts towards the average.';
+
+  @override
+  String orgAreaMemberDetailJoined(Object date) {
+    return 'Member since $date';
+  }
+
+  @override
+  String orgAreaMemberDetailLast(Object date) {
+    return 'Last there: $date';
+  }
+
+  @override
+  String get orgAreaMemberDetailNoEvents =>
+      'No counted events in the last 12 months.';
+
+  @override
+  String get orgAreaMemberDetailPaused => 'Paused';
+
+  @override
+  String get orgAreaMemberDetailPeriod => 'Attendance over the last 12 months';
+
+  @override
+  String orgAreaMemberDetailRateOf(Object attended, num total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total events',
+      one: '1 event',
+    );
+    return '$attended of $_temp0';
+  }
 
   @override
   String get orgAreaMemberSearch => 'Search name';
@@ -7746,7 +7796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orgAreaMembersPrivacy =>
-      'Shown are name, group, voice or instrument and role. Contact details stay in the groups.';
+      'Shown are name, group, voice or instrument, role and attendance. Contact details stay in the groups.';
 
   @override
   String get orgAreaMonthNone => 'No events in this month.';
@@ -7868,7 +7918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orgAreaShareIntro(Object org, Object group) {
-    return 'Organisation leads of $org see events, run sheets and members of $group, read only. They do not see responses, notes or contact details.';
+    return 'Organisation leads of $org see the events, run sheets and members of $group with their attendance, read-only. They do not see single responses, notes or contact details.';
   }
 
   @override

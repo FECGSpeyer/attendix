@@ -49,13 +49,16 @@ void main() {
         'get_org_members',
         'get_org_admins',
         'org_remove_group',
+        'get_org_member_detail',
       ]) {
         expect(areaSource, contains("'$rpc'"), reason: rpc);
       }
     });
 
     test('the SQL checks the organisation role in every read function', () {
-      final sql = readDartLibrary('supabase/sql/org_area.sql') + readDartLibrary('supabase/sql/org_area_v2.sql');
+      final sql = readDartLibrary('supabase/sql/org_area.sql') +
+          readDartLibrary('supabase/sql/org_area_v2.sql') +
+          readDartLibrary('supabase/sql/org_area_v3.sql');
       for (final fn in [
         'get_org_groups',
         'get_org_events',
@@ -63,6 +66,8 @@ void main() {
         'get_org_admins',
         'org_admin_add',
         'org_admin_remove',
+        'org_remove_group',
+        'get_org_member_detail',
       ]) {
         final start = sql.indexOf('function public.$fn(');
         expect(start, greaterThan(-1), reason: fn);
