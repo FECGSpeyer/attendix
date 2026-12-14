@@ -103,7 +103,9 @@ Future<void> selfServicePause(BuildContext context, WidgetRef ref, Person player
   try {
     await repo.pausePlayer(player, untilIso, pauseText);
     // LOGIC_SELF: confirmPause → telegramService.notifyPlayerPaused (best-effort).
-    final tenantId = ref.read(currentTenantIdProvider);
+    // The group the pause was saved in, even after a group change meanwhile
+    // (the server only reports a player of exactly that group).
+    final tenantId = boundTenantId;
     if (player.id != null && tenantId != null) {
       unawaited(ref
           .read(telegramServiceProvider)
