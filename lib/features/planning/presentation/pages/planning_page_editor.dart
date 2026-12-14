@@ -14,6 +14,12 @@ extension _PlanningEditor on _PlanningPageState {
     final hasExports = _fields.isNotEmpty;
     final multi = PlanUtils.allPlans(att).length > 1;
     final loadGen = _loadGen;
+    // "In die Gemeinde App senden": group leaders of a linked organisation,
+    // only for plans of this group.
+    final toGemeindeApp =
+        hasExports &&
+        canSendToGemeindeApp(ref.read(currentOrganisationProvider).valueOrNull, ref.read(effectiveRoleProvider)) &&
+        (att.tenantId == null || att.tenantId == ref.read(currentTenantIdProvider));
     var action = await _rdSheet<String>(
       title: l10n.redesignPlanShare,
       builder:
@@ -36,6 +42,14 @@ extension _PlanningEditor on _PlanningPageState {
                     key: const Key('rd-plan-image'),
                   ),
                 ],
+                if (toGemeindeApp)
+                  _rdSheetRow(
+                    Icons.forum_outlined,
+                    l10n.gemeindeAppChatSendTo,
+                    null,
+                    () => pop(PlanExportAction.gemeindeApp.name),
+                    key: const Key('rd-plan-gemeinde-app'),
+                  ),
                 RdListRow(
                   key: const Key('rd-plan-link'),
                   leading: const RdRowIcon(Icons.link),

@@ -386,15 +386,27 @@ extension _RdEventPageWrites on _RdEventPageState {
       case _MenuAction.telegram:
         await _sendTelegramCard();
       case _MenuAction.gemeindeApp:
-        final attendanceId = _id;
-        await sendToGemeindeApp(
-          context,
-          ref,
-          (service, tenantId, chatId) => service.sendCard(tenantId, chatId, attendanceId),
-        );
+        await _openGemeindeApp(attendance);
       case _MenuAction.archive:
         await _toggleArchived(attendance);
     }
+  }
+
+  /// "In die Gemeinde App senden": the attendance card (Ionic
+  /// `openGemeindeApp(false, true)`); the plan is sent from the plan view.
+  Future<void> _openGemeindeApp(Attendance attendance) async {
+    final l10n = context.l10n;
+    final type = ref.read(attendanceTypeForAttendanceProvider(_id)).valueOrNull;
+    final date = DateTime.tryParse(attendance.date);
+    await openGemeindeAppSend(
+      context,
+      GemeindeAppItem(
+        title: type?.name ?? l10n.gemeindeAppChatCard,
+        subtitle: date == null ? null : PlanUtils.longDate(date),
+        icon: Icons.fact_check_outlined,
+        options: [GemeindeAppCardOption('card', l10n.gemeindeAppChatCard, attendanceId: _id)],
+      ),
+    );
   }
 
   bool _menuHasActions(Attendance attendance, List<RdMember> members) {

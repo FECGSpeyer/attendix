@@ -216,7 +216,13 @@ class RdWorkPage extends ConsumerWidget {
                 ),
           ),
         ],
-        if (rdWorkMenuHasActions(data, files, copyTargets, removed: removed)) ...[
+        if (rdWorkMenuHasActions(
+          data,
+          files,
+          copyTargets,
+          removed: removed,
+          toGemeindeApp: rdCanSendWorkToGemeindeApp(ref, data),
+        )) ...[
           const SizedBox(width: 4),
           Builder(
             builder:

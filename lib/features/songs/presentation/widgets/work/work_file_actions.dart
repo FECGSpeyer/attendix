@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
+import '../../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
 import '../../../../../core/providers/song_providers.dart';
+import '../../../../../core/services/gemeinde_app_chat_service.dart' show canSendToGemeindeApp;
 import '../../../../../core/providers/tenant_providers.dart';
 import '../../../../../core/services/audio_player/audio_player_service.dart';
 import '../../../../../core/services/native/native_file_service.dart';
@@ -25,6 +28,8 @@ import '../../../../../data/models/song/song.dart';
 import '../../../../../data/models/tenant/tenant.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/widgets/adaptive/adaptive.dart';
+import '../../../../../shared/widgets/gemeinde_app_send.dart'
+    show GemeindeAppItem, GemeindeAppTextOption, GemeindeAppUrlOption, openGemeindeAppSend;
 import '../../../data/song_print_service.dart';
 import '../../utils/song_utils.dart';
 import '../copy_to_tenant_sheet.dart';
@@ -63,7 +68,7 @@ Future<void> rdOpenWorkFile(BuildContext context, WidgetRef ref, Song song, Song
   await openSongFile(context, file);
 }
 
-enum _FileAction { share, download, print, telegram, word, replace, part, rename, delete }
+enum _FileAction { share, download, print, telegram, gemeindeApp, word, replace, part, rename, delete }
 
 /// "•••" of one file, anchored at [button]: Teilen, Herunterladen, Drucken
 /// and Telegram for everybody; people who may edit the Werk also change the
@@ -88,6 +93,8 @@ Future<void> rdShowWorkFileActions(
   // Ionic: the iOS app saves PDFs from the viewer, only recordings download.
   final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   final chatId = data.isPublic ? null : ref.read(currentTenantUserProvider).valueOrNull?.telegramChatId;
+  // Group leaders of an organisation linked to the Gemeinde App.
+  final toGemeindeApp = rdCanSendWorkToGemeindeApp(ref, data);
 
   final action = await showAppActionSheet<_FileAction>(
     button,
@@ -109,6 +116,8 @@ Future<void> rdShowWorkFileActions(
           icon: Icons.send_outlined,
           label: l10n.redesignWorkFileTelegram,
         ),
+      if (toGemeindeApp)
+        AppActionSheetAction(value: _FileAction.gemeindeApp, icon: Icons.forum_outlined, label: l10n.gemeindeAppChatSendTo),
       if (canEdit) ...[
         // The cards at the top only open/share; the Stimme is changed in
         // "Noten & Dateien".
@@ -167,6 +176,24 @@ Future<void> rdShowWorkFileActions(
         await ref.read(telegramServiceProvider).sendDocumentPerTelegram(url: file.url, chatId: chatId!);
         if (button.mounted) ToastHelper.showSuccess(button, l10n.songsFlutterTelegramSent);
       });
+    case _FileAction.gemeindeApp:
+      await openGemeindeAppSend(
+        button,
+        GemeindeAppItem(
+          title: file.fileName,
+          subtitle: song.name,
+          icon: audio ? Icons.music_note_outlined : Icons.insert_drive_file_outlined,
+          options: [
+            GemeindeAppUrlOption(
+              'file',
+              l10n.gemeindeAppChatFile,
+              url: () async => file.url,
+              name: file.fileName,
+              contentType: file.fileType.isEmpty ? null : file.fileType,
+            ),
+          ],
+        ),
+      );
     case _FileAction.word:
       await rdEditInWord(button, ref, data, file);
     case _FileAction.replace:
@@ -273,7 +300,7 @@ Future<void> rdReplaceWorkFile(BuildContext context, WidgetRef ref, int songId, 
   }
 }
 
-enum _WorkAction { zip, copy, groupPdfs, restore }
+enum _WorkAction { zip, copy, groupPdfs, gemeindeApp, restore }
 
 /// Whether the Werk has a public page whose link the share button at the
 /// top passes on ([rdShareWorkLink]).
@@ -301,8 +328,10 @@ bool rdWorkMenuHasActions(
   List<SongFile> files,
   List<Tenant> copyTargets, {
   List<RemovedSongFile> removed = const [],
+  bool toGemeindeApp = false,
 }) =>
     files.length > 1 ||
+    (toGemeindeApp && rdCanShareWorkLink(data)) ||
     copyTargets.isNotEmpty ||
     (!data.readOnly && !data.isPublic && hasGroupPdfs(files)) ||
     removed.isNotEmpty;
@@ -317,6 +346,12 @@ List<Tenant> rdCopyTargets(List<Tenant> linked, List<Tenant> mine, int? currentI
 
 bool _leads(int? role) => role == 1 || role == 5;
 
+/// "In die Gemeinde App senden" for a Werk: group leaders of a linked
+/// organisation, not on a public Werk page.
+bool rdCanSendWorkToGemeindeApp(WidgetRef ref, SongDetailData data) =>
+    !data.isPublic &&
+    canSendToGemeindeApp(ref.read(currentOrganisationProvider).valueOrNull, ref.read(effectiveRoleProvider));
+
 /// "•••" at the top of the Werk: rarely needed actions (canvas board 6).
 Future<void> rdShowWorkMenu(
   BuildContext button,
@@ -329,6 +364,7 @@ Future<void> rdShowWorkMenu(
 }) async {
   final l10n = button.l10n;
   final song = data.song;
+  final toGemeindeApp = rdCanShareWorkLink(data) && rdCanSendWorkToGemeindeApp(ref, data);
   final action = await showAppActionSheet<_WorkAction>(
     button,
     title: song.name,
@@ -351,6 +387,13 @@ Future<void> rdShowWorkMenu(
         ),
       if (!data.readOnly && !data.isPublic && hasGroupPdfs(files))
         AppActionSheetAction(value: _WorkAction.groupPdfs, icon: Icons.print_outlined, label: l10n.rdWordsPrintGroupPdfs(ref.read(rdGroupKindProvider))),
+      if (toGemeindeApp)
+        AppActionSheetAction(
+          value: _WorkAction.gemeindeApp,
+          icon: Icons.forum_outlined,
+          label: l10n.gemeindeAppChatSendTo,
+          subtitle: l10n.gemeindeAppChatLink,
+        ),
       // Only while there is something to bring back.
       if (removed.isNotEmpty)
         AppActionSheetAction(
@@ -381,6 +424,17 @@ Future<void> rdShowWorkMenu(
       );
     case _WorkAction.groupPdfs:
       await printGroupPdfs(context: button, ref: ref, song: song, files: files, groups: groups);
+    case _WorkAction.gemeindeApp:
+      final link = SongUtils.shareLink(data.songSharingId!, song.id!);
+      await openGemeindeAppSend(
+        button,
+        GemeindeAppItem(
+          title: song.name,
+          subtitle: l10n.gemeindeAppChatLink,
+          icon: Icons.music_note_outlined,
+          options: [GemeindeAppTextOption('link', l10n.gemeindeAppChatLink, text: SongUtils.shareMessage(song, link))],
+        ),
+      );
     case _WorkAction.restore:
       await rdShowRemovedFiles(button, ref, data, removed);
   }
