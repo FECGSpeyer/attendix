@@ -8,12 +8,18 @@
 // Rules:
 // - Only authenticated callers: the user JWT is verified here (Auth server),
 //   the service role key only for internal calls (fecg-bridge, self-status).
-// - A user may only notify about their own row (person.appId) or, as a
-//   parent, about the row of their own child in that group (parent_id).
+// - A user must be a member of the group (tenantUsers, not Bewerber or
+//   without role) and may only notify about their own row (person.appId) or,
+//   as a parent (role Elternteil, parents.appId), about the row of their own
+//   child in that group. Unconfirmed (pending) and archived persons, archived
+//   Termine and a pause without "Selbst pausieren" are refused.
 // - Every row is read with its tenant: the attendance and the person must
 //   belong to the same tenant, a paused player is read by id AND tenantId.
-// - The notification has to match the stored status, and its texts (name,
-//   reason, note, pause end) come from the database, not from the request.
+// - The notification has to match the stored status and must be fresh (the
+//   change was written just before), its texts (name, reason, note, pause
+//   reason and end) come from the database, not from the request.
+// - One notification per stored change (row, type, changed_at / pause entry)
+//   within the cooldown, and a limit per account and hour (quick_processor_take, supabase/sql/quick_processor.sql).
 // - Recipients are the Admins/Verantwortliche of exactly that tenant, without
 //   archived ones (player.left set and no active player row there).
 // - Responses carry error codes only, the log has no names, notes or ids.
@@ -42,6 +48,7 @@ export interface PersonAttendanceRow {
   id: string;
   status: number | null;
   notes: string | null;
+  changed_at?: string | null;
   attendance_id: number;
   attendance: {
     id: number;
@@ -49,6 +56,7 @@ export interface PersonAttendanceRow {
     date: string;
     type: string | null;
     typeInfo: string | null;
+    archived?: boolean | null;
     tenant: { id: number; longName: string | null } | null;
   } | null;
   person: {
@@ -59,6 +67,7 @@ export interface PersonAttendanceRow {
     firstName: string | null;
     lastName: string | null;
     left?: string | null;
+    pending?: boolean | null;
   } | null;
 }
 
@@ -71,6 +80,14 @@ export interface PlayerRow {
   paused: boolean | null;
   paused_until: string | null;
   left: string | null;
+  pending?: boolean | null;
+  history?: unknown;
+}
+
+export interface ParentRow {
+  id: number;
+  tenantId: number;
+  appId: string | null;
 }
 
 export interface TenantUserRow {
@@ -103,6 +120,14 @@ export interface Store {
   notificationConfigs(userIds: string[]): Promise<NotificationConfig[]>;
   attendanceTypeName(attendanceId: number, tenantId: number): Promise<string>;
   membershipCounts(userIds: string[]): Promise<Map<string, number>>;
+  /// The parents row [id] of [tenantId].
+  parent(id: number, tenantId: number): Promise<ParentRow | null>;
+  /// "Selbst pausieren" of the Spieler role in [tenantId]
+  /// (tenant_role_permissions.player_self_pause, as both apps read it).
+  selfPauseAllowed(tenantId: number): Promise<boolean>;
+  /// Takes one send for [key] (row and type): false within the cooldown of
+  /// [key] or when [userId] (null = internal caller) used up its hourly limit.
+  take(key: string, userId: string | null): Promise<boolean>;
 }
 
 export interface PushPayload {
@@ -136,24 +161,40 @@ export interface Deps {
   pushV2Users?: Set<string>;
   /// Today in Europe/Berlin as YYYY-MM-DD.
   today?: () => string;
+  /// The current time in ms (Date.now).
+  now?: () => number;
   log?: (message: string) => void;
 }
 
+/// Role (lib/core/constants/enums.dart).
 export const ADMIN_ROLE = 1;
 export const RESPONSIBLE_ROLE = 5;
+export const PARENT_ROLE = 6;
+export const APPLICANT_ROLE = 7;
+export const NO_ROLE = 99;
 export const LEAD_ROLES = [ADMIN_ROLE, RESPONSIBLE_ROLE];
 
 /// AttendanceStatus (lib/core/constants/enums.dart).
 export const STATUS_PRESENT = 1;
 export const STATUS_EXCUSED = 2;
+export const STATUS_LATE = 3;
 export const STATUS_LATE_EXCUSED = 5;
+/// A note can be changed on these statuses (not Neutral or Abwesend).
+export const NOTE_STATUSES = [STATUS_PRESENT, STATUS_EXCUSED, STATUS_LATE, STATUS_LATE_EXCUSED];
+
+/// PlayerHistoryType.paused.
+export const HISTORY_PAUSED = 1;
+
+/// A user call must follow the change it reports: changed_at (or the pause
+/// entry) at most this far from now, in both directions (device clocks).
+export const FRESH_MS = 15 * 60 * 1000;
 
 export const SIGNIN_TYPES = ['signin', 'lateSignin', 'neutralSignin'];
 export const SIGNOUT_TYPES = ['signout', 'lateSignout'];
 export const ATTENDANCE_TYPES = [...SIGNIN_TYPES, ...SIGNOUT_TYPES, 'noteUpdate'];
 
-/// Longest pause reason taken from the request (the member's own text).
-export const MAX_REASON_LENGTH = 500;
+/// Longest stored text put into a notification.
+export const MAX_TEXT_LENGTH = 500;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -205,44 +246,100 @@ export function statusMatchesType(type: string, status: unknown): boolean {
   if (SIGNIN_TYPES.includes(type)) return s === STATUS_PRESENT;
   if (type === 'signout') return s === STATUS_EXCUSED;
   if (type === 'lateSignout') return s === STATUS_LATE_EXCUSED;
-  return type === 'noteUpdate';
+  if (type === 'noteUpdate') return NOTE_STATUSES.includes(s);
+  return false;
 }
+
+/// [value] (ISO timestamp) lies within [FRESH_MS] of [now].
+export function isFresh(value: unknown, now: number): boolean {
+  if (typeof value !== 'string' || !value) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && Math.abs(now - time) <= FRESH_MS;
+}
+
+/// The caller's membership in the tenant: a tenantUsers row with a role,
+/// not Bewerber (7) and not "keine Rolle" (99).
+export function isMember(userId: string, tenantId: number, rows: TenantUserRow[]): boolean {
+  return rows.some((tu) => {
+    const role = Number(tu.role);
+    return normalizeId(tu.userId) === normalizeId(userId) &&
+      Number(tu.tenantId) === Number(tenantId) &&
+      Number.isFinite(role) && role > 0 && role !== APPLICANT_ROLE && role !== NO_ROLE;
+  });
+}
+
+/// The newest pause entry of a player's history ({date, text, type: 1}).
+export function latestPause(history: unknown): { date: string; text: string } | null {
+  if (!Array.isArray(history)) return null;
+  let best: { date: string; text: string } | null = null;
+  let bestTime = -Infinity;
+  for (const entry of history) {
+    if (!entry || typeof entry !== 'object') continue;
+    const e = entry as Record<string, unknown>;
+    if (Number(e.type) !== HISTORY_PAUSED) continue;
+    const date = typeof e.date === 'string' ? e.date : '';
+    const parsed = Date.parse(date);
+    const time = Number.isFinite(parsed) ? parsed : -Infinity;
+    // Entries are appended: on equal (or missing) dates the later one wins.
+    if (!best || time >= bestTime) {
+      best = { date, text: typeof e.text === 'string' ? e.text : '' };
+      bestTime = time;
+    }
+  }
+  return best;
+}
+
+/// The pause reason as written by the apps: "<Grund> (bis 31.01.2027)" –
+/// the end is shown separately, so the suffix is removed.
+export const pauseReasonOf = (text: string): string =>
+  text.replace(/\s*\(bis \d{1,2}\.\d{1,2}\.\d{4}\)\s*$/, '').trim().slice(0, MAX_TEXT_LENGTH);
 
 export type AttendanceAccess = 'service' | 'self' | 'parent';
 
 /// Whether [caller] may notify about [row]: the service role, the person
-/// themselves (appId) or a parent of exactly this person in its tenant
-/// ([callerTenantUsers] = the caller's tenantUsers rows in that tenant).
+/// themselves (appId, as a member of the tenant) or a parent of exactly this
+/// person in its tenant: tenantUsers role Elternteil with that parent_id and
+/// the parents row of that id belonging to the caller ([parent]).
+/// [callerTenantUsers] = the caller's tenantUsers rows in that tenant.
 export function attendanceAccess(
   caller: Caller,
   row: PersonAttendanceRow,
   callerTenantUsers: TenantUserRow[],
+  parent: ParentRow | null,
 ): AttendanceAccess | null {
   if (caller.kind === 'service') return 'service';
   const person = row.person;
   if (!person) return null;
+  const tenant = Number(person.tenantId);
+  if (!isMember(caller.userId, tenant, callerTenantUsers)) return null;
   if (normalizeId(person.appId) !== '' && normalizeId(person.appId) === normalizeId(caller.userId)) {
     return 'self';
   }
-  if (person.parent_id == null) return null;
+  const parentId = positiveInt(person.parent_id);
+  if (parentId == null) return null;
   const isParent = callerTenantUsers.some((tu) =>
     normalizeId(tu.userId) === normalizeId(caller.userId) &&
-    Number(tu.tenantId) === Number(person.tenantId) &&
-    tu.parent_id != null &&
-    Number(tu.parent_id) === Number(person.parent_id)
+    Number(tu.tenantId) === tenant &&
+    Number(tu.role) === PARENT_ROLE &&
+    positiveInt(tu.parent_id) === parentId
   );
-  return isParent ? 'parent' : null;
+  if (!isParent || !parent) return null;
+  const ownParentRow = positiveInt(parent.id) === parentId &&
+    Number(parent.tenantId) === tenant &&
+    normalizeId(parent.appId) !== '' &&
+    normalizeId(parent.appId) === normalizeId(caller.userId);
+  return ownParentRow ? 'parent' : null;
 }
 
 /// The row is complete and its attendance and person belong to one tenant.
 export function rowTenant(row: PersonAttendanceRow | null): number | null {
   if (!row?.attendance || !row.person || !row.attendance.tenant) return null;
-  const tenant = Number(row.attendance.tenantId);
-  if (!Number.isFinite(tenant)) return null;
-  if (Number(row.person.tenantId) !== tenant) return null;
-  if (Number(row.attendance.tenant.id) !== tenant) return null;
-  // Archived persons do not sign in or out any more.
-  if (row.person.left != null) return null;
+  const tenant = positiveInt(row.attendance.tenantId);
+  if (tenant == null) return null;
+  if (positiveInt(row.person.tenantId) !== tenant) return null;
+  if (positiveInt(row.attendance.tenant.id) !== tenant) return null;
+  // Archived and unconfirmed persons do not sign in or out.
+  if (row.person.left != null || row.person.pending === true) return null;
   return tenant;
 }
 
@@ -403,18 +500,22 @@ const positiveInt = (value: unknown): number | null => {
   return typeof n === 'number' && Number.isSafeInteger(n) && n > 0 ? n : null;
 };
 
-const attIdOf = (value: unknown): string | null => {
-  const s = typeof value === 'number' ? String(value) : value;
-  return typeof s === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(s) ? s : null;
-};
+/// person_attendances.id is a UUID.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const attIdOf = (value: unknown): string | null =>
+  typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : null;
 
 /// Telegram (parse_mode markdown): stored texts must not add links or break
 /// the formatting, so its special characters are escaped (legacy Markdown
 /// knows `\` before _ * ` [ outside of an entity).
 export const escapeMarkdown = (text: string): string => text.replace(/([_*`[])/g, '\\$1');
 
-/// Inside the bold group name nothing can be escaped: a `*` would end it.
-export const boldMarkdown = (text: string): string => `*${text.replace(/\*/g, '')}*`;
+/// The first Telegram line: the group name in bold. Inside it nothing can be
+/// escaped (a `*` would end it); without a name there is no such line.
+export const titleLine = (text: string | null | undefined): string => {
+  const name = String(text ?? '').replace(/\*/g, '').trim();
+  return name ? `*${name}*\n` : '';
+};
 
 const plain = (text: string): string => text;
 
@@ -432,15 +533,34 @@ async function handlePause(
   if (!playerId || !tenantId) return json({ error: 'missing_parameters' }, 400);
 
   const player = await deps.store.player(playerId, tenantId);
-  // Unknown, of another tenant or not the caller's own row: the same answer.
-  if (!player || Number(player.tenantId) !== tenantId) return json({ error: 'forbidden' }, 403);
-  if (caller.kind === 'user' && (normalizeId(player.appId) === '' || normalizeId(player.appId) !== normalizeId(caller.userId))) {
+  // Unknown, of another tenant, unconfirmed or not the caller's own row: the
+  // same answer.
+  if (!player || positiveInt(player.tenantId) !== tenantId || player.pending === true) {
     return json({ error: 'forbidden' }, 403);
   }
+  if (caller.kind === 'user') {
+    if (normalizeId(player.appId) === '' || normalizeId(player.appId) !== normalizeId(caller.userId)) {
+      return json({ error: 'forbidden' }, 403);
+    }
+    if (!isMember(caller.userId, tenantId, await deps.store.tenantUsers(caller.userId, tenantId))) {
+      return json({ error: 'forbidden' }, 403);
+    }
+  }
   if (player.paused !== true || player.left != null) return json({ error: 'not_paused' }, 409);
+  if (caller.kind === 'user' && !(await deps.store.selfPauseAllowed(tenantId))) {
+    return json({ error: 'forbidden' }, 403);
+  }
+  const pause = latestPause(player.history);
+  if (caller.kind === 'user' && !isFresh(pause?.date, (deps.now ?? Date.now)())) {
+    return json({ error: 'stale' }, 409);
+  }
 
   const tenantName = await deps.store.tenantName(tenantId);
   if (tenantName == null) return json({ error: 'forbidden' }, 403);
+
+  if (!(await deps.store.take(`pause:${tenantId}:${playerId}:${pause?.date ?? ''}`, caller.kind === 'user' ? normalizeId(caller.userId) : null))) {
+    return json({ error: 'rate_limited' }, 429);
+  }
 
   const recipients = await recipientsFor(deps, tenantId, 'playerPaused');
   if (!recipients.length) {
@@ -450,7 +570,8 @@ async function handlePause(
 
   const { t, formatDate } = deps.i18n;
   const name = fullName(player);
-  const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, MAX_REASON_LENGTH) : '';
+  // The stored reason, not the one of the request.
+  const reason = pause ? pauseReasonOf(pause.text) : '';
   const pauseUntil = player.paused_until;
   const data = { type: 'pause', tenantId: String(tenantId) };
   const pauseTexts = (lang: Lang, e: (s: string) => string) => {
@@ -458,7 +579,7 @@ async function handlePause(
     const paused = t(lang, 'qp.paused', { name: e(name), until });
     return {
       pushBody: `${paused}${reason ? t(lang, 'qp.reasonInline', { reason: e(reason) }) : ''}`,
-      messageText: `${boldMarkdown(tenantName)}\n${paused}${reason ? t(lang, 'qp.reasonLine', { reason: e(reason) }) : ''}`,
+      messageText: `${titleLine(tenantName)}${paused}${reason ? t(lang, 'qp.reasonLine', { reason: e(reason) }) : ''}`,
     };
   };
   const sent = await deliver(deps, recipients, (r) => {
@@ -491,12 +612,28 @@ async function handleAttendance(
   if (!row || tenantId == null) return json({ error: 'forbidden' }, 403);
 
   let callerTenantUsers: TenantUserRow[] = [];
-  if (caller.kind === 'user' && normalizeId(row.person!.appId) !== normalizeId(caller.userId)) {
+  let parent: ParentRow | null = null;
+  if (caller.kind === 'user') {
     callerTenantUsers = await deps.store.tenantUsers(caller.userId, tenantId);
+    const parentId = positiveInt(row.person!.parent_id);
+    if (normalizeId(row.person!.appId) !== normalizeId(caller.userId) && parentId != null) {
+      parent = await deps.store.parent(parentId, tenantId);
+    }
   }
-  const access = attendanceAccess(caller, row, callerTenantUsers);
+  const access = attendanceAccess(caller, row, callerTenantUsers, parent);
   if (!access) return json({ error: 'forbidden' }, 403);
+  if (row.attendance!.archived === true) return json({ error: 'archived' }, 409);
   if (!statusMatchesType(type, row.status)) return json({ error: 'status_mismatch' }, 409);
+  if (type === 'noteUpdate' && !(row.notes ?? '').trim()) return json({ error: 'status_mismatch' }, 409);
+  if (caller.kind === 'user' && !isFresh(row.changed_at, (deps.now ?? Date.now)())) {
+    return json({ error: 'stale' }, 409);
+  }
+  // One send per stored change (row, type and changed_at), taken before
+  // sending: a repeat of the same change is dropped, even when nobody
+  // received it; a new change (new changed_at) is announced again.
+  if (!(await deps.store.take(`att:${row.id}:${type}:${row.changed_at ?? ''}`, caller.kind === 'user' ? normalizeId(caller.userId) : null))) {
+    return json({ error: 'rate_limited' }, 429);
+  }
 
   const recipients = await recipientsFor(deps, tenantId, type);
   if (!recipients.length) {
@@ -508,7 +645,7 @@ async function handleAttendance(
   const att = row.attendance!;
   const tenantTitle = att.tenant?.longName ?? '';
   // The stored note is the reason of a sign-out and the note of a sign-in.
-  const stored = (row.notes ?? '').trim();
+  const stored = (row.notes ?? '').trim().slice(0, MAX_TEXT_LENGTH);
   const storedReason = SIGNOUT_TYPES.includes(type) || type === 'noteUpdate' ? stored : '';
   const storedNotes = SIGNIN_TYPES.includes(type) && type !== 'neutralSignin' ? stored : '';
   // The parent hint only for a parent (or an internal caller that says so).
@@ -524,7 +661,7 @@ async function handleAttendance(
     const typeText = att.typeInfo ? ' ' + e(att.typeInfo) : att.type === 'vortrag' ? t(lang, 'qp.lecture') : '';
     const date = e(formatDate(lang, `${att.date}`)) + typeText;
     // The Telegram text starts with the group name in bold.
-    const title = boldMarkdown(tenantTitle);
+    const title = titleLine(tenantTitle);
     const suffix = isParents ? t(lang, 'qp.byParent') : '';
     const link = `\n\n[${t(lang, 'qp.openAttendance')}](https://attendix.de/open-attendance?id=${encodeURIComponent(attendanceId)}&tenantId=${tenantId})`;
     const noteLine = notes ? t(lang, 'qp.noteLine', { notes }) : '';
@@ -553,14 +690,14 @@ async function handleAttendance(
         break;
       case 'noteUpdate':
         main = t(lang, 'qp.noteUpdate', { name, date, reason });
-        return { messageText: `${title}\n${main}${link}`, pushBody: main };
+        return { messageText: `${title}${main}${link}`, pushBody: main };
       default:
         main = t(lang, 'qp.signout', { name, date });
         line = t(lang, 'qp.reasonLine', { reason });
         inline = t(lang, 'qp.reasonInline', { reason });
     }
     return {
-      messageText: `${title}\n${main}${line}${suffix}${link}`,
+      messageText: `${title}${main}${line}${suffix}${link}`,
       pushBody: `${main}${inline}${suffix}`,
     };
   };

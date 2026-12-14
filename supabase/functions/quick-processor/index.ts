@@ -8,10 +8,10 @@
 // Callers: the apps with the user's session (supabase.functions.invoke) and,
 // with the service role key, fecg-bridge and _shared/self-status.ts.
 //
-// It needs the `_shared` modules of FECGSpeyer/attendance, so it is still
-// deployed from there: copy index.ts + handler.ts to
-// supabase/functions/quick-processor/ there, then
-// `supabase functions deploy quick-processor` (see the PR for the details).
+// Needs supabase/sql/quick_processor.sql (cooldown, run it first) and the
+// `_shared` modules of FECGSpeyer/attendance, so it is still deployed from
+// there: copy index.ts + handler.ts to supabase/functions/quick-processor/
+// there, then `supabase functions deploy quick-processor` (see the PR).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendPushToUser } from '../_shared/send-push.ts';
@@ -23,6 +23,7 @@ import {
   type Deps,
   type MemberPlayerRow,
   type NotificationConfig,
+  type ParentRow,
   type PersonAttendanceRow,
   type PlayerRow,
   type Store,
@@ -42,6 +43,13 @@ const PUSH_V2_USERS = new Set(
   (Deno.env.get('PUSH_V2_USERS') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
 );
 
+/// One notification per stored change within 30 minutes (longer than the
+/// freshness window), 60 per account and hour.
+const COOLDOWN_SECONDS = 30 * 60;
+const USER_HOUR_LIMIT = 60;
+/// A slow Telegram API must not hold the function (and the other recipients).
+const TELEGRAM_TIMEOUT_MS = 10_000;
+
 /// `.in()` over many UUIDs makes the PostgREST URL too long: chunks of 100.
 const ID_CHUNK = 100;
 const chunks = <T>(list: T[]): T[][] => {
@@ -60,14 +68,14 @@ const store: Store = {
   async personAttendance(id) {
     return check(await supabase
       .from('person_attendances')
-      .select('id, status, notes, attendance_id, attendance:attendance_id(id, tenantId, date, type, typeInfo, tenant:tenantId(id, longName)), person:person_id(id, tenantId, appId, parent_id, firstName, lastName, left)')
+      .select('id, status, notes, changed_at, attendance_id, attendance:attendance_id(id, tenantId, date, type, typeInfo, archived, tenant:tenantId(id, longName)), person:person_id(id, tenantId, appId, parent_id, firstName, lastName, left, pending)')
       .eq('id', id)
       .maybeSingle()) as PersonAttendanceRow | null;
   },
   async player(id, tenantId) {
     return check(await supabase
       .from('player')
-      .select('id, tenantId, appId, firstName, lastName, paused, paused_until, left')
+      .select('id, tenantId, appId, firstName, lastName, paused, paused_until, left, pending, history')
       .eq('id', id)
       .eq('tenantId', tenantId)
       .maybeSingle()) as PlayerRow | null;
@@ -131,6 +139,35 @@ const store: Store = {
     const at = row?.attType;
     return at && !at.hide_name && at.name ? String(at.name) : '';
   },
+  async parent(id, tenantId) {
+    return check(await supabase
+      .from('parents')
+      .select('id, tenantId, appId')
+      .eq('id', id)
+      .eq('tenantId', tenantId)
+      .maybeSingle()) as ParentRow | null;
+  },
+  async selfPauseAllowed(tenantId) {
+    // Both apps read the permission of the Spieler role (2).
+    const row = check(await supabase
+      .from('tenant_role_permissions')
+      .select('player_self_pause')
+      .eq('tenant_id', tenantId)
+      .eq('role', 2)
+      .limit(1)
+      .maybeSingle()) as { player_self_pause?: boolean | null } | null;
+    return row?.player_self_pause === true;
+  },
+  async take(key, userId) {
+    // supabase/sql/quick_processor.sql; an error refuses the call (500).
+    const allowed = check(await supabase.rpc('quick_processor_take', {
+      p_key: key,
+      p_user_id: userId,
+      p_cooldown_seconds: COOLDOWN_SECONDS,
+      p_user_hour_limit: USER_HOUR_LIMIT,
+    }));
+    return allowed === true;
+  },
   async membershipCounts(userIds) {
     // Only the number of groups of the recipients themselves (subtitle).
     const counts = new Map<string, number>();
@@ -161,6 +198,7 @@ const deps: Deps = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'markdown' }),
+      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
     });
     await res.body?.cancel();
     return res.ok;

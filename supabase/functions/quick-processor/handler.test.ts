@@ -6,12 +6,18 @@ import assert from 'node:assert/strict';
 import {
   activeLeadIds,
   handleRequest,
+  isFresh,
+  latestPause,
+  pauseReasonOf,
+  rowTenant,
   safeEqual,
   statusMatchesType,
+  titleLine,
   type Deps,
   type FeedEntry,
   type MemberPlayerRow,
   type NotificationConfig,
+  type ParentRow,
   type PersonAttendanceRow,
   type PlayerRow,
   type PushPayload,
@@ -25,6 +31,12 @@ const ADMIN = 1;
 const PLAYER = 2;
 const RESPONSIBLE = 5;
 const PARENT = 6;
+const APPLICANT = 7;
+const NO_ROLE = 99;
+
+const NOW = Date.parse('2026-12-14T12:00:00Z');
+const JUST_NOW = '2026-12-14T11:59:00.000Z';
+const LONG_AGO = '2026-11-01T10:00:00.000Z';
 
 // Users: token = "jwt-<userId>".
 const MEMBER_A = 'member-a';
@@ -34,13 +46,34 @@ const LEAD_A = 'lead-a';
 const ARCHIVED_LEAD_A = 'archived-lead-a';
 const REACTIVATED_LEAD_A = 'reactivated-lead-a';
 const LEAD_B = 'lead-b';
-const ADMIN_A_ONLY = 'admin-a-only'; // Admin of A, nothing in B
+const ADMIN_A_ONLY = 'admin-a-only'; // non-playing Admin of A
+const ADMIN_A_MEMBER_B = 'admin-a-member-b'; // Admin in A, plain member in B
+const LEADS_A = [ADMIN_A_ONLY, ADMIN_A_MEMBER_B, LEAD_A, REACTIVATED_LEAD_A].sort();
+const LEADS_B = [LEAD_B];
+
+/// person_attendances ids are UUIDs.
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const PA = {
+  own: uuid(1), // MEMBER_A, Entschuldigt
+  other: uuid(2), // OTHER_A
+  child: uuid(3), // child 1 of PARENT_A (parent 77)
+  otherChild: uuid(4), // child of parent 78
+  b: uuid(5), // member of B
+  mixed: uuid(6), // person of B in a Termin of A
+  ownPresent: uuid(7), // MEMBER_A, Anwesend
+  child2: uuid(8), // child 2 of PARENT_A
+  childInB: uuid(9), // child 1 again, its row in group B (parent 77 is of A)
+  adminInB: uuid(10), // ADMIN_A_MEMBER_B as a member of B
+  unknown: uuid(999),
+};
 
 interface World {
   personAttendances: PersonAttendanceRow[];
-  players: (PlayerRow & { parent_id?: number | null })[];
-  tenants: { id: number; longName: string }[];
+  players: PlayerRow[];
+  tenants: { id: number; longName: string | null }[];
   tenantUsers: TenantUserRow[];
+  parents: ParentRow[];
+  selfPause: Map<number, boolean>;
   notifications: NotificationConfig[];
 }
 
@@ -54,6 +87,7 @@ const pa = (
   id,
   status,
   notes,
+  changed_at: JUST_NOW,
   attendance_id: 500,
   attendance: {
     id: 500,
@@ -61,6 +95,7 @@ const pa = (
     date: '2026-12-20',
     type: 'uebung',
     typeInfo: null,
+    archived: false,
     tenant: { id: attendanceTenant, longName: `Gruppe ${attendanceTenant}` },
   },
   person: {
@@ -70,6 +105,8 @@ const pa = (
     parent_id: person.parent_id ?? null,
     firstName: person.firstName ?? 'Max',
     lastName: 'Muster',
+    left: null,
+    pending: false,
   },
 });
 
@@ -86,35 +123,50 @@ const config = (id: string, extra: Partial<NotificationConfig> = {}): Notificati
   ...extra,
 });
 
+const player = (p: Partial<PlayerRow> & { id: number; tenantId: number; appId: string | null }): PlayerRow => ({
+  firstName: 'X',
+  lastName: 'Y',
+  paused: false,
+  paused_until: null,
+  left: null,
+  pending: false,
+  history: [],
+  ...p,
+});
+
 function world(): World {
   return {
     personAttendances: [
-      // own row of MEMBER_A, signed out with a reason
-      pa('pa-own', 2, 'Krank', { id: 1, tenantId: TENANT_A, appId: MEMBER_A }),
-      // row of another member of A
-      pa('pa-other', 2, 'Urlaub', { id: 2, tenantId: TENANT_A, appId: OTHER_A }),
-      // child of PARENT_A (parent_id 77), signed out
-      pa('pa-child', 2, 'Schule', { id: 3, tenantId: TENANT_A, appId: null, parent_id: 77 }),
-      // child of another parent (parent_id 78)
-      pa('pa-other-child', 2, 'Schule', { id: 4, tenantId: TENANT_A, appId: null, parent_id: 78 }),
-      // row of tenant B
-      pa('pa-b', 2, 'Geheim B', { id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha' }),
-      // inconsistent: person of B in an attendance of A
-      pa('pa-mixed', 2, 'x', { id: 6, tenantId: TENANT_B, appId: MEMBER_A }, TENANT_A),
-      // own row, present
-      pa('pa-own-present', 1, 'Komme später rein', { id: 1, tenantId: TENANT_A, appId: MEMBER_A }),
+      pa(PA.own, 2, 'Krank', { id: 1, tenantId: TENANT_A, appId: MEMBER_A }),
+      pa(PA.other, 2, 'Urlaub', { id: 2, tenantId: TENANT_A, appId: OTHER_A }),
+      pa(PA.child, 2, 'Schule', { id: 3, tenantId: TENANT_A, appId: null, parent_id: 77, firstName: 'Kind1' }),
+      pa(PA.otherChild, 2, 'Schule', { id: 4, tenantId: TENANT_A, appId: null, parent_id: 78 }),
+      pa(PA.b, 2, 'Geheim B', { id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha' }),
+      pa(PA.mixed, 2, 'x', { id: 6, tenantId: TENANT_B, appId: MEMBER_A }, TENANT_A),
+      pa(PA.ownPresent, 1, 'Komme später rein', { id: 1, tenantId: TENANT_A, appId: MEMBER_A }),
+      pa(PA.child2, 5, 'Arzt', { id: 8, tenantId: TENANT_A, appId: null, parent_id: 77, firstName: 'Kind2' }),
+      pa(PA.childInB, 2, 'Schule', { id: 9, tenantId: TENANT_B, appId: null, parent_id: 77, firstName: 'Kind1' }),
+      pa(PA.adminInB, 2, 'Termin', { id: 10, tenantId: TENANT_B, appId: ADMIN_A_MEMBER_B, firstName: 'Ada' }),
     ],
     players: [
-      { id: 1, tenantId: TENANT_A, appId: MEMBER_A, firstName: 'Max', lastName: 'Muster', paused: true, paused_until: '2027-01-31', left: null },
-      { id: 2, tenantId: TENANT_A, appId: OTHER_A, firstName: 'Olga', lastName: 'Other', paused: true, paused_until: null, left: null },
-      { id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha', lastName: 'Fremd', paused: true, paused_until: null, left: null },
-      { id: 7, tenantId: TENANT_A, appId: MEMBER_A, firstName: 'Max', lastName: 'Muster', paused: false, paused_until: null, left: null },
+      player({
+        id: 1, tenantId: TENANT_A, appId: MEMBER_A, firstName: 'Max', lastName: 'Muster', paused: true, paused_until: '2027-01-31',
+        history: [
+          { date: '2026-01-01T10:00:00.000Z', text: 'Alte Pause', type: 1 },
+          { date: '2026-12-14T11:58:00.000Z', text: 'Studium (bis 31.01.2027)', type: 1 },
+          { date: '2026-12-14T11:59:00.000Z', text: 'Notiz', type: 5 },
+        ],
+      }),
+      player({ id: 2, tenantId: TENANT_A, appId: OTHER_A, paused: true, history: [{ date: JUST_NOW, text: 'x', type: 1 }] }),
+      player({ id: 5, tenantId: TENANT_B, appId: 'member-b', firstName: 'Bertha', lastName: 'Fremd', paused: true, history: [{ date: JUST_NOW, text: 'x', type: 1 }] }),
+      player({ id: 7, tenantId: TENANT_A, appId: MEMBER_A, paused: false }),
+      player({ id: 11, tenantId: TENANT_B, appId: ADMIN_A_MEMBER_B, firstName: 'Ada', lastName: 'Admin', paused: true, history: [{ date: JUST_NOW, text: 'Reise', type: 1 }] }),
       // leads of A with player rows
-      { id: 20, tenantId: TENANT_A, appId: LEAD_A, firstName: 'L', lastName: 'A', paused: false, paused_until: null, left: null },
-      { id: 21, tenantId: TENANT_A, appId: ARCHIVED_LEAD_A, firstName: 'Ex', lastName: 'Lead', paused: false, paused_until: null, left: '2026-01-01' },
-      { id: 22, tenantId: TENANT_A, appId: REACTIVATED_LEAD_A, firstName: 'Re', lastName: 'Lead', paused: false, paused_until: null, left: '2025-01-01' },
-      { id: 23, tenantId: TENANT_A, appId: REACTIVATED_LEAD_A, firstName: 'Re', lastName: 'Lead', paused: false, paused_until: null, left: null },
-      // ADMIN_A_ONLY has no player row (non-playing Admin)
+      player({ id: 20, tenantId: TENANT_A, appId: LEAD_A }),
+      player({ id: 21, tenantId: TENANT_A, appId: ARCHIVED_LEAD_A, left: '2026-01-01' }),
+      player({ id: 22, tenantId: TENANT_A, appId: REACTIVATED_LEAD_A, left: '2025-01-01' }),
+      player({ id: 23, tenantId: TENANT_A, appId: REACTIVATED_LEAD_A }),
+      player({ id: 24, tenantId: TENANT_A, appId: ADMIN_A_MEMBER_B }),
     ],
     tenants: [
       { id: TENANT_A, longName: 'Gruppe 10' },
@@ -130,11 +182,18 @@ function world(): World {
       { userId: ARCHIVED_LEAD_A, tenantId: TENANT_A, role: RESPONSIBLE },
       { userId: REACTIVATED_LEAD_A, tenantId: TENANT_A, role: ADMIN },
       { userId: ADMIN_A_ONLY, tenantId: TENANT_A, role: ADMIN },
+      { userId: ADMIN_A_MEMBER_B, tenantId: TENANT_A, role: ADMIN },
+      { userId: ADMIN_A_MEMBER_B, tenantId: TENANT_B, role: PLAYER },
       { userId: LEAD_B, tenantId: TENANT_B, role: ADMIN },
       { userId: 'member-b', tenantId: TENANT_B, role: PLAYER },
     ],
+    parents: [
+      { id: 77, tenantId: TENANT_A, appId: PARENT_A },
+      { id: 78, tenantId: TENANT_A, appId: 'other-parent' },
+    ],
+    selfPause: new Map([[TENANT_A, true], [TENANT_B, true]]),
     notifications: [
-      MEMBER_A, OTHER_A, PARENT_A, LEAD_A, ARCHIVED_LEAD_A, REACTIVATED_LEAD_A, ADMIN_A_ONLY, LEAD_B, 'member-b',
+      MEMBER_A, OTHER_A, PARENT_A, LEAD_A, ARCHIVED_LEAD_A, REACTIVATED_LEAD_A, ADMIN_A_ONLY, ADMIN_A_MEMBER_B, LEAD_B, 'member-b',
     ].map((id) => config(id)),
   };
 }
@@ -146,11 +205,15 @@ interface Harness {
   feed: FeedEntry[];
   logs: string[];
   calls: string[];
+  takes: { key: string; userId: string | null }[];
 }
 
-/// A fake database that filters like the real queries in index.ts.
-function harness(w: World = world(), overrides: Partial<Deps> = {}): Harness {
-  const h: Harness = { pushes: [], telegrams: [], feed: [], logs: [], calls: [] } as unknown as Harness;
+/// A fake database that filters like the real queries in index.ts. take()
+/// allows each key once (cooldown) and [hourLimit] sends per account.
+function harness(w: World = world(), overrides: Partial<Deps> = {}, hourLimit = 100): Harness {
+  const h: Harness = { pushes: [], telegrams: [], feed: [], logs: [], calls: [], takes: [] } as unknown as Harness;
+  const keys = new Set<string>();
+  const perUser = new Map<string, number>();
   h.deps = {
     serviceRoleKey: SERVICE_KEY,
     async userIdForToken(token) {
@@ -166,14 +229,14 @@ function harness(w: World = world(), overrides: Partial<Deps> = {}): Harness {
         return w.players.find((p) => p.id === id && p.tenantId === tenantId) ?? null;
       },
       async tenantName(tenantId) {
-        return w.tenants.find((t) => t.id === tenantId)?.longName ?? null;
+        const t = w.tenants.find((x) => x.id === tenantId);
+        return t ? t.longName ?? '' : null;
       },
       async tenantUsers(userId, tenantId) {
         h.calls.push(`tenantUsers:${userId}:${tenantId}`);
         return w.tenantUsers.filter((tu) => tu.userId === userId && tu.tenantId === tenantId);
       },
       async leadTenantUsers(tenantId) {
-        h.calls.push(`leadTenantUsers:${tenantId}`);
         return w.tenantUsers.filter((tu) => tu.tenantId === tenantId && [1, 5].includes(tu.role));
       },
       async playersByAppIds(tenantId, appIds) {
@@ -191,6 +254,21 @@ function harness(w: World = world(), overrides: Partial<Deps> = {}): Harness {
         const m = new Map<string, number>();
         for (const tu of w.tenantUsers) if (userIds.includes(tu.userId)) m.set(tu.userId, (m.get(tu.userId) ?? 0) + 1);
         return m;
+      },
+      async parent(id, tenantId) {
+        h.calls.push(`parent:${id}:${tenantId}`);
+        return w.parents.find((p) => p.id === id && p.tenantId === tenantId) ?? null;
+      },
+      async selfPauseAllowed(tenantId) {
+        return w.selfPause.get(tenantId) === true;
+      },
+      async take(key, userId) {
+        h.takes.push({ key, userId });
+        if (keys.has(key)) return false;
+        if (userId && (perUser.get(userId) ?? 0) >= hourLimit) return false;
+        keys.add(key);
+        if (userId) perUser.set(userId, (perUser.get(userId) ?? 0) + 1);
+        return true;
       },
     },
     async sendPush(userId, payload) {
@@ -210,6 +288,7 @@ function harness(w: World = world(), overrides: Partial<Deps> = {}): Harness {
       normalizeLang: () => 'de',
     },
     today: () => '2026-12-14',
+    now: () => NOW,
     log: (m) => h.logs.push(m),
     ...overrides,
   };
@@ -239,11 +318,14 @@ const assertNothingSent = (h: Harness) => {
   assert.deepEqual(h.feed, []);
 };
 
+const pause = (playerId: number, tenantId: number, extra: Record<string, unknown> = {}) =>
+  ({ type: 'playerPaused', playerId, tenantId, ...extra });
+
 // --- Caller authentication ---------------------------------------------
 
 test('without a token nothing is read or sent (401)', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-own', type: 'signout' }, null));
+  const r = await run(h, post({ attId: PA.own, type: 'signout' }, null));
   assert.equal(r.status, 401);
   assert.deepEqual(h.calls, []);
   assertNothingSent(h);
@@ -252,7 +334,7 @@ test('without a token nothing is read or sent (401)', async () => {
 test('the public anon key or an invalid JWT is rejected (401)', async () => {
   for (const token of ['anon-public-key', 'jwt', 'garbage']) {
     const h = harness();
-    const r = await run(h, post({ type: 'playerPaused', playerId: 5, tenantId: TENANT_B }, token));
+    const r = await run(h, post(pause(5, TENANT_B), token));
     assert.equal(r.status, 401, token);
     assert.deepEqual(h.calls, []);
     assertNothingSent(h);
@@ -265,13 +347,13 @@ test('a token check that throws counts as not authenticated', async () => {
       throw new Error('auth down');
     },
   });
-  assert.equal((await run(h, post({ attId: 'pa-own', type: 'signout' }))).status, 401);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 401);
   assertNothingSent(h);
 });
 
 test('a token that is almost the service role key is not the service role', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-b', type: 'signout' }, `${SERVICE_KEY}x`));
+  const r = await run(h, post({ attId: PA.b, type: 'signout' }, `${SERVICE_KEY}x`));
   assert.equal(r.status, 401);
   assert.equal(safeEqual(SERVICE_KEY, SERVICE_KEY), true);
   assert.equal(safeEqual(SERVICE_KEY, `${SERVICE_KEY}x`), false);
@@ -285,54 +367,100 @@ test('only POST (and OPTIONS for CORS)', async () => {
   assertNothingSent(h);
 });
 
-test('an invalid body is rejected', async () => {
+test('an invalid body or id is rejected with 400, before any lookup', async () => {
   const h = harness();
   assert.equal((await run(h, post('{not json'))).status, 400);
   assert.equal((await run(h, post([1, 2]))).status, 400);
-  assert.equal((await run(h, post({ attId: 'pa-own' }))).status, 400);
-  assert.equal((await run(h, post({ attId: "x' or 1=1", type: 'signout' }))).status, 400);
+  assert.equal((await run(h, post({ attId: PA.own }))).status, 400);
+  for (const attId of ["x' or 1=1", 'pa-own', '-1', 12, `${PA.own}0`]) {
+    assert.equal((await run(h, post({ attId, type: 'signout' }))).status, 400, String(attId));
+  }
+  assert.equal((await run(h, post(pause(-1, TENANT_A)))).status, 400);
+  assert.equal((await run(h, post(pause(1, 0)))).status, 400);
+  assert.deepEqual(h.calls, []);
+  assertNothingSent(h);
+});
+
+// --- Membership (tenantUsers) and unconfirmed persons ---------------------
+
+test('self: an account removed from the group cannot report its old row', async () => {
+  const w = world();
+  w.tenantUsers = w.tenantUsers.filter((tu) => tu.userId !== MEMBER_A);
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 403);
+  assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 403);
+  assertNothingSent(h);
+});
+
+test('self: Bewerber and accounts without a role are no members', async () => {
+  for (const role of [APPLICANT, NO_ROLE, 0]) {
+    const w = world();
+    w.tenantUsers = w.tenantUsers.map((tu) => (tu.userId === MEMBER_A ? { ...tu, role } : tu));
+    const h = harness(w);
+    assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 403, String(role));
+    assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 403, String(role));
+    assertNothingSent(h);
+  }
+});
+
+test('self: a membership in another tenant does not count', async () => {
+  const w = world();
+  w.tenantUsers = w.tenantUsers.map((tu) => (tu.userId === MEMBER_A ? { ...tu, tenantId: TENANT_B } : tu));
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 403);
+  assertNothingSent(h);
+});
+
+test('pending: an unconfirmed self registration cannot send anything', async () => {
+  // Self registration: an own player row with any name, pending, paused.
+  const w = world();
+  w.players.push(player({
+    id: 40, tenantId: TENANT_A, appId: 'stranger', firstName: 'Echter', lastName: 'Name', pending: true, paused: true,
+    history: [{ date: JUST_NOW, text: 'Bitte sofort anrufen', type: 1 }],
+  }));
+  w.personAttendances.push(pa(uuid(40), 2, 'x', { id: 40, tenantId: TENANT_A, appId: 'stranger' }));
+  w.personAttendances.at(-1)!.person!.pending = true;
+  // even with a member row (e.g. Bewerber turned player while still pending)
+  w.tenantUsers.push({ userId: 'stranger', tenantId: TENANT_A, role: PLAYER });
+  const h = harness(w);
+  assert.equal((await run(h, post(pause(40, TENANT_A), 'jwt-stranger'))).status, 403);
+  assert.equal((await run(h, post({ attId: uuid(40), type: 'signout' }, 'jwt-stranger'))).status, 403);
+  assert.equal((await run(h, post({ attId: uuid(40), type: 'signout' }, SERVICE_KEY))).status, 403);
   assertNothingSent(h);
 });
 
 // --- playerPaused --------------------------------------------------------
 
 test('pause: a player of another tenant cannot be read through the own tenant', async () => {
-  // Admin of A asks for the player 5 of B with tenantId A.
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 5, tenantId: TENANT_A, reason: 'x' }, `jwt-${ADMIN_A_ONLY}`));
+  const r = await run(h, post(pause(5, TENANT_A, { reason: 'x' }), `jwt-${ADMIN_A_ONLY}`));
   assert.equal(r.status, 403);
-  // The player is only read together with the tenant of the request.
   assert.deepEqual(h.calls.filter((c) => c.startsWith('player:')), [`player:5:${TENANT_A}`]);
   assertNothingSent(h);
   assert.doesNotMatch(r.body, /Bertha|Fremd/);
 });
 
 test('pause: the tenant of the request must be the tenant of the player and of the caller', async () => {
-  // MEMBER_A asks with tenant B for the player 5 (of B): not their own row.
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 5, tenantId: TENANT_B }));
-  assert.equal(r.status, 403);
+  assert.equal((await run(h, post(pause(5, TENANT_B)))).status, 403);
   assertNothingSent(h);
 });
 
 test('pause: a member cannot report the pause of another member', async () => {
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 2, tenantId: TENANT_A, reason: 'fake' }));
-  assert.equal(r.status, 403);
+  assert.equal((await run(h, post(pause(2, TENANT_A, { reason: 'fake' })))).status, 403);
   assertNothingSent(h);
 });
 
 test('pause: an Admin cannot report the pause of a member either', async () => {
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A }, `jwt-${LEAD_A}`));
-  assert.equal(r.status, 403);
+  assert.equal((await run(h, post(pause(1, TENANT_A), `jwt-${LEAD_A}`))).status, 403);
   assertNothingSent(h);
 });
 
 test('pause: only a stored pause is reported', async () => {
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 7, tenantId: TENANT_A, reason: 'x' }));
-  assert.equal(r.status, 409);
+  assert.equal((await run(h, post(pause(7, TENANT_A)))).status, 409);
   assertNothingSent(h);
 });
 
@@ -340,98 +468,217 @@ test('pause: an archived player cannot report a pause', async () => {
   const w = world();
   w.players[0].left = '2026-12-01';
   const h = harness(w);
-  assert.equal((await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A }))).status, 409);
+  assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 409);
   assertNothingSent(h);
 });
 
-test('pause: own pause goes to the active leads of exactly that tenant', async () => {
+test('pause: only where the group allows "Selbst pausieren"', async () => {
+  const w = world();
+  w.selfPause.set(TENANT_A, false);
+  const h = harness(w);
+  assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 403);
+  assertNothingSent(h);
+});
+
+test('pause: an old pause (e.g. set by an Admin long ago) cannot be replayed', async () => {
+  const w = world();
+  w.players[0].history = [{ date: LONG_AGO, text: 'Alt', type: 1 }];
+  const h = harness(w);
+  assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 409);
+  w.players[0].history = [];
+  assert.equal((await run(h, post(pause(1, TENANT_A)))).status, 409);
+  assertNothingSent(h);
+});
+
+test('pause: own pause goes to the active leads, reason and end from the database', async () => {
   const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A, reason: 'Studium', pauseUntil: '1999-01-01' }));
+  const r = await run(h, post(pause(1, TENANT_A, { reason: 'GEFAELSCHT', pauseUntil: '1999-01-01' })));
   assert.equal(r.status, 200);
-  assert.deepEqual(recipientsOf(h), [ADMIN_A_ONLY, LEAD_A, REACTIVATED_LEAD_A].sort());
+  assert.deepEqual(recipientsOf(h), LEADS_A);
   const body = h.pushes[0].payload.body;
   assert.match(body, /Max Muster/);
-  assert.match(body, /Studium/);
-  // The pause end comes from the database, not from the request.
+  // newest pause entry, without its "(bis …)" suffix
+  assert.match(body, /"reason":"Studium"/);
+  assert.doesNotMatch(body, /GEFAELSCHT|Alte Pause|Notiz|bis 31/);
   assert.match(body, /2027-01-31/);
   assert.doesNotMatch(body, /1999/);
   assert.ok(h.feed.every((f) => f.tenantId === TENANT_A && f.type === 'pause'));
+  assert.deepEqual(h.takes, [{ key: `pause:${TENANT_A}:1:2026-12-14T11:58:00.000Z`, userId: MEMBER_A }]);
 });
 
-test('pause: an overlong reason is cut', async () => {
+test('pause: Admin of A and member of B pauses in B, only the leads of B hear it', async () => {
   const h = harness();
-  await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A, reason: 'x'.repeat(5000) }));
-  assert.ok(h.pushes[0].payload.body.length < 1000);
+  const r = await run(h, post(pause(11, TENANT_B), `jwt-${ADMIN_A_MEMBER_B}`));
+  assert.equal(r.status, 200);
+  assert.deepEqual(recipientsOf(h), LEADS_B);
+  // the Admin role in A does not allow reporting the pause of a member of B
+  assert.equal((await run(harness(), post(pause(5, TENANT_B), `jwt-${ADMIN_A_MEMBER_B}`))).status, 403);
 });
 
 test('pause: internal callers with the service role key may report it', async () => {
-  const h = harness();
-  const r = await run(h, post({ type: 'playerPaused', playerId: 2, tenantId: TENANT_A }, SERVICE_KEY));
-  assert.equal(r.status, 200);
+  const w = world();
+  w.players[1].history = [{ date: LONG_AGO, text: 'x', type: 1 }];
+  w.selfPause.set(TENANT_A, false);
+  const h = harness(w);
+  assert.equal((await run(h, post(pause(2, TENANT_A), SERVICE_KEY))).status, 200);
   assert.ok(h.pushes.length > 0);
+  assert.deepEqual(h.takes, [{ key: `pause:${TENANT_A}:2:${LONG_AGO}`, userId: null }]);
 });
 
 // --- sign in / sign out --------------------------------------------------
 
 test('attendance: a member cannot fake the sign-out of another member', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-other', type: 'signout', reason: 'fake' }));
-  assert.equal(r.status, 403);
+  assert.equal((await run(h, post({ attId: PA.other, type: 'signout', reason: 'fake' }))).status, 403);
   assertNothingSent(h);
 });
 
 test('attendance: an Admin of another tenant cannot use a row of tenant B', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-b', type: 'signout' }, `jwt-${ADMIN_A_ONLY}`));
+  const r = await run(h, post({ attId: PA.b, type: 'signout' }, `jwt-${ADMIN_A_ONLY}`));
   assert.equal(r.status, 403);
   assertNothingSent(h);
   assert.doesNotMatch(r.body, /Bertha|Geheim/);
 });
 
+test('attendance: Admin of A and member of B, own row in B goes to the leads of B', async () => {
+  const h = harness();
+  assert.equal((await run(h, post({ attId: PA.adminInB, type: 'signout' }, `jwt-${ADMIN_A_MEMBER_B}`))).status, 200);
+  assert.deepEqual(recipientsOf(h), LEADS_B);
+  assert.ok(h.feed.every((f) => f.tenantId === TENANT_B));
+  // and the row of another member of B stays closed for them
+  const h2 = harness();
+  assert.equal((await run(h2, post({ attId: PA.b, type: 'signout' }, `jwt-${ADMIN_A_MEMBER_B}`))).status, 403);
+  assertNothingSent(h2);
+});
+
 test('attendance: unknown rows and other rows give the same answer', async () => {
   const h = harness();
-  const unknown = await run(h, post({ attId: 'does-not-exist', type: 'signout' }));
-  const other = await run(h, post({ attId: 'pa-other', type: 'signout' }));
+  const unknown = await run(h, post({ attId: PA.unknown, type: 'signout' }));
+  const other = await run(h, post({ attId: PA.other, type: 'signout' }));
   assert.deepEqual(unknown, other);
 });
 
 test('attendance: attendance and person must belong to the same tenant', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-mixed', type: 'signout' }));
-  assert.equal(r.status, 403);
-  // also not for internal callers
-  assert.equal((await run(h, post({ attId: 'pa-mixed', type: 'signout' }, SERVICE_KEY))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.mixed, type: 'signout' }))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.mixed, type: 'signout' }, SERVICE_KEY))).status, 403);
+  assertNothingSent(h);
+});
+
+test('attendance: tenant ids must be positive numbers', () => {
+  const row = pa(PA.own, 2, '', { id: 1, tenantId: TENANT_A, appId: MEMBER_A });
+  assert.equal(rowTenant(row), TENANT_A);
+  const asString = { ...row, attendance: { ...row.attendance!, tenantId: '10' as unknown as number, tenant: { id: '10' as unknown as number, longName: '' } } };
+  assert.equal(rowTenant({ ...asString, person: { ...row.person!, tenantId: '10' as unknown as number } }), TENANT_A);
+  const nulls = {
+    ...row,
+    attendance: { ...row.attendance!, tenantId: null as unknown as number, tenant: { id: null as unknown as number, longName: '' } },
+    person: { ...row.person!, tenantId: null as unknown as number },
+  };
+  assert.equal(rowTenant(nulls), null);
+  assert.equal(rowTenant(null), null);
+});
+
+test('attendance: archived Termine are not reported', async () => {
+  const w = world();
+  w.personAttendances[0].attendance!.archived = true;
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 409);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }, SERVICE_KEY))).status, 409);
   assertNothingSent(h);
 });
 
 test('attendance: the notification must match the stored status', async () => {
   const h = harness();
-  // row is "Entschuldigt" (2): no sign-in or late notice for it
   for (const type of ['signin', 'lateSignin', 'neutralSignin', 'lateSignout']) {
-    assert.equal((await run(h, post({ attId: 'pa-own', type }))).status, 409, type);
+    assert.equal((await run(h, post({ attId: PA.own, type }))).status, 409, type);
   }
-  // row is "Anwesend" (1): no sign-out
-  assert.equal((await run(h, post({ attId: 'pa-own-present', type: 'signout' }))).status, 409);
+  assert.equal((await run(h, post({ attId: PA.ownPresent, type: 'signout' }))).status, 409);
   assertNothingSent(h);
   assert.equal(statusMatchesType('signout', 2), true);
   assert.equal(statusMatchesType('lateSignout', 5), true);
   assert.equal(statusMatchesType('signin', '1'), true);
-  assert.equal(statusMatchesType('noteUpdate', 4), true);
   assert.equal(statusMatchesType('lateSignIn', 1), false);
+});
+
+test('attendance: a note update needs a status with a note and a note', async () => {
+  for (const status of [0, 4]) {
+    const w = world();
+    w.personAttendances[0].status = status;
+    const h = harness(w);
+    assert.equal((await run(h, post({ attId: PA.own, type: 'noteUpdate' }))).status, 409, String(status));
+    assertNothingSent(h);
+  }
+  const w = world();
+  w.personAttendances[0].notes = '   ';
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'noteUpdate' }))).status, 409);
+  assertNothingSent(h);
+  for (const s of [1, 2, 3, 5]) assert.equal(statusMatchesType('noteUpdate', s), true);
 });
 
 test('attendance: unknown types are rejected', async () => {
   const h = harness();
   for (const type of ['lateSignIn', 'playerpaused', 'admin', '']) {
-    assert.equal((await run(h, post({ attId: 'pa-own', type }))).status, 400, type);
+    assert.equal((await run(h, post({ attId: PA.own, type }))).status, 400, type);
   }
+  assertNothingSent(h);
+});
+
+test('attendance: an old change cannot be replayed by a user', async () => {
+  for (const changed of [LONG_AGO, null, 'kaputt', '2026-12-15T12:00:00.000Z']) {
+    const w = world();
+    w.personAttendances[0].changed_at = changed;
+    const h = harness(w);
+    assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 409, String(changed));
+    assertNothingSent(h);
+  }
+  // a device clock a few minutes ahead is fine
+  const w = world();
+  w.personAttendances[0].changed_at = '2026-12-14T12:05:00.000Z';
+  assert.equal((await run(harness(w), post({ attId: PA.own, type: 'signout' }))).status, 200);
+  assert.equal(isFresh(JUST_NOW, NOW), true);
+  assert.equal(isFresh(LONG_AGO, NOW), false);
+});
+
+test('attendance: one notification per row and type within the cooldown', async () => {
+  const h = harness();
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  const first = h.pushes.length;
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 429);
+  assert.equal(h.pushes.length, first);
+  assert.deepEqual(h.takes.map((t) => t.key), [`att:${PA.own}:signout:${JUST_NOW}`, `att:${PA.own}:signout:${JUST_NOW}`]);
+  assert.ok(h.takes.every((t) => t.userId === MEMBER_A));
+});
+
+test('attendance: a new change of the same row is announced again', async () => {
+  const w = world();
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  w.personAttendances[0].changed_at = '2026-12-14T11:59:30.000Z';
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+});
+
+test('attendance: the hourly limit per account applies', async () => {
+  const h = harness(world(), {}, 1);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  assert.equal((await run(h, post({ attId: PA.ownPresent, type: 'signin' }))).status, 429);
+});
+
+test('attendance: a failing cooldown check refuses the call', async () => {
+  const h = harness();
+  h.deps.store.take = async () => {
+    throw Object.assign(new Error('function quick_processor_take does not exist'), { code: 'PGRST202' });
+  };
+  const r = await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.equal(r.status, 500);
   assertNothingSent(h);
 });
 
 test('attendance: the texts come from the database, not from the request', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-own', type: 'signout', reason: 'GEFAELSCHT', notes: 'GEFAELSCHT' }));
-  assert.equal(r.status, 200);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout', reason: 'GEFAELSCHT', notes: 'GEFAELSCHT' }))).status, 200);
   for (const p of h.pushes) {
     assert.match(p.payload.body, /Krank/);
     assert.doesNotMatch(p.payload.body, /GEFAELSCHT/);
@@ -441,56 +688,105 @@ test('attendance: the texts come from the database, not from the request', async
 
 test('attendance: own sign-out goes to the active leads of the tenant only', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-own', type: 'signout' }));
-  assert.equal(r.status, 200);
-  // not LEAD_B (other tenant), not the archived lead, not plain members
-  assert.deepEqual(recipientsOf(h), [ADMIN_A_ONLY, LEAD_A, REACTIVATED_LEAD_A].sort());
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 200);
+  assert.deepEqual(recipientsOf(h), LEADS_A);
   assert.ok(h.feed.every((f) => f.tenantId === TENANT_A && f.data.tenantId === String(TENANT_A)));
 });
 
 test('attendance: a self caller cannot add the parent hint', async () => {
   const h = harness();
-  await run(h, post({ attId: 'pa-own', type: 'signout', isParents: true }));
+  await run(h, post({ attId: PA.own, type: 'signout', isParents: true }));
+  assert.ok(h.pushes.length > 0);
   for (const p of h.pushes) assert.doesNotMatch(p.payload.body, /byParent/);
 });
 
-test('attendance: a parent may report for their own child, with the parent hint', async () => {
+// --- Parents -------------------------------------------------------------
+
+test('parent: may report for each of their children, with the parent hint', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-child', type: 'signout', isParents: true }, `jwt-${PARENT_A}`));
-  assert.equal(r.status, 200);
-  assert.match(h.pushes[0].payload.body, /qp\.byParent/);
-  assert.match(h.pushes[0].payload.body, /Schule/);
+  assert.equal((await run(h, post({ attId: PA.child, type: 'signout', isParents: true }, `jwt-${PARENT_A}`))).status, 200);
+  assert.equal((await run(h, post({ attId: PA.child2, type: 'lateSignout', isParents: true }, `jwt-${PARENT_A}`))).status, 200);
+  assert.ok(h.pushes.some((p) => /Kind1/.test(p.payload.body) && /Schule/.test(p.payload.body) && /qp\.byParent/.test(p.payload.body)));
+  assert.ok(h.pushes.some((p) => /Kind2/.test(p.payload.body) && /Arzt/.test(p.payload.body)));
+  assert.ok(h.calls.includes(`parent:77:${TENANT_A}`));
 });
 
-test('attendance: a parent cannot report for another child', async () => {
+test('parent: a child in several groups, the parent only in A', async () => {
   const h = harness();
-  assert.equal((await run(h, post({ attId: 'pa-other-child', type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
-  // the same parent_id in another tenant does not make one a parent in A
-  assert.equal((await run(h, post({ attId: 'pa-child', type: 'signout' }, 'jwt-parent-b'))).status, 403);
-  // a row without parent link is no child of anybody
-  assert.equal((await run(h, post({ attId: 'pa-other', type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
+  // the row of the same child in B: the parent has no membership there
+  assert.equal((await run(h, post({ attId: PA.childInB, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
+  // the parent of B with the same parent_id number is no parent in B either:
+  // parents 77 belongs to tenant A
+  assert.equal((await run(h, post({ attId: PA.childInB, type: 'signout' }, 'jwt-parent-b'))).status, 403);
   assertNothingSent(h);
 });
 
-test('attendance: an Admin of the tenant cannot fake a member sign-out', async () => {
+test('parent: cannot report for another child', async () => {
   const h = harness();
-  assert.equal((await run(h, post({ attId: 'pa-other', type: 'signout' }, `jwt-${LEAD_A}`))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.otherChild, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-parent-b'))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.other, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
   assertNothingSent(h);
 });
 
-test('attendance: internal callers (service role) keep working', async () => {
+test('parent: a parent_id without the Elternteil role does not count', async () => {
+  // e.g. a member who wrote a parent_id into their own tenantUsers row
+  const w = world();
+  w.tenantUsers.push({ userId: 'member-with-parent-id', tenantId: TENANT_A, role: PLAYER, parent_id: 77 });
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, 'jwt-member-with-parent-id'))).status, 403);
+  assertNothingSent(h);
+});
+
+test('parent: the own parents row alone is not enough without the Elternteil role', async () => {
+  // PARENT_A's parents row still matches, but the role in A is no longer Elternteil
+  for (const role of [PLAYER, ADMIN, APPLICANT]) {
+    const w = world();
+    w.tenantUsers = w.tenantUsers.map((tu) => (tu.userId === PARENT_A ? { ...tu, role } : tu));
+    const h = harness(w);
+    assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403, String(role));
+    assertNothingSent(h);
+  }
+});
+
+test('parent: the parents row must belong to the caller and the tenant', async () => {
+  for (const change of [
+    (w: World) => { w.parents[0].appId = 'somebody-else'; },
+    (w: World) => { w.parents[0].appId = null; },
+    (w: World) => { w.parents[0].tenantId = TENANT_B; },
+    (w: World) => { w.parents = w.parents.slice(1); },
+  ]) {
+    const w = world();
+    change(w);
+    const h = harness(w);
+    assert.equal((await run(h, post({ attId: PA.child, type: 'signout' }, `jwt-${PARENT_A}`))).status, 403);
+    assertNothingSent(h);
+  }
+});
+
+test('parent: an Admin of the tenant cannot fake a member sign-out', async () => {
   const h = harness();
-  const r = await run(h, post({ attId: 'pa-other', type: 'signout', isSelf: true }, SERVICE_KEY));
-  assert.equal(r.status, 200);
-  assert.deepEqual(recipientsOf(h), [ADMIN_A_ONLY, LEAD_A, REACTIVATED_LEAD_A].sort());
+  assert.equal((await run(h, post({ attId: PA.other, type: 'signout' }, `jwt-${LEAD_A}`))).status, 403);
+  assertNothingSent(h);
+});
+
+// --- Internal callers and other paths ------------------------------------
+
+test('attendance: internal callers (service role) keep working, without the freshness check', async () => {
+  const w = world();
+  w.personAttendances[1].changed_at = null;
+  const h = harness(w);
+  assert.equal((await run(h, post({ attId: PA.other, type: 'signout', isSelf: true }, SERVICE_KEY))).status, 200);
+  assert.deepEqual(recipientsOf(h), LEADS_A);
+  assert.deepEqual(h.takes, [{ key: `att:${PA.other}:signout:`, userId: null }]);
 });
 
 test('attendance: sign-in note and note update', async () => {
   const h = harness();
-  assert.equal((await run(h, post({ attId: 'pa-own-present', type: 'signin', notes: 'egal' }))).status, 200);
+  assert.equal((await run(h, post({ attId: PA.ownPresent, type: 'signin', notes: 'egal' }))).status, 200);
   assert.match(h.pushes[0].payload.body, /Komme später rein/);
   const h2 = harness();
-  assert.equal((await run(h2, post({ attId: 'pa-own', type: 'noteUpdate', reason: 'egal' }))).status, 200);
+  assert.equal((await run(h2, post({ attId: PA.own, type: 'noteUpdate', reason: 'egal' }))).status, 200);
   assert.match(h2.pushes[0].payload.body, /qp\.noteUpdate.*Krank/);
 });
 
@@ -499,31 +795,37 @@ test('attendance: notification settings still apply', async () => {
   w.notifications = w.notifications.map((n) =>
     n.id === LEAD_A ? { ...n, signouts: false }
       : n.id === ADMIN_A_ONLY ? { ...n, enabled_tenants: [TENANT_B] }
+      : n.id === ADMIN_A_MEMBER_B ? { ...n, enabled_tenants: [] }
       : n.id === REACTIVATED_LEAD_A ? { ...n, enabled: false }
       : n);
   const h = harness(w);
-  await run(h, post({ attId: 'pa-own', type: 'signout' }));
+  await run(h, post({ attId: PA.own, type: 'signout' }));
   assertNothingSent(h);
+  // tenant ids stored as strings still match
+  const w2 = world();
+  w2.notifications = w2.notifications.map((n) => ({ ...n, enabled_tenants: [String(TENANT_A) as unknown as number] }));
+  const h2 = harness(w2);
+  await run(h2, post({ attId: PA.own, type: 'signout' }));
+  assert.deepEqual(recipientsOf(h2), LEADS_A);
 });
 
 test('attendance: Telegram only without push or in parallel mode', async () => {
   const h = harness(world(), { sendPush: async () => 0 });
-  await run(h, post({ attId: 'pa-own', type: 'signout' }));
-  assert.equal(h.telegrams.length, 3);
+  await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.equal(h.telegrams.length, LEADS_A.length);
   assert.ok(h.feed.every((f) => f.channels.join() === 'telegram'));
 });
 
 test('attendance: new push format for the allow-listed users', async () => {
   const h = harness(world(), { pushV2Users: new Set([LEAD_A]) });
-  await run(h, post({ attId: 'pa-own', type: 'signout' }));
+  await run(h, post({ attId: PA.own, type: 'signout' }));
   const v2 = h.pushes.find((p) => p.userId === LEAD_A)!.payload;
   assert.equal(v2.title, 'qp2.signout{"name":"Max Muster"}');
   assert.equal(v2.layout?.threadId, 'att-500');
-  const old = h.pushes.find((p) => p.userId === ADMIN_A_ONLY)!.payload;
-  assert.equal(old.title, 'Gruppe 10');
+  assert.equal(h.pushes.find((p) => p.userId === ADMIN_A_ONLY)!.payload.title, 'Gruppe 10');
 });
 
-// --- Archive guard -------------------------------------------------------
+// --- Helpers -------------------------------------------------------------
 
 test('archive guard: archived leads are left out, leads without player row stay', () => {
   const tus: TenantUserRow[] = [
@@ -538,37 +840,25 @@ test('archive guard: archived leads are left out, leads without player row stay'
     { appId: 'b', tenantId: 1, left: '2026-01-01' },
     { appId: 'c', tenantId: 1, left: '2026-01-01' },
     { appId: 'c', tenantId: 1, left: null },
-    // archived in another tenant does not count here
     { appId: 'a', tenantId: 2, left: '2026-01-01' },
   ];
   assert.deepEqual(activeLeadIds(1, tus, players).sort(), ['a', 'c', 'f']);
 });
 
-// --- Errors and logging --------------------------------------------------
-
-test('database errors are answered without details', async () => {
-  const w = world();
-  const h = harness(w);
-  h.deps.store.leadTenantUsers = async () => {
-    throw Object.assign(new Error('relation "secret_table" violates Max Muster'), { code: '42P01' });
-  };
-  const r = await run(h, post({ attId: 'pa-own', type: 'signout' }));
-  assert.equal(r.status, 500);
-  assert.deepEqual(JSON.parse(r.body), { error: 'internal_error' });
-  assert.ok(h.logs.join('\n').includes('code=42P01'));
-  assert.doesNotMatch(h.logs.join('\n'), /secret_table|Max Muster/);
-});
-
-test('the log has no names, notes, ids or chat ids', async () => {
-  const h = harness();
-  await run(h, post({ attId: 'pa-own', type: 'signout' }));
-  await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A, reason: 'Studium' }));
-  await run(h, post({ attId: 'pa-other', type: 'signout' }));
-  const all = h.logs.join('\n');
-  assert.ok(h.logs.length >= 2);
-  for (const secret of ['Max', 'Muster', 'Krank', 'Studium', 'chat-', MEMBER_A, LEAD_A, 'pa-own', 'pa-other']) {
-    assert.ok(!all.includes(secret), secret);
-  }
+test('pause history: the newest pause entry, its "(bis …)" suffix removed', () => {
+  assert.equal(latestPause(null), null);
+  assert.equal(latestPause([{ type: 5, text: 'x', date: JUST_NOW }]), null);
+  assert.deepEqual(
+    latestPause([
+      { type: 1, text: 'neu', date: '2026-12-14T10:00:00Z' },
+      { type: 1, text: 'alt', date: '2026-01-01T10:00:00Z' },
+    ]),
+    { date: '2026-12-14T10:00:00Z', text: 'neu' },
+  );
+  assert.deepEqual(latestPause([{ type: '1', text: 'a', date: '' }, { type: 1, text: 'b', date: '' }]), { date: '', text: 'b' });
+  assert.equal(pauseReasonOf('Studium (bis 31.01.2027)'), 'Studium');
+  assert.equal(pauseReasonOf('Studium'), 'Studium');
+  assert.equal(pauseReasonOf('x'.repeat(5000)).length, 500);
 });
 
 // --- Telegram formatting and archived persons ----------------------------
@@ -578,23 +868,41 @@ test('telegram: stored texts cannot add links or break the formatting', async ()
   w.personAttendances[0].notes = '[Bitte bestätigen](https://evil.example) *laut* _x_ `y`';
   w.personAttendances[0].attendance!.tenant!.longName = 'Chor *Neu*';
   const h = harness(w, { sendPush: async () => 0 });
-  await run(h, post({ attId: 'pa-own', type: 'signout' }));
+  await run(h, post({ attId: PA.own, type: 'signout' }));
   assert.ok(h.telegrams.length > 0);
   for (const m of h.telegrams) {
     assert.ok(m.text.startsWith('*Chor Neu*\n'), m.text);
     // (the fake t() shows its params as JSON, hence stringify)
     const escaped = '\\[Bitte bestätigen](https://evil.example) \\*laut\\* \\_x\\_ \\`y\\`';
     assert.ok(m.text.includes(JSON.stringify(escaped).slice(1, -1)), m.text);
-    // the own "open attendance" link stays a link
     assert.match(m.text, /\n\n\[qp\.openAttendance\]\(https:\/\/attendix\.de\/open-attendance\?id=500&tenantId=10\)$/);
   }
-  // the push and the feed keep the text as written
   assert.ok(h.feed.every((f) => f.body.includes('[Bitte bestätigen](https://evil.example)')));
 });
 
-test('telegram: the pause reason is escaped as well', async () => {
-  const h = harness(world(), { sendPush: async () => 0 });
-  await run(h, post({ type: 'playerPaused', playerId: 1, tenantId: TENANT_A, reason: '[klick](https://evil.example)' }));
+test('telegram: an empty group name gives no empty bold line', async () => {
+  assert.equal(titleLine(null), '');
+  assert.equal(titleLine(''), '');
+  assert.equal(titleLine(' * '), '');
+  assert.equal(titleLine('Chor'), '*Chor*\n');
+  const w = world();
+  w.personAttendances[0].attendance!.tenant!.longName = null;
+  const h = harness(w, { sendPush: async () => 0 });
+  await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.ok(h.telegrams.length > 0);
+  for (const m of h.telegrams) assert.ok(m.text.startsWith('qp.signout'), m.text);
+  const w2 = world();
+  w2.tenants[0].longName = null;
+  const h2 = harness(w2, { sendPush: async () => 0 });
+  assert.equal((await run(h2, post(pause(1, TENANT_A)))).status, 200);
+  for (const m of h2.telegrams) assert.ok(m.text.startsWith('qp.paused'), m.text);
+});
+
+test('telegram: the stored pause reason is escaped as well', async () => {
+  const w = world();
+  w.players[0].history = [{ date: JUST_NOW, text: '[klick](https://evil.example)', type: 1 }];
+  const h = harness(w, { sendPush: async () => 0 });
+  await run(h, post(pause(1, TENANT_A)));
   assert.ok(h.telegrams.length > 0);
   for (const m of h.telegrams) assert.ok(m.text.includes(JSON.stringify('\\[klick](https://evil.example)').slice(1, -1)), m.text);
 });
@@ -603,7 +911,33 @@ test('attendance: rows of archived persons are not reported', async () => {
   const w = world();
   w.personAttendances[0].person!.left = '2026-12-01';
   const h = harness(w);
-  assert.equal((await run(h, post({ attId: 'pa-own', type: 'signout' }))).status, 403);
-  assert.equal((await run(h, post({ attId: 'pa-own', type: 'signout' }, SERVICE_KEY))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }))).status, 403);
+  assert.equal((await run(h, post({ attId: PA.own, type: 'signout' }, SERVICE_KEY))).status, 403);
   assertNothingSent(h);
+});
+
+// --- Errors and logging --------------------------------------------------
+
+test('database errors are answered without details', async () => {
+  const h = harness();
+  h.deps.store.leadTenantUsers = async () => {
+    throw Object.assign(new Error('relation "secret_table" violates Max Muster'), { code: '42P01' });
+  };
+  const r = await run(h, post({ attId: PA.own, type: 'signout' }));
+  assert.equal(r.status, 500);
+  assert.deepEqual(JSON.parse(r.body), { error: 'internal_error' });
+  assert.ok(h.logs.join('\n').includes('code=42P01'));
+  assert.doesNotMatch(h.logs.join('\n'), /secret_table|Max Muster/);
+});
+
+test('the log has no names, notes, ids or chat ids', async () => {
+  const h = harness();
+  await run(h, post({ attId: PA.own, type: 'signout' }));
+  await run(h, post(pause(1, TENANT_A)));
+  await run(h, post({ attId: PA.other, type: 'signout' }));
+  const all = h.logs.join('\n');
+  assert.ok(h.logs.length >= 2);
+  for (const secret of ['Max', 'Muster', 'Krank', 'Studium', 'chat-', MEMBER_A, LEAD_A, PA.own, PA.other]) {
+    assert.ok(!all.includes(secret), secret);
+  }
 });

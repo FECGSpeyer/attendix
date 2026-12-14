@@ -10,6 +10,9 @@ void main() {
   final index = File('supabase/functions/quick-processor/index.ts').readAsStringSync();
   final handler = File('supabase/functions/quick-processor/handler.ts').readAsStringSync();
   final ci = File('.github/workflows/ci.yml').readAsStringSync();
+  final sql = File('supabase/sql/quick_processor.sql').readAsStringSync();
+  final signInOut = File('lib/data/repositories/sign_in_out_repository.dart').readAsStringSync();
+  final lifecycle = File('lib/data/repositories/player_repository_lifecycle.dart').readAsStringSync();
   final pause = File('lib/features/self_service/presentation/widgets/self_service_absences.dart')
       .readAsStringSync();
 
@@ -45,17 +48,55 @@ void main() {
       expect(method('leadTenantUsers'), contains(".eq('tenantId', tenantId)"));
       expect(method('playersByAppIds'), contains(".eq('tenantId', tenantId)"));
       expect(method('attendanceTypeName'), contains(".eq('tenantId', tenantId)"));
+      expect(method('parent'), contains(".eq('id', id)"));
+      expect(method('parent'), contains(".eq('tenantId', tenantId)"));
+      expect(method('selfPauseAllowed'), contains(".eq('tenant_id', tenantId)"));
+      expect(method('selfPauseAllowed'), contains(".eq('role', 2)"));
       // person_attendances has no tenantId: attendance and person must match.
       expect(method('personAttendance'), contains('attendance:attendance_id(id, tenantId'));
-      expect(method('personAttendance'), contains('person:person_id(id, tenantId, appId, parent_id'));
-      expect(handler, contains('if (Number(row.person.tenantId) !== tenant) return null;'));
+      expect(method('personAttendance'), contains('person:person_id(id, tenantId, appId, parent_id, firstName, lastName, left, pending)'));
+      expect(method('personAttendance'), contains('changed_at'));
+      expect(method('personAttendance'), contains('archived'));
+      expect(method('player'), contains('pending, history'));
+      expect(handler, contains('if (positiveInt(row.person.tenantId) !== tenant) return null;'));
     });
 
     test('only the own row, the own child or internal callers', () {
       expect(handler, contains("if (!access) return json({ error: 'forbidden' }, 403);"));
-      expect(handler, contains('Number(tu.parent_id) === Number(person.parent_id)'));
+      expect(handler, contains('positiveInt(tu.parent_id) === parentId'));
       expect(handler, contains("if (!statusMatchesType(type, row.status)) return json({ error: 'status_mismatch' }, 409);"));
       expect(handler, contains("if (player.paused !== true || player.left != null)"));
+      // membership (not Bewerber / without role) for every user call
+      expect(handler, contains('role !== APPLICANT_ROLE && role !== NO_ROLE'));
+      expect(handler, contains('if (!isMember(caller.userId, tenant, callerTenantUsers)) return null;'));
+      expect(handler, contains('if (!isMember(caller.userId, tenantId, await deps.store.tenantUsers(caller.userId, tenantId)))'));
+      // parents: role Elternteil and the own parents row
+      expect(handler, contains('Number(tu.role) === PARENT_ROLE'));
+      expect(handler, contains('normalizeId(parent.appId) === normalizeId(caller.userId)'));
+      // unconfirmed persons, archived Termine, stale or repeated calls
+      expect(handler, contains('row.person.pending === true'));
+      expect(handler, contains('player.pending === true'));
+      expect(handler, contains("if (row.attendance!.archived === true) return json({ error: 'archived' }, 409);"));
+      expect(handler, contains("return json({ error: 'stale' }, 409);"));
+      expect(handler, contains("return json({ error: 'rate_limited' }, 429);"));
+    });
+
+    test('the pause reason comes from the database', () {
+      expect(handler, contains('const reason = pause ? pauseReasonOf(pause.text) : \'\';'));
+      expect(handler, isNot(contains('body.reason')));
+      expect(handler, isNot(contains('body.notes')));
+      expect(handler, contains('deps.store.selfPauseAllowed(tenantId)'));
+    });
+
+    test('the cooldown function is only for the service role', () {
+      expect(index, contains("supabase.rpc('quick_processor_take'"));
+      expect(sql, contains('alter table public.quick_processor_sends enable row level security;'));
+      expect(sql, contains('revoke all on function public.quick_processor_take(text, text, integer, integer) from public, anon, authenticated;'));
+      expect(sql, contains('grant execute on function public.quick_processor_take(text, text, integer, integer) to service_role;'));
+    });
+
+    test('Telegram calls have a timeout', () {
+      expect(index, contains('signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS)'));
     });
 
     test('archived leads get nothing', () {
@@ -68,6 +109,22 @@ void main() {
       expect(handler, isNot(contains('details:')));
       expect(index, isNot(contains('console.error')));
       expect(RegExp(r'log\(`[^`]*\$\{(name|reason|notes|attId|caller|r\.userId|r\.chatId)').hasMatch(handler), isFalse);
+    });
+
+    test('the app writes what the server checks before it calls it', () {
+      // changed_at of the row (freshness), written before _notify
+      final update = signInOut.substring(signInOut.indexOf('Future<void> _updatePersonAttendances('));
+      expect(update.substring(0, update.indexOf('\n  }')), contains("'changed_at': DateTime.now().toUtc().toIso8601String(),"));
+      for (final name in ['Future<void> signIn(', 'Future<void> signOut(', 'Future<void> updateAttendanceNote(']) {
+        final body = signInOut.substring(signInOut.indexOf(name));
+        expect(body.indexOf('_updatePersonAttendances('), lessThan(body.indexOf('_notify(')), reason: name);
+      }
+      // the pause entry: date now, type paused, text "<Grund> (bis dd.MM.yyyy)"
+      final pausePlayer = lifecycle.substring(lifecycle.indexOf('Future<List<Map<String, dynamic>>> pausePlayer('));
+      final entry = pausePlayer.substring(0, pausePlayer.indexOf("'type': PlayerHistoryType.paused.value"));
+      expect(entry, contains("'date': DateTime.now().toUtc().toIso8601String(),"));
+      expect(pause, contains(r"'${input.reason} (bis ${DateFormat('dd.MM.yyyy').format(input.until!)})'"));
+      expect(handler, contains(r'\(bis \d{1,2}\.\d{1,2}\.\d{4}\)'));
     });
 
     test('the app reports a pause for the group it was saved in', () {
