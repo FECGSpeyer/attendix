@@ -139,10 +139,19 @@ Future<bool> _revealOnWindows(String path) async {
   }
 }
 
+/// Whether Explorer may open [path] in its app: only a score or a Word
+/// document (Explorer runs an ".exe", ".bat", ".lnk" … it is handed).
+bool windowsOpenableDocument(String path) {
+  final name = path.toLowerCase();
+  return name.endsWith('.sib') || name.endsWith('.docx');
+}
+
 Future<bool> _openOnWindows(String path) async {
   try {
+    if (!windowsOpenableDocument(path)) return false;
     final file = await _windowsDownload(path);
-    if (file == null) return false;
+    // Checked again on the path Explorer gets.
+    if (file == null || !windowsOpenableDocument(file)) return false;
     await windowsProcessStarter(windowsExplorer(), [file]);
     return true;
   } catch (e) {

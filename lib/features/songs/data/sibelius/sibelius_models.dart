@@ -90,6 +90,7 @@ class RdSibeliusState {
     this.waiting = const [],
     this.open = const [],
     this.uploading = const {},
+    this.locked = const {},
     this.conflicts = const [],
   });
 
@@ -107,6 +108,10 @@ class RdSibeliusState {
   /// Paths of copies whose save is being uploaded right now.
   final Set<String> uploading;
 
+  /// Paths of copies with a save that cannot be read while the file is open
+  /// (Word on Windows): uploaded once it is closed.
+  final Set<String> locked;
+
   /// Saves of the signed-in user that went up as a copy, not closed yet.
   final List<RdSibeliusConflict> conflicts;
 
@@ -121,12 +126,14 @@ class RdSibeliusState {
     List<RdSibeliusCheckout>? waiting,
     List<RdSibeliusCheckout>? open,
     Set<String>? uploading,
+    Set<String>? locked,
     List<RdSibeliusConflict>? conflicts,
   }) => RdSibeliusState(
     parts: parts ?? this.parts,
     waiting: waiting ?? this.waiting,
     open: open ?? this.open,
     uploading: uploading ?? this.uploading,
+    locked: locked ?? this.locked,
     conflicts: conflicts ?? this.conflicts,
   );
 

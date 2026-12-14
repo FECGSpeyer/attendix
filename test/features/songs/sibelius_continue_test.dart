@@ -403,6 +403,14 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('a save Word keeps locked shows that it goes up once the file is closed', (tester) async {
+      await pump(tester, RdSibeliusState(open: [_copy('/a/Partitur.sib')], locked: const {'/a/Partitur.sib'}));
+      expect(find.text('Wird hochgeladen, sobald die Datei geschlossen ist'), findsOneWidget);
+      expect(find.text('Lädt hoch …'), findsNothing);
+      expect(find.text('Erneut hochladen'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('a failed upload: "Weiter in Sibelius" and ••• sit in the middle of the taller row', (tester) async {
       await pump(tester, RdSibeliusState(open: [_copy('/a/Partitur.sib', failedModified: 5)]));
       final row = tester.getRect(find.byKey(const Key('rd-continue-failed')));

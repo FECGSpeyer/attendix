@@ -304,6 +304,11 @@ class _AddFilesCard extends StatelessWidget {
   }
 }
 
+/// The top card of the Werk page alone (layout tests).
+@visibleForTesting
+Widget rdWorkPartCardForTest({required String title, required String detail, String? continueLabel}) =>
+    _PartCard(eyebrow: 'Für die Leitung', title: title, detail: detail, onOpen: () {}, continueLabel: continueLabel);
+
 /// The top card with "Öffnen": "Deine Stimme" (the person's part), or for
 /// conductors the score or all parts. The whole card opens it too; sharing
 /// and the rest are in the file's "•••" under Noten & Dateien.
@@ -411,7 +416,9 @@ class _PartCard extends StatelessWidget {
             children: [
               info,
               const SizedBox(height: 10),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+              // Flexible: a longer label ("Continue in Sibelius") wraps
+              // inside the button instead of running out of the card.
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [for (final a in actions) Flexible(child: a)]),
             ],
           );
         }

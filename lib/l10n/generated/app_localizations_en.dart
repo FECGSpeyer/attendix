@@ -16471,6 +16471,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignFilesContinueTitle => 'Continue editing';
 
   @override
+  String get redesignFilesContinueWaitsForClose =>
+      'Uploads once the file is closed';
+
+  @override
   String get redesignFilesContinueWord => 'Continue in Word';
 
   @override

@@ -40,6 +40,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   static Future<bool> Function(Uri uri) openFile = openDocumentInApp;
   @visibleForTesting
   static Future<void> Function() bringToFront = _bringAppToFront;
+  @visibleForTesting
+  static Future<Uint8List> Function(File file) readFile = _readFile;
+
+  static Future<Uint8List> _readFile(File file) => file.readAsBytes();
 
   final StreamController<RdSibeliusEvent> _events = StreamController.broadcast();
 
@@ -62,6 +66,11 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// Saves not yet settled: path → (modified, size, first seen).
   final Map<String, (int, int, int)> _pending = {};
+
+  /// Saves that cannot be read yet: path → (modified, size). Word on
+  /// Windows keeps an open document locked until it is closed; the save is
+  /// read again every poll, without "Lädt hoch …" in between.
+  final Map<String, (int, int)> _locked = {};
 
   /// Copies being uploaded right now.
   final Set<String> _uploading = {};
@@ -190,7 +199,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     }
     // Still inside the container (no link there): the real Downloads.
     final container = path.indexOf('/Library/Containers/');
-    final base = container > 0 ? '${path.substring(0, container)}/Downloads' : path;
+    // Without a trailing "\" or "/" (Downloads at a drive root is "D:\"):
+    // else the copy paths get an empty segment Explorer is not handed.
+    final base = container > 0 ? '${path.substring(0, container)}/Downloads' : rdWithoutTrailingSeparator(path);
     var root = '$base/$rdSibeliusRootFolder';
     for (var n = 2; n < 100; n++) {
       final type = FileSystemEntity.typeSync(root);
@@ -237,8 +248,18 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       final local = checkout == null ? null : File(checkout.path);
       var localChanged = false;
       if (checkout != null && local != null && await local.exists()) {
-        final hash = sha256.convert(await local.readAsBytes()).toString();
-        localChanged = hash != checkout.hash;
+        // Only compared when it matters (a newer file in Attendix or a
+        // failed upload): the same copy is brought to the front either way.
+        if (checkout.url != file.url || checkout.failedModified != null) {
+          try {
+            localChanged = sha256.convert(await readFile(local)).toString() != checkout.hash;
+          } on FileSystemException catch (e) {
+            // Locked (open in Word on Windows): it may hold changes, so it
+            // is never overwritten; Word is brought to the front.
+            debugPrint('[RdSibeliusSync] ${checkout.path} not readable: $e');
+            localChanged = true;
+          }
+        }
         // A save whose upload failed gets another try now.
         if (localChanged && checkout.failedModified != null) _replace(checkout = checkout.copyWith(failedAt: 0));
       } else {
@@ -250,6 +271,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
               if (c.path != stale) c,
           ];
           _pending.remove(stale);
+          _locked.remove(stale);
           _missingSince.remove(stale);
           await _save();
           _publish();
@@ -354,6 +376,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           if (c.path != path) c,
       ];
       _pending.remove(path);
+      _locked.remove(path);
       _missingSince.remove(path);
       try {
         final file = File(path);
@@ -444,6 +467,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       ];
       for (final path in gone) {
         _pending.remove(path);
+        _locked.remove(path);
         _missingSince.remove(path);
       }
       changed = true;
@@ -470,15 +494,24 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     final modified = stat.modified.millisecondsSinceEpoch;
     if (modified == checkout.modified) {
       _pending.remove(checkout.path);
+      _locked.remove(checkout.path);
       // Neither opened nor saved for long (and nothing new in the copy):
       // not kept in step any more.
       return rdSibeliusCheckoutStale(checkout, now) ? null : false;
     }
+    final locked = _locked[checkout.path];
     if (modified == checkout.failedModified) {
       // Its upload failed (offline?): tried again after a pause.
       _pending.remove(checkout.path);
       final due = (checkout.failedAt ?? 0) + rdSibeliusRetryDelay(checkout.failCount).inMilliseconds;
       if (now < due) return false;
+    } else if (locked != null) {
+      // Not readable at the last poll: read again (a further save first
+      // settles for one poll).
+      if (locked != (modified, stat.size)) {
+        _locked[checkout.path] = (modified, stat.size);
+        return false;
+      }
     } else {
       // Wait until the save is complete: unchanged for a while.
       final seen = _pending[checkout.path];
@@ -489,10 +522,24 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         return false;
       }
       if (now - seen.$3 < rdSibeliusSaveSettle.inMilliseconds) return false;
-      _pending.remove(checkout.path);
     }
-    if (checkout.userId != userId) return false;
-    final bytes = await file.readAsBytes();
+    if (checkout.userId != userId) {
+      _pending.remove(checkout.path);
+      return false;
+    }
+    final Uint8List bytes;
+    try {
+      bytes = await readFile(file);
+    } on FileSystemException catch (e) {
+      // Locked (Word on Windows until the document is closed): waits,
+      // shown as such, and is read again at the next poll.
+      if (locked == null) debugPrint('[RdSibeliusSync] ${checkout.path} locked: $e');
+      _pending.remove(checkout.path);
+      _locked[checkout.path] = (modified, stat.size);
+      return false;
+    }
+    _pending.remove(checkout.path);
+    _locked.remove(checkout.path);
     final hash = sha256.convert(bytes).toString();
     if (hash == checkout.hash) {
       _replace(checkout.copyWith(modified: modified, clearFailed: true));
@@ -526,15 +573,27 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       for (final c in open)
         if (_uploading.contains(c.path) || _pending.containsKey(c.path)) c.path,
     };
+    final locked = {
+      for (final c in open)
+        if (_locked.containsKey(c.path) && !uploading.contains(c.path)) c.path,
+    };
     String key(List<RdSibeliusCheckout> list) => [
       for (final c in list) '${c.path}|${c.url}|${c.fileName}|${c.failedModified}|${c.openedAt}',
     ].join('\n');
     if (key(waiting) != key(state.waiting) ||
         key(open) != key(state.open) ||
         !setEquals(uploading, state.uploading) ||
+        !setEquals(locked, state.locked) ||
         !listEquals(conflicts, state.conflicts) ||
         parts.length != state.parts.length) {
-      state = state.copyWith(waiting: waiting, open: open, uploading: uploading, conflicts: conflicts, parts: parts);
+      state = state.copyWith(
+        waiting: waiting,
+        open: open,
+        uploading: uploading,
+        locked: locked,
+        conflicts: conflicts,
+        parts: parts,
+      );
     }
   }
 
@@ -550,6 +609,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       ];
       if (_checkouts.any((c) => c.path == path)) return;
       _pending.remove(path);
+      _locked.remove(path);
       _missingSince.remove(path);
       await _save();
       _publish();
@@ -565,7 +625,12 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   Future<bool> hasChangesNotUploaded(String path) async {
     final checkout = _checkouts.where((c) => c.path == path).firstOrNull;
     if (checkout == null) return false;
-    if (rdSibeliusUploadPending(checkout) || _uploading.contains(path) || _pending.containsKey(path)) return true;
+    if (rdSibeliusUploadPending(checkout) ||
+        _uploading.contains(path) ||
+        _pending.containsKey(path) ||
+        _locked.containsKey(path)) {
+      return true;
+    }
     try {
       final file = File(path);
       // Its whole folder is gone: nothing left to upload.

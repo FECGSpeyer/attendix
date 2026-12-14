@@ -101,6 +101,13 @@ bool rdSamePath(String a, String b, {bool? windows}) {
   return norm(a) == norm(b);
 }
 
+/// [path] without trailing "\" or "/" ("D:\" is "D:", Downloads at a
+/// drive root); "/" alone stays.
+String rdWithoutTrailingSeparator(String path) {
+  final trimmed = path.replaceFirst(RegExp(r'[/\\]+$'), '');
+  return trimmed.isEmpty ? path : trimmed;
+}
+
 /// Work folder of a Werk: "Nr Titel", as in the Werke list.
 String rdSibeliusWorkFolder({int? number, required String name}) =>
     rdSafePathSegment(number == null ? name : '$number $name');

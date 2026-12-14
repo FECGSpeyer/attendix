@@ -540,7 +540,9 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Gut zu wissen:** Offene Dateien haben in der Liste einen Punkt am
   Symbol. Klappt das Hochladen nicht, steht in der Karte „Noch nicht
   hochgeladen“ mit „Erneut hochladen“ und „Im Ordner zeigen“; Attendix
-  versucht es auch von selbst wieder. Sind beim Abschließen noch Änderungen
+  versucht es auch von selbst wieder. Hält Word unter Windows die Datei
+  offen, steht dort „Wird hochgeladen, sobald die Datei geschlossen ist“.
+  Sind beim Abschließen noch Änderungen
   nicht hochgeladen, fragt Attendix nach („Trotzdem abschließen“). Wurde die
   Datei in Attendix inzwischen geändert, legt Attendix deine Fassung als
   Kopie daneben und sagt es einmal in der Karte. Eine Datei, die du aus dem

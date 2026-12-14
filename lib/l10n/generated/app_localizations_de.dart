@@ -16610,6 +16610,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignFilesContinueTitle => 'Weiterbearbeiten';
 
   @override
+  String get redesignFilesContinueWaitsForClose =>
+      'Wird hochgeladen, sobald die Datei geschlossen ist';
+
+  @override
   String get redesignFilesContinueWord => 'Weiter in Word';
 
   @override

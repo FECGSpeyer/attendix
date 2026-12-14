@@ -4250,6 +4250,7 @@
   "redesignFilesContinueRevealFailed": "The folder could not be opened.",
   "redesignFilesContinueSibelius": "Continue in Sibelius",
   "redesignFilesContinueTitle": "Continue editing",
+  "redesignFilesContinueWaitsForClose": "Uploads once the file is closed",
   "redesignFilesContinueWord": "Continue in Word",
   "redesignFilesDelete": "Delete",
   "redesignFilesDeletedMany": "{count, plural, one {1 file deleted} other {{count} files deleted}}",

@@ -58,7 +58,13 @@ class RdContinueEditingCard extends ConsumerWidget {
             for (final conflict in conflicts) _ConflictNote(conflict: conflict),
             for (final (i, (copy, file)) in rows.indexed) ...[
               if (i > 0) Divider(height: 1, thickness: 0.5, color: p.line),
-              _OpenFileRow(data: data, copy: copy, file: file, uploading: state.uploading.contains(copy.path)),
+              _OpenFileRow(
+                data: data,
+                copy: copy,
+                file: file,
+                uploading: state.uploading.contains(copy.path),
+                locked: state.locked.contains(copy.path),
+              ),
             ],
           ],
         ),
@@ -71,7 +77,9 @@ class RdContinueEditingCard extends ConsumerWidget {
 /// of the Werk (replaced or deleted in Attendix meanwhile) but a save of it
 /// still waits or goes up (as a copy then): it stays in the card until then.
 SongFile? _unsaved(RdSibeliusCheckout copy, RdSibeliusState state) {
-  if (!rdSibeliusUploadPending(copy) && !state.uploading.contains(copy.path)) return null;
+  if (!rdSibeliusUploadPending(copy) && !state.uploading.contains(copy.path) && !state.locked.contains(copy.path)) {
+    return null;
+  }
   return SongFile(
     fileName: copy.fileName,
     fileType: '',
@@ -94,19 +102,28 @@ String _when(BuildContext context, int ms) {
 enum _Action { reveal, finish }
 
 class _OpenFileRow extends ConsumerWidget {
-  const _OpenFileRow({required this.data, required this.copy, required this.file, required this.uploading});
+  const _OpenFileRow({
+    required this.data,
+    required this.copy,
+    required this.file,
+    required this.uploading,
+    required this.locked,
+  });
 
   final SongDetailData data;
   final RdSibeliusCheckout copy;
   final SongFile file;
   final bool uploading;
 
+  /// Saved, but the file is held open (Word on Windows): goes up once closed.
+  final bool locked;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.rd;
     final l10n = context.l10n;
     final word = rdIsWordFile(file);
-    final failed = !uploading && rdSibeliusUploadPending(copy);
+    final failed = !uploading && !locked && rdSibeliusUploadPending(copy);
 
     final Widget? status;
     if (uploading) {
@@ -117,6 +134,8 @@ class _OpenFileRow extends ConsumerWidget {
           Flexible(child: Text(l10n.redesignFilesUploading, style: RdType.meta(p, size: 13))),
         ],
       );
+    } else if (locked) {
+      status = Text(l10n.redesignFilesContinueWaitsForClose, style: RdType.meta(p, size: 13));
     } else if (failed) {
       // When it was saved (only on this device so far).
       status = Text(
@@ -169,6 +188,11 @@ class _OpenFileRow extends ConsumerWidget {
         if (status != null) ...[const SizedBox(height: 2), status],
       ],
     );
+    // Theme font (web font on the PWA), only size and weight change.
+    final actionStyle = (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+    );
     final actions =
         failed
             ? Padding(
@@ -178,24 +202,30 @@ class _OpenFileRow extends ConsumerWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  RdOutlineButton(
-                    label: l10n.redesignFilesContinueRetry,
-                    color: p.late,
-                    height: 36,
+                  // At least 36 high and growing with large text, 14 like
+                  // "Im Ordner zeigen" next to it.
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: p.late,
+                      backgroundColor: p.surface,
+                      side: BorderSide(color: p.late, width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(p.buttonRadius)),
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      textStyle: actionStyle,
+                    ),
                     onPressed: () => ref.read(rdSibeliusSyncProvider.notifier).retry(),
+                    child: Text(l10n.redesignFilesContinueRetry),
                   ),
                   TextButton(
-                    style: TextButton.styleFrom(foregroundColor: p.link, minimumSize: const Size(0, 36)),
-                    onPressed: () => rdRevealOpenCopy(context, copy),
-                    child: Text(
-                      l10n.redesignFilesContinueReveal,
-                      // Theme font (web font on the PWA), like RdOutlineButton.
-                      style: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: p.link,
-                      ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: p.link,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      textStyle: actionStyle,
                     ),
+                    onPressed: () => rdRevealOpenCopy(context, copy),
+                    child: Text(l10n.redesignFilesContinueReveal),
                   ),
                 ],
               ),

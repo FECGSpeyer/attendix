@@ -6,6 +6,7 @@ import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/providers/connectivity_provider.dart';
 import 'package:attendix/core/providers/song_providers.dart';
 import 'package:attendix/core/services/downloads_folder.dart';
+import 'package:attendix/core/services/native/document_opener.dart';
 import 'package:attendix/core/services/song_file_service.dart';
 import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/features/songs/data/sibelius/sibelius_logic.dart';
@@ -274,6 +275,107 @@ void main() {
       await sync.scanNow();
       expect(container.read(rdSibeliusSyncProvider).uploading, {path});
       expect(await sync.hasChangesNotUploaded(path), isTrue);
+    });
+
+    test(r'Downloads with a trailing "\" or "/" (a drive root "D:\") gives paths without an empty segment', () async {
+      expect(rdWithoutTrailingSeparator(r'D:\'), 'D:');
+      expect(rdWithoutTrailingSeparator(r'C:\Users\x\Downloads\\'), r'C:\Users\x\Downloads');
+      expect(rdWithoutTrailingSeparator('/Users/x/Downloads/'), '/Users/x/Downloads');
+      expect(rdWithoutTrailingSeparator('/'), '/');
+      expect(windowsPathInside(windowsBackslashPath('${rdWithoutTrailingSeparator(r'D:\')}/$rdSibeliusRootFolder/a.sib'), r'D:\'), isTrue);
+
+      RdSibeliusSync.downloadsDirectory = () async => Directory('${dir.path}/');
+      final container = await start();
+      const file = SongFile(fileName: 'Partitur.sib', fileType: '', url: 'https://x/partitur.sib');
+      expect(await edit(container, file), RdSibeliusOpen.opened);
+      final path = container.read(rdSibeliusSyncProvider).open.single.path;
+      expect(path, startsWith('${dir.path}/$rdSibeliusRootFolder/'));
+      expect(path, isNot(contains('//')));
+    });
+
+    group('Word keeps an open document locked', () {
+      final readFile = RdSibeliusSync.readFile;
+      final locked = <String>{};
+
+      setUp(() {
+        locked.clear();
+        RdSibeliusSync.readFile = (file) async {
+          if (locked.contains(file.path)) {
+            throw FileSystemException(
+              'Cannot open file',
+              file.path,
+              const OSError('The process cannot access the file because it is being used by another process.', 32),
+            );
+          }
+          return file.readAsBytes();
+        };
+      });
+
+      tearDown(() => RdSibeliusSync.readFile = readFile);
+
+      test('"Weiter in Word" brings Word to the front and never overwrites the copy', () async {
+        final container = await start();
+        const file = SongFile(
+          fileName: 'Programmheft.docx',
+          fileType: '',
+          url: 'https://x/programmheft.docx',
+          storageName: 'programmheft.docx',
+        );
+        await edit(container, file);
+        final path = container.read(rdSibeliusSyncProvider).open.single.path;
+        File(path).writeAsStringSync('typed in Word');
+        locked.add(path);
+
+        // Attendix has a newer file meanwhile: the locked copy still wins.
+        const newer = SongFile(
+          fileName: 'Programmheft.docx',
+          fileType: '',
+          url: 'https://x/programmheft-2.docx',
+          storageName: 'programmheft.docx',
+        );
+        expect(await edit(container, file), RdSibeliusOpen.opened);
+        expect(await edit(container, newer), RdSibeliusOpen.opened);
+        expect(opened, [Uri.file(path), Uri.file(path), Uri.file(path)]);
+        expect(File(path).readAsStringSync(), 'typed in Word');
+      });
+
+      test('a save while Word keeps the file open waits without "Lädt hoch …" flickering', () async {
+        final container = await start();
+        const file = SongFile(fileName: 'Programmheft.docx', fileType: '', url: 'https://x/programmheft.docx');
+        await edit(container, file);
+        final sync = container.read(rdSibeliusSyncProvider.notifier);
+        final path = container.read(rdSibeliusSyncProvider).open.single.path;
+        final states = <RdSibeliusState>[];
+        container.listen(rdSibeliusSyncProvider, (_, next) => states.add(next));
+
+        File(path)
+          ..writeAsStringSync('saved in Word')
+          ..setLastModifiedSync(DateTime.now().add(const Duration(seconds: 5)));
+        locked.add(path);
+        await sync.scanNow();
+        expect(container.read(rdSibeliusSyncProvider).uploading, {path});
+
+        // After the save settled the file cannot be read: waits for Word.
+        await Future<void>.delayed(rdSibeliusSaveSettle + const Duration(milliseconds: 100));
+        await sync.scanNow();
+        expect(container.read(rdSibeliusSyncProvider).uploading, isEmpty);
+        expect(container.read(rdSibeliusSyncProvider).locked, {path});
+        expect(await sync.hasChangesNotUploaded(path), isTrue);
+
+        // Every further poll keeps it so: no "Lädt hoch …" in between.
+        final seen = states.length;
+        for (var i = 0; i < 4; i++) {
+          await sync.scanNow();
+        }
+        expect(states.length, seen);
+        expect(container.read(rdSibeliusSyncProvider).locked, {path});
+
+        // Word closed: read at the next poll, the wait note is gone.
+        locked.clear();
+        await sync.scanNow();
+        expect(container.read(rdSibeliusSyncProvider).locked, isEmpty);
+        expect(states.skip(seen).any((s) => s.locked.isEmpty), isTrue);
+      });
     });
 
     test('no plug-in hint and no plug-in check on Windows', () async {

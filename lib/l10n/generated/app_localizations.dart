@@ -25644,6 +25644,12 @@ abstract class AppLocalizations {
   /// **'Weiterbearbeiten'**
   String get redesignFilesContinueTitle;
 
+  /// redesign.files.continueWaitsForClose
+  ///
+  /// In de, this message translates to:
+  /// **'Wird hochgeladen, sobald die Datei geschlossen ist'**
+  String get redesignFilesContinueWaitsForClose;
+
   /// redesign.files.continueWord
   ///
   /// In de, this message translates to:

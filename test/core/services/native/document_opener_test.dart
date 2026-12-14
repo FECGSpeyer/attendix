@@ -100,6 +100,36 @@ void main() {
       expect(started, isEmpty);
     });
 
+    test('opening hands only a score or a Word document to Explorer ("Im Ordner zeigen" shows any file)', () async {
+      for (final name in ['Setup.exe', 'run.bat', 'run.cmd', 'Link.lnk', 'a.ps1', 'Stimmen.pdf', 'Partitur.sib.exe']) {
+        final path = 'C:\\Users\\x\\Downloads\\Attendix Noten\\Chor\\12 Werk\\$name';
+        present.add(path);
+        expect(await openDocumentInApp(Uri.file(path, windows: true)), isFalse, reason: name);
+      }
+      expect(started, isEmpty);
+      for (final name in ['Partitur.SIB', 'Programmheft.docx']) {
+        final path = 'C:\\Users\\x\\Downloads\\Attendix Noten\\Chor\\12 Werk\\$name';
+        present.add(path);
+        expect(await openDocumentInApp(Uri.file(path, windows: true)), isTrue, reason: name);
+      }
+      expect(started, hasLength(2));
+      present.add(r'C:\Users\x\Downloads\Attendix Noten\Stimmen.pdf');
+      expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\Stimmen.pdf'), isTrue);
+      expect(windowsOpenableDocument('a.docx'), isTrue);
+      expect(windowsOpenableDocument('a.docm'), isFalse);
+    });
+
+    test(r'Downloads at a drive root ("D:\") opens and shows its files', () async {
+      windowsDownloadsDirectory = () async => Directory(r'D:\');
+      const path = r'D:\Attendix Noten\Chor\12 Werk\Partitur.sib';
+      present.add(path);
+      expect(await openDocumentInApp(Uri.file(path, windows: true)), isTrue);
+      expect(await revealInFolder('D:/Attendix Noten/Chor/12 Werk/Partitur.sib'), isTrue);
+      // An empty segment ("D:\\…", a root joined with an extra "\") stays refused.
+      present.add(r'D:\\Attendix Noten\Partitur.sib');
+      expect(await revealInFolder(r'D:\\Attendix Noten\Partitur.sib'), isFalse);
+    });
+
     test('a path with a comma but no space is not shown (Explorer would cut it there)', () async {
       present.add(r'C:\Users\x\Downloads\a,b.sib');
       expect(await revealInFolder(r'C:\Users\x\Downloads\a,b.sib'), isFalse);

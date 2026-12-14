@@ -20062,6 +20062,10 @@
   "@redesignFilesContinueTitle": {
     "description": "redesign.files.continueTitle"
   },
+  "redesignFilesContinueWaitsForClose": "Wird hochgeladen, sobald die Datei geschlossen ist",
+  "@redesignFilesContinueWaitsForClose": {
+    "description": "redesign.files.continueWaitsForClose"
+  },
   "redesignFilesContinueWord": "Weiter in Word",
   "@redesignFilesContinueWord": {
     "description": "redesign.files.continueWord"
