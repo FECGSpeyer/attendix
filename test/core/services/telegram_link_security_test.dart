@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/services/telegram_service.dart';
 import 'package:attendix/features/profile/presentation/pages/notifications_page.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -26,10 +27,29 @@ class _FakeTelegram extends TelegramService {
   final Future<Uri?> Function() result;
   int calls = 0;
 
+  /// Settings reads; when set, later reads answer this chat id (the bot
+  /// linked the chat meanwhile).
+  int configReads = 0;
+  String? linkedChatId;
+
+  /// When set, "Trennen" waits for it (a save still running).
+  Completer<void>? disconnecting;
+
+  @override
+  Future<void> disconnectTelegram(String configId) => disconnecting?.future ?? Future<void>.value();
+
   @override
   Future<Uri?> createLinkUrl() {
     calls++;
     return result();
+  }
+
+  @override
+  Future<NotificationConfig> getNotificationConfig(String userId) async {
+    configReads++;
+    final config = await super.getNotificationConfig(userId);
+    final chatId = linkedChatId;
+    return chatId == null ? config : config.copyWith(telegramChatId: chatId);
   }
 }
 
@@ -63,6 +83,21 @@ void main() {
     test('throws when the function fails (no link is made up)', () async {
       final service = TelegramService(client([], {'error': 'unauthorized'}, status: 401));
       await expectLater(service.createLinkUrl(), throwsA(isA<FunctionException>()));
+    });
+
+    testWidgets('gives up after linkTimeout when the function does not answer', (tester) async {
+      final service = TelegramService(SupabaseClient(
+        'https://api.attendix.de',
+        'test-key',
+        httpClient: MockClient((request) => Completer<http.Response>().future),
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      ));
+      Object? error;
+      unawaited(service.createLinkUrl().then((_) {}, onError: (Object e) => error = e));
+      await tester.pump(TelegramService.linkTimeout - const Duration(seconds: 1));
+      expect(error, isNull);
+      await tester.pump(const Duration(seconds: 2));
+      expect(error, isA<TimeoutException>());
     });
 
     test('only https://t.me/…?start=<token> is accepted', () {
@@ -181,6 +216,58 @@ void main() {
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('no answer in time shows an error instead of a dialog', (tester) async {
+      await pumpPage(tester, () async => throw TimeoutException('link_token'));
+      await tester.tap(find.text('Verbinden'));
+      await settle(tester);
+      expect(find.text('Telegram öffnen'), findsNothing);
+      expect(
+        find.text('Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('back from Telegram: the settings are read again and show the link', (tester) async {
+      final fake = await pumpPage(tester, () async => Uri.parse('https://t.me/attendix_bot?start=$_token'));
+      expect(fake.configReads, 1);
+      expect(find.text('Verbinden'), findsOneWidget);
+      // The bot linked the chat while the app was in the background.
+      fake.linkedChatId = '424242';
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(fake.configReads, 2);
+      expect(find.text('Verbinden'), findsNothing);
+      expect(find.text('Trennen'), findsOneWidget);
+    });
+
+    testWidgets('back from Telegram while "Trennen" is saved: the reload does not undo it', (tester) async {
+      final fake = await pumpPage(tester, () async => null);
+      fake.linkedChatId = '424242';
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(find.text('Trennen'), findsOneWidget);
+      final saving = fake.disconnecting = Completer<void>();
+      await tester.tap(find.text('Trennen'));
+      await settle(tester);
+      // Confirm button of the dialog.
+      await tester.tap(find.text('Trennen').last);
+      await settle(tester);
+      expect(find.text('Verbinden'), findsOneWidget);
+      final reads = fake.configReads;
+      // The server still has the chat until the save is done.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(fake.configReads, reads, reason: 'no reload while a save is running');
+      expect(find.text('Verbinden'), findsOneWidget);
+      saving.complete();
+      await settle(tester);
+      expect(find.text('Verbinden'), findsOneWidget);
     });
 
     testWidgets('a failed link shows an error instead of a dialog', (tester) async {

@@ -357,7 +357,7 @@ Nicht in allgemeinen Gruppen.
 - **Schritte:**
   1. Unter „Wie“ wählst du „Push“ und auf Wunsch „Telegram“. Für Telegram
      tippst du auf „Verbinden“, dann auf „Telegram öffnen“ und in Telegram auf
-     Starten.
+     Starten. Zurück in Attendix zeigt die Seite Telegram als verbunden.
   2. Unter „Für mich“ schaltest du einzeln: „Terminerinnerungen“,
      „Mitteilungen“, „Dienste“, „Geburtstage“.
   3. Unter „Gruppen“ schaltest du einzelne Gruppen stumm.

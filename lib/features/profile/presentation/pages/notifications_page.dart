@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +52,12 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
 
   /// A link for Telegram is being created (no second request meanwhile).
   bool _creatingTelegramLink = false;
+
+  /// Saves still running, and a counter of changes to [_config] by saves
+  /// and realtime: a reload only applies when neither moved meanwhile, so it
+  /// never undoes a change that is still being saved.
+  int _pendingWrites = 0;
+  int _configGeneration = 0;
   late final SupabaseClient _supabase;
 
   @override
@@ -62,10 +69,42 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     WidgetsBinding.instance.addObserver(this);
   }
 
-  /// Back from the system settings: the permission may have changed.
+  /// Back from the system settings: the permission may have changed. Back
+  /// from Telegram: the bot may have linked the chat while the realtime
+  /// channel was paused in the background, so the settings are read again.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _checkBlocked();
+    if (state != AppLifecycleState.resumed) return;
+    _checkBlocked();
+    _reloadConfig();
+  }
+
+  /// Reads the settings again without the loading state; a failure keeps
+  /// the shown settings (the realtime channel still updates them).
+  Future<void> _reloadConfig() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null || _loading || _pendingWrites > 0) return;
+    final generation = _configGeneration;
+    try {
+      final config = await ref.read(telegramServiceProvider).getNotificationConfig(userId);
+      if (!mounted || _supabase.auth.currentUser?.id != userId) return;
+      if (_pendingWrites > 0 || generation != _configGeneration) return;
+      setState(() => _config = config);
+      // The first load may have failed before the channel was opened.
+      _subscribe(userId);
+    } catch (_) {}
+  }
+
+  /// Runs a save of the settings (see [_pendingWrites]).
+  Future<T> _writing<T>(Future<T> Function() write) async {
+    _configGeneration++;
+    _pendingWrites++;
+    try {
+      return await write();
+    } finally {
+      _pendingWrites--;
+      _configGeneration++;
+    }
   }
 
   Future<void> _checkBlocked() async {
@@ -126,6 +165,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
           callback: (payload) {
             final row = payload.newRecord;
             if (row.isNotEmpty && row['id'] == userId && mounted) {
+              _configGeneration++;
               setState(() => _config = NotificationConfig.fromJson(row));
             }
           },
@@ -139,7 +179,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     // Read before the await: the page may be left while saving.
     final tracking = ref.read(trackingServiceProvider);
     try {
-      await ref.read(telegramServiceProvider).updateNotificationConfig(next);
+      await _writing(() => ref.read(telegramServiceProvider).updateNotificationConfig(next));
       tracking.track(
         TrackingEvent.notificationSettingsChanged,
         properties: {'enabled': next.enabled, 'pushEnabled': next.pushEnabled},
@@ -154,7 +194,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
   Future<void> _togglePush(NotificationConfig config, bool enabled) async {
     setState(() => _config = config.copyWith(pushEnabled: enabled));
     try {
-      await ref.read(pushServiceProvider).togglePush(enabled, rethrowErrors: true);
+      await _writing(() => ref.read(pushServiceProvider).togglePush(enabled, rethrowErrors: true));
       // Turning push on may have just shown (and been refused at) the
       // system prompt.
       if (mounted) await _checkBlocked();
@@ -192,6 +232,8 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
         ErrorReporter.report(StateError('unexpected link_token answer'), StackTrace.current,
             where: 'notifications_page.connectTelegram');
       }
+    } on TimeoutException {
+      // No answer in time (offline, slow network): same hint, nothing to report.
     } on FunctionException catch (e) {
       rateLimited = e.status == 429;
       if (!rateLimited) ErrorReporter.report(e, StackTrace.current, where: 'notifications_page.connectTelegram');
@@ -258,7 +300,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     final previous = _config;
     setState(() => _config = config.copyWith(telegramChatId: ''));
     try {
-      await ref.read(telegramServiceProvider).disconnectTelegram(config.id);
+      await _writing(() => ref.read(telegramServiceProvider).disconnectTelegram(config.id));
     } catch (e, st) {
       ErrorReporter.report(e, st, where: 'notifications_page.disconnectTelegram');
       if (!mounted) return;

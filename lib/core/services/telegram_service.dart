@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -181,14 +182,17 @@ class TelegramService {
   /// by the bot (anyone knowing an id could otherwise take over its
   /// Telegram notifications). Returns null for an unexpected answer;
   /// throws when the function fails ([FunctionException] with status 429
-  /// when the account asked for too many links in a short time).
+  /// when the account asked for too many links in a short time,
+  /// [TimeoutException] after [linkTimeout]).
   Future<Uri?> createLinkUrl() async {
-    final response = await _supabase.functions.invoke(
-      'attendix-bot',
-      body: const {'action': 'link_token'},
-    );
+    final response = await _supabase.functions
+        .invoke('attendix-bot', body: const {'action': 'link_token'})
+        .timeout(linkTimeout);
     return parseLinkUrl(response.data);
   }
+
+  /// How long "Verbinden" waits for the bot before it gives up.
+  static const Duration linkTimeout = Duration(seconds: 15);
 
   /// Only `https://t.me/<bot>?start=<token>` is opened.
   @visibleForTesting

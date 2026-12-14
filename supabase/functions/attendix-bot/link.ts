@@ -178,7 +178,7 @@ export function unlinkedText(lang: string, count: number): string {
  * to undo it (/trennen).
  */
 export function linkedAccountText(lang: string, maskedEmail: string): string {
-  return (LINKED_ACCOUNT[lang] ?? LINKED_ACCOUNT.de).replace('{email}', maskedEmail);
+  return (LINKED_ACCOUNT[lang] ?? LINKED_ACCOUNT.de).replace('{email}', () => maskedEmail);
 }
 
 /** Constant time, also for different lengths (no early return on the length). */

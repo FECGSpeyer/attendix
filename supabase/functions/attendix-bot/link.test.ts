@@ -293,4 +293,36 @@ test("the bot names the linked account, masked", () => {
   assert.equal(maskEmail("no-mail"), null);
   assert.ok(linkedAccountText("de", "an***@example.org").startsWith("Konto: an***@example.org."));
   assert.ok(linkedAccountText("en", "an***@example.org").startsWith("Account: an***@example.org."));
+  // "$&" and "$'" in an address are kept literally (no replacement patterns).
+  assert.ok(linkedAccountText("de", "a$&b***@example.org").startsWith("Konto: a$&b***@example.org."));
+  assert.ok(linkedAccountText("de", "a$'***@example.org").startsWith("Konto: a$'***@example.org."));
+});
+
+test("roles: only leaders post cards, only conductors see the counts", () => {
+  const card = readFileSync(new URL("./card.ts", import.meta.url), "utf8");
+  const index = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  // canMutateAttendanceDetail in the app: admin, responsible, voiceLeaderHelper.
+  assert.match(card, /export const CARD_POST_ROLES = \[1, 5, 9\];/);
+  // Role.isConductor: admin, viewer, responsible (Helfer may be limited to their group).
+  assert.match(card, /export const COUNT_ROLES = \[1, 3, 5\];/);
+  assert.ok(!/MANAGER_ROLES/.test(card + index));
+  const start = index.indexOf("async function handleCardLink");
+  const handler = index.slice(start, index.indexOf("\n}\n", start));
+  assert.match(handler, /!CARD_POST_ROLES\.includes\(Number\(tu\.role\)\)/);
+  assert.match(handler, /\.eq\('tenantId', att\.tenantId\)/);
+});
+
+test("app calls need a Bearer token; Mini App reasons are trimmed and limited", () => {
+  const index = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  const miniapp = readFileSync(new URL("./miniapp.ts", import.meta.url), "utf8");
+  const start = index.indexOf("async function userIdFromJwt");
+  const fn = index.slice(start, index.indexOf("\n}\n", start));
+  assert.match(fn, /\/\^Bearer\\s\+\(\\S\+\)\$\/i\.exec/);
+  assert.match(fn, /if \(!m\) \{ return null; \}/);
+  assert.match(index, /const reason = Array\.from\(String\(body\.reason \?\? ''\)\.trim\(\)\)\.slice\(0, REASON_MAX\)\.join\(''\);/);
+  assert.match(index, /applySelfStatus\(supabase, loaded, p\.personId, wanted, reason,/);
+  assert.match(miniapp, /var reason = Array\.from\(\(state\.reason \|\| ''\)\.trim\(\)\)\.slice\(0, 300\)\.join\(''\);/);
+  assert.match(miniapp, /reason: reason \}/);
+  const config = readFileSync(new URL("./config.toml", import.meta.url), "utf8");
+  assert.match(config, /\[functions\.attendix-bot\]\s+verify_jwt\s*=\s*false/);
 });

@@ -1,5 +1,6 @@
 // supabase/functions/attendix-bot/index.ts
-// Deploy: supabase functions deploy attendix-bot --no-verify-jwt
+// Deploy: supabase functions deploy attendix-bot --no-verify-jwt (the flag is required;
+// config.toml records the same for deploys from a project with this folder)
 // Telegram webhook for @attendix_bot.
 //
 // Taken over from FECGSpeyer/attendance (state a6099c6) to fix the account
@@ -35,13 +36,13 @@ import { Lang, normalizeLang, t } from '../_shared/i18n.ts';
 import { applySelfStatus, LoadedAttendance, reasonsOf, SelfStatus } from '../_shared/self-status.ts';
 import {
   BOT_USERNAME,
+  CARD_POST_ROLES,
   CardRow,
   cardTitle,
   cardWhen,
   counts,
   LinkedPerson,
   loadCardAttendance,
-  MANAGER_ROLES,
   personsForTelegramUser,
   renderCard,
 } from './card.ts';
@@ -179,8 +180,9 @@ async function maskedEmailOf(userId: string | null): Promise<string | null> {
 }
 
 async function userIdFromJwt(req: Request): Promise<string | null> {
-  const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!jwt) { return null; }
+  const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('Authorization') ?? '');
+  if (!m) { return null; }
+  const jwt = m[1];
   const { data } = await supabase.auth.getUser(jwt);
   return data?.user?.id ?? null;
 }
@@ -360,7 +362,7 @@ async function handleCardLink(req: Request, body: Record<string, unknown>, token
     .eq('userId', userId)
     .maybeSingle();
   // Same answer as for a Termin that does not exist: no hint which ids exist in other tenants.
-  if (!tu || !MANAGER_ROLES.includes(Number(tu.role))) { return json({ error: 'not_found' }, 404); }
+  if (!tu || !CARD_POST_ROLES.includes(Number(tu.role))) { return json({ error: 'not_found' }, 404); }
 
   return json({ url: `https://t.me/${BOT_USERNAME}?startgroup=${await cardLinkPayload(token, att.id)}` });
 }
@@ -423,18 +425,22 @@ async function handleWebAppLoad(token: string, body: Record<string, unknown>, fa
   });
 }
 
+const REASON_MAX = 300;
+
 async function handleWebAppSubmit(token: string, body: Record<string, unknown>, fallbackLang: Lang): Promise<Response> {
   const ctx = await webAppContext(token, body, fallbackLang);
   if ('error' in ctx) { return ctx.error!; }
   const { lang, card, loaded, persons } = ctx;
   const wanted = body.status;
   if (wanted !== 'late' && wanted !== 'excused') { return json({ error: 'invalid_status', message: t(lang, 'tgcard.failed') }); }
-  if (!String(body.reason ?? '').trim()) { return json({ error: 'reason_required', message: t(lang, 'tgapp.reasonRequired') }); }
+  // Same limit as the Mini App's text field (maxlength 300), counted in characters.
+  const reason = Array.from(String(body.reason ?? '').trim()).slice(0, REASON_MAX).join('');
+  if (!reason) { return json({ error: 'reason_required', message: t(lang, 'tgapp.reasonRequired') }); }
 
   let saved = 0;
   let lastError = '';
   for (const p of persons) {
-    const result = await applySelfStatus(supabase, loaded, p.personId, wanted, body.reason, 'attendix-bot');
+    const result = await applySelfStatus(supabase, loaded, p.personId, wanted, reason, 'attendix-bot');
     if (result.ok) { saved++; } else { lastError = result.error ?? 'write_failed'; }
   }
   if (!saved) { return json({ error: lastError, message: errorText(lang, lastError) }); }
