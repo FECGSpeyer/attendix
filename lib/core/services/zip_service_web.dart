@@ -37,6 +37,19 @@ Future<void> saveZipFile(
   });
 }
 
+/// "Herunterladen" of Werk files: the browser downloads the file (Safari
+/// and Chrome on the Mac put it into "Downloads" themselves, no share
+/// sheet). Returns null: the app does not know where the file went.
+Future<String?> saveDownload(
+  Uint8List data,
+  String fileName, {
+  String? text,
+  Rect? sharePositionOrigin,
+}) async {
+  await saveZipFile(data, fileName);
+  return null;
+}
+
 String _mimeType(String fileName) {
   final ext = fileName.split('.').last.toLowerCase();
   return switch (ext) {

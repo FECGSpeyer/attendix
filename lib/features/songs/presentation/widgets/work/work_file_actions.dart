@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../../core/providers/song_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
 import '../../../../../core/services/audio_player/audio_player_service.dart';
+import '../../../../../core/services/downloads_folder.dart';
 import '../../../../../core/services/native/native_file_service.dart';
 import '../../../../../core/services/song_file_removed.dart';
 import '../../../../../core/services/song_file_service.dart';
@@ -14,7 +15,7 @@ import '../../../../../core/services/telegram_service.dart';
 import '../../../../../core/services/zip_service.dart';
 import '../../../../../core/services/zip_service_stub.dart'
     if (dart.library.io) '../../../../../core/services/zip_service_io.dart'
-    if (dart.library.html) '../../../../../core/services/zip_service_web.dart'
+    if (dart.library.js_interop) '../../../../../core/services/zip_service_web.dart'
     as file_saver;
 import '../../../../../core/utils/choir_file_utils.dart';
 import '../../../../../core/utils/error_message.dart';
@@ -28,6 +29,7 @@ import '../../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../data/song_print_service.dart';
 import '../../utils/song_utils.dart';
 import '../copy_to_tenant_sheet.dart';
+import '../saved_to_downloads_toast.dart';
 import '../group_pdf_print.dart';
 import '../song_file_opener.dart';
 import 'removed_files_sheet.dart';
@@ -389,15 +391,14 @@ Future<void> rdShowWorkMenu(
 /// Downloads [files] of [song]: one file as it is, several as one ZIP
 /// ("Alle Dateien herunterladen" and the selection). For a ZIP a small
 /// window with "3 von 19" appears right away while the files load, then the
-/// share sheet (web: download). Returns true on success.
+/// share sheet (Mac app: "Downloads" with a toast; web: download). Returns
+/// true on success.
 Future<bool> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
   if (files.isEmpty) return false;
   if (files.length == 1) return _downloadOne(context, ref, files.single);
   final l10n = context.l10n;
-  return _withLoadingOverlay(
-    context,
-    l10n.redesignWorkZipLoading(0, files.length),
-    (progress, close) => ref
+  return _withLoadingOverlay(context, l10n.redesignWorkZipLoading(0, files.length), (progress, close) async {
+    final path = await ref
         .read(zipServiceProvider)
         .downloadSongFilesAsZip(
           files: files,
@@ -407,8 +408,9 @@ Future<bool> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song,
                   progress.value =
                       done < total ? l10n.redesignWorkZipLoading(done, total) : l10n.redesignWorkZipPacking,
           onPacked: close,
-        ),
-  );
+        );
+    if (context.mounted) showSavedToDownloads(context, path);
+  });
 }
 
 /// "Teilen" for files picked on the phone (app only, the browser
@@ -500,6 +502,7 @@ Future<bool> _withLoadingOverlay(
         context,
         switch (e) {
           ZipDownloadException() => e.message(l10n),
+          DownloadsFolderException() => e.message(l10n),
           _FilesFailed() => e.message,
           _ => friendlyErrorMessage(e),
         },
@@ -518,10 +521,16 @@ Future<bool> _downloadOne(BuildContext context, WidgetRef ref, SongFile file) as
   try {
     final bytes = await ref.read(songFileServiceProvider).downloadFileBytes(file.url);
     if (bytes == null) throw Exception(l10nWithoutContext.songsFlutterDownloadFileFailed);
-    await file_saver.saveZipFile(bytes, file.fileName);
+    final path = await file_saver.saveDownload(bytes, file.fileName);
+    if (context.mounted) showSavedToDownloads(context, path);
     return true;
   } catch (e) {
-    if (context.mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
+    if (context.mounted) {
+      ToastHelper.showError(
+        context,
+        e is DownloadsFolderException ? e.message(context.l10n) : friendlyErrorMessage(e),
+      );
+    }
     return false;
   }
 }

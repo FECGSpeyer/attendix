@@ -10,3 +10,13 @@ Future<void> saveZipFile(
 }) async {
   throw UnsupportedError('Platform not supported');
 }
+
+/// Stub implementation - should never be called
+Future<String?> saveDownload(
+  Uint8List data,
+  String fileName, {
+  String? text,
+  Rect? sharePositionOrigin,
+}) async {
+  throw UnsupportedError('Platform not supported');
+}

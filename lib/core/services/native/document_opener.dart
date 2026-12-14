@@ -22,3 +22,23 @@ Future<bool> openDocumentInApp(Uri uri) async {
   }
   return launchUrl(uri);
 }
+
+/// "Im Finder zeigen" after a download in the Mac app: opens a Finder window
+/// with the file at [path] selected (`DocumentOpener`, method `reveal`).
+/// Without that channel (an older Mac build) the folder of the file opens.
+Future<bool> revealInFinder(String path) async {
+  try {
+    final shown = await _channel.invokeMethod<bool>('reveal', {'path': path});
+    if (shown != null) return shown;
+  } on MissingPluginException {
+    // Older Mac build: open the folder below.
+  } on PlatformException catch (e) {
+    debugPrint('[DocumentOpener] $e');
+  }
+  try {
+    return await launchUrl(Uri.file(path).resolve('.'));
+  } catch (e) {
+    debugPrint('[DocumentOpener] $e');
+    return false;
+  }
+}

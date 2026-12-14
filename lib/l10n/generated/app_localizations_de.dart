@@ -21278,7 +21278,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignWorkFileRename => 'Umbenennen';
 
   @override
+  String get redesignWorkFileSaveToDownloadsFailed =>
+      'Die Datei konnte nicht in Downloads gespeichert werden.';
+
+  @override
+  String get redesignWorkFileSavedToDownloads => 'In Downloads gespeichert';
+
+  @override
   String get redesignWorkFileShare => 'Teilen';
+
+  @override
+  String get redesignWorkFileShowInFinder => 'Im Finder zeigen';
 
   @override
   String get redesignWorkFileTelegram => 'Per Telegram an mich';

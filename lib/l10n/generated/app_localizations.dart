@@ -32376,11 +32376,29 @@ abstract class AppLocalizations {
   /// **'Umbenennen'**
   String get redesignWorkFileRename;
 
+  /// redesign.work.fileSaveToDownloadsFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei konnte nicht in Downloads gespeichert werden.'**
+  String get redesignWorkFileSaveToDownloadsFailed;
+
+  /// redesign.work.fileSavedToDownloads
+  ///
+  /// In de, this message translates to:
+  /// **'In Downloads gespeichert'**
+  String get redesignWorkFileSavedToDownloads;
+
   /// redesign.work.fileShare
   ///
   /// In de, this message translates to:
   /// **'Teilen'**
   String get redesignWorkFileShare;
+
+  /// redesign.work.fileShowInFinder
+  ///
+  /// In de, this message translates to:
+  /// **'Im Finder zeigen'**
+  String get redesignWorkFileShowInFinder;
 
   /// redesign.work.fileTelegram
   ///

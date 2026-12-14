@@ -38,7 +38,8 @@ class ZipService {
   /// Download all song files as a ZIP archive. [onProgress] is told how
   /// many download attempts have finished (for a "3 von 19" hint);
   /// [onPacked] runs right before the share sheet (or download) opens.
-  Future<void> downloadSongFilesAsZip({
+  /// Returns where the Mac app saved the ZIP ("Downloads"), else null.
+  Future<String?> downloadSongFilesAsZip({
     required List<SongFile> files,
     required String songName,
     void Function(int done, int total)? onProgress,
@@ -75,7 +76,7 @@ class ZipService {
     onPacked?.call();
 
     // Use platform-specific implementation
-    await platform.saveZipFile(Uint8List.fromList(zipData), fileName, text: l10nWithoutContext.coreFlutterSongFiles);
+    return platform.saveDownload(Uint8List.fromList(zipData), fileName, text: l10nWithoutContext.coreFlutterSongFiles);
   }
 
   /// Loads [files] a few at a time instead of one after another; a file

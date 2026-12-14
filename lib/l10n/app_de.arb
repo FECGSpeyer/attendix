@@ -25474,9 +25474,21 @@
   "@redesignWorkFileRename": {
     "description": "redesign.work.fileRename"
   },
+  "redesignWorkFileSaveToDownloadsFailed": "Die Datei konnte nicht in Downloads gespeichert werden.",
+  "@redesignWorkFileSaveToDownloadsFailed": {
+    "description": "redesign.work.fileSaveToDownloadsFailed"
+  },
+  "redesignWorkFileSavedToDownloads": "In Downloads gespeichert",
+  "@redesignWorkFileSavedToDownloads": {
+    "description": "redesign.work.fileSavedToDownloads"
+  },
   "redesignWorkFileShare": "Teilen",
   "@redesignWorkFileShare": {
     "description": "redesign.work.fileShare"
+  },
+  "redesignWorkFileShowInFinder": "Im Finder zeigen",
+  "@redesignWorkFileShowInFinder": {
+    "description": "redesign.work.fileShowInFinder"
   },
   "redesignWorkFileTelegram": "Per Telegram an mich",
   "@redesignWorkFileTelegram": {

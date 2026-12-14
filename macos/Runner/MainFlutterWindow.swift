@@ -53,7 +53,8 @@ class MainFlutterWindow: NSWindow {
 }
 
 /// Opens a score (Sibelius) or Word file of a Werk in the app that edits it
-/// (de.attendix/open_document, lib/core/services/native/document_opener.dart).
+/// (de.attendix/open_document, lib/core/services/native/document_opener.dart)
+/// and shows a downloaded file in the Finder (`reveal`).
 ///
 /// A plain `NSWorkspace.open(url)` hands the file to the app, but when the
 /// app already runs (the file is open in it) macOS does not always bring it
@@ -66,14 +67,22 @@ enum DocumentOpener {
     let channel = FlutterMethodChannel(
       name: "de.attendix/open_document", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "open",
-        let args = call.arguments as? [String: Any],
+      guard let args = call.arguments as? [String: Any],
         let path = args["path"] as? String
       else {
         result(FlutterMethodNotImplemented)
         return
       }
-      DocumentOpener.openDocument(URL(fileURLWithPath: path), result: result)
+      switch call.method {
+      case "open":
+        DocumentOpener.openDocument(URL(fileURLWithPath: path), result: result)
+      case "reveal":
+        // "Im Finder zeigen" after a download into "Downloads".
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+        result(true)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
   }
 
