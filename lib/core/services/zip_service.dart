@@ -57,14 +57,15 @@ class ZipService {
     ];
     if (failed.isNotEmpty) throw ZipDownloadException(failed);
 
-    // Add in the order of the list (equal names get " (2)" etc.). Stored
+    // Add in the order of the list (equal names get " (2)" etc.), with
+    // names Windows can unpack too ("Wer?.pdf", "CON.pdf", "Lied."). Stored
     // without compression: PDFs and MP3s hardly shrink, and deflating them
     // only blocks the UI.
     final archive = Archive();
-    final used = <String>{};
+    final names = archiveEntryNames([for (final f in files) f.fileName]);
     for (var i = 0; i < files.length; i++) {
       final bytes = bodies[i]!;
-      archive.addFile(ArchiveFile.noCompress(uniqueArchiveName(files[i].fileName, used), bytes.length, bytes));
+      archive.addFile(ArchiveFile.noCompress(names[i], bytes.length, bytes));
     }
 
     // Encode to ZIP
@@ -116,13 +117,24 @@ class ZipService {
     return response.statusCode == 200 ? response.bodyBytes : null;
   }
 
+  /// The names of the ZIP entries for [fileNames], in order: cleaned with
+  /// the Windows rules (the ZIP is unpacked on any computer), equal ones
+  /// with " (2)" ([uniqueArchiveName]).
+  @visibleForTesting
+  static List<String> archiveEntryNames(List<String> fileNames) {
+    final used = <String>{};
+    return [for (final name in fileNames) uniqueArchiveName(name, used, windows: true)];
+  }
+
   /// [name] cleaned like a file in "Downloads" ([downloadFileName]: no
   /// folders, NUL, control or direction characters, leading dots), or
   /// "name (2).ext", "name (3).ext" … when [used] has it; the returned name
   /// is added to [used]. [windows]: also with the Windows naming rules
-  /// (the files shared one by one in the Windows app).
-  static String uniqueArchiveName(String name, Set<String> used, {bool windows = false}) {
-    final clean = downloadFileName(name, 0, windows: windows);
+  /// (the entries of a ZIP, the files shared one by one in the Windows
+  /// app); [maxLength]: the whole name at most that long, " (12)" included.
+  static String uniqueArchiveName(String name, Set<String> used, {bool windows = false, int? maxLength}) {
+    // Room for " (nn)" a duplicate gets.
+    final clean = downloadFileName(name, 0, windows: windows, maxLength: maxLength == null ? null : maxLength - 6);
     var result = clean;
     final dot = fileExtensionStart(clean);
     final base = dot < 0 ? clean : clean.substring(0, dot);

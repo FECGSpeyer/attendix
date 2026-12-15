@@ -476,12 +476,15 @@ Future<bool> rdShareWorkFiles(BuildContext context, WidgetRef ref, Song song, Li
     if (failed.isNotEmpty) throw _FilesFailed(l10n.songsFlutterFileDownloadFailed(failed.join(', ')));
     if (!context.mounted) return;
     final used = <String>{};
+    final windows = defaultTargetPlatform == TargetPlatform.windows;
     final names = [
       for (final f in files)
         ZipService.uniqueArchiveName(
           f.fileName.isEmpty ? 'datei' : f.fileName,
           used,
-          windows: defaultTargetPlatform == TargetPlatform.windows,
+          windows: windows,
+          // share_plus writes them into the temporary folder.
+          maxLength: windows ? windowsShareMaxLength : null,
         ),
     ];
     await Share.shareXFiles(

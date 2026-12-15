@@ -21184,7 +21184,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignWorkFileShowInFolder => 'Show in folder';
 
   @override
+  String get redesignWorkFileShowInFolderFailed =>
+      'The folder could not be opened.';
+
+  @override
   String get redesignWorkFileTelegram => 'Send to me via Telegram';
+
+  @override
+  String get redesignWorkFileTypeBlocked =>
+      'For security reasons, the app does not save this type of file to Downloads.';
 
   @override
   String get redesignWorkFiles => 'Sheet music & files';

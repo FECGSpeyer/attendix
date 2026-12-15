@@ -25578,9 +25578,17 @@
   "@redesignWorkFileShowInFolder": {
     "description": "redesign.work.fileShowInFolder"
   },
+  "redesignWorkFileShowInFolderFailed": "Der Ordner konnte nicht geöffnet werden.",
+  "@redesignWorkFileShowInFolderFailed": {
+    "description": "redesign.work.fileShowInFolderFailed"
+  },
   "redesignWorkFileTelegram": "Per Telegram an mich",
   "@redesignWorkFileTelegram": {
     "description": "redesign.work.fileTelegram"
+  },
+  "redesignWorkFileTypeBlocked": "Diese Art von Datei speichert die App aus Sicherheitsgründen nicht in Downloads.",
+  "@redesignWorkFileTypeBlocked": {
+    "description": "redesign.work.fileTypeBlocked"
   },
   "redesignWorkFiles": "Noten & Dateien",
   "@redesignWorkFiles": {

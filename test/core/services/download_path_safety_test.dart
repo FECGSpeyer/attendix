@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:attendix/core/services/downloads_folder.dart';
 import 'package:attendix/core/services/zip_service.dart';
 import 'package:attendix/core/services/zip_service_io.dart' as saver;
+import 'package:attendix/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/source_reader.dart';
@@ -65,7 +67,59 @@ void main() {
         expect(() => childPath('/tmp', name, separator: '/'), throwsA(isA<DownloadsFolderException>()), reason: name);
       }
       expect(childPath('/tmp/', 'x.pdf', separator: '/'), '/tmp/x.pdf');
-      expect(childPath(r'C:\Users\a\Downloads', 'x.pdf', separator: r'\'), r'C:\Users\a\Downloads\x.pdf');
+      expect(childPath(r'C:\Users\a\Downloads', 'x.pdf', separator: r'\'), r'C:\Users\a\Downloads\x.pdf');      // Control characters, and on Windows a name it would change or a device.
+      for (final name in ['a\x01b.pdf', 'a\nb.pdf', 'a\x1f.pdf']) {
+        expect(() => childPath('/tmp', name, separator: '/'), throwsA(isA<DownloadsFolderException>()), reason: name);
+      }
+      for (final name in ['x.', 'x ', '.. ', 'CON', 'nul.pdf', r'CONIN$', r'conout$.txt', r'CLOCK$']) {
+        expect(() => childPath(r'C:\d', name, separator: r'\'), throwsA(isA<DownloadsFolderException>()), reason: name);
+      }
+      expect(childPath('/tmp', 'x.', separator: '/'), '/tmp/x.');
+      // Only one separator between folder and name.
+      expect(childPath('/tmp//', 'x.pdf', separator: '/'), '/tmp/x.pdf');
+      expect(childPath(r'C:\d\\', 'x.pdf', separator: r'\'), r'C:\d\x.pdf');
+    });
+
+    test(r'Windows: CONIN$, CONOUT$ and CLOCK$ are device names too', () {
+      expect(downloadFileName(r'CONIN$.pdf', 0, windows: true), r'_CONIN$.pdf');
+      expect(downloadFileName(r'conout$', 0, windows: true), r'_conout$');
+      expect(downloadFileName(r'CLOCK$.txt', 0, windows: true), r'_CLOCK$.txt');
+      expect(downloadFileName(r'CONIN$.pdf', 0), r'CONIN$.pdf');
+    });
+
+    test('Windows: only file types Attendix uses go into Downloads', () {
+      for (final name in [
+        'a.pdf', 'b.SIB', 'c.docx', 'd.mp3', 'e.m4a', 'f.wav', 'g.musicxml', 'h.mxl', 'i.mid', 'j.zip', //
+        'k.png', 'l.jpg', 'Mozart Op. 42', 'Lied', 'BWV 1.2 Satz', 'Op.42',
+      ]) {
+        expect(windowsAllowedDownloadType(name), isTrue, reason: name);
+      }
+      for (final name in [
+        'x.exe', 'x.url', 'x.lnk', 'x.library-ms', 'x.search-ms', 'x.settingcontent-ms', 'x.bat', 'x.cmd', 'x.ps1', //
+        'x.js', 'x.vbs', 'x.hta', 'x.scr', 'x.msi', 'x.pdf.exe', 'x.{20D04FE0-3AEA-1069-A2D8-08002B30309D}', 'x.docm',
+      ]) {
+        expect(windowsAllowedDownloadType(name), isFalse, reason: name);
+      }
+    });
+  });
+
+  group('ZIP entries', () {
+    test('follow the Windows naming rules on every platform, equal names get " (2)"', () {
+      expect(
+        ZipService.archiveEntryNames(['Wer?.pdf', 'CON.pdf', 'Lied.', 'a<b>.pdf', '../x.pdf', 'Wer_.pdf', r'CONIN$.sib']),
+        ['Wer_.pdf', '_CON.pdf', 'Lied', 'a_b_.pdf', '_x.pdf', 'Wer_ (2).pdf', r'_CONIN$.sib'],
+      );
+      final zip = readDartLibrary('lib/core/services/zip_service.dart');
+      expect(zip, contains('final names = archiveEntryNames('));
+    });
+
+    test('maxLength bounds a shared name also with " (12)"', () {
+      final used = <String>{};
+      for (var i = 0; i < 15; i++) {
+        final name = ZipService.uniqueArchiveName('${'x' * 300}.pdf', used, windows: true, maxLength: 40);
+        expect(name.length, lessThanOrEqualTo(40));
+        expect(name, endsWith('.pdf'));
+      }
     });
   });
 
@@ -104,6 +158,38 @@ void main() {
       });
     }
 
+    test('Windows: the shared name is short enough for the temporary folder', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      await saver.saveZipFile(Uint8List.fromList([1]), '${'x' * 300}.pdf');
+      await saver.saveZipFile(Uint8List.fromList([1]), 'CON.pdf');
+
+      final names = shared.map((p) => p.split(Platform.pathSeparator).last).toList();
+      expect(names.first.length, lessThanOrEqualTo(windowsShareMaxLength));
+      expect(names.first, endsWith('.pdf'));
+      expect(names.last, '_CON.pdf');
+      expect(shareFileName('${'y' * 300}.pdf').length, lessThanOrEqualTo(windowsShareMaxLength));
+    });
+
+    test('folders of earlier shares are removed, other folders stay', () async {
+      final original = saver.shareFolderMaxAge;
+      addTearDown(() => saver.shareFolderMaxAge = original);
+      final old = Directory('${temp.path}/share_old')..createSync();
+      File('${old.path}/a.pdf').writeAsBytesSync([1]);
+      final other = Directory('${temp.path}/other')..createSync();
+
+      // Kept while younger than the limit (the receiving app may still read it).
+      await saver.saveZipFile(Uint8List.fromList([1]), 'a.pdf');
+      expect(old.existsSync(), isTrue);
+
+      saver.shareFolderMaxAge = Duration.zero;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await saver.saveZipFile(Uint8List.fromList([1]), 'b.pdf');
+      expect(old.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+      // The file just shared is still there.
+      expect(File(shared.last).existsSync(), isTrue);
+    });
+
     test('saveDownload on the phone keeps the share sheet and returns null', () async {
       expect(await saver.saveDownload(Uint8List.fromList([1]), '../noten.pdf'), isNull);
       expect(File(shared.single).parent.parent.path, temp.path);
@@ -115,10 +201,14 @@ void main() {
     late Directory downloads;
     final original = saver.downloadsDirectoryLookup;
     final originalShare = saver.shareFiles;
+    final originalMark = saver.markOfTheWebWriter;
     var sharedCalls = 0;
+    late List<String> marked;
 
     setUp(() {
       downloads = Directory.systemTemp.createTempSync('t13_downloads');
+      marked = [];
+      saver.markOfTheWebWriter = (path) async => marked.add(path);
       saver.downloadsDirectoryLookup = () async => downloads;
       sharedCalls = 0;
       saver.shareFiles = (files, {text, sharePositionOrigin}) async => sharedCalls++;
@@ -129,6 +219,7 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
       saver.downloadsDirectoryLookup = original;
       saver.shareFiles = originalShare;
+      saver.markOfTheWebWriter = originalMark;
       downloads.deleteSync(recursive: true);
     });
 
@@ -167,17 +258,54 @@ void main() {
     });
 
     test('a Downloads folder that leaves no room for a name: an understandable error', () async {
-      final deep = Directory('${downloads.path}/${'d' * 100}/${'e' * 100}')..createSync(recursive: true);
-      saver.downloadsDirectoryLookup = () async => deep;
-      // Only a few characters are left for the name.
-      if (deep.path.length + 1 + 'x (1).pdf'.length <= windowsMaxPath) {
-        markTestSkipped('temporary folder too short for this case');
-        return;
+      // Deep enough on every machine (Linux CI too): folders of 100
+      // characters until only a few are left for the name.
+      var deep = downloads;
+      while (deep.path.length + 1 + 'x (1).pdf'.length <= windowsMaxPath) {
+        deep = Directory('${deep.path}/${'d' * 100}')..createSync();
       }
+      saver.downloadsDirectoryLookup = () async => deep;
+      expect(deep.path.length + 1 + 'x (1).pdf'.length, greaterThan(windowsMaxPath));
       await expectLater(
         saver.saveDownload(Uint8List.fromList([1]), 'violine.pdf'),
         throwsA(isA<DownloadsFolderException>()),
       );
+      expect(deep.listSync(), isEmpty);
+    });
+
+    test('marks the file as downloaded from the internet (Mark of the Web)', () async {
+      final path = await saver.saveDownload(Uint8List.fromList([1]), 'violine.pdf');
+      expect(marked, [path]);
+    });
+
+    test('a file system without streams (FAT32): the file stays, unmarked', () async {
+      saver.markOfTheWebWriter = (path) async => throw FileSystemException('no streams', path);
+      final path = await saver.saveDownload(Uint8List.fromList([7]), 'violine.pdf');
+      expect(File(path!).readAsBytesSync(), [7]);
+    });
+
+    test('a file type Explorer would run is not saved (short message), Attendix types are', () async {
+      for (final name in ['setup.exe', 'Noten.url', 'Noten.lnk', 'x.library-ms', 'Noten.pdf.exe', 'a.{20D04FE0-3AEA-1069-A2D8-08002B30309D}']) {
+        await expectLater(
+          saver.saveDownload(Uint8List.fromList([1]), name),
+          throwsA(isA<BlockedFileTypeException>()),
+          reason: name,
+        );
+      }
+      expect(downloads.listSync(), isEmpty);
+      expect(marked, isEmpty);
+      expect(const BlockedFileTypeException().message(lookupAppLocalizations(const Locale('de'))),
+          'Diese Art von Datei speichert die App aus Sicherheitsgründen nicht in Downloads.');
+      for (final name in ['Partitur.sib', 'Stimmen.zip', 'Aufnahme.m4a', 'Mozart Op. 42']) {
+        expect(await saver.saveDownload(Uint8List.fromList([1]), name), isNotNull, reason: name);
+      }
+    });
+
+    test('the Mac app does not write a Zone.Identifier and keeps any file type', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = await saver.saveDownload(Uint8List.fromList([1]), 'tool.exe');
+      expect(path, endsWith('tool.exe'));
+      expect(marked, isEmpty);
     });
   });
 
@@ -196,7 +324,8 @@ void main() {
 
     test('several files shared one by one follow the Windows rules in the Windows app', () {
       final actions = readDartLibrary('lib/features/songs/presentation/widgets/work/work_file_actions.dart');
-      expect(actions, contains('windows: defaultTargetPlatform == TargetPlatform.windows'));
+      expect(actions, contains('final windows = defaultTargetPlatform == TargetPlatform.windows;'));
+      expect(actions, contains('maxLength: windows ? windowsShareMaxLength : null'));
       expect(ZipService.uniqueArchiveName('CON.pdf', {}, windows: true), '_CON.pdf');
       expect(ZipService.uniqueArchiveName('CON.pdf', {}), 'CON.pdf');
     });

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'native_file_stub.dart'
     if (dart.library.io) 'native_file_io.dart' as impl;
+import '../downloads_folder.dart' show shareFileName;
 import '../web_window.dart' as web_window;
 import 'native_platform.dart';
 
@@ -164,15 +165,22 @@ class NativeFileService {
   /// Ionic `Utils.downloadFileNative(blob, fileName)`: native → write to the
   /// cache dir and open the system viewer (share sheet as fallback); web →
   /// browser download / share sheet as before.
+  ///
+  /// [fileName] may come from the server (plan and Termin names): the
+  /// printing plugin writes it as it is into the temporary folder (desktop,
+  /// and on the phone when the viewer fails), so it is cleaned first
+  /// ([shareFileName]: no folders, NUL or control characters, on Windows
+  /// with its naming rules and a length limit).
   static Future<void> saveBytes(Uint8List bytes, String fileName) async {
+    final name = shareFileName(fileName);
     if (isNativeApp) {
       try {
-        if (await writeAndOpen(bytes, fileName)) return;
+        if (await writeAndOpen(bytes, name)) return;
       } catch (e) {
         if (kDebugMode) debugPrint('[NativeFileService] save failed: $e');
       }
     }
-    await shareBytes(bytes, fileName);
+    await shareBytes(bytes, name);
   }
 
   /// Ionic `PrintService.printBlob`: system print dialog; on native a failing
@@ -203,16 +211,21 @@ class NativeFileService {
     return segment;
   }
 
+  /// Longest name [cacheFileName] keeps before the extension.
+  static const maxCacheStem = 120;
+
   /// File name for the cache dir (Ionic `PrintService.toCacheFileName`):
   /// keeps the extension, strips accents/umlauts and everything that is not
   /// `[A-Za-z0-9-]`, so no path separators or odd characters reach the
-  /// native viewer.
+  /// native viewer; at most [maxCacheStem] characters before the extension
+  /// and 16 after it (file systems allow 255 bytes per name).
   static String cacheFileName(String fileName) {
     final dot = fileName.lastIndexOf('.');
     final hasExt = dot > 0 && dot < fileName.length - 1;
-    final ext = hasExt
+    var ext = hasExt
         ? fileName.substring(dot + 1).toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '')
         : '';
+    if (ext.length > 16) ext = ext.substring(0, 16);
     var base = hasExt ? fileName.substring(0, dot) : fileName;
     const map = {
       'ä': 'a', 'ö': 'o', 'ü': 'u', 'Ä': 'A', 'Ö': 'O', 'Ü': 'U', 'ß': 'ss',
@@ -224,6 +237,8 @@ class NativeFileService {
     base = base
         .replaceAll(RegExp(r'[^A-Za-z0-9-]+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
+    // Only ASCII is left: one character is one byte.
+    if (base.length > maxCacheStem) base = base.substring(0, maxCacheStem).replaceFirst(RegExp(r'_+$'), '');
     if (base.isEmpty) base = 'datei';
     return ext.isEmpty ? base : '$base.$ext';
   }
