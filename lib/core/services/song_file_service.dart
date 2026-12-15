@@ -294,6 +294,13 @@ final songFileServiceProvider = Provider<SongFileService>((ref) {
   return SongFileService(supabase, sourceId ?? tenant?.id);
 });
 
+/// Downloads files of the public Werk page (no tenant): unlike
+/// [songFileServiceProvider] it loads no song settings of the group the
+/// visitor may be signed in to. It only reads files by their URL.
+final publicSongFileServiceProvider = Provider<SongFileService>((ref) {
+  return SongFileService(ref.watch(supabaseClientProvider), null);
+});
+
 /// [songFileServiceProvider] once the song source tenant is known, so a first
 /// upload/delete on a cold start never targets the own tenant of a synced
 /// instance (`songs/<own>/…` → "Song nicht gefunden").

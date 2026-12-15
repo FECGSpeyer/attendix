@@ -235,10 +235,13 @@ SongHistory _historyFromRow(Map<String, dynamic> row) {
 ///
 /// Explicit [tenantId] so the public share page can use it, too. The history
 /// query is always restricted to that tenant.
+/// [songColumns]: the columns of each planned Werk (`*` in the app; the
+/// public Werkliste only its public ones).
 Future<List<CurrentSongsGroup>> loadCurrentSongsForTenant(
   SupabaseClient supabase,
-  int tenantId,
-) async {
+  int tenantId, {
+  String songColumns = '*',
+}) async {
   final now = DateTime.now();
   final startOfDay = DateTime(now.year, now.month, now.day).toUtc();
 
@@ -247,7 +250,7 @@ Future<List<CurrentSongsGroup>> loadCurrentSongsForTenant(
       .select('''
         id, date, otherConductor, person_id, songId, attendance_id, visible,
         person:person_id(firstName, lastName),
-        song:songId(*),
+        song:songId($songColumns),
         att:attendance_id(id, date, type_id, typeInfo)
       ''')
       .eq('tenantId', tenantId)
@@ -257,8 +260,16 @@ Future<List<CurrentSongsGroup>> loadCurrentSongsForTenant(
       .from('attendance_types')
       .select('id, name, hide_name')
       .eq('tenant_id', tenantId);
+  return currentSongsFromRows(response as List, typesResponse as List);
+}
+
+/// Groups planned Werke ([rows]: `history` with `person`, `song` and `att`)
+/// by their Termin, the soonest first ([typeRows]: Terminarten with `id`,
+/// `name`, `hide_name`). Shared by the app and the public Werkliste
+/// (`public_song_share_current`).
+List<CurrentSongsGroup> currentSongsFromRows(List<dynamic> rows, List<dynamic> typeRows) {
   final types = <String, Map<String, dynamic>>{
-    for (final t in typesResponse as List)
+    for (final t in typeRows)
       t['id'].toString(): Map<String, dynamic>.from(t as Map),
   };
 
@@ -266,7 +277,7 @@ Future<List<CurrentSongsGroup>> loadCurrentSongsForTenant(
   final grouped = <String, List<(int, SongHistory)>>{};
   final keyDates = <String, DateTime>{};
 
-  for (final raw in response as List) {
+  for (final raw in rows) {
     final row = Map<String, dynamic>.from(raw as Map);
     final att = row['att'] is Map ? Map<String, dynamic>.from(row['att'] as Map) : null;
     final dateStr = (att?['date'] ?? row['date'])?.toString();

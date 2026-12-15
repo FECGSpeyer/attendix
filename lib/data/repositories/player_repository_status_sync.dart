@@ -227,9 +227,10 @@ mixin _PlayerStatusSyncMixin on _PlayerRepositoryCore {
       _loadFilterFields(
     Person player, {
     int? tenantId,
+    Map<String, dynamic>? extraFieldDefaults,
   }) async {
     final tenant = tenantId ?? currentTenantId;
-    final defaults = await _loadExtraFieldDefaults(tenantId: tenant);
+    final defaults = extraFieldDefaults ?? await _loadExtraFieldDefaults(tenantId: tenant);
     final link = await supabase
         .from('tenant_group_tenants')
         .select('tenant_group')

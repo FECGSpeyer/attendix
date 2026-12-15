@@ -14,6 +14,8 @@ import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/audio_player/audio_player_service.dart';
 import '../../../../core/services/song_file_service.dart';
+import '../../../../core/services/tracking/tracking_event.dart';
+import '../../../../core/services/tracking/tracking_service.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/plan_beamer.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -32,6 +34,7 @@ import '../../data/work_files_logic.dart';
 import '../../data/works_logic.dart';
 import '../../../attendance/presentation/widgets/event/record_widgets.dart' show RdUndoBar;
 import '../../../../shared/widgets/components/split_view.dart';
+import '../../../../shared/widgets/audio_player/audio_player_widget.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 import '../../../../core/services/song_file_removed.dart';
@@ -46,6 +49,7 @@ import '../widgets/works/collections_ui.dart';
 
 part 'work_page_actions.dart';
 part 'work_page_cards.dart';
+part 'work_page_public.dart';
 
 /// REDESIGN: a work, one page for everybody (canvas "Werke neu gedacht",
 /// boards 4 and 12). On top the part to open ("Deine Stimme", for the
@@ -221,7 +225,10 @@ class RdWorkPage extends ConsumerWidget {
                   key: const Key('rd-work-share-link'),
                   icon: Icons.ios_share,
                   label: l10n.redesignWorkShareLink,
-                  onPressed: () => rdShareWorkLink(button, data),
+                  onPressed: () {
+                    ref.read(trackingServiceProvider).track(TrackingEvent.songShared);
+                    rdShareWorkLink(button, data);
+                  },
                 ),
           ),
         ],

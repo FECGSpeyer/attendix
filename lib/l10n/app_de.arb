@@ -25782,6 +25782,10 @@
       "name": {}
     }
   },
+  "redesignWorkPublicInvalidHint": "Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.",
+  "@redesignWorkPublicInvalidHint": {
+    "description": "redesign.work.publicInvalidHint"
+  },
   "redesignWorkRecording": "Aufnahme",
   "@redesignWorkRecording": {
     "description": "redesign.work.recording"

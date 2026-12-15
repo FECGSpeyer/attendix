@@ -468,10 +468,14 @@ class _RecordingsCard extends StatelessWidget {
 /// while it is the loaded track, and "•••". Progress, seeking and 0,8× are
 /// in the player bar at the bottom of the app.
 class _RecordingRow extends ConsumerWidget {
-  const _RecordingRow({required this.song, required this.file, this.title, this.onMore});
+  const _RecordingRow({required this.song, required this.file, this.title, this.onMore, this.public = false});
 
   final Song song;
   final SongFile file;
+
+  /// Public Werk page: the system player gets no group logo (the visitor
+  /// may be signed in to another group).
+  final bool public;
 
   /// Instead of "Aufnahme vom …" (practice recording of a voice).
   final String? title;
@@ -504,14 +508,15 @@ class _RecordingRow extends ConsumerWidget {
       if (mine) {
         service.togglePlayPause();
       } else {
-        service.playFromUrl(file.url, file.fileName, song.name);
+        service.playFromUrl(file.url, file.fileName, song.name, brandedCover: !public);
       }
     }
 
     return InkWell(
       onTap: toggle,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        // Same right edge as the "•••" of the file rows below.
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         child: Row(
           children: [
             Semantics(
