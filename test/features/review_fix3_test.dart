@@ -22,6 +22,7 @@ import 'package:attendix/data/repositories/viewer_repository.dart';
 import 'package:attendix/features/registration/data/providers/registration_providers.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:attendix/core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import '../helpers/source_reader.dart';
@@ -321,6 +322,25 @@ void main() {
             (e) => e.message, 'message', l10nWithoutContext.dbAddParentFailed)),
       );
       verifyNever(() => registration.linkParentToTenantUser(any(), any()));
+    });
+
+    test('removing a parent reloads the accounts too (no leftover "Weitere Konten" row)', () async {
+      var loads = 0;
+      final c = ProviderContainer(overrides: [
+        parentRepositoryWithTenantProvider.overrideWithValue(parents),
+        tenantUsersProvider.overrideWith((ref) async {
+          loads++;
+          return const <TenantUser>[];
+        }),
+      ]);
+      addTearDown(c.dispose);
+      final sub = c.listen(tenantUsersProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(tenantUsersProvider.future);
+      when(() => parents.deleteParent(any(), appId: any(named: 'appId'))).thenAnswer((_) async {});
+      await c.read(parentNotifierProvider.notifier).deleteParent(3, appId: 'uid-3', repo: parents);
+      await c.read(tenantUsersProvider.future);
+      expect(loads, 2);
     });
 
     test('parents/viewers page uses the shared invite flow', () {

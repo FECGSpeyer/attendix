@@ -4,7 +4,6 @@ import 'package:attendix/core/config/supabase_config.dart' show currentAuthUserI
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/admin_providers.dart';
 import 'package:attendix/core/providers/parent_providers.dart';
-import 'package:attendix/core/providers/player_providers.dart' show pendingPlayersProvider;
 import 'package:attendix/core/providers/realtime_providers.dart';
 import 'package:attendix/core/providers/viewer_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
@@ -137,7 +136,7 @@ void main() {
     // Waits as well, but registered herself: not a child of Eltern.
     final self = TestFactories.createPerson(id: 91, firstName: 'Lea', lastName: 'Selbst', tenantId: 7).copyWith(pending: true);
 
-    Widget page(List<ParentModel> parents, {List<Person> pending = const []}) {
+    Widget page(List<ParentModel> parents, {List<Person> pending = const [], Stream<List<Person>>? pendingStream}) {
       final router = GoRouter(
         initialLocation: RedesignRoutes.parents,
         routes: [
@@ -149,7 +148,7 @@ void main() {
       return ProviderScope(
         overrides: [
           parentsProvider.overrideWith((ref) async => parents),
-          pendingPlayersProvider.overrideWith((ref) async => pending),
+          realtimePendingPlayersProvider.overrideWith((ref) => pendingStream ?? Stream.value(pending)),
           tenantUsersProvider.overrideWith((ref) async => const <TenantUser>[]),
         ],
         child: MaterialApp.router(
@@ -230,6 +229,30 @@ void main() {
       await tester.tap(find.text('Per E-Mail einladen'));
       await _settle(tester);
       expect(find.text('Elternteil hinzufügen'), findsOneWidget);
+    });
+
+    testWidgets('no Eltern yet: no empty card until the waiting children are loaded', (tester) async {
+      _phone(tester);
+      final controller = StreamController<List<Person>>();
+      addTearDown(controller.close);
+      await tester.pumpWidget(page(const [], pendingStream: controller.stream));
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.byKey(const Key('rd-manage-list-add')), findsNothing);
+      controller.add([mia]);
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.text('Mia Klein'), findsOneWidget);
+    });
+
+    testWidgets('a waiting child without parent name shows the e-mail', (tester) async {
+      _phone(tester);
+      final noName = mia.copyWith(additionalFields: {
+        kParentRegistrationKey: {'appId': 'p9', 'email': 'sara@test.de'},
+      });
+      await tester.pumpWidget(page([eva], pending: [noName]));
+      await _settle(tester);
+      expect(find.text('von sara@test.de'), findsOneWidget);
     });
 
     test('waiting children: only pending persons with a parent marker', () {

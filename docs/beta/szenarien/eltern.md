@@ -123,7 +123,7 @@ löschen funktionieren wie beim Mitglied: [M-26 bis M-34](mitglied.md).
 ### E-10 Ein Kind selbst anmelden
 
 - **Wo:** Einladungslink der Gruppe
-- **Voraussetzung:** Die Gruppe erlaubt Eltern und die Anmeldung per Link.
+- **Voraussetzung:** Die Anmeldung per Link ist für die Gruppe an.
 - **Schritte:**
   1. Öffne den Link. Wähle bei „Wen möchtest du anmelden?“ die Antwort „Mein
      Kind“.

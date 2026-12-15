@@ -6,7 +6,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/enums.dart' show Role;
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import '../../../../core/providers/parent_providers.dart';
-import '../../../../core/providers/player_providers.dart' show pendingPlayersProvider;
+import '../../../../core/providers/realtime_providers.dart' show realtimePendingPlayersProvider;
 import '../../../../core/providers/user_registration_providers.dart';
 import '../../../../core/providers/viewer_providers.dart';
 import '../../../../core/router/app_routes.dart';
@@ -45,10 +45,15 @@ class RdParentsPage extends ConsumerWidget {
     final async = ref.watch(parentsProvider);
     // TENANT: never the old group's list after a group or account switch.
     final parents = rdLoadedValue(async);
+    final users = ref.watch(tenantUsersProvider);
+    final pending = ref.watch(realtimePendingPlayersProvider);
     final accounts = parents == null
         ? const <TenantUser>[]
-        : rdRoleAccountsWithoutEntry(ref.watch(tenantUsersProvider), Role.parent, {for (final p in parents) p.appId});
-    final waiting = parents == null ? const <Person>[] : rdWaitingChildren(ref.watch(pendingPlayersProvider));
+        : rdRoleAccountsWithoutEntry(users, Role.parent, {for (final p in parents) p.appId});
+    final waiting = parents == null ? const <Person>[] : rdWaitingChildren(pending);
+    // Without Eltern the page waits for the waiting children and the
+    // accounts too: else the empty card flashes before they arrive.
+    final settled = parents != null && (parents.isNotEmpty || (_settled(users) && _settled(pending)));
     return RdManageListPage(
       title: rdManageTitle(l10n, RdManageEntry.parents),
       // A row of Rollen und Rechte: back leads there, also on wide screens.
@@ -56,7 +61,7 @@ class RdParentsPage extends ConsumerWidget {
       onBack: () => rdBack(context, RedesignRoutes.rolePermissions),
       backInSplit: true,
       intro: l10n.redesignParentsListIntro,
-      sections: parents == null
+      sections: !settled
           ? null
           : [
               RdManageListSection(
@@ -67,7 +72,7 @@ class RdParentsPage extends ConsumerWidget {
                     RdManageListItem(
                       id: 'pending-${child.id}',
                       title: child.fullName,
-                      subtitle: l10n.redesignParentsListPendingFrom(parentRegistrationOf(child)!.fullName),
+                      subtitle: l10n.redesignParentsListPendingFrom(_parentName(parentRegistrationOf(child)!)),
                       onTap: () => context.push(RedesignRoutes.approvalReview(child.id!)),
                     ),
                 ],
@@ -90,17 +95,16 @@ class RdParentsPage extends ConsumerWidget {
       loadFailed: async.hasError && !async.isLoading,
       onRetry: () => ref.invalidate(parentsProvider),
       emptyText: l10n.redesignParentsListEmpty,
-      emptyIcon: Icons.favorite_border,
       emptyState: _ParentsEmptyCard(
         onShare: () => showRdInviteSheet(context),
         onInvite: () => _showAddParentDialog(context, ref),
       ),
       addLabel: l10n.redesignParentsListAdd,
-      onAdd: parents == null ? null : () => _add(context, ref),
+      onAdd: !settled ? null : () => _add(context, ref),
       onRefresh: () async {
         ref.invalidate(parentsProvider);
         ref.invalidate(tenantUsersProvider);
-        ref.invalidate(pendingPlayersProvider);
+        ref.invalidate(realtimePendingPlayersProvider);
         await ref.read(parentsProvider.future).catchError((_) => const <ParentModel>[]);
       },
     );
@@ -129,6 +133,9 @@ class RdParentsPage extends ConsumerWidget {
     }
   }
 
+  /// Loaded, or failed (then it simply shows nothing).
+  static bool _settled(AsyncValue<Object?> async) => rdHasLoadedValue(async) || (async.hasError && !async.isLoading);
+
   Future<void> _onTap(BuildContext context, WidgetRef ref, ParentModel parent) async {
     // TENANT: bound to the group of the shown list before the first await.
     final repo = ref.read(parentRepositoryWithTenantProvider);
@@ -138,6 +145,9 @@ class RdParentsPage extends ConsumerWidget {
 }
 
 enum _AddParent { link, email }
+
+/// The name of the Elternteil, or the e-mail when the marker has no name.
+String _parentName(ParentRegistration parent) => parent.fullName.isEmpty ? parent.email : parent.fullName;
 
 /// The children that Eltern registered via the link ("Mein Kind") and that
 /// wait for approval. Empty while the persons load or cannot be read.

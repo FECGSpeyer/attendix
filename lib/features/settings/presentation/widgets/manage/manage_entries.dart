@@ -272,10 +272,7 @@ List<String> rdManageKeywords(AppLocalizations l10n, RdManageEntry entry) => swi
           l10n.rdSettingsPermPause,
           l10n.rdSettingsFilesForAll,
         ],
-      RdManageEntry.parents => [
-          l10n.generalSettingsParentsFeature,
-          l10n.redesignManageGeneralTitle,
-        ],
+      RdManageEntry.parents => [l10n.generalSettingsParentsFeature],
       RdManageEntry.reasons => [l10n.generalSettingsAbsenceReasons, l10n.generalSettingsLateReasons],
       RdManageEntry.holidays => [l10n.rdSettingsRegion],
       RdManageEntry.statistics => [

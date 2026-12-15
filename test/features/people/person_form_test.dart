@@ -427,6 +427,47 @@ void main() {
     expect(written, isNull);
   });
 
+  testWidgets('Weitere Angaben: without Eltern the row stays while the person still points to one, to clear it', (tester) async {
+    tester.view.physicalSize = const Size(430, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map<String, dynamic>? written;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        currentTenantProvider.overrideWith((ref) => _ParentsTenant()),
+        groupsProvider.overrideWith((ref) async => const []),
+        churchesProvider.overrideWith((ref) async => const []),
+        teachersProvider.overrideWith((ref) async => const []),
+        parentsProvider.overrideWith((ref) async => const []),
+        shiftsProvider.overrideWith((ref) async => const []),
+      ],
+      child: MaterialApp(
+        theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RdPersonMoreFields(
+              person: const Person(id: 1, firstName: 'A', lastName: 'B', parentId: 7),
+              isMainGroup: false,
+              additionalValues: const {},
+              onColumns: (c, {typing = false}) => written = c,
+              onExtra: (a, b, {typing = false}) {},
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.text('Eltern'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nicht festgelegt').last);
+    await tester.pumpAndSettle();
+    expect(written, {'parent_id': null});
+  });
+
   testWidgets('Weitere Angaben: without a teacher the picker says so and offers "Neuer Lehrer"', (tester) async {
     tester.view.physicalSize = const Size(430, 3000);
     tester.view.devicePixelRatio = 1;

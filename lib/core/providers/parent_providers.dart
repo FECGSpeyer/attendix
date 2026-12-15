@@ -9,6 +9,7 @@ import '../../data/repositories/parent_repository.dart';
 import '../../data/repositories/user_registration_repository.dart'
     show AccountFlowException, UserRegistrationRepository;
 import '../../l10n/l10n.dart';
+import 'admin_providers.dart' show tenantUsersProvider;
 import 'tenant_providers.dart';
 import 'user_registration_providers.dart';
 
@@ -128,6 +129,8 @@ class ParentNotifier extends Notifier<AsyncValue<void>> {
       throw AccountFlowException(l10nWithoutContext.dbAddParentFailed);
     }
     await registrationRepo.linkParentToTenantUser(appId, parentId);
+    // The new account has a tenantUsers row now (Eltern › accounts).
+    ref.invalidate(tenantUsersProvider);
     return created!;
   }
 
@@ -141,6 +144,9 @@ class ParentNotifier extends Notifier<AsyncValue<void>> {
       await bound.deleteParent(id, appId: appId);
       state = const AsyncValue.data(null);
       ref.invalidate(parentsProvider);
+      // The account's tenantUsers row went too: otherwise it would show as
+      // "Weitere Konten mit Eltern-Zugang" and keep the empty state away.
+      ref.invalidate(tenantUsersProvider);
       return true;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
