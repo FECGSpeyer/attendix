@@ -18,8 +18,14 @@
 # abbricht).
 set -euo pipefail
 
+usage() { echo "Aufruf: $0 [--policies|--check|--help]" >&2; }
+if [ "$#" -gt 1 ]; then usage; exit 2; fi
 mode=${1:-}
-case "$mode" in ''|--check|--policies) ;; *) echo "Aufruf: $0 [--policies|--check]" >&2; exit 2;; esac
+case "$mode" in
+  ''|--check|--policies) ;;
+  --help|-h) sed -n '2,/^set -euo/p' "$0" | sed '$d;s/^# \{0,1\}//'; exit 0;;
+  *) usage; exit 2;;
+esac
 here=$(cd "$(dirname "$0")" && pwd)
 sql_file="$here/register_link_schutz_stufe2.sql"
 cd "${ATTENDIX_SUPABASE_DIR:-/opt/stack/attendix/supabase}"
@@ -57,8 +63,12 @@ if [ "$mode" = --check ]; then
 fi
 
 echo
+echo "Checkliste vor dem Einspielen:"
+echo "  [ ] Neue App im Web, auf dem Mac, dem iPhone und auf Android im Umlauf"
+echo "  [ ] Ionic-App schickt den Kopf x-register-id mit oder ist abgeschaltet"
+echo "  [ ] Probelauf (--check) oben ohne Abbruch durchgelaufen"
 echo "Ältere App-Builds und die Ionic-App fragen sich danach nicht mehr per Link an."
-read -r -p "Neue App im Web und in den nativen Apps im Umlauf, Ionic angepasst oder abgeschaltet? (ja/nein) " answer
+read -r -p "Alles erledigt? (ja/nein) " answer
 [ "$answer" = ja ] || fail "nicht bestätigt, nichts geändert"
 
 echo "== Einspielen"

@@ -50,11 +50,19 @@ final currentTenantIdProvider = Provider<int?>((ref) {
 final currentTenantRegisterIdProvider = FutureProvider<String?>((ref) async {
   final tenantId = ref.watch(currentTenantIdProvider);
   final role = ref.watch(currentRoleProvider);
+  final userId = ref.watch(currentAuthUserIdProvider);
   final repo = ref.watch(tenantSettingsRepositoryWithTenantProvider);
   final tenantUser = ref.watch(currentTenantUserProvider.future);
   if (!(role.isAdmin || role.isResponsible)) return null;
   if (tenantId == null || !repo.hasTenantId) return null;
-  if ((await tenantUser)?.tenantId != tenantId) return null;
+  final loaded = await tenantUser;
+  if (loaded == null || loaded.tenantId != tenantId) return null;
+  // The role watched above may still be the one of the previous group or
+  // account while the row loaded: ask only if the loaded row itself is
+  // this account's admin / Verantwortliche row.
+  if (userId == null || loaded.userId != userId) return null;
+  final loadedRole = loaded.roleEnum;
+  if (!(loadedRole.isAdmin || loadedRole.isResponsible)) return null;
   return repo.getRegisterId();
 });
 

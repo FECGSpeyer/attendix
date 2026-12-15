@@ -395,7 +395,10 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
                   title: l10n.rdSettingsCopyRegisterLink,
                   titleColor: p.primary,
                   showChevron: false,
-                  onTap: () => _copyLink(rdInviteLink(registerId)!),
+                  onTap: () {
+                    final link = rdInviteLink(registerId);
+                    if (link != null) _copyLink(link);
+                  },
                 ),
                 RdSwitchRow(
                   title: l10n.rdSettingsAutoApprove,

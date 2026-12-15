@@ -1,9 +1,10 @@
 // The registration link (tenants.register_id) is read only by admins and
 // Verantwortliche: through public.tenant_register_id
-// (supabase/sql/register_link_schutz.sql). From Stufe 2
-// (register_link_schutz_stufe2.sql) accounts may not read the column
-// itself, so the app never asks for it with `select('*')`, and a sign-up
-// by link only passes with the group's valid link.
+// (supabase/sql/register_link_schutz.sql). From Stufe 3
+// (register_link_schutz_stufe3.sql) accounts may not read the column
+// itself, so the app never asks for it with `select('*')`. From Stufe 2
+// (register_link_schutz_stufe2.sql) a sign-up by link only passes with the
+// group's valid link.
 import 'dart:convert';
 import 'dart:io';
 
@@ -47,6 +48,7 @@ ProviderContainer _container(List<http.Request> requests, http.Response Function
     _tenantId.overrideWith((ref) => tenantId),
     currentTenantIdProvider.overrideWith((ref) => ref.watch(_tenantId)),
     currentRoleProvider.overrideWithValue(role),
+    currentAuthUserIdProvider.overrideWithValue('u1'),
     currentTenantUserProvider.overrideWith((ref) {
       final id = ref.watch(_tenantId);
       if (tenantUser != null) return tenantUser(id);
@@ -108,6 +110,21 @@ void main() {
 
       expect(await container.read(currentTenantRegisterIdProvider.future), isNull);
       expect(requests, isEmpty);
+    });
+
+    test('the loaded row itself must be an admin / Verantwortliche row of this account', () async {
+      // Role watched as admin, but the loaded row is a member's (role changed
+      // meanwhile) or belongs to another account (account switch).
+      for (final row in [
+        const TenantUser(tenantId: 7, userId: 'u1', role: 3),
+        const TenantUser(tenantId: 7, userId: 'someone-else', role: 1),
+      ]) {
+        final requests = <http.Request>[];
+        final container = _container(requests, (r) => _json(r, _link), tenantUser: (_) async => row);
+
+        expect(await container.read(currentTenantRegisterIdProvider.future), isNull, reason: '$row');
+        expect(requests, isEmpty, reason: '$row');
+      }
     });
 
     test('null (off, or not admin / Verantwortliche) means no link', () async {
@@ -303,6 +320,10 @@ void main() {
       expect(stage2, contains("~* 'register_id'"));
       expect(stage2, contains('Stufe 2 abgebrochen, diese Policies für anon prüfen den Link nicht'));
       expect(stage2, contains("('anon' = any (p.roles) or 'public' = any (p.roles))"));
+      // USING and WITH CHECK are judged each on its own, not concatenated.
+      final anonGuard = stage2.substring(stage2.indexOf("('anon' = any (p.roles) or 'public' = any (p.roles))"));
+      expect(anonGuard.substring(0, anonGuard.indexOf('if found')),
+          allOf(contains('p.qual not like'), contains('or p.with_check not like')));
     });
 
     test('rollbacks reload the PostgREST schema, Stufe 2 restores by role', () {
@@ -342,6 +363,17 @@ void main() {
       // Stufe 2 --check only tries the file in a transaction that is rolled back.
       expect(File('supabase/sql/register_link_schutz_stufe2.sh').readAsStringSync(),
           allOf(contains("sed 's/^commit;\$/rollback;/'"), contains("grep -cx 'commit;'")));
+    });
+
+    test('the deploy scripts reject unknown and extra arguments, --help only shows help', () {
+      for (final stage in ['1', '2', '3']) {
+        final script = File('supabase/sql/register_link_schutz_stufe$stage.sh').readAsStringSync();
+        expect(script, contains(r'"$#"'), reason: stage);
+        expect(script, contains('--help'), reason: stage);
+        expect(script, contains('exit 2'), reason: stage);
+        expect(script.indexOf('--help'), lessThan(script.indexOf('docker compose')), reason: stage);
+      }
+      expect(File('supabase/sql/register_link_schutz_stufe2.sh').readAsStringSync(), contains('Checkliste vor dem Einspielen'));
     });
 
     test('Stufe 1 script checks every column the app reads from tenants', () {

@@ -14,6 +14,13 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 sql_file="$here/register_link_schutz_stufe3.sql"
 fail() { echo "ABBRUCH: $*" >&2; exit 1; }
+usage() { echo "Aufruf: $0 --freigegeben | --help" >&2; }
+if [ "$#" -gt 1 ]; then usage; exit 2; fi
+case "${1:-}" in
+  --help|-h) sed -n '2,/^set -euo/p' "$0" | sed '$d;s/^# \{0,1\}//'; exit 0;;
+  --freigegeben|'') ;;
+  *) usage; exit 2;;
+esac
 [ "${1:-}" = --freigegeben ] \
   || fail "Stufe 3 ist gesperrt, bis die Ionic-App angepasst oder abgeschaltet ist und die neuen nativen Apps im Umlauf sind. Danach mit --freigegeben aufrufen."
 cd "${ATTENDIX_SUPABASE_DIR:-/opt/stack/attendix/supabase}"

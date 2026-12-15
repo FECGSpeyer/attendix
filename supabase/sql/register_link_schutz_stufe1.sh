@@ -11,6 +11,16 @@
 # bricht sonst ohne Änderung ab. Mehrfach ausführbar.
 set -euo pipefail
 
+usage() { echo "Aufruf: $0 [--help]" >&2; }
+if [ "$#" -gt 0 ]; then
+  if [ "$#" -eq 1 ] && { [ "$1" = --help ] || [ "$1" = -h ]; }; then
+    sed -n '2,/^set -euo/p' "$0" | sed '$d;s/^# \{0,1\}//'
+    exit 0
+  fi
+  usage
+  exit 2
+fi
+
 here=$(cd "$(dirname "$0")" && pwd)
 sql_file="$here/register_link_schutz.sql"
 cd "${ATTENDIX_SUPABASE_DIR:-/opt/stack/attendix/supabase}"

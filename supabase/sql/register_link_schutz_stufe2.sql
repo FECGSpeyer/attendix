@@ -142,7 +142,10 @@ begin
     and p.tablename in ('player', 'tenantUsers')
     and p.permissive = 'PERMISSIVE'
     and ('anon' = any (p.roles) or 'public' = any (p.roles))
-    and (coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')) not like '%private.registration_link_tenant("tenantId")%';
+    -- Each clause on its own: a link check in USING must not cover for a
+    -- WITH CHECK (true) (or the other way round).
+    and (p.qual not like '%private.registration_link_tenant("tenantId")%'
+         or p.with_check not like '%private.registration_link_tenant("tenantId")%');
   if found is not null then
     raise exception 'Stufe 2 abgebrochen, diese Policies für anon prüfen den Link nicht: %', found;
   end if;
