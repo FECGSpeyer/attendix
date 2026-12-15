@@ -10,6 +10,8 @@ on:
     paths-ignore: ['**/*.md', 'docs/**']
   # By hand, e.g. when the release check finds a master commit without a CI
   # run ([skip ci]): gh workflow run CI -R FECGSpeyer/attendix --ref master
+  # Only a green run of a push to master releases afterwards
+  # (deploy-cloudflare.yml, workflow_run); runs started by hand never do.
   workflow_dispatch:
 
 # A new push to a PR cancels its still-running CI. Pushes (master, develop)
@@ -98,9 +100,9 @@ jobs:
       - name: Run Python test dashboard unit tests
         run: python3 -m unittest tool/testing/test_dashboard.py
 
-      - name: Test the release scripts (slots, CI check)
-        # tool/release/plan_release.sh and ci_gate.sh with simulated Berlin
-        # times and a fake GitHub API.
+      - name: Test the release scripts (release plan, CI check)
+        # tool/release/plan_release.sh, ci_gate.sh and release_lib.sh with a
+        # fake GitHub API.
         run: python3 -m unittest tool/release/test_release_scripts.py
 
       - name: Setup Node (Edge Function tests)
@@ -212,9 +214,9 @@ jobs:
         run: test "${{ needs.test-shard.result }}" = success
 
   build-web:
-    # master is no longer published on every push (releases run at 12 and 17
-    # Berlin time or by hand, docs/release/release.md). This job builds the web app like the
-    # release does, so a broken build shows up right after the merge. It
+    # This job builds the web app like the release does, so a broken build
+    # makes CI red and stops the release that follows a green CI of a push
+    # to master (deploy-cloudflare.yml, docs/release/release.md). It
     # publishes nothing and makes no version commit.
     name: Build web (ohne Veröffentlichung)
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -256,40 +258,3 @@ jobs:
             test -f "build/web/.well-known/$f" || cp "web/.well-known/$f" "build/web/.well-known/$f"
           done
           bash tool/release/check_well_known.sh build/web
-
-  pages-dashboard:
-    name: Publish Test Dashboard
-    needs: test
-    if: ${{ always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages-test-dashboard
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Download test dashboard artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: test-dashboard
-          path: site
-
-      - name: Disable Jekyll processing
-        run: touch site/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

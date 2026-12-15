@@ -35,7 +35,7 @@ python3 tool/testing/generate_test_dashboard.py \
   - **Feature Coverage Matrix:** Per-feature breakdown across `lib/features/*` including test counts, Golden/Patrol coverage, and risk-class badges.
   - **Golden Screenshot Gallery:** Interactive category filter chips (`Hauptseiten`, `Subpages`, `Sheets`, `Dark Mode`, `Desktop`) and full-size modal preview (embedded standalone when `--embed-goldens` is passed).
   - **Interactive Test Explorer:** Searchable file and test-case list with layer, bug-risk-class, and execution-status filters.
-- **Online (GitHub Pages):** Every push to `master` automatically publishes the interactive dashboard live to <https://fecgspeyer.github.io/attendix/>.
+- **Online (GitHub Pages):** After the `CI` run of every push to `master`, the separate workflow **Publish Test Dashboard** (`.github/workflows/test-dashboard.yml`) publishes the interactive dashboard live to <https://fecgspeyer.github.io/attendix/>. It runs on its own, so it never changes the CI result the release waits for.
 - **In GitHub Actions CI:** Every `CI` run aggregates all 4 shard JSON reports into `$GITHUB_STEP_SUMMARY` and uploads the standalone HTML dashboard as the **`test-dashboard`** artifact (retained for 14 days, even when a shard fails).
 
 # E2E flows (Patrol)
