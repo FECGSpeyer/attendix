@@ -159,12 +159,13 @@ function escapeHtml(s) {
 export function withPreview(html, { title, description }) {
   const t = escapeHtml(title);
   const d = escapeHtml(description);
-  const setContent = (tag, value) => tag.replace(/content="[^"]*"/, `content="${value}"`);
+  // Replacer functions: a `$&` or `$'` in a name stays text.
+  const setContent = (tag, value) => tag.replace(/content="[^"]*"/, () => `content="${value}"`);
   return html
     .replace(/<meta (?:property="og:title"|name="twitter:title")[^>]*>/g, (tag) => setContent(tag, t))
     .replace(/<meta (?:property="og:description"|name="twitter:description"|name="description")[^>]*>/g,
       (tag) => setContent(tag, d))
-    .replace(/<title>[^<]*<\/title>/, `<title>${t} · Attendix</title>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${t} · Attendix</title>`);
 }
 
 createServer(async (req, res) => {

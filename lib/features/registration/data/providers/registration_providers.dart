@@ -384,7 +384,14 @@ class RegistrationService {
               .single();
           final playerRepo = PlayerRepository(_ref)..bindTenantId(tenantId);
           await playerRepo
-              .addPlayerToAttendancesByDate(registrationBackfillPerson(storedRow));
+              .addPlayerToAttendancesByDate(
+                registrationBackfillPerson(storedRow),
+                // From the registration link (public_register_tenant): a
+                // visitor may not read tenants.additional_fields.
+                extraFieldDefaults: {
+                  for (final f in tenant.additionalFields ?? const <ExtraField>[]) f.id: f.defaultValue,
+                },
+              );
         } catch (e) {
           debugPrint('Attendance backfill failed: $e');
         }

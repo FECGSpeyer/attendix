@@ -122,9 +122,13 @@ mixin _PlayerAttendanceSyncMixin
   ///
   /// [tenantId] targets another tenant (Ionic handover: backfill in the
   /// target instance); defaults to the current tenant.
+  /// [extraFieldDefaults]: the default values of the tenant's extra fields
+  /// when the caller has them already (registration by link without a
+  /// session: a visitor may not read tenants.additional_fields).
   Future<void> addPlayerToAttendancesByDate(
     Person player, {
     int? tenantId,
+    Map<String, dynamic>? extraFieldDefaults,
   }) async {
     final playerId = player.id;
     if (playerId == null) return;
@@ -149,7 +153,7 @@ mixin _PlayerAttendanceSyncMixin
       if (attendances.isEmpty) return;
 
       final types = await _loadTypeFilters(tenantId: targetTenantId);
-      final fields = await _loadFilterFields(player, tenantId: targetTenantId);
+      final fields = await _loadFilterFields(player, tenantId: targetTenantId, extraFieldDefaults: extraFieldDefaults);
       final defaults = fields.defaults;
       player = fields.player;
       final existing =

@@ -15,6 +15,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../helpers/source_reader.dart';
+
 const _linkA = '11111111-1111-4111-8111-111111111111';
 const _linkB = '22222222-2222-4222-8222-222222222222';
 
@@ -159,6 +161,16 @@ void main() {
       final form =
           File('lib/features/registration/presentation/pages/tenant_registration_form.dart').readAsStringSync();
       expect(form, contains('registrationGroupsProvider((registerId: widget.registerId, tenantId: tenant.id!))'));
+    });
+
+    test('the auto-approve backfill takes the field defaults from the link, not from tenants', () {
+      // After Stufe 2 a visitor may not read tenants.additional_fields; the
+      // registration has them from public_register_tenant.
+      final registration = readDartLibrary('lib/features/registration/data/providers/registration_providers.dart');
+      expect(registration, contains('extraFieldDefaults: {'));
+      expect(registration, contains('tenant.additionalFields ?? const <ExtraField>[]'));
+      final sync = readDartLibrary('lib/data/repositories/player_repository.dart');
+      expect(sync, contains('extraFieldDefaults ?? await _loadExtraFieldDefaults(tenantId: tenant)'));
     });
 
     group('SQL', () {
