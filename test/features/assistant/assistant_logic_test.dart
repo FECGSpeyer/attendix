@@ -151,12 +151,40 @@ void main() {
       expect(a.allows(const BirthdaysCommand(ThisPeriod(PeriodUnit.month))), isFalse);
     });
 
-    test('leaders and helpers see others', () {
+    test('leaders and helpers see who comes, rates only with the people list', () {
       for (final role in [Role.admin, Role.responsible, Role.viewer, Role.helper, Role.voiceLeaderHelper]) {
         final a = AssistantAccess(role: role, hasOwnPerson: false);
-        expect(a.allows(rate), isTrue, reason: '$role');
+        expect(a.allows(rate), role.canSeePeopleTab, reason: '$role');
         expect(a.allows(who), isTrue, reason: '$role');
         expect(a.allows(own), isFalse, reason: 'no own person');
+      }
+    });
+
+    test('birthdays only for Admin and Verantwortliche, like "Heute"', () {
+      const birthdays = BirthdaysCommand(ThisPeriod(PeriodUnit.month));
+      for (final role in Role.values) {
+        final a = AssistantAccess(role: role, hasOwnPerson: true);
+        expect(a.allows(birthdays), role == Role.admin || role == Role.responsible, reason: '$role');
+      }
+    });
+
+    test('rates of others: helpers get none, their people list has no rates', () {
+      const group = AttendanceRateCommand(subject: GroupSubject('Tenor'), period: SeasonPeriod());
+      const all = AttendanceRateCommand(subject: AllSubject(), period: SeasonPeriod());
+      for (final role in [Role.helper, Role.voiceLeaderHelper, Role.player, Role.voiceLeader, Role.parent]) {
+        final a = AssistantAccess(role: role, hasOwnPerson: true);
+        for (final c in [rate, group, all]) {
+          expect(a.allows(c), isFalse, reason: '$role');
+        }
+        expect(a.allows(own), isTrue, reason: '$role: the own rate stays');
+      }
+    });
+
+    test('"zuletzt gesungen" not for parents (no Werke tab)', () {
+      const song = SongLastSungCommand('Großer Gott');
+      expect(const AssistantAccess(role: Role.parent, hasOwnPerson: false).allows(song), isFalse);
+      for (final role in [Role.admin, Role.helper, Role.player, Role.viewer]) {
+        expect(AssistantAccess(role: role, hasOwnPerson: false).allows(song), isTrue, reason: '$role');
       }
     });
 
@@ -263,6 +291,16 @@ void main() {
       const applicant = AssistantAccess(role: Role.applicant, hasOwnPerson: true, canSelfReportAbsence: true);
       expect(applicant.allows(me), isFalse);
       expect(applicant.allows(ownAbsence), isFalse);
+    });
+
+    test('absences of others only for Admin and Verantwortliche, never by the self sign-off', () {
+      for (final role in Role.values) {
+        expect(
+          assistantManagesAbsencesOfOthers(role),
+          role == Role.admin || role == Role.responsible,
+          reason: role.name,
+        );
+      }
     });
   });
 

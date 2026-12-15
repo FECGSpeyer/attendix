@@ -56,6 +56,71 @@ void main() {
     }
   });
 
+  test('Multi-Tenant Security: reads of others check the role again and the bound tenant', () {
+    final exec = readDartLibrary('lib/features/assistant/data/assistant_executor.dart');
+    String body(String name) {
+      final start = exec.indexOf('Future<AssistantReply> $name(');
+      expect(start, greaterThan(-1), reason: name);
+      return exec.substring(start, exec.indexOf('\n  }\n', start));
+    }
+
+    expect(body('_birthdays'), contains('_may(assistantSeesBirthdays)'));
+    expect(body('_rate'), contains('_may(assistantSeesRatesOfOthers)'));
+    expect(body('_song'), contains('_may(assistantSeesSongs)'));
+    expect(body('_song'), contains('await _songs()'));
+    // Werke of the own library or the synced one (song_source_tenant_id).
+    expect(exec, contains('songSourceTenantId ?? _tenantId'));
+    expect(exec, contains('s.tenantId == source'));
+    expect(body('_eventOverview'), contains('_scopedPlayers()'));
+    expect(body('_eventOverview'), contains('if (_tenantId == null)'));
+    expect(body('_eventOverview'), contains('_may('));
+    expect(exec, contains('p.left == null && p.id != null && p.tenantId == _tenantId'));
+    expect(body('_birthdays'), contains('p.correctBirthday'));
+  });
+
+  test('Multi-Tenant Security: tenant, account and role bound for the whole request', () {
+    final exec = readDartLibrary('lib/features/assistant/data/assistant_executor.dart');
+    // Bound in the constructor, checked again after loading.
+    expect(exec, contains('_role = ref.read(currentRoleProvider)'));
+    expect(exec, contains('_userId = ref.read(currentAuthUserIdProvider)'));
+    expect(exec, contains('return _bound ? reply : const NoticeReply(AssistantNotice.failed)'));
+    // Only bound repositories or results filtered by the bound tenant.
+    for (final live in [
+      'upcomingAttendancesProvider.future',
+      'myTasksProvider.future',
+      'ref.read(groupsProvider.future)).',
+      'ref.read(currentRoleProvider);',
+      'canManagePlannedAbsencesProvider',
+    ]) {
+      expect(exec, isNot(contains(live)), reason: live);
+    }
+    // Every write path checks the rights again before it writes.
+    for (final write in [
+      'Future<int> applyStatus(',
+      'Future<void> revertStatus(',
+      'Future<({PlayerAbsence absence, int count})> applyAbsence(',
+      'Future<void> revertAbsence(',
+      'Future<List<int>> applyCreate(',
+      'Future<void> revertCreate(',
+      'Future<List<RestoreRow>> applyMove(',
+      'Future<void> revertMove(',
+      'Future<void> applySongs(',
+      'Future<void> revertSongs(',
+      'Future<String> applyTask(',
+      'Future<void> revertTask(',
+      'Future<void> notifyTask(',
+      'Future<DutyTakeResult> applyDuty(',
+      'Future<void> revertDuty(',
+    ]) {
+      expect(_method(exec, write), matches(RegExp(r'_ensure(May|Bound|OwnChildrenRows|OthersRows|AbsenceRights|TaskRights)\(')),
+          reason: write);
+    }
+    final provider = readDartLibrary('lib/core/providers/assistant_providers.dart');
+    final build = _method(provider, 'AssistantChatState build(');
+    expect(build, contains('ref.watch(currentAuthUserIdProvider)'));
+    expect(build, contains('ref.watch(currentRoleProvider)'));
+  });
+
   test('budget table is closed to the app', () {
     expect(sql, contains('enable row level security'));
     expect(sql, contains('from public, anon, authenticated'));
@@ -134,6 +199,7 @@ void main() {
     final create = _method(executor, 'Future<List<int>> applyCreate(');
     expect(create, contains('AttendanceCreateWriter.withRead(ref.read)'));
     expect(create, contains('if (!await _mayCreate())'));
+    expect(create, contains('_ensureBound()'));
     expect(create, contains('writer.tenant!.id != _tenantId'));
     expect(create.indexOf('_mayCreate()'), lessThan(create.indexOf('writer.create(')));
     // Moving: absences loaded before the first write (SOL_FIX38), statuses kept.
@@ -145,7 +211,7 @@ void main() {
       expect(_method(executor, 'Future<AssistantReply> $preview'), contains('if (_locked(a!))'), reason: preview);
     }
     // Entschuldigt and Verspätung only with a reason, checked before any preview.
-    final run = _method(executor, 'Future<AssistantReply> run(');
+    final run = _method(executor, 'Future<AssistantReply> _run(');
     expect(run, contains('if (command is SetStatusCommand && statusNeedsReason(command))'));
     expect(executor, isNot(contains('cancel_event')));
   });

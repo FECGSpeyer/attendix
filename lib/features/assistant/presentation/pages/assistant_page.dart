@@ -14,7 +14,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../messages/presentation/pages/message_compose_page.dart' show MessageComposePreset, openMessageCompose;
 import '../../../people/person_create_prefill.dart';
 import '../../data/assistant_command.dart';
-import '../../data/assistant_logic.dart' show assistantMaxChanges;
+import '../../data/assistant_logic.dart' show assistantMaxChanges, assistantSeesBirthdays;
 import '../../data/assistant_reply.dart';
 import '../assistant_voice.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -122,9 +122,10 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       if (!role.isParent) l10n.assistantSuggestMyRate,
       l10n.assistantSuggestNextEvent,
       if (role.isParent) l10n.assistantSuggestChildren else l10n.assistantSuggestSignOut,
-      l10n.assistantSuggestSongs,
+      // Werke of a Termin: not for parents (no Werke tab, no own Termine).
+      if (!role.isParent) l10n.assistantSuggestSongs,
       if (seesOthers) l10n.assistantSuggestWhoComes,
-      if (seesOthers) l10n.assistantSuggestBirthdays,
+      if (assistantSeesBirthdays(role)) l10n.assistantSuggestBirthdays,
       l10n.assistantSuggestHelp,
     ];
 

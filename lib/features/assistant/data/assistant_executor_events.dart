@@ -4,13 +4,13 @@ extension AssistantExecutorEvents on AssistantExecutor {
   // -------------------------------------------------------------------------
   // Package 3: Termine.
 
-
-
   /// The Termin a change is about, freshly loaded (not the cached list).
   Future<Attendance?> _eventToChange(EventRef event, List<AttendanceType> types, String? typeName) async {
     final found = await _findEvent(event, _type(types, typeName));
     if (found?.id == null) return null;
-    return await _events.getAttendanceById(found!.id!) ?? found;
+    final fresh = await _events.getAttendanceById(found!.id!);
+    _ensureBound();
+    return fresh ?? found;
   }
 
   /// Archived Termine and Termine outside the limits are never changed.
@@ -78,11 +78,13 @@ extension AssistantExecutorEvents on AssistantExecutor {
   /// Creates the confirmed Termine through the shared create writer (same
   /// rows as both create pages). Returns their ids.
   Future<List<int>> applyCreate(CreatePlan plan) async {
+    _ensureBound();
     // Writer bound to the tenant before the first await.
     final writer = AttendanceCreateWriter.withRead(ref.read);
     if (writer.tenant?.id == null || writer.tenant!.id != _tenantId) throw StateError('Tenant changed');
     // SOL_FIX2: the create permission is checked again in the write path.
     if (!await _mayCreate()) throw StateError('No create permission');
+    _ensureBound();
     final ids = await writer.create(
       AttendanceCreateInput(
         type: plan.type,
@@ -98,14 +100,20 @@ extension AssistantExecutorEvents on AssistantExecutor {
   }
 
   /// "Rückgängig": deletes exactly the Termine this chat created.
+  /// Deleting needs the delete right of "Termin löschen" (Admin and
+  /// Verantwortliche), like on the Termin page.
   Future<void> revertCreate(List<int> createdIds) async {
+    _ensureMay((r) => r.isAdmin || r.isResponsible);
+    if (!await _mayCreate()) throw StateError('No create permission');
     for (final id in createdIds) {
+      _ensureBound();
       await _events.deleteAttendance(id);
     }
     _refreshEvents();
   }
 
   Future<AssistantReply> _movePreview(MoveEventCommand c) async {
+    if (!_may((r) => r.canEdit)) return const NoticeReply(AssistantNotice.noRights);
     final types = await _types();
     final a = await _eventToChange(c.event, types, c.typeName);
     if (a?.id == null) return const NoticeReply(AssistantNotice.noEvent);
@@ -144,12 +152,17 @@ extension AssistantExecutorEvents on AssistantExecutor {
   /// otherwise), then the shift computation runs again. Returns the rows it
   /// changed with their status before (for undo).
   Future<List<RestoreRow>> applyMove(MovePlan plan) async {
+    _ensureMay((r) => r.canEdit);
     final a = plan.before;
     final id = plan.attendanceId;
     final types = await _types();
     final type = types.where((t) => t.id == a.typeId).firstOrNull;
     // SOL_FIX38: dependencies are loaded before the first write.
     final absences = plan.movesDay && type != null ? await _absences.getAbsencesForTenant() : const <PlayerAbsence>[];
+    // The Termin as it is now: not archived or out of the limits meanwhile.
+    final now = await _events.getAttendanceById(id);
+    _ensureMay((r) => r.canEdit);
+    if (now == null || _locked(now)) throw StateError('Termin locked');
     final normalized = DateTime(plan.newDay.year, plan.newDay.month, plan.newDay.day, 12);
     final iso = normalized.toUtc().toIso8601String();
     final days = calendarDayDifference(plan.oldDay, normalized);
@@ -168,9 +181,11 @@ extension AssistantExecutorEvents on AssistantExecutor {
       if (plan.newEnd != plan.oldEnd) 'end_time': plan.newEnd,
     });
     final restore = <RestoreRow>[];
+    _ensureBound();
     if (plan.movesDay) await _events.updateHistoryDatesForAttendance(id, iso);
     if (type != null) {
       if (plan.movesDay) {
+        _ensureBound();
         final rows = await _events.getPersonAttendancesForAttendances([id]);
         final before = {
           for (final r in rows)
@@ -189,11 +204,16 @@ extension AssistantExecutorEvents on AssistantExecutor {
         );
         for (final u in updates) {
           final old = before[u.id]!;
-          await _events.updatePersonAttendance(u.id, {'status': u.status.value, 'notes': u.notes});
+          _ensureBound();
+          await _events.updatePersonAttendance(u.id, {
+            'status': u.status.value,
+            'notes': u.notes,
+          }, isSessionCurrent: () => _bound);
           restore.add((id: u.id, status: old.status, notes: old.notes));
         }
       }
-      await _events.updateShiftAssignmentsForAttendance(id);
+      _ensureBound();
+      await _events.updateShiftAssignmentsForAttendance(id, isSessionCurrent: () => _bound);
     }
     _refreshEvents(id);
     return restore;
@@ -202,8 +222,12 @@ extension AssistantExecutorEvents on AssistantExecutor {
   /// "Rückgängig": day, times, deadline, checklist and the changed rows
   /// back to what they were.
   Future<void> revertMove(MovePlan plan, List<RestoreRow> restore) async {
+    _ensureMay((r) => r.canEdit);
     final a = plan.before;
     final id = plan.attendanceId;
+    final now = await _events.getAttendanceById(id);
+    _ensureMay((r) => r.canEdit);
+    if (now == null || now.archived) throw StateError('Termin locked');
     await _events.updateAttendance(id, {
       if (plan.movesDay) 'date': a.date,
       if (plan.movesDay && a.deadline != null) 'deadline': a.deadline,
@@ -211,15 +235,22 @@ extension AssistantExecutorEvents on AssistantExecutor {
       if (plan.newStart != plan.oldStart) 'start_time': a.startTime,
       if (plan.newEnd != plan.oldEnd) 'end_time': a.endTime,
     });
+    _ensureBound();
     if (plan.movesDay) await _events.updateHistoryDatesForAttendance(id, a.date);
     for (final r in restore) {
-      await _events.updatePersonAttendance(r.id, {'status': r.status.value, 'notes': r.notes ?? ''});
+      _ensureBound();
+      await _events.updatePersonAttendance(r.id, {
+        'status': r.status.value,
+        'notes': r.notes ?? '',
+      }, isSessionCurrent: () => _bound);
     }
-    if (a.typeId != null) await _events.updateShiftAssignmentsForAttendance(id);
+    _ensureBound();
+    if (a.typeId != null) await _events.updateShiftAssignmentsForAttendance(id, isSessionCurrent: () => _bound);
     _refreshEvents(id);
   }
 
   Future<AssistantReply> _songsPreview(SetSongsCommand c) async {
+    if (!_may((r) => r.canEdit)) return const NoticeReply(AssistantNotice.noRights);
     final types = await _types();
     final a = await _eventToChange(c.event, types, c.typeName);
     if (a?.id == null) return const NoticeReply(AssistantNotice.noEvent);
@@ -228,11 +259,12 @@ extension AssistantExecutorEvents on AssistantExecutor {
     if (!showSongsForType(type, ref.read(currentTenantProvider)?.type)) {
       return const NoticeReply(AssistantNotice.noSongsForType);
     }
-    final songs = (await ref.read(songsProvider.future)).where((s) => s.id != null).toList();
+    // Only Werke that may be planned (like the Werke sheet of the Termin).
+    final plannable = await _plannableSongs();
     final picked = <Song>[];
     final notFound = <String>[];
     for (final title in c.titles) {
-      final m = _matchSongs(title, songs);
+      final m = _matchSongs(title, plannable);
       if (m.isEmpty) {
         notFound.add(title);
       } else if (!picked.any((p) => p.id == m.first.id)) {
@@ -243,11 +275,13 @@ extension AssistantExecutorEvents on AssistantExecutor {
     final before =
         await loadAttendanceSongEntries(
           repo: _events,
-          songsFuture: Future.value(songs),
+          // Names of the Werke already on the Termin: the whole library.
+          songsFuture: _songs(),
           conductorsFuture: ref.read(conductorsProvider.future),
           attendanceId: a.id!,
         ) ??
         const <SongHistoryEntry>[];
+    _ensureBound();
     SongHistoryEntry entry(Song s) =>
         before.where((e) => e.songId == s.id).firstOrNull ?? SongHistoryEntry(songId: s.id!, songName: s.displayName);
     final after =
@@ -293,12 +327,14 @@ extension AssistantExecutorEvents on AssistantExecutor {
 
   /// Saves the Werke like the Termin page (history rows, tenant filtered).
   Future<void> applySongs(SongsPlan plan) async {
+    _ensureMay((r) => r.canEdit);
     await syncAttendanceSongHistory(_events, plan.attendanceId, plan.historyDate, plan.after);
     _refreshSongs(plan.attendanceId);
   }
 
   /// "Rückgängig": the Werke as they were.
   Future<void> revertSongs(SongsPlan plan) async {
+    _ensureMay((r) => r.canEdit);
     await syncAttendanceSongHistory(_events, plan.attendanceId, plan.historyDate, plan.before);
     _refreshSongs(plan.attendanceId);
   }

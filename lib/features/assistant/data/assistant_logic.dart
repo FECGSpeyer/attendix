@@ -6,6 +6,7 @@
 // out here from the data the app loads with the person's own rights.
 
 import '../../../core/constants/enums.dart';
+import '../../../core/router/route_access.dart' show canOpenSongsTab;
 import '../../../core/utils/person_matcher.dart' show normalizeName, levenshtein;
 import 'assistant_command.dart';
 
@@ -209,10 +210,29 @@ int ageOn(String birthday, DateTime day) {
   return age;
 }
 
+/// Birthdays of others: Admin and Verantwortliche, like the birthday line
+/// on "Heute" (and the push of `birthday-sync`). Not helpers, not Viewer.
+bool assistantSeesBirthdays(Role role) => role.isAdmin || role.isResponsible;
+
+/// Rates of other people, a group or everyone: the roles that see the
+/// percentages of the people list (Admin, Verantwortliche, Viewer). Helpers
+/// only get the read-only list without rates.
+bool assistantSeesRatesOfOthers(Role role) => role.canSeePeopleTab;
+
+/// "Wann haben wir … zuletzt gesungen?": the roles that open the Werke
+/// (`canOpenSongsTab`: not parents, not applicants).
+bool assistantSeesSongs(Role role) => role.canView && canOpenSongsTab(role);
+
+/// Planned absences of OTHER people: Admin and Verantwortliche only.
+/// `player_planned_absence` is the role's own sign-off (for oneself);
+/// it never lets the chat look up or excuse someone else.
+bool assistantManagesAbsencesOfOthers(Role role) => role.isAdmin || role.isResponsible;
+
 /// What a role may ask the assistant. Same rules as the screens it stands
-/// for: other people's rates, who comes, birthdays only for those who see
-/// the people or manage the attendance; the own rate only with an own
-/// person; everything else for every member.
+/// for: other people's rates only for those who see the rates of the people
+/// list, who comes for those who manage the attendance, birthdays like
+/// "Heute"; the own rate only with an own person; everything else for every
+/// member.
 class AssistantAccess {
   const AssistantAccess({
     required this.role,
@@ -228,8 +248,7 @@ class AssistantAccess {
   final Role role;
   final bool hasOwnPerson;
 
-  /// Planned absences of others (Admin, Verantwortliche or the role's
-  /// permission `player_planned_absence`).
+  /// Planned absences of others ([assistantManagesAbsencesOfOthers]).
   final bool canManageAbsences;
 
   /// Own planned absence (permission of the own role).
@@ -274,11 +293,11 @@ class AssistantAccess {
     if (!canUse) return false;
     return switch (command) {
       AttendanceRateCommand(subject: MeSubject()) => hasOwnPerson,
-      AttendanceRateCommand() => seesOthers,
+      AttendanceRateCommand() => assistantSeesRatesOfOthers(role),
       EventOverviewCommand() => seesOthers,
-      BirthdaysCommand() => seesOthers,
+      BirthdaysCommand() => assistantSeesBirthdays(role),
       NextEventCommand() => true,
-      SongLastSungCommand() => true,
+      SongLastSungCommand() => assistantSeesSongs(role),
       HelpCommand() => true,
       // Own rows of all groups of the account (like the Übersicht); the rows
       // themselves are checked against the account when saving.
