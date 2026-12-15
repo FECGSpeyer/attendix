@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:attendix/core/services/audio_player/media_session.dart';
@@ -8,6 +7,7 @@ import 'package:attendix/core/services/native/native_file_service.dart';
 import 'package:attendix/core/services/native/native_platform.dart';
 import 'package:attendix/core/services/native/store_update_service.dart';
 import 'package:attendix/shared/widgets/layout/root_back_button_scope.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/source_reader.dart';
@@ -107,6 +107,55 @@ void main() {
       NativeFileService.writeAndOpen = (_, __) async => false;
       await NativeFileService.saveBytes(bytes, 'c.pdf');
       expect(shared, ['a.xlsx', 'c.pdf']);
+    });
+
+    test('saveBytes cleans a server name before the printing plugin writes it (desktop, fallback)', () async {
+      final bytes = Uint8List.fromList([1]);
+      final shared = <String>[];
+      final opened = <String>[];
+      NativeFileService.shareBytes = (_, name) async {
+        shared.add(name);
+        return true;
+      };
+      NativeFileService.writeAndOpen = (_, name) async {
+        opened.add(name);
+        return false;
+      };
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      debugIsNativeAppOverride = false;
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await NativeFileService.saveBytes(bytes, '../../.ssh/authorized_keys');
+      await NativeFileService.saveBytes(bytes, 'Plan\x00.command.pdf');
+      await NativeFileService.saveBytes(bytes, 'Probe 10:00.pdf');
+      expect(shared, ['_.._.ssh_authorized_keys', 'Plan.command.pdf', 'Probe 10_00.pdf']);
+
+      // Windows: its naming rules and a length that fits into the temporary folder.
+      shared.clear();
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      await NativeFileService.saveBytes(bytes, 'CON.pdf');
+      await NativeFileService.saveBytes(bytes, 'Wer?.pdf');
+      await NativeFileService.saveBytes(bytes, '${'x' * 400}.pdf');
+      expect(shared.take(2), ['_CON.pdf', 'Wer_.pdf']);
+      expect(shared.last.length, lessThanOrEqualTo(120));
+      expect(shared.last, endsWith('.pdf'));
+
+      // The phone: the viewer gets the cleaned name too, the share sheet after it as well.
+      shared.clear();
+      debugIsNativeAppOverride = true;
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await NativeFileService.saveBytes(bytes, '../x.pdf');
+      expect(opened, ['_x.pdf']);
+      expect(shared, ['_x.pdf']);
+    });
+
+    test('cacheFileName keeps names below 255 bytes; the cache file is checked with childPath', () {
+      final long = NativeFileService.cacheFileName('${'ü' * 300}.${'p' * 40}');
+      expect(long.length, lessThanOrEqualTo(NativeFileService.maxCacheStem + 1 + 16));
+      expect(long, endsWith('.${'p' * 16}'));
+      expect(NativeFileService.cacheFileName('${'a' * 500}.pdf'), '${'a' * NativeFileService.maxCacheStem}.pdf');
+      final io = readDartLibrary('lib/core/services/native/native_file_io.dart');
+      expect(io, contains('childPath(dir.path, NativeFileService.cacheFileName(fileName)'));
     });
 
     test('printPdf: native print failure opens the viewer (Ionic fallback)', () async {

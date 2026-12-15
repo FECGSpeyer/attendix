@@ -36,6 +36,7 @@ class StatusChange {
     this.occupiesDuty = false,
     this.tenantId,
     this.tenantName,
+    this.personId,
   });
 
   final String personAttendanceId;
@@ -53,6 +54,10 @@ class StatusChange {
   /// Group of the Termin (own changes can span all groups of the account).
   final int? tenantId;
   final String? tenantName;
+
+  /// Person of the row (status of others, children): checked again against
+  /// the rights and the group scope when saving.
+  final int? personId;
 }
 
 class StatusPlan {

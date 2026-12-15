@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../core/services/pdf_bytes_loader.dart';
 import '../../../../core/services/web_window.dart' as web_window;
 import '../../../../core/theme/app_colors.dart';
@@ -265,7 +266,8 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     // Measured on tap: the iPad popover points at the button.
     final box = button.findRenderObject() as RenderBox?;
     final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
-    final name = _pdfFileName;
+    // share_plus writes the file under this name into the temporary folder.
+    final name = shareFileName(_pdfFileName);
     try {
       final result = await Share.shareXFiles(
         [XFile.fromData(bytes, name: name, mimeType: 'application/pdf')],

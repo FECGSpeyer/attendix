@@ -32526,11 +32526,23 @@ abstract class AppLocalizations {
   /// **'Im Ordner zeigen'**
   String get redesignWorkFileShowInFolder;
 
+  /// redesign.work.fileShowInFolderFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Der Ordner konnte nicht geöffnet werden.'**
+  String get redesignWorkFileShowInFolderFailed;
+
   /// redesign.work.fileTelegram
   ///
   /// In de, this message translates to:
   /// **'Per Telegram an mich'**
   String get redesignWorkFileTelegram;
+
+  /// redesign.work.fileTypeBlocked
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Art von Datei speichert die App aus Sicherheitsgründen nicht in Downloads.'**
+  String get redesignWorkFileTypeBlocked;
 
   /// redesign.work.files
   ///

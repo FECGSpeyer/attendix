@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/supabase_config.dart' show currentAuthUserIdProvider;
 import '../../data/repositories/assistant_repository.dart';
 import '../../data/repositories/duty_repository.dart' show DutyTakeResult;
 import '../../features/assistant/data/assistant_command.dart';
@@ -44,12 +45,20 @@ class AssistantChatState {
       AssistantChatState(messages: messages ?? this.messages, busy: busy ?? this.busy);
 }
 
-/// The chat of the current tenant (kept in memory only; a tenant switch
-/// starts a new chat). Messages are not stored anywhere.
+/// The chat of the current tenant, account and role (kept in memory only;
+/// a switch of any of them starts a new chat). Messages are not stored
+/// anywhere.
 class AssistantChatNotifier extends Notifier<AssistantChatState> {
+  /// Counts the chats: an answer of a request that started before a switch
+  /// never lands in the new chat.
+  int _chat = 0;
+
   @override
   AssistantChatState build() {
     ref.watch(currentTenantIdProvider);
+    ref.watch(currentAuthUserIdProvider);
+    ref.watch(currentRoleProvider);
+    _chat++;
     return const AssistantChatState();
   }
 
@@ -65,7 +74,8 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
       return;
     }
     state = state.copyWith(busy: true);
-    // Repositories bound to the current tenant before the first await.
+    final chat = _chat;
+    // Tenant, role and repositories bound before the first await.
     final repo = ref.read(assistantRepositoryWithTenantProvider);
     final executor = AssistantExecutor(ref);
     try {
@@ -74,8 +84,12 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
         today: DateTime.now(),
         language: ref.read(localeProvider).languageCode,
       );
-      _add(AssistantMessage.assistant(await _answer(executor, command)));
+      if (chat != _chat) return;
+      final reply = await _answer(executor, command);
+      if (chat != _chat) return;
+      _add(AssistantMessage.assistant(reply));
     } on AssistantException catch (e) {
+      if (chat != _chat) return;
       _add(
         AssistantMessage.assistant(
           NoticeReply(switch (e.failure) {
@@ -87,9 +101,10 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
         ),
       );
     } catch (_) {
+      if (chat != _chat) return;
       _add(const AssistantMessage.assistant(NoticeReply(AssistantNotice.failed)));
     } finally {
-      state = state.copyWith(busy: false);
+      if (chat == _chat) state = state.copyWith(busy: false);
     }
   }
 
@@ -98,18 +113,20 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
     if (state.busy) return;
     _add(AssistantMessage.user(label));
     state = state.copyWith(busy: true);
+    final chat = _chat;
     final executor = AssistantExecutor(ref);
     try {
-      _add(AssistantMessage.assistant(await _answer(executor, command)));
-    } catch (_) {
-      _add(const AssistantMessage.assistant(NoticeReply(AssistantNotice.failed)));
+      final reply = await _answer(executor, command);
+      if (chat == _chat) _add(AssistantMessage.assistant(reply));
     } finally {
-      state = state.copyWith(busy: false);
+      if (chat == _chat) state = state.copyWith(busy: false);
     }
   }
 
   void clear() {
     if (state.busy) return;
+    // A running "Benachrichtigen" never lands in the new chat.
+    _chat++;
     state = const AssistantChatState();
   }
 
@@ -134,7 +151,9 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
     if (reply.state != ActionState.pending && reply.state != ActionState.confirmAgain) return;
     _replace(index, reply.withState(ActionState.saving));
     state = state.copyWith(busy: true);
-    // Repositories bound to the current tenant before the first await.
+    final chat = _chat;
+    // Tenant, role and repositories bound before the first await; the
+    // executor checks the rights again before it writes.
     final executor = AssistantExecutor(ref);
     try {
       final AssistantReply done;
@@ -175,13 +194,15 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
                     _ => AssistantNotice.dutyNotSelf,
                   });
       }
+      if (chat != _chat) return;
       _replace(index, reply.withState(ActionState.done));
       _add(AssistantMessage.assistant(done));
     } catch (_) {
+      if (chat != _chat) return;
       _replace(index, reply.withState(ActionState.done));
       _add(const AssistantMessage.assistant(NoticeReply(AssistantNotice.failed)));
     } finally {
-      state = state.copyWith(busy: false);
+      if (chat == _chat) state = state.copyWith(busy: false);
     }
   }
 
@@ -197,8 +218,11 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
   Future<void> undo(int index) async {
     final reply = _replyAt(index);
     if (reply is! ActionDoneReply || reply.undo != UndoState.available || state.busy) return;
+    // Not while its push is still going out.
+    if (reply.notify == NotifyState.working) return;
     _replace(index, reply.withUndo(UndoState.working));
     state = state.copyWith(busy: true);
+    final chat = _chat;
     final executor = AssistantExecutor(ref);
     try {
       if (reply.statusPlan != null) {
@@ -216,11 +240,11 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
       } else if (reply.dutyPlan != null) {
         await executor.revertDuty(reply.dutyPlan!);
       }
-      _replace(index, reply.withUndo(UndoState.undone));
+      if (chat == _chat) _replace(index, reply.withUndo(UndoState.undone));
     } catch (_) {
-      _replace(index, reply.withUndo(UndoState.failed));
+      if (chat == _chat) _replace(index, reply.withUndo(UndoState.failed));
     } finally {
-      state = state.copyWith(busy: false);
+      if (chat == _chat) state = state.copyWith(busy: false);
     }
   }
 
@@ -235,13 +259,21 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
       return;
     }
     _replace(index, reply.withNotify(NotifyState.working));
+    final chat = _chat;
     final executor = AssistantExecutor(ref);
     try {
       await executor.notifyTask(reply.taskId!);
-      _replace(index, (_replyAt(index) as ActionDoneReply).withNotify(NotifyState.sent));
+      _setNotify(chat, index, NotifyState.sent);
     } catch (_) {
-      _replace(index, (_replyAt(index) as ActionDoneReply).withNotify(NotifyState.failed));
+      _setNotify(chat, index, NotifyState.failed);
     }
+  }
+
+  /// The notify state of the reply at [index], only in the same chat.
+  void _setNotify(int chat, int index, NotifyState notify) {
+    final current = _replyAt(index);
+    if (chat != _chat || current is! ActionDoneReply) return;
+    _replace(index, current.withNotify(notify));
   }
 
   Future<AssistantReply> _answer(AssistantExecutor executor, AssistantCommand command) async {

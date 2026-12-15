@@ -1,8 +1,10 @@
 import 'dart:convert' show utf8;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+
 import '../../l10n/l10n.dart';
 
-/// Werk files downloaded in the Mac app land in "Downloads" (no share
+/// Werk files downloaded in the Mac and Windows app land in "Downloads" (no share
 /// sheet). Shared by the platform savers (`zip_service_io.dart` writes the
 /// file, the web and stub savers never do) and the toast after saving.
 
@@ -27,8 +29,11 @@ String stripUnsafeNameChars(String name) => name.replaceAll(_invisible, '').repl
 final windowsForbiddenNameChars = RegExp(r'[<>:"/\\|?*]');
 
 /// Device names Windows reserves, also with spaces or an extension after
-/// them ("CON", "nul.txt", "COM1 .sib", "LPT¹").
-final _windowsReservedName = RegExp(r'^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])\s*(\..*)?$', caseSensitive: false);
+/// them ("CON", "nul.txt", "COM1 .sib", "LPT¹", "CONIN\$", "CLOCK\$").
+final _windowsReservedName = RegExp(
+  r'^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$|clock\$)\s*(\..*)?$',
+  caseSensitive: false,
+);
 
 /// [name] as Windows can store it: the characters `< > : " / \ | ? *`
 /// become [replacement], trailing dots and spaces go (Windows drops them
@@ -70,18 +75,111 @@ int fileExtensionStart(String name) {
 
 /// Name of the [n]th try for [fileName] in "Downloads", like the Finder
 /// and Safari: `Noten.pdf`, `Noten (1).pdf`, `Noten (2).pdf` … Characters a
-/// file name cannot hold (`/`, `:`, NUL, control and direction characters)
-/// go, leading dots too; a long stem is shortened before the extension; an
+/// file name cannot hold (`/`, `\`, `:`, NUL, control and direction
+/// characters) go, leading dots too, so the name never leaves its folder
+/// ("../../x" is "_.._x"); a long stem is shortened before the extension; an
 /// empty name is "datei".
-String downloadFileName(String fileName, int n) {
+///
+/// [windows]: also as Windows can store it ([windowsSafeName]: no
+/// `< > " | ? *`, no trailing dot or space, no device name like "CON"), and
+/// at most [maxLength] characters (UTF-16, as Windows counts) for the whole
+/// name, so the full path stays below the Windows limit.
+String downloadFileName(String fileName, int n, {bool windows = false, int? maxLength}) {
   var name = stripUnsafeNameChars(fileName.replaceAll(RegExp(r'[/\\:]'), '_'));
+  if (windows) name = stripUnsafeNameChars(windowsSafeName(name));
   if (name.isEmpty) name = 'datei';
   final dot = fileExtensionStart(name);
   final ext = dot < 0 ? '' : name.substring(dot);
   var stem = dot < 0 ? name : name.substring(0, dot);
+  final suffix = n == 0 ? '' : ' ($n)';
   stem = truncateUtf8(stem, maxFileStemBytes).trimRight();
+  if (maxLength != null) {
+    // Windows: room for the "_" a cut down to a device name gets.
+    final room = maxLength - suffix.length - ext.length - (windows ? 1 : 0);
+    if (stem.length > room) stem = _truncateChars(stem, room).trimRight();
+  }
   if (stem.isEmpty) stem = 'datei';
-  return n == 0 ? '$stem$ext' : '$stem ($n)$ext';
+  final result = '$stem$suffix$ext';
+  // "Lied." without an extension, or a stem cut to a device name ("CON").
+  return windows ? windowsSafeName(result) : result;
+}
+
+/// [fileName] (from the server) as the name of a file the app writes
+/// itself before sharing it (share_plus writes `XFile.fromData` under this
+/// name into the temporary folder): [downloadFileName], on Windows with its
+/// naming rules.
+String shareFileName(String fileName) {
+  final windows = defaultTargetPlatform == TargetPlatform.windows;
+  return downloadFileName(fileName, 0, windows: windows, maxLength: windows ? windowsShareMaxLength : null);
+}
+
+/// Longest name (UTF-16) of a file the Windows app writes into its
+/// temporary folder before sharing it: "C:\Users\<name>\AppData\Local\Temp\"
+/// and a folder of its own take up to about 100 characters, so the whole
+/// path stays below [windowsMaxPath].
+const windowsShareMaxLength = 120;
+
+/// [text] shortened to at most [max] UTF-16 code units, never inside a
+/// surrogate pair.
+String _truncateChars(String text, int max) {
+  if (max <= 0) return '';
+  if (text.length <= max) return text;
+  final cut = text.codeUnitAt(max - 1);
+  // A high surrogate at the end would be half a character.
+  return text.substring(0, cut >= 0xD800 && cut <= 0xDBFF ? max - 1 : max);
+}
+
+/// Windows refuses a path of 260 characters or more (MAX_PATH, with the
+/// final NUL); Explorer cannot select such a file either.
+const windowsMaxPath = 259;
+
+/// The path of the file [name] directly in [folder] ([separator] between
+/// them), or a [DownloadsFolderException] when [name] would land anywhere
+/// else: empty, "." or "..", with a folder in it ("/", "\", a drive "C:")
+/// or a control character. With "\" (Windows) also no name ending in a dot
+/// or space (Windows drops them: ".. " is "..") and no device name ("CON",
+/// "CONIN\$" …). The last check before a server file name touches the disk.
+String childPath(String folder, String name, {required String separator}) {
+  final windows = separator == r'\';
+  if (name.isEmpty ||
+      name == '.' ||
+      name == '..' ||
+      name.contains(RegExp(r'[/\\:\x00-\x1f]')) ||
+      (windows && (name.endsWith('.') || name.endsWith(' ') || _windowsReservedName.hasMatch(name)))) {
+    throw DownloadsFolderException('unsafe file name: $name');
+  }
+  var root = folder;
+  // "C:\Downloads\\" or "/tmp//": one separator only.
+  while (root.length > separator.length && root.endsWith(separator)) {
+    root = root.substring(0, root.length - separator.length);
+  }
+  return '$root$separator$name';
+}
+
+/// File types the Windows app saves into "Downloads": what Attendix keeps
+/// as Werk files (notes, scores, documents, recordings, pictures) and its
+/// ZIP. Explorer runs or follows anything else it is handed (".exe",
+/// ".lnk", ".url", ".library-ms" …); no ".doc"/".xls" with macros either.
+const windowsAllowedDownloadTypes = {
+  'pdf', 'sib', 'docx', 'odt', 'txt', 'xlsx', 'csv', 'pptx', //
+  'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'aif', 'aiff', 'wma', 'opus', //
+  'mp4', 'mov', 'm4v', //
+  'mid', 'midi', 'musicxml', 'mxl', 'xml', 'mscz', 'mscx', 'dorico', 'cap', 'capx', //
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'tif', 'tiff', 'bmp', //
+  'zip',
+};
+
+/// Whether the Windows app may save [name] (already cleaned) into
+/// "Downloads": what Windows takes as its extension (everything after the
+/// last dot) is in [windowsAllowedDownloadTypes], or there is none Windows
+/// could run: no dot, none with a letter ("Op. 42") or one with a space
+/// ("BWV 1.2 Satz"). ".{20D04FE0-…}" and ".library-ms" count as types.
+bool windowsAllowedDownloadType(String name) {
+  final dot = name.lastIndexOf('.');
+  if (dot < 0) return true;
+  final ext = name.substring(dot + 1).toLowerCase();
+  if (!ext.contains(RegExp('[a-z]')) || ext.contains(RegExp(r'\s'))) return true;
+  return windowsAllowedDownloadTypes.contains(ext);
 }
 
 /// The sandboxed Mac app gets "Downloads" inside its container
@@ -104,4 +202,16 @@ class DownloadsFolderException implements Exception {
 
   @override
   String toString() => 'DownloadsFolderException: $cause';
+}
+
+/// The Windows app does not save this file type into "Downloads"
+/// ([windowsAllowedDownloadType]).
+class BlockedFileTypeException extends DownloadsFolderException {
+  const BlockedFileTypeException([super.cause]);
+
+  @override
+  String message(AppLocalizations l10n) => l10n.redesignWorkFileTypeBlocked;
+
+  @override
+  String toString() => 'BlockedFileTypeException: $cause';
 }

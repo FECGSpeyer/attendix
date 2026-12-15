@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/native/document_opener.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/design_theme.dart';
+import '../../../../core/utils/toast_helper.dart';
 import '../../../../l10n/l10n.dart';
 
-/// After "Herunterladen" of Werk files in the Mac app: "In Downloads
+/// After "Herunterladen" of Werk files in the Mac or Windows app: "In Downloads
 /// gespeichert" with "Im Ordner zeigen". [path] is where the file went;
 /// null (share sheet, browser download) shows nothing.
 ///
@@ -16,18 +17,37 @@ import '../../../../l10n/l10n.dart';
 /// 14, at most 560 wide), so it never covers the header ("Bearbeiten").
 /// When the bar is narrow or the text large, the action moves below the
 /// message; × closes it.
+///
+/// From a bottom sheet (the song menu of "Ablauf" and "Nächste Lieder") the
+/// page's bar would sit behind the sheet: there the toast of the root
+/// overlay shows it above every sheet ([ToastHelper]). When "Im Ordner
+/// zeigen" cannot open the folder, a short error says so.
 void showSavedToDownloads(BuildContext context, String? path) {
   if (path == null || !context.mounted) return;
+  final l10n = context.l10n;
+  final route = ModalRoute.of(context);
+  if (route is PopupRoute || (route != null && !route.isCurrent)) {
+    final root = Navigator.maybeOf(context, rootNavigator: true)?.context;
+    ToastHelper.showSuccess(
+      context,
+      l10n.redesignWorkFileSavedToDownloads,
+      duration: const Duration(seconds: 6),
+      action: ToastAction(
+        label: l10n.redesignWorkFileShowInFolder,
+        onPressed: () => _reveal(path, root, l10n),
+      ),
+    );
+    return;
+  }
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
-  final l10n = context.l10n;
   final p = context.rd;
   final width = math.min(560.0, MediaQuery.sizeOf(context).width - 32);
   late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> bar;
   final action = TextButton(
     onPressed: () {
       bar.close();
-      revealInFolder(path);
+      _reveal(path, messenger.context, l10n);
     },
     style: TextButton.styleFrom(
       foregroundColor: p.toastAction,
@@ -75,4 +95,13 @@ void showSavedToDownloads(BuildContext context, String? path) {
       ),
     ),
   );
+}
+
+/// "Im Ordner zeigen"; when nothing opened, the error toast at [toastContext]
+/// (a context that outlives the page: root navigator or messenger).
+Future<void> _reveal(String path, BuildContext? toastContext, AppLocalizations l10n) async {
+  final shown = await revealInFolder(path);
+  if (!shown && toastContext != null && toastContext.mounted) {
+    ToastHelper.showError(toastContext, l10n.redesignWorkFileShowInFolderFailed);
+  }
 }

@@ -302,9 +302,9 @@ void main() {
       expect(publicPage, isNot(contains('file_saver.saveZipFile(')));
     });
 
-    test('other platforms keep their behaviour (share sheet off the Mac)', () {
+    test('other platforms keep their behaviour (share sheet off the Mac and Windows)', () {
       final io = readDartLibrary('lib/core/services/zip_service_io.dart');
-      expect(io, contains('defaultTargetPlatform != TargetPlatform.macOS'));
+      expect(io, contains('platform != TargetPlatform.macOS && platform != TargetPlatform.windows'));
     });
   });
 }
