@@ -4282,6 +4282,8 @@
   "redesignFilesReplaceWrongType": "Please pick a file of the same type (.{ext}).",
   "redesignFilesReplaced": "“{name}” replaced",
   "redesignFilesRestored": "Restored",
+  "redesignFilesRowLabel": "{name}, part: {part}, type: {type}",
+  "redesignFilesRowSelected": "{label}, selected",
   "redesignFilesSaveFailed": "Saving failed: {error}",
   "redesignFilesSelectAll": "Select all",
   "redesignFilesSelectHint": "Click files to select them",

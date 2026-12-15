@@ -16741,6 +16741,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignFilesRestored => 'Wiederhergestellt';
 
   @override
+  String redesignFilesRowLabel(Object name, Object part, Object type) {
+    return '$name, Stimme: $part, Typ: $type';
+  }
+
+  @override
+  String redesignFilesRowSelected(Object label) {
+    return '$label, ausgewählt';
+  }
+
+  @override
   String redesignFilesSaveFailed(Object error) {
     return 'Speichern fehlgeschlagen: $error';
   }

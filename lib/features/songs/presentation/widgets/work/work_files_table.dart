@@ -130,6 +130,10 @@ PopupMenuItem<T> _menuItem<T>(T value, IconData icon, String label, {Color? colo
       ),
     );
 
+/// What a screen reader reads for a row: name, part and type.
+String _rowLabel(BuildContext context, SongFile file, List<Group> groups) =>
+    context.l10n.redesignFilesRowLabel(file.fileName, SongUtils.fileLabel(file, groups), rdFileKind(file));
+
 class _FileRow extends StatefulWidget {
   const _FileRow({
     super.key,
@@ -142,6 +146,7 @@ class _FileRow extends StatefulWidget {
     this.offerPlugin = false,
     required this.selected,
     required this.cursor,
+    required this.focused,
     required this.renaming,
     required this.renameController,
     required this.renameFocus,
@@ -166,6 +171,9 @@ class _FileRow extends StatefulWidget {
   final bool offerPlugin;
   final bool selected;
   final bool cursor;
+
+  /// The keyboard row while the table has the focus: the focus ring.
+  final bool focused;
   final bool compact;
 
   /// Selection mode: the checkbox column shows.
@@ -206,6 +214,7 @@ class _FileRowState extends State<_FileRow> {
       :offerPlugin,
       :selected,
       :cursor,
+      :focused,
       :compact,
       :selecting,
       :renaming,
@@ -237,21 +246,38 @@ class _FileRowState extends State<_FileRow> {
                 onTapOutside: (_) => onRenameDone(true),
               ),
             )
-            : Text(
-              file.fileName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text),
+            // The row's label already names the file.
+            : ExcludeSemantics(
+              child: Text(
+                file.fileName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text),
+              ),
             );
 
     return Semantics(
+      container: true,
       selected: selected,
-      child: Material(
+      focused: focused ? true : null,
+      label: renaming ? null : _rowLabel(context, file, groups),
+      // Focus ring of the keyboard row as on the fields (primary, 2 px),
+      // drawn over the background so it shows on selected rows too.
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        // Rounded like the card, so the ring is whole on the first and last row.
+        decoration: BoxDecoration(
+          border: focused ? Border.all(color: p.primary, width: 2) : null,
+          borderRadius: BorderRadius.circular(p.cardRadius),
+        ),
+        child: Material(
         color: selected ? p.soft : (cursor ? p.track.withValues(alpha: 0.5) : Colors.transparent),
         child: MouseRegion(
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
           child: InkWell(
+          // Not a Tab stop of its own: Tab reaches the table, ↑ ↓ move the row.
+          canRequestFocus: false,
           onTap: onTap,
           onLongPress: renaming ? null : () => onToggle(!selected),
           child: Padding(
@@ -290,7 +316,10 @@ class _FileRowState extends State<_FileRow> {
                   child: _CategoryButton(file: file, groups: groups, instruments: instruments, onSelected: onCategory),
                 ),
                 if (!compact)
-                  SizedBox(width: _typeWidth, child: Text(rdFileKind(file), style: RdType.meta(p, size: 13))),
+                  SizedBox(
+                    width: _typeWidth,
+                    child: ExcludeSemantics(child: Text(rdFileKind(file), style: RdType.meta(p, size: 13))),
+                  ),
                 SizedBox(
                   width: _menuWidth,
                   child: PopupMenuButton<_RowAction>(
@@ -331,6 +360,7 @@ class _FileRowState extends State<_FileRow> {
               ],
             ),
           ),
+        ),
         ),
         ),
       ),
