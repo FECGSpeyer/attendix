@@ -885,7 +885,7 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 - **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auf der Übersicht rechts; zurück dorthin über die erste Zeile der Liste, „Übersicht“)
 - **Schritte:**
-  1. Tippe auf die Gruppen-Karte oben (Stift-Symbol) bzw. auf „Name und Kürzel“.
+  1. Tippe auf die Gruppen-Karte oben (Stift-Symbol).
   2. Ändere „Name“ oder „Kürzel“.
 - **Ergebnis:** Der Name steht überall in der App. Das Kürzel dient vor allem
   als Dateiname bei Exporten.

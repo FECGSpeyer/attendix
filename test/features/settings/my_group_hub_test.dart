@@ -440,6 +440,99 @@ void main() {
       expect(find.text('Auswertung und Mitteilungen'), findsNothing);
     });
 
+    testWidgets('wide screens: "Übersicht" also stands for Organisation and leads back from it', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(entry: RdManageEntry.organisation, detail: Text('Org-Seite')),
+          path: RedesignRoutes.organisation,
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+            rdManageRecentProvider.overrideWith(() => _Recent([RdManageEntry.organisation])),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      final overview = find.byKey(const Key('rd-manage-overview-row'));
+      expect(tester.widget<RdListRow>(overview).selected, isTrue);
+      // Its row under "Zuletzt geöffnet" is not highlighted as well.
+      await tester.tap(find.descendant(of: find.byType(RdManagePage), matching: find.byType(TextField)));
+      await _settle(tester);
+      final recentRow = find.ancestor(of: find.text('Organisation').first, matching: find.byType(RdListRow));
+      expect(tester.widget<RdListRow>(recentRow.first).selected, isFalse);
+
+      await tester.tap(overview);
+      await _settle(tester);
+      expect(find.text('route:${RedesignRoutes.manage}'), findsOneWidget);
+    });
+
+    testWidgets('wide screens: a Verwaltung pushed from elsewhere keeps every entry and has no "Übersicht" row', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(entry: RdManageEntry.statistics, detail: Text('Auswertung-Seite'), pushed: true),
+          path: RedesignRoutes.stats,
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.byKey(const Key('rd-manage-overview-row')), findsNothing);
+      final list = find.byType(RdManagePage);
+      final row = find.descendant(of: list, matching: find.text('Auswertung'));
+      await tester.scrollUntilVisible(
+        row,
+        300,
+        scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+      );
+      expect(tester.widget<RdListRow>(find.ancestor(of: row, matching: find.byType(RdListRow))).selected, isTrue);
+      await tester.scrollUntilVisible(
+        find.descendant(of: list, matching: find.text('Name und Kürzel')),
+        300,
+        scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+      );
+      expect(find.descendant(of: list, matching: find.text('Name und Kürzel')), findsOneWidget);
+    });
+
+    testWidgets('wide screens: search hits under "Noch nicht genutzt" say what they are for', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(),
+          path: '/ich/verwaltung',
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'general'),
+            rdManageAccessProvider.overrideWithValue(
+              const RdManageAccess(isAdmin: true, isSuperAdmin: true, isGeneral: true),
+            ),
+            rdManageRecentProvider.overrideWith(() => _Recent([RdManageEntry.admins])),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      final list = find.byType(RdManagePage);
+      // A moved entry under "Zuletzt geöffnet" says where it is now.
+      expect(find.text('In „Rollen und Rechte“'), findsOneWidget);
+
+      await tester.enterText(find.descendant(of: list, matching: find.byType(TextField)), 'teilen');
+      await _settle(tester);
+      expect(find.descendant(of: list, matching: find.text('Werkliste per Link, ohne Anmeldung')), findsOneWidget);
+      expect(find.descendant(of: list, matching: find.text('Gruppe und Organisation')), findsNothing);
+    });
+
     testWidgets('wide screens: the search still finds the left-out entries and says what they are for', (
       tester,
     ) async {
@@ -521,6 +614,10 @@ void main() {
 }
 
 class _Recent extends RdManageRecentNotifier {
+  _Recent([this.entries = const [RdManageEntry.announcements]]);
+
+  final List<RdManageEntry> entries;
+
   @override
-  List<RdManageEntry> build() => const [RdManageEntry.announcements];
+  List<RdManageEntry> build() => entries;
 }

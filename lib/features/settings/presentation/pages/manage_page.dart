@@ -53,8 +53,11 @@ const _splitHiddenEntries = <RdManageEntry>[
 ];
 
 /// Entries the list leaves out: [_splitHiddenEntries] next to a page,
-/// [_phoneHubEntries] on the phone (they are in the hub on top).
-List<RdManageEntry> _hiddenEntries({required bool inSplit}) => inSplit ? _splitHiddenEntries : _phoneHubEntries;
+/// [_phoneHubEntries] on the phone (they are in the hub on top). A
+/// Verwaltung pushed from elsewhere ([RdManagePage.pushed]) has no
+/// "Übersicht" row: there the list keeps every entry.
+List<RdManageEntry> _hiddenEntries({required bool inSplit, bool pushed = false}) =>
+    !inSplit ? _phoneHubEntries : (pushed ? const [] : _splitHiddenEntries);
 
 /// Second line of a "Zuletzt geöffnet" row: what the entry is for; for an
 /// entry that moved, where it is now ("Im Werke-Tab unter •••"). The
@@ -165,6 +168,10 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
           e,
     ];
     final unused = rdManageUnused(access);
+    final hidden = _hiddenEntries(inSplit: split != null, pushed: widget.pushed);
+    // The "Übersicht" row stands for these pages; their own row (search,
+    // "Zuletzt geöffnet") is not highlighted as well.
+    bool selectable(RdManageEntry e) => !hidden.contains(e);
 
     return RdPage(
       controller: _scroll,
@@ -230,7 +237,12 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
             RdGroupedList(
               children: [
                 for (final e in results)
-                  _EntryRow(entry: e, subtitle: _searchSubtitle(l10n, access, e), inSplit: split != null),
+                  _EntryRow(
+                    entry: e,
+                    subtitle: _searchSubtitle(l10n, access, e),
+                    inSplit: split != null,
+                    selectable: selectable(e),
+                  ),
               ],
             ),
         ] else ...[
@@ -239,7 +251,12 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
             RdGroupedList(
               children: [
                 for (final e in recent)
-                  _EntryRow(entry: e, subtitle: _recentSubtitle(l10n, e, access, kind), inSplit: split != null),
+                  _EntryRow(
+                    entry: e,
+                    subtitle: _recentSubtitle(l10n, e, access, kind),
+                    inSplit: split != null,
+                    selectable: selectable(e),
+                  ),
               ],
             ),
             const SizedBox(height: 20),
@@ -250,11 +267,11 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
           ],
           for (final (i, area) in [
             for (final a in areas)
-              if (rdManageEntries(access, area: a).any((e) => !_hiddenEntries(inSplit: split != null).contains(e))) a,
+              if (rdManageEntries(access, area: a).any((e) => !hidden.contains(e))) a,
           ].indexed) ...[
             if (i > 0) const SizedBox(height: 20),
             RdGroupLabel(rdManageAreaName(l10n, area)),
-            _AreaList(area: area, access: access, inSplit: split != null),
+            _AreaList(area: area, access: access, inSplit: split != null, pushed: widget.pushed),
           ],
           // On wide screens in the overview on the right.
           if (split == null && unused.isNotEmpty) ...[
@@ -278,13 +295,15 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
   String _searchSubtitle(AppLocalizations l10n, RdManageAccess access, RdManageEntry e) {
     final kind = ref.read(rdGroupKindProvider);
     final place = rdManagePlace(l10n, e, access);
-    // Next to a page their section is not in the list: say what they are for.
-    final shown =
-        RdSplitScope.of(context) != null && _splitHiddenEntries.contains(e)
-            ? rdManageHint(l10n, e, access, kind: kind)
-            : place;
+    // Next to a page its section does not show it (on the overview or
+    // under "Noch nicht genutzt"): say what it is for instead.
+    final hint = rdManageHint(l10n, e, access, kind: kind);
+    final elsewhere =
+        RdSplitScope.of(context) != null &&
+        (_hiddenEntries(inSplit: true, pushed: widget.pushed).contains(e) || rdManageUnused(access).contains(e));
+    final shown = elsewhere && rdManageAreaOf(e, access) != null && hint.isNotEmpty ? hint : place;
     final title = rdManageTitle(l10n, e, kind: kind);
-    if (rdManageMatches(_query, title, place, rdManageHint(l10n, e, access, kind: kind))) return shown;
+    if (rdManageMatches(_query, title, place, hint)) return shown;
     final former = rdManageFormerName(l10n, e);
     if (former != null && rdManageMatches(_query, title, place, former)) {
       return '$shown · ${l10n.rdAdminFormerly(former)}';
@@ -470,12 +489,16 @@ class _AreaList extends ConsumerWidget {
     required this.area,
     required this.access,
     this.inSplit = false,
+    this.pushed = false,
     this.excludeHub = true,
   });
 
   final RdManageArea area;
   final RdManageAccess access;
   final bool inSplit;
+
+  /// See [RdManagePage.pushed].
+  final bool pushed;
 
   /// Leaves out what the Verwaltung shows elsewhere ([_hiddenEntries]);
   /// the old section page shows every row.
@@ -486,7 +509,7 @@ class _AreaList extends ConsumerWidget {
     final l10n = context.l10n;
     final entries = [
       for (final e in rdManageEntries(access, area: area))
-        if (!excludeHub || !_hiddenEntries(inSplit: inSplit).contains(e)) e,
+        if (!excludeHub || !_hiddenEntries(inSplit: inSplit, pushed: pushed).contains(e)) e,
     ];
     if (entries.isEmpty) return const SizedBox.shrink();
     return RdGroupedList(
@@ -625,9 +648,9 @@ Page<void> rdManageRoutePage(BuildContext context, GoRouterState state, RdManage
 }
 
 /// REDESIGN: the Verwaltung on wide screens, like the system settings of a
-/// Mac: every entry in the list on the left, the chosen page on the right
-/// (canvas "Beta: Desktop-UX"). Nothing chosen: an overview with the group,
-/// the last opened entries and the features not used yet.
+/// Mac: the list on the left with "Übersicht" on top, the chosen page on the
+/// right (canvas "Beta: Desktop-UX"). Nothing chosen: an overview with the
+/// group, the last opened entries and the features not used yet.
 class RdManageSplit extends StatelessWidget {
   const RdManageSplit({super.key, this.entry, this.detail, this.pushed = false});
 
@@ -757,11 +780,21 @@ class RdManageAreaPage extends ConsumerWidget {
 /// Feiertage Bundesland). Moved entries show ↗: they open in another tab or
 /// page.
 class _EntryRow extends ConsumerWidget {
-  const _EntryRow({required this.entry, this.subtitle, this.counts = false, this.inSplit = false});
+  const _EntryRow({
+    required this.entry,
+    this.subtitle,
+    this.counts = false,
+    this.inSplit = false,
+    this.selectable = true,
+  });
 
   final RdManageEntry entry;
   final String? subtitle;
   final bool counts;
+
+  /// false: highlighted elsewhere while its page is open (the "Übersicht"
+  /// row stands for "Name und Kürzel" and "Organisation").
+  final bool selectable;
 
   /// In the Verwaltung on wide screens: its pages open on the right.
   final bool inSplit;
@@ -799,7 +832,7 @@ class _EntryRow extends ConsumerWidget {
               : null,
       showChevron: !moved,
       // The page open on the right (list side of the split only).
-      selected: split != null && !split.isDetail && split.selectedId == entry.index,
+      selected: selectable && split != null && !split.isDetail && split.selectedId == entry.index,
       onTap: () => rdOpenManageEntry(context, ref, entry, inSplit: inSplit),
     );
   }

@@ -29,8 +29,8 @@ sehen diesen Bereich. Oben stehen die Gruppen-Karte (direkter Zugriff auf „Nam
 | **Mitglieder** | Instrumente, Stimmen oder Untergruppen, eigene Felder, Anmeldung per Link, Problemfälle, Lehrer, Zugänge anlegen, Archiv |
 | **Zugänge und Rechte** | Rollen und Rechte: eine Seite je Rolle, dort auch Admins, Eltern und Beobachter |
 | **Termine** | Terminarten, Abmeldegründe, Schichtpläne, Ferien und Feiertage, Ablaufplan ohne Termin |
-| **Auswertung und Mitteilungen** | Auswertung, Mitteilungen |
-| **Gruppe und Organisation** | Name und Kürzel, Organisation |
+| **Auswertung und Mitteilungen** | Auswertung, Mitteilungen (auf dem Handy in den Schnellzugriffen, am Computer in der Seitenleiste) |
+| **Gruppe und Organisation** | Name und Kürzel, Organisation (in der Gruppen-Karte) |
 
 Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel der Eltern-Zugang),
 stehen unten unter „Noch nicht genutzt“ mit einem Satz, wofür sie gut sind.
