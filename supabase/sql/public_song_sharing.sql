@@ -388,3 +388,6 @@ $$;
 
 revoke all on function public.song_collection_visible(bigint) from public;
 grant execute on function public.song_collection_visible(bigint) to anon, authenticated;
+
+-- PostgREST kennt die neuen Funktionen sofort.
+notify pgrst, 'reload schema';
