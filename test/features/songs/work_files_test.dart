@@ -24,6 +24,9 @@ import 'package:attendix/features/songs/data/work_files_logic.dart';
 import 'package:attendix/features/songs/presentation/pages/work_page.dart';
 import 'package:attendix/features/songs/presentation/widgets/work/work_files.dart' show rdVisionBudget;
 import 'package:attendix/l10n/l10n.dart';
+import 'dart:math' as math;
+import 'dart:ui' show Tristate;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -968,6 +971,188 @@ void main() {
       expect(find.text('Tastenkürzel'), findsOneWidget);
       expect(find.text('F2 umbenennen'), findsOneWidget);
       expect(find.text('? diese Übersicht'), findsOneWidget);
+    });
+
+    group('keyboard row: focus ring, screen readers, focus', () {
+      /// Rows with the focus ring (primary, 2 px over the background).
+      List<String> ringed(WidgetTester tester) => [
+        for (final name in ['klar.pdf', 'floete.pdf', 'partitur.pdf'])
+          if (find.text(name).evaluate().isNotEmpty &&
+              find
+                  .ancestor(
+                    of: find.text(name),
+                    matching: find.byWidgetPredicate(
+                      (w) =>
+                          w is DecoratedBox &&
+                          w.position == DecorationPosition.foreground &&
+                          (w.decoration as BoxDecoration).border != null,
+                    ),
+                  )
+                  .evaluate()
+                  .isNotEmpty)
+            name,
+      ];
+
+      testWidgets('the ring has high contrast and shows on a selected row too', (tester) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        await _startSelecting(tester);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pump();
+        expect(find.text('2 ausgewählt'), findsOneWidget);
+        final ring = ringed(tester);
+        expect(ring, hasLength(1), reason: 'the keyboard row is one of the selected rows');
+
+        final box = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.text(ring.single),
+                matching: find.byWidgetPredicate((w) => w is DecoratedBox && w.position == DecorationPosition.foreground),
+              )
+              .first,
+        );
+        final side = ((box.decoration as BoxDecoration).border! as Border).top;
+        expect(side.width, 2);
+        expect(side.color, rdPalette(RdFarbwelt.petrol, Brightness.light).primary);
+        double contrast(Color a, Color b) {
+          final (x, y) = (a.computeLuminance(), b.computeLuminance());
+          return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+        }
+
+        // At least 3:1 (WCAG non-text contrast) in every Farbwelt, light and
+        // dark, on a selected, a marked and a plain row.
+        for (final world in RdFarbwelt.values) {
+          for (final brightness in Brightness.values) {
+            final p = rdPalette(world, brightness);
+            for (final (what, background) in [
+              ('selected', Color.alphaBlend(p.soft, p.surface)),
+              ('marked', Color.alphaBlend(p.track.withValues(alpha: 0.5), p.surface)),
+              ('plain', p.surface),
+            ]) {
+              expect(contrast(p.primary, background), greaterThanOrEqualTo(3), reason: '$world $brightness $what');
+            }
+          }
+        }
+      });
+
+      testWidgets('screen readers read name, part, type and the selection of a row', (tester) async {
+        _desktop(tester);
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        final label = 'klar.pdf, Stimme: Klarinette, Typ: PDF';
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+        expect(tester.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isSelected, isNot(Tristate.isTrue));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isFocused,
+          Tristate.none,
+          reason: 'a row without the ring is no focus target of its own',
+        );
+
+        await _startSelecting(tester);
+        expect(tester.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isSelected, Tristate.isTrue);
+        semantics.dispose();
+      });
+
+      testWidgets('Entf and F2 act on the keyboard row only while the table has the focus', (tester) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        await _startSelecting(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(ringed(tester), hasLength(1));
+
+        // Tab moved on to a row's menu button: its keys are not the row's.
+        final menu = Focus.of(
+          tester.element(
+            find.descendant(of: find.byTooltip('Aktionen für floete.pdf'), matching: find.byIcon(Icons.more_horiz)),
+          ),
+        );
+        menu.requestFocus();
+        await tester.pump();
+        expect(ringed(tester), isEmpty, reason: 'only one place looks focused');
+        for (final key in [LogicalKeyboardKey.delete, LogicalKeyboardKey.backspace, LogicalKeyboardKey.f2]) {
+          await tester.sendKeyEvent(key);
+          await tester.pump();
+        }
+        expect(find.text('Noten & Dateien · 3'), findsOneWidget, reason: 'nothing deleted');
+        expect(find.byType(TextField), findsNothing, reason: 'nothing renamed');
+
+        final upload = Focus.of(tester.element(find.text('Hochladen')));
+        upload.requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+        await tester.pump();
+        expect(find.text('Noten & Dateien · 3'), findsOneWidget);
+
+        // Back in the table (↓) Entf deletes the row with the ring.
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
+        expect(upload.hasFocus, isFalse);
+        expect(ringed(tester), hasLength(1));
+        await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+        await tester.pump();
+        expect(find.text('Noten & Dateien · 2'), findsOneWidget);
+        await tester.pump(rdFileUndoDelay + const Duration(seconds: 1));
+        await _settle(tester);
+      });
+
+      testWidgets('Tab into the table marks a row, Enter opens it, the mark stays after closing', (tester) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        Focus.of(tester.element(find.text('Hochladen'))).requestFocus();
+        await tester.pump();
+        expect(ringed(tester), isEmpty);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        final first = ringed(tester);
+        expect(first, hasLength(1), reason: 'Tab lands on the table and marks its first row');
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await _settle(tester);
+        expect(find.text('Extern öffnen'), findsOneWidget, reason: 'the viewer of the marked row is open');
+        expect(find.text(first.single), findsOneWidget, reason: 'its title');
+        Navigator.of(tester.element(find.text('Extern öffnen')), rootNavigator: true).pop();
+        await _settle(tester);
+        expect(ringed(tester), first, reason: 'the keyboard row is still marked');
+      });
+
+      testWidgets('a Tab whose key-up never came (web: it went to the browser) does not mark a click', (
+        tester,
+      ) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.tab);
+        await _settle(tester);
+        await _openAndCloseWithMouse(tester);
+        expect(ringed(tester), isEmpty);
+      });
+
+      testWidgets('shortcuts still work while a toolbar button has the focus', (tester) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        Focus.of(tester.element(find.text('Hochladen'))).requestFocus();
+        await tester.pump();
+        await _withCtrl(tester, LogicalKeyboardKey.keyA);
+        expect(find.text('3 ausgewählt'), findsOneWidget);
+      });
+
+      testWidgets('a click still leaves no mark (focus back after the PDF closes)', (tester) async {
+        _desktop(tester);
+        await tester.pumpWidget(_app(Role.admin, _FakeFiles()));
+        await _settle(tester);
+        await _openAndCloseWithMouse(tester);
+        expect(ringed(tester), isEmpty);
+      });
     });
   });
 

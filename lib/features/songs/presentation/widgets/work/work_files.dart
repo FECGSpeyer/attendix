@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -155,6 +158,10 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
   /// opened with the mouse does not stay grey once its PDF closes again.
   bool _cursorShown = false;
 
+  /// The table itself has the keyboard focus (not a button in it): only
+  /// then the keyboard row gets its focus ring and Enter, Entf, F2 act on it.
+  bool _tableFocused = false;
+
   /// File being renamed (by URL).
   String? _renaming;
   bool _busy = false;
@@ -166,8 +173,50 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
 
   void _update(VoidCallback fn) => setState(fn);
 
+  /// A Tab key-down is being handled right now: the focus it moves comes in
+  /// the same turn of the event loop. Read from the key event, not from the
+  /// pressed keys (on the web the browser may keep Tab's key-up).
+  bool _tabPending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onTableFocus);
+    HardwareKeyboard.instance.addHandler(_watchTab);
+  }
+
+  bool _watchTab(KeyEvent event) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+      _tabPending = true;
+      // After the focus change (a microtask), before any later click.
+      Timer.run(() => _tabPending = false);
+    }
+    return false;
+  }
+
+  /// Tab into the table marks the keyboard row (the first row when there is
+  /// none yet), so Tab and then Enter open the row everybody sees. A click
+  /// or a dialog closing focuses the table without a mark (see
+  /// [_cursorShown]).
+  void _onTableFocus() {
+    final focused = _focus.hasPrimaryFocus;
+    final byTab = focused && _tabPending;
+    if (focused == _tableFocused && !byTab) return;
+    _update(() {
+      _tableFocused = focused;
+      if (!byTab) return;
+      final files = _current;
+      if (files.isEmpty) return;
+      if (!files.any((f) => f.url == _cursor)) _cursor = files.first.url;
+      _anchor ??= _cursor;
+      _cursorShown = true;
+    });
+  }
+
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_watchTab);
+    _focus.removeListener(_onTableFocus);
     _focus.dispose();
     _rename.dispose();
     _renameFocus.dispose();
@@ -267,8 +316,13 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
       ],
     );
 
+    // The keys work wherever the focus is in the workspace (toolbar, a row's
+    // menu); Enter, Entf and F2 on the keyboard row only while the table
+    // itself is focused. Tab reaches the table (its rows are no Tab stops),
+    // ↑ ↓ move the keyboard row inside it.
     return Focus(
-      focusNode: _focus,
+      canRequestFocus: false,
+      skipTraversal: true,
       onKeyEvent: _onKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -297,84 +351,96 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
             LinearProgressIndicator(minHeight: 2, color: p.primary, backgroundColor: p.track),
             const SizedBox(height: 8),
           ],
-          if (files.isEmpty)
-            _DropHint(onTap: _pickAndUpload)
-          else
-            RdCard(
-              padding: EdgeInsets.zero,
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  // Narrow pages: smaller part column, no type column.
-                  final compact = c.maxWidth < 680;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _HeaderRow(
-                        compact: compact,
-                        selecting: selecting,
-                        allSelected: allSelected,
-                        someSelected: selected.isNotEmpty,
-                        onSelectAll: (v) => _selectAll(files, v ?? false),
+          Focus(
+            focusNode: _focus,
+            // Screen readers follow the keyboard row (its own focused flag).
+            includeSemantics: false,
+            // Empty: the frame itself is the Tab stop.
+            skipTraversal: files.isEmpty,
+            child:
+                files.isEmpty
+                    ? _DropHint(onTap: _pickAndUpload)
+                    : RdCard(
+                      padding: EdgeInsets.zero,
+                      child: LayoutBuilder(
+                        builder: (context, c) {
+                          // Narrow pages: smaller part column, no type column.
+                          final compact = c.maxWidth < 680;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _HeaderRow(
+                                compact: compact,
+                                selecting: selecting,
+                                allSelected: allSelected,
+                                someSelected: selected.isNotEmpty,
+                                onSelectAll: (v) => _selectAll(files, v ?? false),
+                              ),
+                              for (final file in files) ...[
+                                Divider(height: 1, thickness: 0.5, color: p.line),
+                                _FileRow(
+                                  key: ValueKey('rd-file-${file.url}'),
+                                  isLast: file == files.last,
+                                  compact: compact,
+                                  selecting: selecting,
+                                  file: file,
+                                  groups: widget.groups,
+                                  instruments: widget.data.partGroups,
+                                  openCopy: open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull,
+                                  offerPlugin: !pluginInstalled,
+                                  selected: selected.contains(file.url),
+                                  cursor: _cursorShown && _cursor == file.url,
+                                  focused: _tableFocused && _cursorShown && _cursor == file.url,
+                                  renaming: _renaming == file.url,
+                                  renameController: _rename,
+                                  renameFocus: _renameFocus,
+                                  onTap: () => _tapRow(file),
+                                  onToggle: (v) => _toggle(file, v),
+                                  onCategory: (c) => _setCategory(file, c),
+                                  onRenameDone: (save) => _endRename(save: save),
+                                  onAction: (action, row) {
+                                    switch (action) {
+                                      case _RowAction.share:
+                                        rdShareSongFile(
+                                          row,
+                                          ref,
+                                          file,
+                                          subject:
+                                              '${widget.data.song.name} · ${SongUtils.fileLabel(file, widget.groups)}',
+                                          copiedMessage: l10n.songsLinkCopied,
+                                        );
+                                      case _RowAction.download:
+                                        _download([file]);
+                                      case _RowAction.rename:
+                                        _startRename(file);
+                                      case _RowAction.delete:
+                                        _delete([file]);
+                                      case _RowAction.sibelius:
+                                        rdEditInSibelius(context, ref, widget.data, file);
+                                      case _RowAction.sibeliusPlugin:
+                                        rdInstallSibeliusPlugin(context, ref);
+                                      case _RowAction.word:
+                                        rdEditInWord(context, ref, widget.data, file);
+                                      case _RowAction.reveal:
+                                        final copy =
+                                            open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
+                                        if (copy != null) rdRevealOpenCopy(context, copy);
+                                      case _RowAction.finish:
+                                        final copy =
+                                            open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
+                                        if (copy != null) rdFinishEditing(context, ref, copy);
+                                      case _RowAction.replace:
+                                        rdReplaceWorkFile(context, ref, _songId, file);
+                                    }
+                                  },
+                                ),
+                              ],
+                            ],
+                          );
+                        },
                       ),
-                      for (final file in files) ...[
-                        Divider(height: 1, thickness: 0.5, color: p.line),
-                        _FileRow(
-                          key: ValueKey('rd-file-${file.url}'),
-                          compact: compact,
-                          selecting: selecting,
-                          file: file,
-                          groups: widget.groups,
-                          instruments: widget.data.partGroups,
-                          openCopy: open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull,
-                          offerPlugin: !pluginInstalled,
-                          selected: selected.contains(file.url),
-                          cursor: _cursorShown && _cursor == file.url,
-                          renaming: _renaming == file.url,
-                          renameController: _rename,
-                          renameFocus: _renameFocus,
-                          onTap: () => _tapRow(file),
-                          onToggle: (v) => _toggle(file, v),
-                          onCategory: (c) => _setCategory(file, c),
-                          onRenameDone: (save) => _endRename(save: save),
-                          onAction: (action, row) {
-                            switch (action) {
-                              case _RowAction.share:
-                                rdShareSongFile(
-                                  row,
-                                  ref,
-                                  file,
-                                  subject: '${widget.data.song.name} · ${SongUtils.fileLabel(file, widget.groups)}',
-                                  copiedMessage: l10n.songsLinkCopied,
-                                );
-                              case _RowAction.download:
-                                _download([file]);
-                              case _RowAction.rename:
-                                _startRename(file);
-                              case _RowAction.delete:
-                                _delete([file]);
-                              case _RowAction.sibelius:
-                                rdEditInSibelius(context, ref, widget.data, file);
-                              case _RowAction.sibeliusPlugin:
-                                rdInstallSibeliusPlugin(context, ref);
-                              case _RowAction.word:
-                                rdEditInWord(context, ref, widget.data, file);
-                              case _RowAction.reveal:
-                                final copy = open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
-                                if (copy != null) rdRevealOpenCopy(context, copy);
-                              case _RowAction.finish:
-                                final copy = open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
-                                if (copy != null) rdFinishEditing(context, ref, copy);
-                              case _RowAction.replace:
-                                rdReplaceWorkFile(context, ref, _songId, file);
-                            }
-                          },
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ),
+                    ),
+          ),
           if (files.isNotEmpty && isFileDropSupported) ...[
             const SizedBox(height: 8),
             Text(l10n.redesignFilesDropHint, style: RdType.meta(p, size: 13)),
