@@ -115,7 +115,7 @@ class _HeaderRow extends StatelessWidget {
   }
 }
 
-enum _RowAction { sibelius, sibeliusPlugin, word, share, download, replace, rename, delete }
+enum _RowAction { sibelius, sibeliusPlugin, word, reveal, finish, share, download, replace, rename, delete }
 
 PopupMenuItem<T> _menuItem<T>(T value, IconData icon, String label, {Color? color, bool enabled = true}) =>
     PopupMenuItem(
@@ -138,7 +138,7 @@ class _FileRow extends StatefulWidget {
     required this.file,
     required this.groups,
     required this.instruments,
-    this.onlyOnMac = false,
+    this.openCopy,
     this.offerPlugin = false,
     required this.selected,
     required this.cursor,
@@ -158,9 +158,9 @@ class _FileRow extends StatefulWidget {
   /// Groups a file can be moved to (as the old category dialog).
   final List<Group> instruments;
 
-  /// A save from Sibelius is only on the Mac so far (offline): it goes up by
-  /// itself once online again.
-  final bool onlyOnMac;
+  /// Opened in Sibelius or Word through Attendix: a dot at the icon, and the
+  /// menu continues there.
+  final RdSibeliusCheckout? openCopy;
 
   /// "Sibelius-Plugin installieren" in the menu of a .sib (not installed yet).
   final bool offerPlugin;
@@ -202,7 +202,7 @@ class _FileRowState extends State<_FileRow> {
       :file,
       :groups,
       :instruments,
-      :onlyOnMac,
+      :openCopy,
       :offerPlugin,
       :selected,
       :cursor,
@@ -281,22 +281,9 @@ class _FileRowState extends State<_FileRow> {
                             semanticLabel: file.fileName,
                             onChanged: onToggle,
                           )
-                          : Icon(icon, size: 22, color: p.text2),
+                          : RdOpenDot(copy: openCopy, child: Icon(icon, size: 22, color: p.text2)),
                 ),
                 Expanded(child: name),
-                if (onlyOnMac && !renaming)
-                  Tooltip(
-                    message: l10n.redesignFilesSibeliusWaiting,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Icon(
-                        Icons.cloud_off_outlined,
-                        size: 20,
-                        color: p.late,
-                        semanticLabel: l10n.redesignFilesSibeliusWaiting,
-                      ),
-                    ),
-                  ),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: compact ? _partWidthCompact : _partWidth,
@@ -313,7 +300,9 @@ class _FileRowState extends State<_FileRow> {
                     itemBuilder:
                         (_) => [
                           if (rdOpensInSibelius(file)) ...[
-                            _menuItem(_RowAction.sibelius, Icons.edit_note, l10n.redesignFilesSibeliusEdit),
+                            openCopy != null
+                                ? _menuItem(_RowAction.sibelius, Icons.north_east, l10n.redesignFilesContinueSibelius)
+                                : _menuItem(_RowAction.sibelius, Icons.edit_note, l10n.redesignFilesSibeliusEdit),
                             if (offerPlugin)
                               _menuItem(
                                 _RowAction.sibeliusPlugin,
@@ -321,7 +310,14 @@ class _FileRowState extends State<_FileRow> {
                                 l10n.redesignFilesSibeliusPlugin,
                               ),
                           ],
-                          if (rdEditsInWord(file)) _menuItem(_RowAction.word, Icons.edit_note, l10n.redesignFilesWordEdit),
+                          if (rdEditsInWord(file))
+                            openCopy != null
+                                ? _menuItem(_RowAction.word, Icons.north_east, l10n.redesignFilesContinueWord)
+                                : _menuItem(_RowAction.word, Icons.edit_note, l10n.redesignFilesWordEdit),
+                          if (openCopy != null) ...[
+                            _menuItem(_RowAction.reveal, Icons.folder_open_outlined, l10n.redesignFilesContinueReveal),
+                            _menuItem(_RowAction.finish, Icons.task_alt, l10n.redesignFilesContinueFinish),
+                          ],
                           _menuItem(_RowAction.share, Icons.ios_share, l10n.redesignWorkShare),
                           _menuItem(_RowAction.download, Icons.download_outlined, l10n.redesignFilesDownload),
                           if (!rdIsAudioFile(file))

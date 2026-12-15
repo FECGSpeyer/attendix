@@ -208,7 +208,7 @@ extension _RdWorkPageActions on RdWorkPage {
                               detail: _fileDetail(sheet, f, files, groups, canEdit: canEdit, groupId: groupId),
                               onOpen: () {
                                 Navigator.of(sheet).pop();
-                                rdOpenWorkFile(context, ref, song, f);
+                                rdOpenWorkFile(context, ref, song, f, editable: canEdit ? data : null);
                               },
                               onMore:
                                   (button) => rdShowWorkFileActions(

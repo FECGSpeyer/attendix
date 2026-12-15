@@ -11967,6 +11967,36 @@ abstract class AppLocalizations {
   /// **'Fehler beim Laden: {error}'**
   String notifFlutterLoadFailed(Object error);
 
+  /// notif.flutter.telegramLinkFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Der Telegram-Link konnte nicht erstellt werden. Bitte versuche es später erneut.'**
+  String get notifFlutterTelegramLinkFailed;
+
+  /// notif.flutter.telegramLinkHint
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe in Telegram auf „Starten“. Der Link gilt 15 Minuten und nur einmal.'**
+  String get notifFlutterTelegramLinkHint;
+
+  /// notif.flutter.telegramLinkOpen
+  ///
+  /// In de, this message translates to:
+  /// **'Telegram öffnen'**
+  String get notifFlutterTelegramLinkOpen;
+
+  /// notif.flutter.telegramLinkRateLimited
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast gerade mehrere Telegram-Links erstellt. Bitte warte ein paar Minuten.'**
+  String get notifFlutterTelegramLinkRateLimited;
+
+  /// notif.flutter.telegramLinkTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Telegram verbinden'**
+  String get notifFlutterTelegramLinkTitle;
+
   /// notif.flutter.telegramOpenFailed
   ///
   /// In de, this message translates to:
@@ -25572,6 +25602,90 @@ abstract class AppLocalizations {
   /// **'Schon vorhanden'**
   String get redesignFilesConflictTitle;
 
+  /// redesign.files.continueFinish
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeitung abschließen'**
+  String get redesignFilesContinueFinish;
+
+  /// redesign.files.continueFinishConfirm
+  ///
+  /// In de, this message translates to:
+  /// **'Trotzdem abschließen'**
+  String get redesignFilesContinueFinishConfirm;
+
+  /// redesign.files.continueFinishMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Die letzten Änderungen an „{name}“ sind noch nicht in Attendix. Die Datei bleibt im Ordner auf diesem Gerät.'**
+  String redesignFilesContinueFinishMessage(Object name);
+
+  /// redesign.files.continueFinishTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht hochgeladen'**
+  String get redesignFilesContinueFinishTitle;
+
+  /// redesign.files.continueMore
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr zu {name}'**
+  String redesignFilesContinueMore(Object name);
+
+  /// redesign.files.continueNotUploadedAt
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht hochgeladen ({time})'**
+  String redesignFilesContinueNotUploadedAt(Object time);
+
+  /// redesign.files.continueOpenedAt
+  ///
+  /// In de, this message translates to:
+  /// **'Geöffnet {time}'**
+  String redesignFilesContinueOpenedAt(Object time);
+
+  /// redesign.files.continueRetry
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut hochladen'**
+  String get redesignFilesContinueRetry;
+
+  /// redesign.files.continueReveal
+  ///
+  /// In de, this message translates to:
+  /// **'Im Ordner zeigen'**
+  String get redesignFilesContinueReveal;
+
+  /// redesign.files.continueRevealFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Der Ordner ließ sich nicht öffnen.'**
+  String get redesignFilesContinueRevealFailed;
+
+  /// redesign.files.continueSibelius
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter in Sibelius'**
+  String get redesignFilesContinueSibelius;
+
+  /// redesign.files.continueTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterbearbeiten'**
+  String get redesignFilesContinueTitle;
+
+  /// redesign.files.continueWaitsForClose
+  ///
+  /// In de, this message translates to:
+  /// **'Wird hochgeladen, sobald die Datei geschlossen ist'**
+  String get redesignFilesContinueWaitsForClose;
+
+  /// redesign.files.continueWord
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter in Word'**
+  String get redesignFilesContinueWord;
+
   /// redesign.files.delete
   ///
   /// In de, this message translates to:
@@ -25803,7 +25917,7 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusIntro
   ///
   /// In de, this message translates to:
-  /// **'Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.'**
+  /// **'Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Gerät.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.'**
   String redesignFilesSibeliusIntro(Object name);
 
   /// redesign.files.sibeliusIntroTitle
@@ -25833,7 +25947,7 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusOpened
   ///
   /// In de, this message translates to:
-  /// **'„{name}“ wird in Sibelius geöffnet. Jedes Speichern dort lädt die Datei hier hoch.'**
+  /// **'„{name}“ wird in Sibelius geöffnet.'**
   String redesignFilesSibeliusOpened(Object name);
 
   /// redesign.files.sibeliusPartNew
@@ -25899,7 +26013,7 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusSaveFailed
   ///
   /// In de, this message translates to:
-  /// **'„{name}“ ist auf dem Mac gespeichert, aber noch nicht in Attendix ({error}). Attendix lädt es von selbst hoch, sobald du wieder online bist.'**
+  /// **'„{name}“ ist gespeichert, aber noch nicht hochgeladen ({error}). Attendix versucht es von selbst wieder.'**
   String redesignFilesSibeliusSaveFailed(Object name, Object error);
 
   /// redesign.files.sibeliusSaved
@@ -25929,19 +26043,19 @@ abstract class AppLocalizations {
   /// redesign.files.sibeliusUploadedLater
   ///
   /// In de, this message translates to:
-  /// **'Wieder online: „{name}“ aus Sibelius ist jetzt in Attendix gespeichert'**
+  /// **'„{name}“ aus Sibelius ist jetzt in Attendix gespeichert'**
   String redesignFilesSibeliusUploadedLater(Object name);
 
   /// redesign.files.sibeliusWaiting
   ///
   /// In de, this message translates to:
-  /// **'Nur auf dem Mac gespeichert. Wird von selbst hochgeladen, sobald du wieder online bist.'**
+  /// **'Noch nicht hochgeladen'**
   String get redesignFilesSibeliusWaiting;
 
   /// redesign.files.sibeliusWorkGone
   ///
   /// In de, this message translates to:
-  /// **'Das Werk zu „{name}“ gibt es in Attendix nicht mehr. Deine Fassung bleibt auf dem Mac unter „Downloads › Attendix Noten“.'**
+  /// **'Das Werk zu „{name}“ gibt es in Attendix nicht mehr. Deine Fassung bleibt in „Downloads › Attendix Noten“.'**
   String redesignFilesSibeliusWorkGone(Object name);
 
   /// redesign.files.title
@@ -25989,7 +26103,7 @@ abstract class AppLocalizations {
   /// redesign.files.wordOpened
   ///
   /// In de, this message translates to:
-  /// **'„{name}“ wird in Word geöffnet (bzw. deinem Standardprogramm für .docx). Jedes Speichern als .docx lädt die Datei hier hoch.'**
+  /// **'„{name}“ wird in Word geöffnet.'**
   String redesignFilesWordOpened(Object name);
 
   /// redesign.files.wordSaved
@@ -26007,7 +26121,7 @@ abstract class AppLocalizations {
   /// redesign.files.wordUploadedLater
   ///
   /// In de, this message translates to:
-  /// **'Wieder online: „{name}“ aus Word ist jetzt in Attendix gespeichert'**
+  /// **'„{name}“ aus Word ist jetzt in Attendix gespeichert'**
   String redesignFilesWordUploadedLater(Object name);
 
   /// redesign.folder.all

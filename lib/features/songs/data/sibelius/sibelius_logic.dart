@@ -1,6 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../data/models/song/song.dart';
 
 /// REDESIGN (Mac app): "In Sibelius bearbeiten". A Sibelius score of a Werk
@@ -35,9 +37,9 @@ const String rdSibeliusPluginFileName = 'AttendixStimmen.plg';
 /// Whether [file] is a Sibelius score (.sib).
 bool rdIsSibeliusFile(SongFile file) {
   for (final name in [file.fileName, file.storageName ?? '']) {
-    if (name.toLowerCase().endsWith('.sib')) return true;
+    if (rdIsSibeliusName(name)) return true;
   }
-  return Uri.tryParse(file.url)?.path.toLowerCase().endsWith('.sib') ?? false;
+  return rdIsSibeliusName(Uri.tryParse(file.url)?.path ?? '');
 }
 
 /// Whether [file] is a Word document (.docx): the Mac app opens it in Word
@@ -49,26 +51,61 @@ bool rdIsWordFile(SongFile file) {
   return rdIsWordName(Uri.tryParse(file.url)?.path ?? '');
 }
 
+bool rdIsSibeliusName(String name) => name.toLowerCase().endsWith('.sib');
+
 bool rdIsWordName(String name) => name.toLowerCase().endsWith('.docx');
 
-/// [name] as one segment of a macOS path: no "/" or ":" (Finder shows ":" as
-/// "/"), no control characters, no leading dots, at most 80 characters.
-String rdSafePathSegment(String name, {String fallback = 'Werk'}) {
-  var s =
-      name
-          .replaceAll(RegExp(r'[/:\\]'), '-')
-          .replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '')
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .trim()
-          .replaceFirst(RegExp(r'^\.+'), '')
-          .trim();
-  if (s.length > 80) {
+/// Whether paths are Windows paths here (the Windows app).
+bool get _onWindows => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+
+/// Longest path segment: 80 characters, on Windows 60 (Sibelius and Word
+/// there may not open a path longer than 260 characters:
+/// `C:\Users\<name>\Downloads\Attendix Noten\` plus group, Werk and file).
+int rdMaxPathSegment({bool? windows}) => (windows ?? _onWindows) ? 60 : 80;
+
+/// [name] as one segment of a path on this device: no "/" or ":" (Finder
+/// shows ":" as "/"), no "\", no control or invisible characters (as in
+/// "Downloads", [stripUnsafeNameChars]), no leading dots, at most
+/// [rdMaxPathSegment] characters. On Windows ([windows], default: this
+/// device) also none of `< > " | ? *`, no trailing dots or spaces and no
+/// reserved device name ("CON", "AUX.sib", "COM1" …, [windowsSafeName]).
+String rdSafePathSegment(String name, {String fallback = 'Werk', bool? windows}) {
+  final win = windows ?? _onWindows;
+  var s = stripUnsafeNameChars(
+    name
+        .replaceAll(win ? windowsForbiddenNameChars : RegExp(r'[/:\\]'), '-')
+        .replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '')
+        .replaceAll(RegExp(r'\s+'), ' '),
+  );
+  final max = rdMaxPathSegment(windows: win);
+  if (s.length > max) {
     // Shortened before the extension (".sib" decides which app opens it).
     final dot = s.lastIndexOf('.');
     final ext = dot > 0 && s.length - dot <= 6 ? s.substring(dot) : '';
-    s = s.substring(0, 80 - ext.length).trim() + ext;
+    s = s.substring(0, max - ext.length).trim() + ext;
   }
+  if (win) s = windowsSafeName(s, replacement: '-');
   return s.isEmpty ? fallback : s;
+}
+
+/// Last segment of [path] (the file name). On Windows a path may hold "\"
+/// and "/" (folders listed by Windows use "\", Attendix joins with "/").
+String rdBaseName(String path, {bool? windows}) =>
+    path.split((windows ?? _onWindows) ? RegExp(r'[/\\]') : RegExp('/')).last;
+
+/// Whether [a] and [b] name the same path (on Windows "\" and "/" alike,
+/// letters in any case, as Windows compares them).
+bool rdSamePath(String a, String b, {bool? windows}) {
+  if (!(windows ?? _onWindows)) return a == b;
+  String norm(String p) => p.replaceAll('/', r'\').toLowerCase();
+  return norm(a) == norm(b);
+}
+
+/// [path] without trailing "\" or "/" ("D:\" is "D:", Downloads at a
+/// drive root); "/" alone stays.
+String rdWithoutTrailingSeparator(String path) {
+  final trimmed = path.replaceFirst(RegExp(r'[/\\]+$'), '');
+  return trimmed.isEmpty ? path : trimmed;
 }
 
 /// Work folder of a Werk: "Nr Titel", as in the Werke list.
@@ -119,6 +156,7 @@ class RdSibeliusCheckout {
     this.failedAt,
     this.failCount = 0,
     this.attempts = const [],
+    this.openedAt,
   });
 
   /// Real path of the copy (its key).
@@ -155,6 +193,10 @@ class RdSibeliusCheckout {
   /// have gone through although its answer got lost.
   final List<String> attempts;
 
+  /// When (ms) it was last opened through Attendix (null: copies stored
+  /// before Attendix kept it).
+  final int? openedAt;
+
   /// Whether [file] (of [songId] in [tenantId]) is the one this copy edits.
   bool matches(int tenantId, int songId, SongFile file) =>
       this.tenantId == tenantId &&
@@ -174,6 +216,7 @@ class RdSibeliusCheckout {
     int? failedAt,
     int? failCount,
     List<String>? attempts,
+    int? openedAt,
     bool clearFailed = false,
   }) => RdSibeliusCheckout(
     path: path,
@@ -192,6 +235,7 @@ class RdSibeliusCheckout {
     failedAt: clearFailed ? null : (failedAt ?? this.failedAt),
     failCount: clearFailed ? 0 : (failCount ?? this.failCount),
     attempts: attempts ?? this.attempts,
+    openedAt: openedAt ?? this.openedAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -211,6 +255,7 @@ class RdSibeliusCheckout {
     'failedAt': failedAt,
     'failCount': failCount,
     'attempts': attempts,
+    'openedAt': openedAt,
   };
 
   static RdSibeliusCheckout? fromJson(Object? json) {
@@ -253,8 +298,33 @@ class RdSibeliusCheckout {
         for (final a in (json['attempts'] as List?) ?? const [])
           if (a is String) a,
       ],
+      openedAt: json['openedAt'] as int?,
     );
   }
+}
+
+/// Whether a save of [checkout] is only on this device so far (its upload
+/// failed and is tried again).
+bool rdSibeliusUploadPending(RdSibeliusCheckout checkout) => checkout.failedModified != null;
+
+/// How long the copy may be missing before it is let go (Sibelius replaces
+/// the file while saving; a moved or deleted copy is let go after that).
+const Duration rdSibeliusMissingGrace = Duration(minutes: 1);
+
+/// How long a copy without a pending save is kept in step without being
+/// opened or saved.
+const Duration rdSibeliusIdleLimit = Duration(days: 14);
+
+/// Whether [checkout] is let go at [now] (ms): its copy has been missing
+/// since [missingSince] for [rdSibeliusMissingGrace], or it was neither
+/// opened nor saved for [rdSibeliusIdleLimit] and nothing waits for upload.
+bool rdSibeliusCheckoutStale(RdSibeliusCheckout checkout, int now, {int? missingSince}) {
+  // A missing copy is let go only after the grace (Sibelius replaces the
+  // file while saving): never by the idle limit meanwhile.
+  if (missingSince != null) return now - missingSince >= rdSibeliusMissingGrace.inMilliseconds;
+  if (rdSibeliusUploadPending(checkout)) return false;
+  final active = (checkout.openedAt ?? 0) > checkout.modified ? checkout.openedAt! : checkout.modified;
+  return now - active >= rdSibeliusIdleLimit.inMilliseconds;
 }
 
 /// Pause before a failed upload is tried again: 15 s, 30 s, then every
@@ -284,13 +354,22 @@ String rdSibeliusAttemptName(String fileName, int stamp) {
 /// Exported parts waiting to be taken over: the PDFs in a work folder's
 /// [rdSibeliusPartsFolder] that are newer than what was taken last.
 class RdSibeliusParts {
-  const RdSibeliusParts({required this.folder, required this.tenantId, required this.songId, required this.paths});
+  const RdSibeliusParts({
+    required this.folder,
+    required this.tenantId,
+    required this.songId,
+    required this.paths,
+    this.userId,
+  });
 
   /// The parts folder (key).
   final String folder;
   final int tenantId;
   final int songId;
   final List<String> paths;
+
+  /// The account whose copy exported them (only it is offered them).
+  final String? userId;
 }
 
 /// The PDFs of a parts folder ([entries]: path, modification time in ms)

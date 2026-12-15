@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../core/providers/song_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
+import '../../../../../core/services/native/document_opener.dart';
 import '../../../../../core/services/song_file_service.dart';
 import '../../../../../core/utils/error_message.dart';
 import '../../../../../core/utils/toast_helper.dart';
@@ -21,7 +22,7 @@ import '../../../data/sibelius/sibelius_logic.dart';
 import '../../../data/sibelius/sibelius_sync.dart';
 import '../../../../../shared/widgets/components/components.dart';
 
-/// REDESIGN (Mac app): the actions of "In Sibelius bearbeiten" (see
+/// REDESIGN (Mac and Windows app): the actions of "In Sibelius bearbeiten" (see
 /// rd_sibelius_logic.dart).
 
 const String _introSeenKey = 'rd_sibelius_intro_seen';
@@ -35,11 +36,14 @@ Future<void> rdEditInSibelius(BuildContext context, WidgetRef ref, SongDetailDat
   final songId = data.song.id;
   if (songId == null) return;
 
+  // The explanation is about the plug-in (Mac app only).
   var introSeen = true;
-  try {
-    introSeen = (await SharedPreferences.getInstance()).getBool(_introSeenKey) ?? false;
-  } catch (_) {
-    // Without preferences the explanation is skipped.
+  if (rdSibeliusPluginSupported) {
+    try {
+      introSeen = (await SharedPreferences.getInstance()).getBool(_introSeenKey) ?? false;
+    } catch (_) {
+      // Without preferences the explanation is skipped.
+    }
   }
   if (!introSeen && context.mounted) {
     final choice = await showAppDialog<_IntroChoice>(
@@ -74,19 +78,21 @@ Future<void> rdEditInSibelius(BuildContext context, WidgetRef ref, SongDetailDat
   }
 
   if (!context.mounted) return;
-  await _editOnMac(context, ref, data, file);
+  await _editHere(context, ref, data, file);
 }
 
-/// Opens the Word document [file] of the Werk in Word (Mac app, the same
+/// Opens the Word document [file] of the Werk in Word (Mac and Windows app, the same
 /// flow as Sibelius without plug-in): every save there replaces the file.
 Future<void> rdEditInWord(BuildContext context, WidgetRef ref, SongDetailData data, SongFile file) =>
-    _editOnMac(context, ref, data, file);
+    _editHere(context, ref, data, file);
 
-Future<void> _editOnMac(BuildContext context, WidgetRef ref, SongDetailData data, SongFile file) async {
+Future<void> _editHere(BuildContext context, WidgetRef ref, SongDetailData data, SongFile file) async {
   final l10n = context.l10n;
   final songId = data.song.id;
   if (songId == null) return;
   final word = rdIsWordFile(file);
+  // "Weiter in Sibelius": the open copy comes to the front without a hint.
+  final reopened = rdReadOpenCopy(ref, songId, file) != null;
   try {
     final service = await ref.read(readySongFileServiceProvider.future);
     final result = await ref
@@ -103,6 +109,7 @@ Future<void> _editOnMac(BuildContext context, WidgetRef ref, SongDetailData data
     if (!context.mounted) return;
     switch (result) {
       case RdSibeliusOpen.opened:
+        if (reopened) return;
         ToastHelper.showInfo(
           context,
           word ? l10n.redesignFilesWordOpened(file.fileName) : l10n.redesignFilesSibeliusOpened(file.fileName),
@@ -175,7 +182,7 @@ Future<void> _writePlugin(String pluginsFolder) async {
   await File('${dir.path}/$rdSibeliusPluginFileName').writeAsBytes(rdSibeliusPluginOfThisApp(), flush: true);
 }
 
-/// Starts keeping open Sibelius copies in step (Mac app) and shows what
+/// Starts keeping open Sibelius copies in step (Mac and Windows app) and shows what
 /// happened with each save as a toast.
 void rdStartSibeliusSync(WidgetRef ref, GoRouter router) {
   if (!rdSibeliusSupported) return;
@@ -222,10 +229,10 @@ void rdStartSibeliusSync(WidgetRef ref, GoRouter router) {
   unawaited(sync.start());
 }
 
-/// Whether [file] opens in Sibelius here (Mac app, .sib).
+/// Whether [file] opens in Sibelius here (Mac and Windows app, .sib).
 bool rdOpensInSibelius(SongFile file) => rdSibeliusSupported && rdIsSibeliusFile(file);
 
-/// Whether "In Word bearbeiten" is offered for [file] (Mac app, .docx; a
+/// Whether "In Word bearbeiten" is offered for [file] (Mac and Windows app, .docx; a
 /// click still opens the in-app viewer).
 bool rdEditsInWord(SongFile file) => rdSibeliusSupported && rdIsWordFile(file);
 
@@ -244,7 +251,7 @@ class RdSibeliusPluginHintRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!rdSibeliusSupported || !files.any(rdIsSibeliusFile)) return const SizedBox.shrink();
+    if (!rdSibeliusPluginSupported || !files.any(rdIsSibeliusFile)) return const SizedBox.shrink();
     if (!(ref.watch(rdSibeliusPluginHintProvider).valueOrNull ?? false)) return const SizedBox.shrink();
     final p = context.rd;
     final l10n = context.l10n;
@@ -281,4 +288,51 @@ class RdSibeliusPluginHintRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The copy of [file] of the Werk [songId] the signed-in user has open
+/// (Mac and Windows app), watched: call in build.
+RdSibeliusCheckout? rdWatchOpenCopy(WidgetRef ref, int? songId, SongFile file) {
+  if (!rdSibeliusSupported || songId == null) return null;
+  final tenantId = rdSongTenantId(ref);
+  if (tenantId == null) return null;
+  return ref.watch(rdSibeliusSyncProvider.select((s) => s.openCopy(tenantId, songId, file)));
+}
+
+/// [rdWatchOpenCopy] outside build.
+RdSibeliusCheckout? rdReadOpenCopy(WidgetRef ref, int? songId, SongFile file) {
+  if (!rdSibeliusSupported || songId == null) return null;
+  final tenantId = ref.read(songFileServiceProvider).tenantId;
+  if (tenantId == null) return null;
+  return ref.read(rdSibeliusSyncProvider).openCopy(tenantId, songId, file);
+}
+
+/// "Weiter in Sibelius" / "Weiter in Word": opens the open copy of [file]
+/// again (the app comes to the front).
+Future<void> rdContinueEditing(BuildContext context, WidgetRef ref, SongDetailData data, SongFile file) =>
+    rdIsWordFile(file) ? rdEditInWord(context, ref, data, file) : rdEditInSibelius(context, ref, data, file);
+
+/// "Im Ordner zeigen": the copy in its folder.
+Future<void> rdRevealOpenCopy(BuildContext context, RdSibeliusCheckout copy) async {
+  final shown = await revealInFolder(copy.path);
+  if (!shown && context.mounted) ToastHelper.showError(context, context.l10n.redesignFilesContinueRevealFailed);
+}
+
+/// "Bearbeitung abschließen": the copy is not kept in step any more (it
+/// stays in its folder). Asks first when changes are not uploaded yet.
+Future<void> rdFinishEditing(BuildContext context, WidgetRef ref, RdSibeliusCheckout copy) async {
+  final l10n = context.l10n;
+  final sync = ref.read(rdSibeliusSyncProvider.notifier);
+  if (await sync.hasChangesNotUploaded(copy.path)) {
+    if (!context.mounted) return;
+    final finish = await showAppConfirm(
+      context,
+      title: l10n.redesignFilesContinueFinishTitle,
+      message: l10n.redesignFilesContinueFinishMessage(copy.fileName),
+      confirmText: l10n.redesignFilesContinueFinishConfirm,
+      cancelText: l10n.commonCancel,
+    );
+    if (!finish) return;
+  }
+  await sync.finish(copy.path);
 }

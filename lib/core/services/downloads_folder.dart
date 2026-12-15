@@ -23,6 +23,24 @@ const maxFileStemBytes = 200;
 /// spaces.
 String stripUnsafeNameChars(String name) => name.replaceAll(_invisible, '').replaceFirst(RegExp(r'^[\s.]+'), '').trim();
 
+/// Characters Windows does not allow in a file or folder name.
+final windowsForbiddenNameChars = RegExp(r'[<>:"/\\|?*]');
+
+/// Device names Windows reserves, also with spaces or an extension after
+/// them ("CON", "nul.txt", "COM1 .sib", "LPT¹").
+final _windowsReservedName = RegExp(r'^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])\s*(\..*)?$', caseSensitive: false);
+
+/// [name] as Windows can store it: the characters `< > : " / \ | ? *`
+/// become [replacement], trailing dots and spaces go (Windows drops them
+/// itself, so "Lied." and "Lied" would be the same file) and a reserved
+/// device name ("CON", "AUX.sib", "COM1", "LPT1" …) gets a leading "_".
+/// Does nothing else (see [stripUnsafeNameChars]); may return "".
+String windowsSafeName(String name, {String replacement = '_'}) {
+  var s = name.replaceAll(windowsForbiddenNameChars, replacement).replaceFirst(RegExp(r'[\s.]+$'), '');
+  if (_windowsReservedName.hasMatch(s)) s = '_$s';
+  return s;
+}
+
 /// [text] shortened to at most [maxBytes] UTF-8 bytes, never in the middle
 /// of a character.
 String truncateUtf8(String text, int maxBytes) {

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -172,9 +174,38 @@ class TelegramService {
 
   static const String botUsername = 'attendix_bot';
 
-  /// Get the Telegram bot link for connecting
-  String getBotLink(String userId) {
-    return 'https://t.me/$botUsername?start=$userId';
+  /// One-time link that connects Telegram to the signed-in account.
+  ///
+  /// The `attendix-bot` Edge Function (action `link_token`, with the user's
+  /// JWT) answers `https://t.me/attendix_bot?start=<token>`; the token is
+  /// valid 15 minutes and only once. Links with the account id are refused
+  /// by the bot (anyone knowing an id could otherwise take over its
+  /// Telegram notifications). Returns null for an unexpected answer;
+  /// throws when the function fails ([FunctionException] with status 429
+  /// when the account asked for too many links in a short time,
+  /// [TimeoutException] after [linkTimeout]).
+  Future<Uri?> createLinkUrl() async {
+    final response = await _supabase.functions
+        .invoke('attendix-bot', body: const {'action': 'link_token'})
+        .timeout(linkTimeout);
+    return parseLinkUrl(response.data);
+  }
+
+  /// How long "Verbinden" waits for the bot before it gives up.
+  static const Duration linkTimeout = Duration(seconds: 15);
+
+  /// Only `https://t.me/<bot>?start=<token>` is opened.
+  @visibleForTesting
+  static Uri? parseLinkUrl(Object? data) {
+    final url = data is Map ? data['url'] : null;
+    if (url is! String) return null;
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || uri.host != 't.me' || uri.hasPort) return null;
+    if (uri.userInfo.isNotEmpty || uri.path != '/$botUsername') return null;
+    if (uri.hasFragment || uri.queryParametersAll.length != 1) return null;
+    final token = uri.queryParameters['start'] ?? '';
+    if (!RegExp(r'^l[A-Za-z0-9_-]{43}$').hasMatch(token)) return null;
+    return uri;
   }
 
   /// Get notification config for user
@@ -203,11 +234,16 @@ class TelegramService {
     return NotificationConfig.fromJson(response);
   }
 
-  /// Update notification config
+  /// Update notification config.
+  ///
+  /// Never writes `telegram_chat_id`: only the bot sets a chat (one-time
+  /// link) and [disconnectTelegram] clears it. A page that loaded before the
+  /// bot linked the chat would otherwise wipe the new link with its stale
+  /// value when a switch is saved.
   Future<void> updateNotificationConfig(NotificationConfig config) async {
     await _supabase
         .from('notifications')
-        .update(config.toJson())
+        .update(config.toJson()..remove('telegram_chat_id'))
         .eq('id', config.id);
   }
 
