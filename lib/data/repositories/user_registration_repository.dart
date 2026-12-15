@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestBuilder;
 
 import '../../core/constants/enums.dart';
 import '../../core/utils/string_utils.dart';
@@ -12,6 +13,22 @@ final userRegistrationRepositoryProvider =
     Provider<UserRegistrationRepository>((ref) {
   return UserRegistrationRepository(ref);
 });
+
+/// Request header with the registration link id. The database accepts a
+/// sign-up by link only when it carries the group's valid link
+/// (`private.registration_link_tenant` in
+/// `supabase/sql/register_link_schutz.sql`, checked from Stufe 2 on).
+const registerLinkHeader = 'x-register-id';
+
+/// Sends the registration link id [registerId] with this request
+/// ([registerLinkHeader]); unchanged without one.
+extension RegisterLinkProof<T, S, R> on PostgrestBuilder<T, S, R> {
+  PostgrestBuilder<T, S, R> withRegisterLink(String? registerId) {
+    final id = registerId?.trim();
+    if (id == null || id.isEmpty) return this;
+    return setHeader(registerLinkHeader, id);
+  }
+}
 
 /// Thrown when an account flow fails; [message] is a German user-facing text.
 class AccountFlowException implements Exception {
@@ -105,6 +122,7 @@ class UserRegistrationRepository extends BaseRepository
     int? tenantId,
     bool selfRegister = false,
     int? personId,
+    String? registerLink,
   }) async {
     ensureNotDemo('registerUser'); // DEMO_GUARD
     final normalizedEmail = email.toLowerCase().trim();
@@ -127,7 +145,7 @@ class UserRegistrationRepository extends BaseRepository
         return userId;
       }
       await addUserToTenant(userId, role, normalizedEmail,
-          tenantId: targetTenantId);
+          tenantId: targetTenantId, registerLink: registerLink);
       if (!selfRegister) {
         await _inform(normalizedEmail, name, role, targetTenantId);
       }
@@ -142,7 +160,7 @@ class UserRegistrationRepository extends BaseRepository
       if (rows is List && rows.isNotEmpty && rows.first['id'] != null) {
         final userId = rows.first['id'] as String;
         await addUserToTenant(userId, role, normalizedEmail,
-            tenantId: targetTenantId);
+            tenantId: targetTenantId, registerLink: registerLink);
         if (!selfRegister) {
           await _inform(normalizedEmail, name, role, targetTenantId);
         }
@@ -177,7 +195,7 @@ class UserRegistrationRepository extends BaseRepository
       );
     }
     await addUserToTenant(userId, role, normalizedEmail,
-        tenantId: targetTenantId);
+        tenantId: targetTenantId, registerLink: registerLink);
     return userId;
   }
 
@@ -236,16 +254,17 @@ class UserRegistrationRepository extends BaseRepository
     }
   }
 
-  /// Ionic `addUserToTenant`.
+  /// Ionic `addUserToTenant`. A sign-up by link passes its [registerLink]
+  /// (see [registerLinkHeader]).
   Future<void> addUserToTenant(String userId, Role role, String email,
-      {int? tenantId}) async {
+      {int? tenantId, String? registerLink}) async {
     try {
       await supabase.from('tenantUsers').insert({
         'userId': userId,
         'role': role.value,
         'tenantId': tenantId ?? currentTenantId,
         'email': email,
-      });
+      }).withRegisterLink(registerLink);
     } catch (e, stack) {
       if (kDebugMode) debugPrint('addUserToTenant failed: $e\n$stack');
       throw AccountFlowException(l10nWithoutContext.svcAddUserToTenantFailed);

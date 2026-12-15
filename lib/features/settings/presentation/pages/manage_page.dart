@@ -12,6 +12,7 @@ import '../../../../core/providers/shift_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/providers/viewer_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/utils/async_value_utils.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/general_settings_helpers.dart' show holidayRegions;
@@ -723,7 +724,12 @@ class _EntryRow extends ConsumerWidget {
     final t = ref.watch(currentTenantProvider);
     if (t == null) return null;
     return switch (entry) {
-      RdManageEntry.registration => (t.registerId ?? '').isNotEmpty ? l10n.rdAdminOn : l10n.rdAdminOff,
+      // The link comes from the database (admins and Verantwortliche only).
+      // TENANT: only once it belongs to the current group (rdLoadedValue).
+      RdManageEntry.registration => switch (ref.watch(currentTenantRegisterIdProvider)) {
+          final a when !rdHasLoadedValue(a) => null,
+          final a => a.value != null ? l10n.rdAdminOn : l10n.rdAdminOff,
+        },
       RdManageEntry.critical =>
         (t.criticalRules ?? const []).isEmpty ? null : l10n.rdAdminCriticalCount(t.criticalRules!.length),
       RdManageEntry.holidays => !t.showHolidays

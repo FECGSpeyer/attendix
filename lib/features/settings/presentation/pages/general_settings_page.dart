@@ -17,6 +17,7 @@ import '../../../../core/utils/demo_guard.dart';
 import '../../../../core/utils/error_message.dart';
 import '../../../../core/utils/event_list_utils.dart';
 import '../../../../core/utils/toast_helper.dart';
+import '../../../people/presentation/widgets/members/invite_sheet.dart' show rdInviteLink;
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../data/repositories/tenant_settings_repository.dart';
 import '../../../../l10n/l10n.dart';
@@ -25,7 +26,7 @@ import '../../data/general_settings_helpers.dart'
     show holidayRegions, initialRegistrationFields, normalizeReasons, normalizeShowAllInfoText;
 import '../../../../core/logic/words.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
-import '../widgets/manage/manage_list.dart' show rdLoadedValue;
+import '../../../../core/utils/async_value_utils.dart';
 import '../widgets/manage/settings_sheets.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../shared/widgets/components/split_view.dart' show RdManageBackLink;
@@ -369,7 +370,16 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
           ),
         ];
       case RdTenantSettings.registration:
-        final registration = (t.registerId ?? '').isNotEmpty;
+        // Only admins and Verantwortliche get the link (and so whether it
+        // is on); the switch waits until it is known.
+        final registerIdAsync = ref.watch(currentTenantRegisterIdProvider);
+        final registerId = rdLoadedValue(registerIdAsync);
+        final registration = registerId != null;
+        final role = ref.watch(currentRoleProvider);
+        final known = rdHasLoadedValue(registerIdAsync) &&
+            !registerIdAsync.isLoading &&
+            (role.isAdmin || role.isResponsible);
+        final loadFailed = registerIdAsync.hasError && !registerIdAsync.isLoading;
         final noGroups = registration && ref.watch(groupsProvider).hasValue && !_hasSelectableGroups();
         return [
           RdGroupedList(
@@ -378,14 +388,17 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
                 title: l10n.rdSettingsAllowRegister,
                 subtitle: l10n.rdSettingsAllowRegisterHint,
                 value: registration,
-                onChanged: on((v) => _toggleRegistration(t, v)),
+                onChanged: known ? on((v) => _toggleRegistration(t, v)) : null,
               ),
               if (registration) ...[
                 RdListRow(
                   title: l10n.rdSettingsCopyRegisterLink,
                   titleColor: p.primary,
                   showChevron: false,
-                  onTap: () => _copyLink('https://attendix.de/register/${t.registerId}'),
+                  onTap: () {
+                    final link = rdInviteLink(registerId);
+                    if (link != null) _copyLink(link);
+                  },
                 ),
                 RdSwitchRow(
                   title: l10n.rdSettingsAutoApprove,
@@ -408,6 +421,13 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
             ],
           ),
           if (noGroups) RdListNote(l10n.rdWordsNoGroupsYet(kind)),
+          if (loadFailed) ...[
+            RdListNote(l10n.settingsFlutterLoadFailed(friendlyErrorMessage(registerIdAsync.error, l10n))),
+            RdTextLink(
+              label: l10n.messagesRetry,
+              onTap: () => ref.invalidate(currentTenantRegisterIdProvider),
+            ),
+          ],
         ];
       case RdTenantSettings.sharing:
         final sharing = (t.songSharingId ?? '').isNotEmpty;

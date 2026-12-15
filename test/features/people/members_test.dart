@@ -169,6 +169,8 @@ Widget _membersApp(
       ..._common(role, repo),
       rdMembersCriticalOnlyProvider.overrideWith((ref) => criticalOnly),
       linkedTenantsProvider.overrideWith((ref) async => linkedTenants),
+      // Registration is off (the link comes from the database).
+      currentTenantRegisterIdProvider.overrideWith((ref) async => null),
       realtimePlayersProvider.overrideWith((ref) => Stream.value(people ?? [_anna, _ben, _clara, _dora])),
       realtimePendingPlayersProvider.overrideWith((ref) => Stream.value([_emil])),
       playerAttendancePercentagesProvider.overrideWith((ref) async => const {1: 90, 2: 40, 3: 80, 4: 70}),
