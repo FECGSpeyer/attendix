@@ -8,7 +8,9 @@
 ///
 /// Only columns of the model: a column missing in the database would make
 /// PostgREST reject the whole query (42703), so add a column here only
-/// together with the model field and once it exists in production.
+/// together with the model field and once it exists in production, and in
+/// `supabase/sql/register_link_schutz_stufe1.sh` (checks the list before
+/// Stufe 1; a test keeps both equal).
 const tenantColumns = 'id, created_at, shortName, longName, maintainTeachers, showHolidays, type, '
     'withExcuses, practiceStart, practiceEnd, seasonStart, parents, betaProgram, showMembersList, '
     'region, song_sharing_id, additional_fields, auto_approve_registrations, registration_fields, '

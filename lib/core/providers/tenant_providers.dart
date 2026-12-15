@@ -43,11 +43,18 @@ final currentTenantIdProvider = Provider<int?>((ref) {
 /// off and for every role except admins and Verantwortliche. Follows the
 /// role, so a changed role reloads it. Invalidate after switching the link
 /// on or off.
+///
+/// TENANT: while switching groups [currentRoleProvider] may still hold the
+/// previous group's role; the link waits for the account's row in the
+/// current group ([currentTenantUserProvider]) before asking.
 final currentTenantRegisterIdProvider = FutureProvider<String?>((ref) async {
+  final tenantId = ref.watch(currentTenantIdProvider);
   final role = ref.watch(currentRoleProvider);
-  if (!(role.isAdmin || role.isResponsible)) return null;
   final repo = ref.watch(tenantSettingsRepositoryWithTenantProvider);
-  if (!repo.hasTenantId) return null;
+  final tenantUser = ref.watch(currentTenantUserProvider.future);
+  if (!(role.isAdmin || role.isResponsible)) return null;
+  if (tenantId == null || !repo.hasTenantId) return null;
+  if ((await tenantUser)?.tenantId != tenantId) return null;
   return repo.getRegisterId();
 });
 

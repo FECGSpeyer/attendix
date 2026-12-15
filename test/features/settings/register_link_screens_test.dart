@@ -2,6 +2,8 @@
 // "Mitglieder einladen" take it from currentTenantRegisterIdProvider (the
 // database hands it only to admins and Verantwortliche), not from the
 // group row, which no longer carries it.
+import 'dart:async';
+
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/attendance_type_providers.dart';
@@ -18,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../factories/test_factories.dart';
@@ -40,11 +43,20 @@ class _TenantNotifier extends CurrentTenantNotifier {
   }
 }
 
-Widget _app(Widget home, Future<String?> Function() registerId, {Role role = Role.admin}) => ProviderScope(
+/// The group the test is in; switching it reloads the link like a group
+/// switch in the app (a dependency of currentTenantRegisterIdProvider).
+final _group = StateProvider<int>((ref) => 1);
+
+Widget _app(Widget home, Future<String?> Function() registerId,
+        {Role role = Role.admin, Future<String?> Function(int group)? registerIdOf}) =>
+    ProviderScope(
       overrides: [
         supabaseAuthProvider.overrideWithValue(_auth),
         currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
-        currentTenantRegisterIdProvider.overrideWith((ref) => registerId()),
+        currentTenantRegisterIdProvider.overrideWith((ref) {
+          final group = ref.watch(_group);
+          return registerIdOf != null ? registerIdOf(group) : registerId();
+        }),
         groupsProvider.overrideWith((ref) async => [TestFactories.createGroup(id: 1, name: 'Sopran')]),
         attendanceTypesProvider.overrideWith((ref) async => const []),
         hasDutyTypesProvider.overrideWithValue(false),
@@ -152,6 +164,75 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('attendix.de/register/$_link'), findsOneWidget);
       expect(find.textContaining('99999999'), findsNothing);
+    });
+
+    testWidgets('Mitglieder einladen after a group switch shows no link of the previous group', (tester) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final second = Completer<String?>();
+      await tester.pumpWidget(_app(_inviteButton(), () async => null,
+          registerIdOf: (group) => group == 1 ? Future.value(_link) : second.future));
+      await tester.tap(find.text('öffnen'));
+      await tester.pumpAndSettle();
+      expect(find.text('attendix.de/register/$_link'), findsOneWidget);
+      expect(find.byType(QrImageView), findsOneWidget);
+
+      final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      container.read(_group.notifier).state = 2;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // Loading the new group's link: neither the old link nor its QR code.
+      expect(find.textContaining(_link), findsNothing);
+      expect(find.byType(QrImageView), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      second.complete(null);
+      await tester.pumpAndSettle();
+      expect(find.text('Die Anmeldung per Link ist für diese Gruppe aus.'), findsOneWidget);
+      expect(find.byType(QrImageView), findsNothing);
+    });
+
+    testWidgets('Mitglieder einladen: a failed load after a group switch shows the error, not the old link',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_inviteButton(), () async => null,
+          registerIdOf: (group) async => group == 1 ? _link : throw Exception('offline')));
+      await tester.tap(find.text('öffnen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QrImageView), findsOneWidget);
+
+      final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      container.read(_group.notifier).state = 2;
+      await tester.pumpAndSettle();
+      expect(find.textContaining(_link), findsNothing);
+      expect(find.byType(QrImageView), findsNothing);
+      expect(find.textContaining('Fehler beim Laden'), findsOneWidget);
+    });
+
+    testWidgets('Verwaltung › Registrierung after a group switch: the switch waits for the new link', (tester) async {
+      tester.view.physicalSize = const Size(390, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final second = Completer<String?>();
+      await tester.pumpWidget(_app(const RdGeneralSettingsPage(section: RdTenantSettings.registration), () async => null,
+          registerIdOf: (group) => group == 1 ? Future.value(_link) : second.future));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Anmelde-Link kopieren'), findsOneWidget);
+
+      final container = ProviderScope.containerOf(tester.element(find.byType(Switch).first));
+      container.read(_group.notifier).state = 2;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Anmelde-Link kopieren'), findsNothing);
+      expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNull);
+
+      second.complete(null);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+      expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNotNull);
     });
 
     testWidgets('Mitglieder einladen without a link: registration is off', (tester) async {

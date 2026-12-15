@@ -26,7 +26,7 @@ import '../../data/general_settings_helpers.dart'
     show holidayRegions, initialRegistrationFields, normalizeReasons, normalizeShowAllInfoText;
 import '../../../../core/logic/words.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
-import '../widgets/manage/manage_list.dart' show rdLoadedValue;
+import '../../../../core/utils/async_value_utils.dart';
 import '../widgets/manage/settings_sheets.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../shared/widgets/components/split_view.dart' show RdManageBackLink;
@@ -376,7 +376,7 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
         final registerId = rdLoadedValue(registerIdAsync);
         final registration = registerId != null;
         final role = ref.watch(currentRoleProvider);
-        final known = registerIdAsync.hasValue &&
+        final known = rdHasLoadedValue(registerIdAsync) &&
             !registerIdAsync.isLoading &&
             (role.isAdmin || role.isResponsible);
         final loadFailed = registerIdAsync.hasError && !registerIdAsync.isLoading;

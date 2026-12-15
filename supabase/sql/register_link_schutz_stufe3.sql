@@ -1,19 +1,40 @@
 -- STUFE 3 von supabase/sql/register_link_schutz.sql: Spalte
 -- tenants.register_id nur noch über public.tenant_register_id.
 --
+-- ==================== GESPERRT – NOCH NICHT EINSPIELEN ====================
+-- Die Ionic-App ist noch im Einsatz: Sie liest tenants an vielen Stellen
+-- mit `select('*')` (die Abfrage schlüge danach als Ganzes fehl) und
+-- schreibt beim Speichern der Einstellungen register_id aus der geladenen
+-- Zeile zurück. Erst einspielen, wenn
+--   a) die Ionic-App angepasst (eigener PR im Ionic-Repo: feste
+--      Spaltenliste ohne register_id, Link über public.tenant_register_id,
+--      register_id nur beim Ein- und Ausschalten schreiben) und überall
+--      ausgerollt ist, oder sie abgeschaltet ist, und
+--   b) die App-Version mit diesem Umbau auch in den Mac-, iPhone- und
+--      Android-Apps im Umlauf ist: Ältere Builds lesen tenants mit
+--      `select *` und könnten danach die Gruppe nicht mehr laden.
+-- Die Datei bricht ohne Änderung ab, solange sie nicht ausdrücklich
+-- freigegeben ist (register_link_schutz_stufe3.sh --freigegeben setzt
+-- attendix.stufe3_freigegeben = 'ja' nur für diesen Lauf).
+-- ==========================================================================
+--
 -- Angemeldete Konten (und Besucher ohne Anmeldung) lesen register_id nicht
 -- mehr direkt. Admins und Verantwortliche bekommen den Link ihrer Gruppe
 -- über public.tenant_register_id; die Registrierungsseite liest die Gruppe
 -- über public.public_register_tenant / public_register_groups
 -- (public_song_sharing.sql).
 --
--- Erst einspielen, wenn
---   1. register_link_schutz.sql und public_song_sharing.sql eingespielt
---      sind (die Datei prüft das und bricht sonst ohne Änderung ab),
---   2. die App-Version mit diesem Umbau auch in den Mac-, iPhone- und
---      Android-Apps im Umlauf ist: Ältere Builds lesen tenants mit
---      `select *` und könnten danach die Gruppe nicht mehr laden.
+-- Außerdem vorher:
+--   1. register_link_schutz.sql und public_song_sharing.sql sind
+--      eingespielt (die Datei prüft das und bricht sonst ohne Änderung ab),
+--      sinnvollerweise auch public_song_sharing_stufe2.sql und Stufe 2.
+--   2. Die Link-Vorschau auf dem VPS läuft mit dem aktuellen
+--      deploy/vps/web/link-preview/server.mjs (liest über
+--      public_register_tenant; die alte Ersatzabfrage filtert nach
+--      register_id und fände die Gruppe danach nicht mehr), und
+--      functions/register/[id].js ist auf Cloudflare veröffentlicht.
 -- Läuft als eine Transaktion und ist mehrfach ausführbar.
+-- Einspielen auf dem VPS: register_link_schutz_stufe3.sh --freigegeben.
 --
 -- Neue Spalten in tenants sind für angemeldete Konten danach erst lesbar
 -- nach
@@ -25,11 +46,15 @@
 --   -- nur, wenn anon vorher alle Spalten lesen durfte (also
 --   -- public_song_sharing_stufe2.sql noch nicht eingespielt ist):
 --   grant select on public.tenants to anon;
+--   notify pgrst, 'reload schema';
 
 begin;
 
 do $$
 begin
+  if current_setting('attendix.stufe3_freigegeben', true) is distinct from 'ja' then
+    raise exception 'Stufe 3 ist gesperrt, bis die Ionic-App angepasst oder abgeschaltet ist und die neuen nativen Apps im Umlauf sind (siehe Kopf der Datei)';
+  end if;
   if to_regprocedure('public.tenant_register_id(bigint)') is null then
     raise exception 'register_link_schutz.sql (Stufe 1) fehlt: Stufe 3 nicht einspielen';
   end if;
@@ -52,6 +77,21 @@ begin
     and (coalesce(p.qual, '') || ' ' || coalesce(p.with_check, '')) ~ 'register_id';
   if found is not null then
     raise exception 'Stufe 3 abgebrochen, diese Policies lesen register_id: %', found;
+  end if;
+
+  -- Views run with the rights of their owner (unless security_invoker): one
+  -- that hands out register_id would keep doing so.
+  select string_agg(format('%s.%s', v.schemaname, v.viewname), ', ' order by v.schemaname, v.viewname)
+  into found
+  from (
+    select schemaname, viewname, definition from pg_views
+    union all
+    select schemaname, matviewname, definition from pg_matviews
+  ) v
+  where v.schemaname not in ('pg_catalog', 'information_schema')
+    and v.definition ~ 'register_id';
+  if found is not null then
+    raise exception 'Stufe 3 abgebrochen, diese Views lesen register_id: %', found;
   end if;
 end $$;
 

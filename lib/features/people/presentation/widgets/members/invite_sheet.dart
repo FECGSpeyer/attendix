@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../../core/providers/tenant_providers.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/theme/design_theme.dart';
+import '../../../../../core/utils/async_value_utils.dart';
 import '../../../../../core/utils/error_message.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/widgets/components/actions.dart' show rdShareLink;
@@ -48,15 +49,18 @@ class _InviteSheet extends ConsumerWidget {
     final tenant = ref.watch(currentTenantProvider);
     final registerId = ref.watch(currentTenantRegisterIdProvider);
     // Only admins and Verantwortliche get the link from the database: wait
-    // for it instead of showing "off" for a moment.
-    final link = rdInviteLink(registerId.valueOrNull);
+    // for it instead of showing "off" for a moment. TENANT: only the link of
+    // the current group; after a group switch or with an error the provider
+    // may still hold the previous group's link (rdLoadedValue).
+    final loaded = rdHasLoadedValue(registerId);
+    final link = rdInviteLink(rdLoadedValue<String?>(registerId));
     final group = tenant?.longName.isNotEmpty == true ? tenant!.longName : (tenant?.shortName ?? '');
 
     final children = <Widget>[
       Text(l10n.redesignInviteTitle, style: RdType.cardTitle(p)),
       const SizedBox(height: 4),
     ];
-    if (registerId.hasError && !registerId.hasValue) {
+    if (registerId.hasError && !registerId.isLoading) {
       children.addAll([
         Text(
           l10n.settingsFlutterLoadFailed(friendlyErrorMessage(registerId.error, l10n)),
@@ -69,7 +73,7 @@ class _InviteSheet extends ConsumerWidget {
           onPressed: () => ref.invalidate(currentTenantRegisterIdProvider),
         ),
       ]);
-    } else if (!registerId.hasValue) {
+    } else if (!loaded) {
       children.add(const Padding(
         padding: EdgeInsets.all(24),
         child: Center(child: CircularProgressIndicator.adaptive()),
@@ -91,7 +95,7 @@ class _InviteSheet extends ConsumerWidget {
     } else {
       children.addAll([
         Text(
-          tenant!.autoApproveRegistrations ? l10n.redesignInviteIntroAuto : l10n.redesignInviteIntro,
+          tenant?.autoApproveRegistrations == true ? l10n.redesignInviteIntroAuto : l10n.redesignInviteIntro,
           style: RdType.body(p).copyWith(color: p.text2),
         ),
         const SizedBox(height: 16),
