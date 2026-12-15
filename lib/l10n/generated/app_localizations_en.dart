@@ -7456,6 +7456,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifFlutterTelegramLinkFailed =>
+      'The Telegram link could not be created. Please try again later.';
+
+  @override
+  String get notifFlutterTelegramLinkHint =>
+      'Tap “Start” in Telegram. The link is valid for 15 minutes and only once.';
+
+  @override
+  String get notifFlutterTelegramLinkOpen => 'Open Telegram';
+
+  @override
+  String get notifFlutterTelegramLinkRateLimited =>
+      'You just created several Telegram links. Please wait a few minutes.';
+
+  @override
+  String get notifFlutterTelegramLinkTitle => 'Connect Telegram';
+
+  @override
   String get notifFlutterTelegramOpenFailed => 'Could not open Telegram';
 
   @override

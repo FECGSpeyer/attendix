@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/providers/push_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/error_reporter.dart';
 import '../../../../core/services/live_activity_service.dart';
 import '../../../../core/services/telegram_service.dart';
 import '../../../../core/services/tracking/tracking_event.dart';
@@ -22,6 +24,8 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../core/utils/dialog_helper.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/adaptive/adaptive.dart';
+import '../../../../shared/widgets/adaptive/ion_loading.dart' show showIonLoading;
 import '../../../../shared/widgets/components/components.dart';
 
 /// REDESIGN: Ich › Benachrichtigungen (canvas "Benachrichtigungen"): the
@@ -45,6 +49,15 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
 
   /// "Weitere" in "Für mich" is open.
   bool _showMore = false;
+
+  /// A link for Telegram is being created (no second request meanwhile).
+  bool _creatingTelegramLink = false;
+
+  /// Saves still running, and a counter of changes to [_config] by saves
+  /// and realtime: a reload only applies when neither moved meanwhile, so it
+  /// never undoes a change that is still being saved.
+  int _pendingWrites = 0;
+  int _configGeneration = 0;
   late final SupabaseClient _supabase;
 
   @override
@@ -56,10 +69,42 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     WidgetsBinding.instance.addObserver(this);
   }
 
-  /// Back from the system settings: the permission may have changed.
+  /// Back from the system settings: the permission may have changed. Back
+  /// from Telegram: the bot may have linked the chat while the realtime
+  /// channel was paused in the background, so the settings are read again.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _checkBlocked();
+    if (state != AppLifecycleState.resumed) return;
+    _checkBlocked();
+    _reloadConfig();
+  }
+
+  /// Reads the settings again without the loading state; a failure keeps
+  /// the shown settings (the realtime channel still updates them).
+  Future<void> _reloadConfig() async {
+    final userId = _supabase.auth.currentUser?.id;
+    if (userId == null || _loading || _pendingWrites > 0) return;
+    final generation = _configGeneration;
+    try {
+      final config = await ref.read(telegramServiceProvider).getNotificationConfig(userId);
+      if (!mounted || _supabase.auth.currentUser?.id != userId) return;
+      if (_pendingWrites > 0 || generation != _configGeneration) return;
+      setState(() => _config = config);
+      // The first load may have failed before the channel was opened.
+      _subscribe(userId);
+    } catch (_) {}
+  }
+
+  /// Runs a save of the settings (see [_pendingWrites]).
+  Future<T> _writing<T>(Future<T> Function() write) async {
+    _configGeneration++;
+    _pendingWrites++;
+    try {
+      return await write();
+    } finally {
+      _pendingWrites--;
+      _configGeneration++;
+    }
   }
 
   Future<void> _checkBlocked() async {
@@ -120,6 +165,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
           callback: (payload) {
             final row = payload.newRecord;
             if (row.isNotEmpty && row['id'] == userId && mounted) {
+              _configGeneration++;
               setState(() => _config = NotificationConfig.fromJson(row));
             }
           },
@@ -133,7 +179,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     // Read before the await: the page may be left while saving.
     final tracking = ref.read(trackingServiceProvider);
     try {
-      await ref.read(telegramServiceProvider).updateNotificationConfig(next);
+      await _writing(() => ref.read(telegramServiceProvider).updateNotificationConfig(next));
       tracking.track(
         TrackingEvent.notificationSettingsChanged,
         properties: {'enabled': next.enabled, 'pushEnabled': next.pushEnabled},
@@ -148,7 +194,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
   Future<void> _togglePush(NotificationConfig config, bool enabled) async {
     setState(() => _config = config.copyWith(pushEnabled: enabled));
     try {
-      await ref.read(pushServiceProvider).togglePush(enabled, rethrowErrors: true);
+      await _writing(() => ref.read(pushServiceProvider).togglePush(enabled, rethrowErrors: true));
       // Turning push on may have just shown (and been refused at) the
       // system prompt.
       if (mounted) await _checkBlocked();
@@ -170,15 +216,75 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     }
   }
 
+  /// Asks the bot for a one-time link of this account, then opens it from
+  /// the dialog's button, so browsers keep the user gesture a new window
+  /// needs (same as the Telegram card of a Termin).
   Future<void> _connectTelegram() async {
     final userId = _supabase.auth.currentUser?.id;
-    if (userId == null) return;
-    final uri = Uri.parse(ref.read(telegramServiceProvider).getBotLink(userId));
+    if (_creatingTelegramLink || userId == null) return;
+    _creatingTelegramLink = true;
+    Uri? target;
+    var rateLimited = false;
+    final loading = showIonLoading(context);
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      if (mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
+      target = await ref.read(telegramServiceProvider).createLinkUrl();
+      if (target == null) {
+        ErrorReporter.report(StateError('unexpected link_token answer'), StackTrace.current,
+            where: 'notifications_page.connectTelegram');
+      }
+    } on TimeoutException {
+      // No answer in time (offline, slow network): same hint, nothing to report.
+    } on FunctionException catch (e) {
+      rateLimited = e.status == 429;
+      if (!rateLimited) ErrorReporter.report(e, StackTrace.current, where: 'notifications_page.connectTelegram');
+    } catch (e, st) {
+      ErrorReporter.report(e, st, where: 'notifications_page.connectTelegram');
+    } finally {
+      loading.dismiss();
+      _creatingTelegramLink = false;
     }
+    // The link belongs to the account that asked for it.
+    bool isCurrent() => mounted && _supabase.auth.currentUser?.id == userId;
+    if (!mounted || !isCurrent()) return;
+    if (target == null) {
+      ToastHelper.showError(
+        context,
+        rateLimited ? context.l10n.notifFlutterTelegramLinkRateLimited : context.l10n.notifFlutterTelegramLinkFailed,
+      );
+      return;
+    }
+    final link = target;
+    await showAppDialog<void>(
+      context: context,
+      builder: (ctx) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: AppAlertDialog(
+            title: Text(ctx.l10n.notifFlutterTelegramLinkTitle),
+            content: Text(ctx.l10n.notifFlutterTelegramLinkHint),
+            scrollable: true,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(ctx.l10n.commonCancel),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.of(ctx).pop();
+                  if (!isCurrent()) return;
+                  var opened = false;
+                  try {
+                    opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+                  } catch (_) {}
+                  if (!opened && mounted) ToastHelper.showError(context, context.l10n.notifFlutterTelegramOpenFailed);
+                },
+                child: Text(ctx.l10n.notifFlutterTelegramLinkOpen),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _disconnectTelegram(NotificationConfig config) async {
@@ -190,7 +296,17 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
       confirmText: l10n.redesignNotifTelegramDisconnect,
       isDestructive: true,
     );
-    if (confirmed) await _update(config.copyWith(telegramChatId: ''));
+    if (!confirmed || !mounted) return;
+    final previous = _config;
+    setState(() => _config = config.copyWith(telegramChatId: ''));
+    try {
+      await _writing(() => ref.read(telegramServiceProvider).disconnectTelegram(config.id));
+    } catch (e, st) {
+      ErrorReporter.report(e, st, where: 'notifications_page.disconnectTelegram');
+      if (!mounted) return;
+      setState(() => _config = previous);
+      ToastHelper.showError(context, l10n.notifFlutterUpdateFailed);
+    }
   }
 
   Widget _switch(String title, bool value, ValueChanged<bool> onChanged, {String? subtitle}) {

@@ -40,6 +40,54 @@ void main() {
       expect(await result, isTrue);
     });
 
+    Future<void> pumpTwoButtons(WidgetTester tester, Size size, double scale, String a, String b) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MediaQuery(
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+        child: app(const SizedBox()),
+      ));
+      final ctx = tester.element(find.byType(Scaffold));
+      showAppDialog<void>(
+        context: ctx,
+        builder: (c) => AppAlertDialog(
+          title: const Text('Titel'),
+          content: const Text('Text'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(a)),
+            ElevatedButton(onPressed: () => Navigator.pop(c), child: Text(b)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('two short buttons stay side by side', (tester) async {
+      await pumpTwoButtons(tester, const Size(390, 844), 1, 'Nein', 'Ja');
+      final left = tester.getRect(find.widgetWithText(OutlinedButton, 'Nein'));
+      final right = tester.getRect(find.widgetWithText(FilledButton, 'Ja'));
+      expect(left.top, right.top);
+      expect(left.right, lessThan(right.left));
+      expect(left.height, right.height);
+    });
+
+    testWidgets('two buttons that do not fit on one line are stacked, equally high', (tester) async {
+      // (Test font: every letter is a square, so the labels are short.)
+      await pumpTwoButtons(tester, const Size(320, 640), 1.6, 'Zurück', 'Öffnen');
+      expect(tester.takeException(), isNull);
+      final cancel = tester.getRect(find.widgetWithText(OutlinedButton, 'Zurück'));
+      final open = tester.getRect(find.widgetWithText(FilledButton, 'Öffnen'));
+      expect(cancel.width, open.width);
+      expect(cancel.left, open.left);
+      expect(cancel.bottom, lessThan(open.top));
+      expect(cancel.height, open.height);
+      // The label keeps vertical air inside its button.
+      final text = tester.getRect(find.text('Öffnen'));
+      expect(text.top - open.top, greaterThanOrEqualTo(9));
+      expect(open.bottom - text.bottom, greaterThanOrEqualTo(9));
+    });
+
     testWidgets('showAppPrompt returns entered text', (tester) async {
       await tester.pumpWidget(app(const SizedBox()));
       final ctx = tester.element(find.byType(Scaffold));

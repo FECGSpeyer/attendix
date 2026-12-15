@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 Geburtstags-Benachrichtigungen einer Gruppe gehen nur noch an deren aktive Admins und Verantwortliche, andere Mitglieder bekommen nur ihren eigenen Glückwunsch, und jede Benachrichtigung kommt höchstens einmal am Tag"]}
