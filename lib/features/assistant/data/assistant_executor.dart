@@ -22,6 +22,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/enums.dart' show Role;
 import '../../../core/providers/attendance_detail_providers.dart';
 import '../../../core/providers/attendance_providers.dart';
 import '../../../core/providers/attendance_type_providers.dart';
@@ -197,8 +198,18 @@ class AssistantExecutor {
     return m.isEmpty ? null : m.first;
   }
 
-  Future<List<Person>> _activePlayers() async =>
-      (await ref.read(playersProvider.future)).where((p) => p.left == null && p.id != null).toList();
+  /// Active people of the tenant bound in the constructor: a person of
+  /// another tenant (a switch while loading) never reaches an answer.
+  Future<List<Person>> _activePlayers() async {
+    if (_tenantId == null) return const [];
+    return (await ref.read(playersProvider.future))
+        .where((p) => p.left == null && p.id != null && p.tenantId == _tenantId)
+        .toList();
+  }
+
+  /// The role checked again right before other people's data is read
+  /// (the gate in [run] stays the first check).
+  bool _may(bool Function(Role role) check) => check(ref.read(currentRoleProvider));
 
   Group? _group(List<Group> groups, String name) {
     final m = bestMatches(name, groups, (g) => [g.name, if (g.shortName != null) g.shortName!]);
@@ -207,6 +218,9 @@ class AssistantExecutor {
 
 
   Future<AssistantReply> _rate(AttendanceRateCommand c) async {
+    if (c.subject is! MeSubject && !_may(assistantSeesRatesOfOthers)) {
+      return const NoticeReply(AssistantNotice.noRights);
+    }
     final now = _clock();
     final range = resolvePeriod(c.period, now, _seasonStart);
     final types = await _types();
@@ -346,7 +360,7 @@ class AssistantExecutor {
     }
     final players = {
       for (final p in await ref.read(playersProvider.future))
-        if (p.id != null) p.id!: p,
+        if (p.id != null && p.tenantId == _tenantId) p.id!: p,
     };
     final statuses = await _reads.getEventStatuses(event!.id!);
     final counts = <int?, ({int present, int absent, int open})>{};
@@ -440,6 +454,7 @@ class AssistantExecutor {
   }
 
   Future<AssistantReply> _birthdays(BirthdaysCommand c) async {
+    if (!_may(assistantSeesBirthdays)) return const NoticeReply(AssistantNotice.noRights);
     final now = _clock();
     final range = resolvePeriod(c.period, now, _seasonStart);
     final people = <({String name, DateTime date, int age})>[];
@@ -454,7 +469,9 @@ class AssistantExecutor {
 
 
   Future<AssistantReply> _song(SongLastSungCommand c) async {
-    final songs = (await ref.read(songsProvider.future)).where((s) => s.id != null).toList();
+    if (!_may(assistantSeesSongs)) return const NoticeReply(AssistantNotice.noRights);
+    if (_tenantId == null) return NoticeReply(AssistantNotice.songNotFound, subject: c.title);
+    final songs = (await ref.read(songsProvider.future)).where((s) => s.id != null && s.tenantId == _tenantId).toList();
     final matches = _matchSongs(c.title, songs);
     if (matches.isEmpty) return NoticeReply(AssistantNotice.songNotFound, subject: c.title);
     final song = matches.first;

@@ -56,6 +56,22 @@ void main() {
     }
   });
 
+  test('Multi-Tenant Security: reads of others check the role again and the bound tenant', () {
+    final exec = readDartLibrary('lib/features/assistant/data/assistant_executor.dart');
+    String body(String name) {
+      final start = exec.indexOf('Future<AssistantReply> $name(');
+      expect(start, greaterThan(-1), reason: name);
+      return exec.substring(start, exec.indexOf('\n  }\n', start));
+    }
+
+    expect(body('_birthdays'), contains('_may(assistantSeesBirthdays)'));
+    expect(body('_rate'), contains('_may(assistantSeesRatesOfOthers)'));
+    expect(body('_song'), contains('_may(assistantSeesSongs)'));
+    expect(body('_song'), contains('s.tenantId == _tenantId'));
+    expect(body('_eventOverview'), contains('p.tenantId == _tenantId'));
+    expect(exec, contains('p.left == null && p.id != null && p.tenantId == _tenantId'));
+  });
+
   test('budget table is closed to the app', () {
     expect(sql, contains('enable row level security'));
     expect(sql, contains('from public, anon, authenticated'));
