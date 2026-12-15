@@ -223,6 +223,11 @@ bool assistantSeesRatesOfOthers(Role role) => role.canSeePeopleTab;
 /// (`canOpenSongsTab`: not parents, not applicants).
 bool assistantSeesSongs(Role role) => role.canView && canOpenSongsTab(role);
 
+/// Planned absences of OTHER people: Admin and Verantwortliche only.
+/// `player_planned_absence` is the role's own sign-off (for oneself);
+/// it never lets the chat look up or excuse someone else.
+bool assistantManagesAbsencesOfOthers(Role role) => role.isAdmin || role.isResponsible;
+
 /// What a role may ask the assistant. Same rules as the screens it stands
 /// for: other people's rates only for those who see the rates of the people
 /// list, who comes for those who manage the attendance, birthdays like
@@ -243,8 +248,7 @@ class AssistantAccess {
   final Role role;
   final bool hasOwnPerson;
 
-  /// Planned absences of others (Admin, Verantwortliche or the role's
-  /// permission `player_planned_absence`).
+  /// Planned absences of others ([assistantManagesAbsencesOfOthers]).
   final bool canManageAbsences;
 
   /// Own planned absence (permission of the own role).

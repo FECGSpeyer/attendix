@@ -22,6 +22,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/supabase_config.dart' show currentAuthUserIdProvider;
 import '../../../core/constants/enums.dart' show Role;
 import '../../../core/providers/attendance_detail_providers.dart';
 import '../../../core/providers/attendance_providers.dart';
@@ -61,6 +62,7 @@ import '../../attendance/presentation/widgets/attendance_date_change.dart'
     show calendarDayDifference, shiftByCalendarDays, shiftDeadline;
 import '../../attendance/presentation/widgets/songs_selection_sheet.dart' show SongHistoryEntry;
 import '../../help/data/help_content_service.dart';
+import '../../songs/data/collections_logic.dart' show rdPlannableWorks, rdWorksIn;
 import '../../people/data/providers/parents_providers.dart'
     show ChildPersonAttendance, childrenAttendancesProvider, parentChildrenProvider;
 import '../../self_service/data/providers/upcoming_songs_provider.dart' show signoutAttendanceSongsProvider;
@@ -73,12 +75,22 @@ part 'assistant_executor_status.dart';
 part 'assistant_executor_events.dart';
 part 'assistant_executor_tasks.dart';
 
+/// Tenant, account or role changed while a request was running: nothing
+/// more is read or written for it.
+class AssistantContextChanged implements Exception {
+  const AssistantContextChanged();
+}
+
 class AssistantExecutor {
-  /// The repositories are bound to the tenant here, before the first await
-  /// (a tenant switch while the answer loads never reads another tenant).
+  /// Tenant, account, role and the repositories are bound here, before the
+  /// first await. Every read of others' data and every write checks again
+  /// that they are still the current ones ([_ensureBound]); a switch while
+  /// the answer loads never reads or writes with another tenant or role.
   AssistantExecutor(this.ref, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
       _tenantId = ref.read(currentTenantIdProvider),
+      _userId = ref.read(currentAuthUserIdProvider),
+      _role = ref.read(currentRoleProvider),
       _reads = ref.read(assistantRepositoryForTenantProvider(ref.read(currentTenantIdProvider))),
       _events = ref.read(attendanceRepositoryWithTenantProvider),
       _signs = ref.read(signInOutRepositoryForTenantProvider(ref.read(currentTenantIdProvider))),
@@ -90,6 +102,26 @@ class AssistantExecutor {
   final Ref ref;
   final DateTime Function() _clock;
   final int? _tenantId;
+  final String? _userId;
+  final Role _role;
+
+  /// Whether tenant, account and role are still the ones of the start.
+  bool get _bound =>
+      ref.read(currentTenantIdProvider) == _tenantId &&
+      ref.read(currentAuthUserIdProvider) == _userId &&
+      ref.read(currentRoleProvider) == _role;
+
+  /// Throws [AssistantContextChanged] after a switch of tenant, account or
+  /// role (checked before every read of others' data and every write).
+  void _ensureBound() {
+    if (!_bound) throw const AssistantContextChanged();
+  }
+
+  /// [_ensureBound] plus the right of the bound role, for the write paths.
+  void _ensureMay(bool Function(Role role) check) {
+    _ensureBound();
+    if (!check(_role)) throw StateError('No rights');
+  }
 
   final AssistantRepository _reads;
   final AttendanceRepository _events;
@@ -102,24 +134,30 @@ class AssistantExecutor {
   /// [create]: also load the create permission (a fetch for helpers).
   /// [team]: also load whether the Teamorganisation is on (tasks).
   Future<AssistantAccess> access({bool create = false, bool team = false}) async {
-    final role = ref.read(currentRoleProvider);
+    final role = _role;
     Person? own;
     try {
       own = await ref.read(currentSelfServicePlayerProvider.future);
     } catch (_) {
       own = null;
     }
+    _ensureBound();
     return AssistantAccess(
       role: role,
       hasOwnPerson: own?.id != null,
-      canManageAbsences: ref.read(canManagePlannedAbsencesProvider),
+      // Others: Admin and Verantwortliche only. `player_planned_absence` is
+      // the self sign-off of the role, it never opens other people.
+      canManageAbsences: assistantManagesAbsencesOfOthers(role),
       canSelfReportAbsence: ref.read(canSelfReportAbsenceProvider),
       canCreateEvents: create && await _mayCreate(),
       childCount: role.isParent ? await _childCount() : 0,
       teamOrgEnabled: team && await _teamOrgOn(),
-      isTeamLeader: ref.read(isTeamLeaderProvider),
+      isTeamLeader: _isTeamLeader,
     );
   }
+
+  /// Admin / Verantwortlicher of the bound role (`isTeamLeaderProvider`).
+  bool get _isTeamLeader => _bound && ref.read(isTeamLeaderProvider);
 
   /// Children of a parent account (Elternportal); any error counts as none.
   Future<int> _childCount() async {
@@ -142,8 +180,18 @@ class AssistantExecutor {
   /// SOL_FIX2: the freshly loaded create permission; any error denies.
   Future<bool> _mayCreate() => confirmCanCreateAttendance(() => ref.read(canCreateAttendanceConfirmedProvider.future));
 
-
+  /// Answers [command]. An answer loaded while tenant, account or role
+  /// changed is dropped ([AssistantNotice.failed]).
   Future<AssistantReply> run(AssistantCommand command) async {
+    try {
+      final reply = await _run(command);
+      return _bound ? reply : const NoticeReply(AssistantNotice.failed);
+    } on AssistantContextChanged {
+      return const NoticeReply(AssistantNotice.failed);
+    }
+  }
+
+  Future<AssistantReply> _run(AssistantCommand command) async {
     final rights = await access(
       create: command is CreateEventsCommand,
       team: command is MyTasksCommand || command is CreateTaskCommand,
@@ -164,11 +212,12 @@ class AssistantExecutor {
       BirthdaysCommand() => _birthdays(command),
       SongLastSungCommand() => _song(command),
       HelpCommand() => _help(command),
-      SetStatusCommand() => command.onlyMe
-          ? _ownStatus(command)
-          : rights.forChildren(command)
-              ? _childrenStatus(command)
-              : _othersStatus(command),
+      SetStatusCommand() =>
+        command.onlyMe
+            ? _ownStatus(command)
+            : rights.forChildren(command)
+            ? _childrenStatus(command)
+            : _othersStatus(command),
       PlannedAbsenceCommand() => _absencePreview(command, rights),
       CreateEventsCommand() => _createPreview(command),
       MoveEventCommand() => _movePreview(command),
@@ -190,7 +239,60 @@ class AssistantExecutor {
     return (s == null ? null : DateTime.tryParse(s)) ?? DateTime(2023, 1, 1);
   }
 
-  Future<List<AttendanceType>> _types() => ref.read(attendanceTypesProvider.future);
+  /// Types of the bound tenant.
+  Future<List<AttendanceType>> _types() async {
+    if (_tenantId == null) return const [];
+    final types = await ref.read(attendanceTypesProvider.future);
+    _ensureBound();
+    return types.where((t) => t.tenantId == _tenantId).toList();
+  }
+
+  /// Groups of the bound tenant.
+  Future<List<Group>> _groups() async {
+    if (_tenantId == null) return const [];
+    final groups = await ref.read(groupsProvider.future);
+    _ensureBound();
+    return groups.where((g) => g.tenantId == _tenantId).toList();
+  }
+
+  /// Werke of the library of the bound tenant: its own, or the library it
+  /// syncs from (`song_source_tenant_id`).
+  Future<List<Song>> _songs() async {
+    if (_tenantId == null) return const [];
+    final source = (await ref.read(songTenantSettingsProvider.future)).songSourceTenantId ?? _tenantId;
+    final songs = await ref.read(songsProvider.future);
+    _ensureBound();
+    return songs.where((s) => s.id != null && s.tenantId == source).toList();
+  }
+
+  /// Werke that may be put into a Termin programme (like the Werke sheet:
+  /// without Sammlungen that are not "planbar"; without loaded Sammlungen
+  /// only the Repertoire).
+  Future<List<Song>> _plannableSongs() async {
+    final songs = await _songs();
+    List<SongCollection>? collections;
+    try {
+      collections = await ref.read(songCollectionsProvider.future);
+    } catch (_) {
+      _ensureBound();
+      return rdWorksIn(songs, null);
+    }
+    _ensureBound();
+    return rdPlannableWorks(songs, collections);
+  }
+
+  /// Group scope of the bound role in the attendance (helpers without
+  /// `attendance_all_groups` only their own group); any error denies.
+  Future<AttendanceGroupScope> _groupScope() async {
+    AttendanceGroupScope scope;
+    try {
+      scope = await ref.read(attendanceGroupScopeProvider.future);
+    } catch (_) {
+      scope = const AttendanceGroupScope.denied();
+    }
+    _ensureBound();
+    return scope;
+  }
 
   AttendanceType? _type(List<AttendanceType> types, String? name) {
     if (name == null) return null;
@@ -202,20 +304,28 @@ class AssistantExecutor {
   /// another tenant (a switch while loading) never reaches an answer.
   Future<List<Person>> _activePlayers() async {
     if (_tenantId == null) return const [];
-    return (await ref.read(playersProvider.future))
-        .where((p) => p.left == null && p.id != null && p.tenantId == _tenantId)
-        .toList();
+    _ensureBound();
+    final players = await ref.read(playersProvider.future);
+    _ensureBound();
+    return players.where((p) => p.left == null && p.id != null && p.tenantId == _tenantId).toList();
+  }
+
+  /// Active people of the bound tenant inside the group scope of the role
+  /// (restricted helpers: only their group, like the Termin page).
+  Future<List<Person>> _scopedPlayers() async {
+    final scope = await _groupScope();
+    if (scope.isAll) return _activePlayers();
+    return (await _activePlayers()).where((p) => scope.allowsGroup(p.instrument)).toList();
   }
 
   /// The role checked again right before other people's data is read
-  /// (the gate in [run] stays the first check).
-  bool _may(bool Function(Role role) check) => check(ref.read(currentRoleProvider));
+  /// (the gate in [run] stays the first check); false after a switch.
+  bool _may(bool Function(Role role) check) => _bound && check(_role);
 
   Group? _group(List<Group> groups, String name) {
     final m = bestMatches(name, groups, (g) => [g.name, if (g.shortName != null) g.shortName!]);
     return m.isEmpty ? null : m.first;
   }
-
 
   Future<AssistantReply> _rate(AttendanceRateCommand c) async {
     if (c.subject is! MeSubject && !_may(assistantSeesRatesOfOthers)) {
@@ -261,7 +371,7 @@ class AssistantExecutor {
         final matches = bestMatches(name, players, (p) => personNames(p.firstName, p.lastName));
         if (matches.isEmpty) return NoticeReply(AssistantNotice.personNotFound, subject: name);
         if (matches.length > 1) {
-          final groups = await ref.read(groupsProvider.future);
+          final groups = await _groups();
           String label(Person p) {
             final g = groups.where((g) => g.id == p.instrument).map((g) => g.name).firstOrNull;
             return g == null ? _name(p) : '${_name(p)} · $g';
@@ -286,7 +396,7 @@ class AssistantExecutor {
         subjectName = _name(matches.first);
         personId = matches.first.id;
       case GroupSubject(:final name):
-        final group = _group(await ref.read(groupsProvider.future), name);
+        final group = _group(await _groups(), name);
         if (group == null) return NoticeReply(AssistantNotice.groupNotFound, subject: name);
         people = (await _activePlayers()).where((p) => p.instrument == group.id && !p.paused).toList();
         subjectName = group.name;
@@ -294,6 +404,7 @@ class AssistantExecutor {
         people = (await _activePlayers()).where((p) => !p.paused).toList();
     }
 
+    _ensureBound();
     final rows = await _reads.getRateRows(personIds: [for (final p in people) p.id!], range: range);
     final rate = computeRate(
       rows,
@@ -341,27 +452,31 @@ class AssistantExecutor {
     bool fits(Attendance a) => type == null || a.typeId == type.id;
     if (day == null) {
       final today = dayOf(_clock());
-      final upcoming = await ref.read(upcomingAttendancesProvider.future);
+      // The bound repository, not the cached list of the current tenant.
+      final upcoming = await _events.getUpcomingAttendances();
+      _ensureBound();
       return upcoming.where((a) => fits(a) && !dayOf(DateTime.parse(a.date).toLocal()).isBefore(today)).firstOrNull;
     }
     final onDay = await _events.getAttendancesByDate(day);
+    _ensureBound();
     return onDay.where(fits).firstOrNull;
   }
 
   Future<AssistantReply> _eventOverview(EventOverviewCommand c) async {
+    if (_tenantId == null) return const NoticeReply(AssistantNotice.noEvent);
+    if (!_may((r) => r.isConductor || r.isHelperRole)) return const NoticeReply(AssistantNotice.noRights);
     final types = await _types();
     final event = await _findEvent(c.event, _type(types, c.typeName));
     if (event?.id == null) return const NoticeReply(AssistantNotice.noEvent);
-    final groups = await ref.read(groupsProvider.future);
+    final groups = await _groups();
     Group? onlyGroup;
     if (c.group != null) {
       onlyGroup = _group(groups, c.group!);
       if (onlyGroup == null) return NoticeReply(AssistantNotice.groupNotFound, subject: c.group);
     }
-    final players = {
-      for (final p in await ref.read(playersProvider.future))
-        if (p.id != null && p.tenantId == _tenantId) p.id!: p,
-    };
+    // Restricted helpers only see their group (like the Termin page).
+    final players = {for (final p in await _scopedPlayers()) p.id!: p};
+    _ensureBound();
     final statuses = await _reads.getEventStatuses(event!.id!);
     final counts = <int?, ({int present, int absent, int open})>{};
     final open = <String>[];
@@ -404,16 +519,17 @@ class AssistantExecutor {
 
   Future<AssistantReply> _nextEvent(NextEventCommand c) async {
     // Members: the next own Termin in any group (like the Übersicht).
-    final role = ref.read(currentRoleProvider);
+    final role = _role;
     if (role.isParent) {
       // Parents: the next Termin of their children (Elternportal).
       final types = await _types();
       final type = _type(types, c.typeName);
-      final next = (await ref.read(childrenAttendancesProvider.future))
-          .where((a) => a.attendanceId != null && a.isUpcoming && EventListUtils.parse(a.date) != null)
-          .where((a) => type == null || a.typeId == type.id)
-          .toList()
-        ..sort((a, b) => EventListUtils.parse(a.date)!.compareTo(EventListUtils.parse(b.date)!));
+      final next =
+          (await ref.read(childrenAttendancesProvider.future))
+              .where((a) => a.attendanceId != null && a.isUpcoming && EventListUtils.parse(a.date) != null)
+              .where((a) => type == null || a.typeId == type.id)
+              .toList()
+            ..sort((a, b) => EventListUtils.parse(a.date)!.compareTo(EventListUtils.parse(b.date)!));
       if (next.isNotEmpty) {
         final a = next.first;
         return NextEventReply(
@@ -459,6 +575,8 @@ class AssistantExecutor {
     final range = resolvePeriod(c.period, now, _seasonStart);
     final people = <({String name, DateTime date, int age})>[];
     for (final p in await _activePlayers()) {
+      // Placeholder birthdays (not confirmed) are left out, like on "Heute".
+      if (!p.correctBirthday) continue;
       final d = birthdayIn(p.birthday, range);
       if (d != null) people.add((name: _name(p), date: d, age: ageOn(p.birthday!, d)));
     }
@@ -467,11 +585,10 @@ class AssistantExecutor {
     return BirthdaysReply(range: range, people: people);
   }
 
-
   Future<AssistantReply> _song(SongLastSungCommand c) async {
     if (!_may(assistantSeesSongs)) return const NoticeReply(AssistantNotice.noRights);
     if (_tenantId == null) return NoticeReply(AssistantNotice.songNotFound, subject: c.title);
-    final songs = (await ref.read(songsProvider.future)).where((s) => s.id != null && s.tenantId == _tenantId).toList();
+    final songs = await _songs();
     final matches = _matchSongs(c.title, songs);
     if (matches.isEmpty) return NoticeReply(AssistantNotice.songNotFound, subject: c.title);
     final song = matches.first;

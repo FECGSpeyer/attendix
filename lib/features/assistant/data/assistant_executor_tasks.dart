@@ -4,10 +4,15 @@ extension AssistantExecutorTasks on AssistantExecutor {
   // -------------------------------------------------------------------------
   // Package 4: tasks, Werke of a Termin, duties, drafts.
 
-
   Future<AssistantReply> _myTasks() async {
+    // The bound repository, only the own person's tasks.
+    final own = await ref.read(currentSelfServicePlayerProvider.future);
+    _ensureBound();
+    if (own?.id == null || !_tasks.hasTenantId) return const NoticeReply(AssistantNotice.noOwnPerson);
+    final loaded = await _tasks.getTasksForPersons([own!.id!]);
+    _ensureBound();
     final tasks =
-        (await ref.read(myTasksProvider.future)).where((t) => t.id != null && t.status != 'completed').toList()..sort(
+        loaded.where((t) => t.id != null && t.status != 'completed').toList()..sort(
           (a, b) => compareTasksByDue((dueDate: a.dueDate, title: a.title), (dueDate: b.dueDate, title: b.title)),
         );
     if (tasks.isEmpty) return const NoticeReply(AssistantNotice.noTasks);
@@ -18,17 +23,19 @@ extension AssistantExecutorTasks on AssistantExecutor {
   }
 
   Future<AssistantReply> _eventSongs(EventSongsCommand c) async {
-    final role = ref.read(currentRoleProvider);
+    final role = _role;
     if (!(role.isConductor || role.isHelperRole)) {
       // Members: the Werke of their own Termine ("Aktuelle Werke").
       final day = resolveEventDay(c.event, _clock());
       final own =
           (await _ownUpcomingAcrossTenants(
             c.typeName,
+            onlyTenant: true,
           )).where((a) => a.tenantId == _tenantId && (day == null || dayOf(_when(a)) == day)).toList();
       final a = own.firstOrNull;
       if (a == null) return const NoticeReply(AssistantNotice.noEvent);
       final songs = (await ref.read(signoutAttendanceSongsProvider.future))[a.attendanceId] ?? const [];
+      _ensureBound();
       if (songs.isEmpty) return const NoticeReply(AssistantNotice.noSongsYet);
       return EventSongsReply(
         attendanceId: a.attendanceId!,
@@ -44,11 +51,12 @@ extension AssistantExecutorTasks on AssistantExecutor {
     final entries =
         await loadAttendanceSongEntries(
           repo: _events,
-          songsFuture: ref.read(songsProvider.future),
+          songsFuture: _songs(),
           conductorsFuture: ref.read(conductorsProvider.future),
           attendanceId: a!.id!,
         ) ??
         const <SongHistoryEntry>[];
+    _ensureBound();
     if (entries.isEmpty) return const NoticeReply(AssistantNotice.noSongsYet);
     return EventSongsReply(
       attendanceId: a.id!,
@@ -59,6 +67,7 @@ extension AssistantExecutorTasks on AssistantExecutor {
   }
 
   Future<AssistantReply> _taskPreview(CreateTaskCommand c) async {
+    if (!_isTeamLeader) return const NoticeReply(AssistantNotice.noRights);
     if (c.dueDate != null && !taskDueInWindow(c.dueDate!, _clock())) {
       return const NoticeReply(AssistantNotice.taskDueOutOfRange);
     }
@@ -86,7 +95,7 @@ extension AssistantExecutorTasks on AssistantExecutor {
         final matches = bestMatches(name, await _activePlayers(), (p) => personNames(p.firstName, p.lastName));
         if (matches.isEmpty) return NoticeReply(AssistantNotice.personNotFound, subject: name);
         if (matches.length > 1) {
-          final groups = await ref.read(groupsProvider.future);
+          final groups = await _groups();
           String label(Person p) {
             final g = groups.where((g) => g.id == p.instrument).map((g) => g.name).firstOrNull;
             return g == null ? _name(p) : '${_name(p)} · $g';
@@ -112,8 +121,7 @@ extension AssistantExecutorTasks on AssistantExecutor {
   /// Creates the task like the task sheet, WITHOUT the push (it goes out
   /// only via [notifyTask]). Returns the id of the new task.
   Future<String> applyTask(TaskPlan plan) async {
-    // Rights checked again in the write path (role and Teamorganisation).
-    if (!ref.read(isTeamLeaderProvider) || !await _teamOrgOn()) throw StateError('No task rights');
+    await _ensureTaskRights();
     final created = await _tasks.createTask(
       TeamTask(
         title: plan.title,
@@ -130,12 +138,22 @@ extension AssistantExecutorTasks on AssistantExecutor {
 
   /// "Rückgängig": deletes exactly the task this chat created.
   Future<void> revertTask(String taskId) async {
+    await _ensureTaskRights();
     await _tasks.deleteTask(taskId);
     _refreshTasks();
   }
 
   /// "Benachrichtigen": the push of the task sheet to the responsible person.
-  Future<void> notifyTask(String taskId) => _team.notifyTeam({'type': 'task_assigned', 'taskId': taskId});
+  Future<void> notifyTask(String taskId) async {
+    await _ensureTaskRights();
+    await _team.notifyTeam({'type': 'task_assigned', 'taskId': taskId});
+  }
+
+  /// Rights checked again in the write path (role and Teamorganisation).
+  Future<void> _ensureTaskRights() async {
+    if (!_isTeamLeader || !await _teamOrgOn()) throw StateError('No task rights');
+    _ensureBound();
+  }
 
   Future<AssistantReply> _dutyPreview(TakeDutyCommand c) async {
     final own = await ref.read(currentSelfServicePlayerProvider.future);
@@ -213,6 +231,7 @@ extension AssistantExecutorTasks on AssistantExecutor {
   /// "Ich übernehme": the RPC `duty_take` checks membership, places and
   /// the self sign-up again on the server (first one wins).
   Future<DutyTakeResult> applyDuty(DutyPlan plan) async {
+    _ensureMay((r) => r.canView);
     final result = await _duty.take(plan.attendanceId);
     _refreshDuty(plan.attendanceId);
     return result;
@@ -221,21 +240,32 @@ extension AssistantExecutorTasks on AssistantExecutor {
   /// "Rückgängig": the own row is free again with its status before; when
   /// the sign-up had filled the last place, the stand-ins are told again.
   Future<void> revertDuty(DutyPlan plan) async {
+    // Only the own row of this Termin (checked freshly, not from the plan).
+    _ensureMay((r) => r.canView);
+    final own = await ref.read(currentSelfServicePlayerProvider.future);
+    _ensureBound();
+    if (own?.id == null) throw StateError('No own person');
+    final rows = await _events.getPersonAttendancesForAttendances([plan.attendanceId]);
+    _ensureBound();
+    if (!rows.any((r) => r.id == plan.personAttendanceId && r.personId == own!.id)) {
+      throw StateError('Not the own row');
+    }
     await _events.updatePersonAttendance(plan.personAttendanceId, {
       'duty_state': null,
       'duty_assigned_by': null,
       'duty_assigned_at': null,
       'status': plan.oldStatus.value,
       'notes': plan.oldNotes ?? '',
-    });
+    }, isSessionCurrent: () => _bound);
     if (plan.fillsLast) await _duty.notify(DutyNotifyType.understaffed, plan.attendanceId);
     _refreshDuty(plan.attendanceId);
   }
 
   /// Nothing is saved: the page opens "Person anlegen" with these values.
   Future<AssistantReply> _personDraft(NewPersonCommand c) async {
+    if (!_may((r) => r.isAdmin || r.isResponsible)) return const NoticeReply(AssistantNotice.noRights);
     Group? group;
-    if (c.group != null) group = _group(await ref.read(groupsProvider.future), c.group!);
+    if (c.group != null) group = _group(await _groups(), c.group!);
     final b = c.birthday;
     final validBirthday = b != null && b.year >= 1900 && !dayOf(b).isAfter(dayOf(_clock()));
     return PersonDraftReply(
@@ -251,9 +281,10 @@ extension AssistantExecutorTasks on AssistantExecutor {
   /// Nothing is sent: the page opens the compose page with these
   /// recipients; sending stays a manual step there.
   Future<AssistantReply> _messageDraft(DraftMessageCommand c) async {
+    if (!_may((r) => r.isAdmin || r.isResponsible)) return const NoticeReply(AssistantNotice.noRights);
     Group? group;
     if (c.group != null) {
-      group = _group(await ref.read(groupsProvider.future), c.group!);
+      group = _group(await _groups(), c.group!);
       if (group == null) return NoticeReply(AssistantNotice.groupNotFound, subject: c.group);
     }
     var people =
@@ -270,6 +301,7 @@ extension AssistantExecutorTasks on AssistantExecutor {
       eventTitle = _title(event!, types);
       eventTime = event.startTime ?? types.where((t) => t.id == event!.typeId).firstOrNull?.startTime;
       // Only those on the Termin; with [onlyOpen] only those without answer.
+      _ensureBound();
       final statuses = await _reads.getEventStatuses(event.id!);
       final onEvent = {
         for (final s in statuses)

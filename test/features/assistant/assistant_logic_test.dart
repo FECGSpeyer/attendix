@@ -292,6 +292,16 @@ void main() {
       expect(applicant.allows(me), isFalse);
       expect(applicant.allows(ownAbsence), isFalse);
     });
+
+    test('absences of others only for Admin and Verantwortliche, never by the self sign-off', () {
+      for (final role in Role.values) {
+        expect(
+          assistantManagesAbsencesOfOthers(role),
+          role == Role.admin || role == Role.responsible,
+          reason: role.name,
+        );
+      }
+    });
   });
 
   group('package 3 limits and rights', () {

@@ -122,7 +122,8 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       if (!role.isParent) l10n.assistantSuggestMyRate,
       l10n.assistantSuggestNextEvent,
       if (role.isParent) l10n.assistantSuggestChildren else l10n.assistantSuggestSignOut,
-      l10n.assistantSuggestSongs,
+      // Werke of a Termin: not for parents (no Werke tab, no own Termine).
+      if (!role.isParent) l10n.assistantSuggestSongs,
       if (seesOthers) l10n.assistantSuggestWhoComes,
       if (assistantSeesBirthdays(role)) l10n.assistantSuggestBirthdays,
       l10n.assistantSuggestHelp,

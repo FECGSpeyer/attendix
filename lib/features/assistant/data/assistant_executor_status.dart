@@ -9,14 +9,20 @@ extension AssistantExecutorStatus on AssistantExecutor {
   /// Own rows of upcoming Termine in ALL groups of the account (like the
   /// Übersicht), optionally only of the type named [typeName] (matched by
   /// name, the types differ per group). Unassigned duties never count.
-  Future<List<CrossTenantPersonAttendance>> _ownUpcomingAcrossTenants(String? typeName) async {
+  /// [onlyTenant]: only the rows of the bound tenant (before the type match).
+  Future<List<CrossTenantPersonAttendance>> _ownUpcomingAcrossTenants(
+    String? typeName, {
+    bool onlyTenant = false,
+  }) async {
     final all = await ref.read(allPersonAttendancesAcrossTenantsProvider.future);
+    _ensureBound();
     final now = _clock();
     var rows =
         all
             .where(
               (a) =>
                   a.isMember &&
+                  (!onlyTenant || a.tenantId == _tenantId) &&
                   a.id != null &&
                   a.attendanceId != null &&
                   !overviewHasEnded(a, now: now) &&
@@ -35,7 +41,6 @@ extension AssistantExecutorStatus on AssistantExecutor {
     }
     return rows;
   }
-
 
   /// Own status in all groups: the rows and the rules of "Meine Termine" /
   /// the Übersicht of each group.
@@ -107,7 +112,8 @@ extension AssistantExecutorStatus on AssistantExecutor {
   Future<AssistantReply> _childrenStatus(SetStatusCommand c) async {
     final target = targetStatus(c.status, self: true);
     if (target == null) return const NoticeReply(AssistantNotice.selfStatusNotAllowed);
-    final children = (await ref.read(parentChildrenProvider.future)).where((p) => p.id != null).toList();
+    if (!_may((r) => r.isParent)) return const NoticeReply(AssistantNotice.noRights);
+    final children = await _ownChildren();
     if (children.isEmpty) return const NoticeReply(AssistantNotice.noRights);
     final ids = <int>{};
     for (var i = 0; i < c.who.length; i++) {
@@ -134,16 +140,19 @@ extension AssistantExecutorStatus on AssistantExecutor {
     final type = _type(types, c.typeName);
     if (c.typeName != null && type == null) return const NoticeReply(AssistantNotice.noEvent);
     DateTime? when(ChildPersonAttendance a) => EventListUtils.parse(a.date);
-    var rows = (await ref.read(childrenAttendancesProvider.future))
-        .where((a) =>
-            a.id != null &&
-            a.attendanceId != null &&
-            ids.contains(a.childId) &&
-            a.isUpcoming &&
-            when(a) != null &&
-            (type == null || a.typeId == type.id))
-        .toList()
-      ..sort((a, b) => when(a)!.compareTo(when(b)!));
+    var rows =
+        (await _childRows(children))
+            .where(
+              (a) =>
+                  a.id != null &&
+                  a.attendanceId != null &&
+                  ids.contains(a.childId) &&
+                  a.isUpcoming &&
+                  when(a) != null &&
+                  (type == null || a.typeId == type.id),
+            )
+            .toList()
+          ..sort((a, b) => when(a)!.compareTo(when(b)!));
     if (c.period != null) {
       final range = resolvePeriod(c.period!, now, _seasonStart);
       rows = rows.where((a) => !dayOf(when(a)!).isBefore(range.from) && !dayOf(when(a)!).isAfter(range.to)).toList();
@@ -151,7 +160,10 @@ extension AssistantExecutorStatus on AssistantExecutor {
       final day = resolveEventDay(c.event!, now);
       // "Der nächste Termin": the next Termin with all its children's rows.
       final firstId = rows.firstOrNull?.attendanceId;
-      rows = day == null ? rows.where((a) => a.attendanceId == firstId).toList() : rows.where((a) => _inDay(when(a)!, day)).toList();
+      rows =
+          day == null
+              ? rows.where((a) => a.attendanceId == firstId).toList()
+              : rows.where((a) => _inDay(when(a)!, day)).toList();
     }
     if (rows.isEmpty) return const NoticeReply(AssistantNotice.noEvent);
     final names = {for (final p in children) p.id!: _name(p)};
@@ -184,6 +196,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
           oldStatus: a.status,
           oldNotes: a.notes,
           newStatus: target,
+          personId: a.childId,
         ),
       );
     }
@@ -210,9 +223,52 @@ extension AssistantExecutorStatus on AssistantExecutor {
     return StatusPreviewReply(plan);
   }
 
+  /// The children of the parent account of the bound tenant.
+  Future<List<Person>> _ownChildren() async {
+    if (_tenantId == null) return const [];
+    final children = await ref.read(parentChildrenProvider.future);
+    _ensureBound();
+    return children.where((p) => p.id != null && p.tenantId == _tenantId).toList();
+  }
+
+  /// Rows of [children] only (the Elternportal list).
+  Future<List<ChildPersonAttendance>> _childRows(List<Person> children) async {
+    final ids = {for (final p in children) p.id!};
+    final rows = await ref.read(childrenAttendancesProvider.future);
+    _ensureBound();
+    return rows.where((a) => ids.contains(a.childId)).toList();
+  }
+
+  /// Saving or undoing for children: still a parent, and every row belongs
+  /// to one of the own children (freshly checked, not taken from the plan).
+  Future<void> _ensureOwnChildrenRows(StatusPlan plan) async {
+    _ensureMay((r) => r.isParent);
+    final children = await _ownChildren();
+    final own = {
+      for (final a in await _childRows(children))
+        if (a.id != null) a.id!,
+    };
+    if (plan.changes.any((c) => !own.contains(c.personAttendanceId))) throw StateError('Not an own child');
+  }
+
+  /// Saving or undoing the status of others: still a role that records
+  /// attendance, and every person inside its group scope.
+  Future<void> _ensureOthersRows(StatusPlan plan) async {
+    _ensureMay((r) => r.canAddAttendance);
+    final scope = await _groupScope();
+    if (scope.isAll) return;
+    final allowed = {
+      for (final p in await _activePlayers())
+        if (scope.allowsGroup(p.instrument)) p.id!,
+    };
+    if (plan.changes.any((c) => c.personId == null || !allowed.contains(c.personId))) {
+      throw StateError('Outside the group scope');
+    }
+  }
+
   /// "Welchen Jonas meinst du?" for one entry of a list of people.
   Future<ChoiceReply> _whoChoice(String query, List<Person> matches, AssistantCommand Function(Person) command) async {
-    final groups = await ref.read(groupsProvider.future);
+    final groups = await _groups();
     String label(Person p) {
       final g = groups.where((g) => g.id == p.instrument).map((g) => g.name).firstOrNull;
       return g == null ? _name(p) : '${_name(p)} · $g';
@@ -227,8 +283,10 @@ extension AssistantExecutorStatus on AssistantExecutor {
   /// Status of others (leaders): the rows of the Termin page.
   Future<AssistantReply> _othersStatus(SetStatusCommand c) async {
     final target = targetStatus(c.status, self: false)!;
+    if (!_may((r) => r.canAddAttendance)) return const NoticeReply(AssistantNotice.noRights);
     final now = _clock();
-    final players = await _activePlayers();
+    // Restricted helpers: only the people of their group (Termin page).
+    final players = await _scopedPlayers();
     final byId = {for (final p in players) p.id!: p};
     final ids = <int>{};
     for (var i = 0; i < c.who.length; i++) {
@@ -237,7 +295,9 @@ extension AssistantExecutorStatus on AssistantExecutor {
         case MeSubject():
           final own = await ref.read(currentSelfServicePlayerProvider.future);
           if (own?.id == null) return const NoticeReply(AssistantNotice.noOwnPerson);
-          ids.add(own!.id!);
+          // Outside the scope the own row is changed like any other's.
+          if (!byId.containsKey(own!.id)) return const NoticeReply(AssistantNotice.personNotFound);
+          ids.add(own.id!);
         case PersonIdSubject(:final personId):
           if (!byId.containsKey(personId)) return const NoticeReply(AssistantNotice.personNotFound);
           ids.add(personId);
@@ -249,7 +309,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
           }
           ids.add(matches.first.id!);
         case GroupSubject(:final name):
-          final group = _group(await ref.read(groupsProvider.future), name);
+          final group = _group(await _groups(), name);
           if (group == null) return NoticeReply(AssistantNotice.groupNotFound, subject: name);
           ids.addAll(players.where((p) => p.instrument == group.id && !p.paused).map((p) => p.id!));
         case AllSubject():
@@ -260,6 +320,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
     if (ids.isEmpty) return const NoticeReply(AssistantNotice.personNotFound);
 
     final types = await _types();
+    _ensureBound();
     final type = _type(types, c.typeName);
     List<StatusRow> rows;
     if (c.period != null) {
@@ -272,8 +333,10 @@ extension AssistantExecutorStatus on AssistantExecutor {
     } else {
       final event = await _findEvent(c.event!, type);
       if (event?.id == null) return const NoticeReply(AssistantNotice.noEvent);
+      _ensureBound();
       rows = await _reads.getStatusRows(personIds: ids.toList(), attendanceId: event!.id!);
     }
+    _ensureBound();
     if (rows.isEmpty) return const NoticeReply(AssistantNotice.noEvent);
 
     String title(StatusRow r) {
@@ -301,6 +364,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
           oldStatus: r.status,
           oldNotes: r.notes,
           newStatus: target,
+          personId: r.personId,
         ),
       );
     }
@@ -312,8 +376,6 @@ extension AssistantExecutorStatus on AssistantExecutor {
       StatusPlan(self: false, status: target, reason: c.reason, changes: changes, skippedWindow: window),
     );
   }
-
-
 
   void _refreshStatuses({required bool self}) {
     if (self) {
@@ -328,17 +390,21 @@ extension AssistantExecutorStatus on AssistantExecutor {
   }
 
   /// Saves a confirmed status preview. Returns the number of rows written.
+  /// Rights, role and ownership are checked again before the first write.
   Future<int> applyStatus(StatusPlan plan) async {
     final status = plan.status;
     var count = 0;
     if (plan.parents) {
+      await _ensureOwnChildrenRows(plan);
       // Like the Elternportal: sign in one by one, sign out with isParents.
       if (status == AttendanceStatus.present) {
         for (final c in plan.changes) {
+          _ensureBound();
           await _signs.signIn(c.personAttendanceId, SignInType.fromStatus(c.oldStatus), notes: plan.reason ?? '');
           count++;
         }
       } else {
+        _ensureBound();
         await _signs.signOut(
           [for (final c in plan.changes) c.personAttendanceId],
           plan.reason ?? '',
@@ -352,10 +418,12 @@ extension AssistantExecutorStatus on AssistantExecutor {
       return count;
     }
     if (plan.self) {
+      _ensureMay((r) => r.canView);
       // Own rows may lie in other groups (Übersicht): ownership is checked
       // per row by the account (ownAcrossTenants), like the Übersicht does.
       if (status == AttendanceStatus.present) {
         for (final c in plan.changes) {
+          _ensureBound();
           await _signs.signIn(
             c.personAttendanceId,
             SignInType.fromStatus(c.oldStatus),
@@ -371,6 +439,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
           byTenant.putIfAbsent(c.tenantId, () => []).add(c);
         }
         for (final entry in byTenant.entries) {
+          _ensureBound();
           await _signs.signOut(
             [for (final c in entry.value) c.personAttendanceId],
             plan.reason ?? '',
@@ -393,11 +462,13 @@ extension AssistantExecutorStatus on AssistantExecutor {
         }
       }
     } else {
+      await _ensureOthersRows(plan);
       for (final c in plan.changes) {
+        _ensureBound();
         await _events.updatePersonAttendance(c.personAttendanceId, {
           'status': status.value,
           if (plan.reason != null) 'notes': plan.reason,
-        });
+        }, isSessionCurrent: () => _bound);
         count++;
       }
     }
@@ -408,26 +479,31 @@ extension AssistantExecutorStatus on AssistantExecutor {
   /// "Rückgängig": every row back to its status and note before the change.
   Future<void> revertStatus(StatusPlan plan) async {
     if (plan.parents) {
+      await _ensureOwnChildrenRows(plan);
       for (final c in plan.changes) {
+        _ensureBound();
         await _events.updatePersonAttendance(c.personAttendanceId, {
           'status': c.oldStatus.value,
           'notes': c.oldNotes ?? '',
-        });
+        }, isSessionCurrent: () => _bound);
       }
       ref.invalidate(childrenAttendancesProvider);
       _refreshStatuses(self: false);
       return;
     }
     if (plan.self) {
+      _ensureMay((r) => r.canView);
       await _signs.restoreOwnStatuses([
         for (final c in plan.changes) (id: c.personAttendanceId, status: c.oldStatus, notes: c.oldNotes ?? ''),
       ], acrossTenants: true);
     } else {
+      await _ensureOthersRows(plan);
       for (final c in plan.changes) {
+        _ensureBound();
         await _events.updatePersonAttendance(c.personAttendanceId, {
           'status': c.oldStatus.value,
           'notes': c.oldNotes ?? '',
-        });
+        }, isSessionCurrent: () => _bound);
       }
     }
     _refreshStatuses(self: plan.self);
@@ -457,8 +533,9 @@ extension AssistantExecutorStatus on AssistantExecutor {
     }
     // Another person picked by name may still be the own one.
     final own = await ref.read(currentSelfServicePlayerProvider.future);
+    _ensureBound();
     final self = isMe || (own?.id != null && own!.id == person!.id);
-    if (!self && !rights.canManageAbsences) return const NoticeReply(AssistantNotice.noAbsenceRights);
+    if (!self && !_may(assistantManagesAbsencesOfOthers)) return const NoticeReply(AssistantNotice.noAbsenceRights);
     if (!absenceInWindow(c.from, c.to, now)) return const NoticeReply(AssistantNotice.absenceOutOfRange);
 
     // Own absence: only the Termine "Meine Termine" lists (like the sheet).
@@ -469,6 +546,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
               useDutyView: false,
             ).map((a) => a.id).whereType<String>().toSet()
             : null;
+    _ensureBound();
     final rows = PlayerAbsenceRepository.limitToIds(
       await _absences.upcomingToExcuse(personId: person!.id!, fromDate: _iso(c.from), untilDate: _iso(c.to)),
       onlyIds,
@@ -493,14 +571,32 @@ extension AssistantExecutorStatus on AssistantExecutor {
     _refreshStatuses(self: true);
   }
 
+  /// Own absence: still the own person and the self sign-off (or leader);
+  /// someone else: still Admin or Verantwortliche ([assistantManagesAbsencesOfOthers]).
+  Future<void> _ensureAbsenceRights(AbsencePlan plan) async {
+    _ensureBound();
+    if (!plan.isMe) {
+      _ensureMay(assistantManagesAbsencesOfOthers);
+      return;
+    }
+    final own = await ref.read(currentSelfServicePlayerProvider.future);
+    _ensureBound();
+    if (own?.id == null || own!.id != plan.personId) throw StateError('Not the own person');
+    if (!ref.read(canSelfReportAbsenceProvider) && !assistantManagesAbsencesOfOthers(_role)) {
+      throw StateError('No absence rights');
+    }
+  }
+
   /// Saves a confirmed absence and excuses its Termine.
   Future<({PlayerAbsence absence, int count})> applyAbsence(AbsencePlan plan) async {
+    await _ensureAbsenceRights(plan);
     final absence = await _absences.addAbsence(
       personId: plan.personId,
       fromDate: _iso(plan.from),
       untilDate: _iso(plan.to),
       reason: plan.reason,
     );
+    _ensureBound();
     final count = await _absences.excuseUpcomingAttendances(
       personId: plan.personId,
       fromDate: _iso(plan.from),
@@ -515,7 +611,10 @@ extension AssistantExecutorStatus on AssistantExecutor {
   /// "Rückgängig": deletes the absence and resets the Termine it excused.
   Future<void> revertAbsence(PlayerAbsence absence, AbsencePlan plan) async {
     if (absence.id == null) return;
+    await _ensureAbsenceRights(plan);
+    if (absence.personId != plan.personId) throw StateError('Another absence');
     await _absences.deleteAbsence(absence.id!);
+    _ensureBound();
     await _absences.resetExcusedAttendances(absence: absence, onlyIds: plan.onlyIds);
     _refreshAbsences(plan.personId);
   }
@@ -523,8 +622,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
 
 DateTime _when(CrossTenantPersonAttendance a) => EventListUtils.parse(a.date) ?? DateTime(1970);
 
-String _day(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+String _day(DateTime d) => '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 
 String _iso(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
