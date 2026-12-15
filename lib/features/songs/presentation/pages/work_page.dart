@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +38,9 @@ import '../../../../core/services/song_file_removed.dart';
 import '../../data/removed_files.dart';
 import '../widgets/work/work_file_actions.dart';
 import '../widgets/work/work_files.dart';
-import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow;
+import '../widgets/work/continue_editing_card.dart';
+import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow, rdWatchOpenCopy;
+import '../../data/sibelius/sibelius_logic.dart' show RdSibeliusCheckout, rdIsWordFile;
 import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../widgets/works/collections_ui.dart';
 
@@ -198,6 +200,13 @@ class RdWorkPage extends ConsumerWidget {
         _RecordingRow(song: song, file: recording, onMore: (button) => cardMore(button, recording)),
     ];
     Future<void> pick() => _pickFiles(context, ref, data);
+    // Mac app: a file opened in Sibelius or Word through Attendix opens
+    // there again (the same copy), also from the cards on top.
+    final editable = canEdit ? data : null;
+    String? continueLabel(SongFile? file) {
+      if (file == null || editable == null || rdWatchOpenCopy(ref, songId, file) == null) return null;
+      return rdIsWordFile(file) ? l10n.redesignFilesContinueWord : l10n.redesignFilesContinueSibelius;
+    }
 
     final header = Row(
       children: [
@@ -292,7 +301,8 @@ class RdWorkPage extends ConsumerWidget {
                 rdFileKind(part.first),
                 if (part.length > 1) l10n.redesignWorkFileCount(part.length),
               ].join(' · '),
-              onOpen: () => rdOpenWorkFile(context, ref, song, part.first),
+              onOpen: () => rdOpenWorkFile(context, ref, song, part.first, editable: editable),
+              continueLabel: continueLabel(part.first),
               recordings: recordingRows,
             ),
             const SizedBox(height: 12),
@@ -302,7 +312,8 @@ class RdWorkPage extends ConsumerWidget {
               eyebrow: l10n.redesignWorkForConductors,
               title: l10n.redesignWorkScore,
               detail: rdFileKind(score!),
-              onOpen: () => rdOpenWorkFile(context, ref, song, score),
+              onOpen: () => rdOpenWorkFile(context, ref, song, score, editable: editable),
+              continueLabel: continueLabel(score),
               recordings: recordingRows,
             ),
             const SizedBox(height: 12),
@@ -327,6 +338,7 @@ class RdWorkPage extends ConsumerWidget {
           ],
         },
         const SizedBox(height: 12),
+        if (editable != null) RdContinueEditingCard(data: editable, files: files),
         if (workspace) ...[
           if (missing.isNotEmpty) ...[
             Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
@@ -536,9 +548,13 @@ class RdWorkPage extends ConsumerWidget {
                 label: SongUtils.fileLabel(f, groups),
                 detail: _fileDetail(context, f, rows, groups, canEdit: canEdit, groupId: groupId),
                 checked: selecting ? picked.contains(f) : null,
-                onOpen: selecting ? () => toggle(f) : () => rdOpenWorkFile(context, ref, song, f),
+                onOpen:
+                    selecting
+                        ? () => toggle(f)
+                        : () => rdOpenWorkFile(context, ref, song, f, editable: canEdit ? data : null),
                 onLongPress: () => toggle(f),
                 onMore: (button) => more(button, f),
+                openCopy: canEdit ? rdWatchOpenCopy(ref, songId, f) : null,
               ),
             if (member != null && member.others.isNotEmpty)
               IgnorePointer(

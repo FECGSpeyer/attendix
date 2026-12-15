@@ -37,6 +37,7 @@ import '../../../data/providers/shared_library.dart';
 import '../../../../../core/logic/words.dart';
 import '../../../data/work_files_controller.dart';
 import '../../../data/work_files_logic.dart';
+import '../../../data/sibelius/sibelius_logic.dart' show rdIsWordFile;
 import 'sibelius_actions.dart';
 import '../../../../../shared/widgets/components/actions.dart';
 import '../../../../../core/theme/design_theme.dart';
@@ -50,8 +51,21 @@ import 'new_part_group.dart';
 bool rdIsAudioFile(SongFile file) => SongUtils.isAudio(file) || AudioPlayerService.isAudioFile(file.fileName);
 
 /// Opens [file]: recordings play in the app's player (a second tap pauses),
-/// everything else opens in the viewer.
-Future<void> rdOpenWorkFile(BuildContext context, WidgetRef ref, Song song, SongFile file) async {
+/// everything else opens in the viewer. In the Mac app a Sibelius score of a
+/// Werk the person may edit ([editable]) opens in Sibelius and is kept in
+/// step, as in "Noten & Dateien"; so does a file opened there before.
+Future<void> rdOpenWorkFile(
+  BuildContext context,
+  WidgetRef ref,
+  Song song,
+  SongFile file, {
+  SongDetailData? editable,
+}) async {
+  if (editable != null && (rdOpensInSibelius(file) || rdReadOpenCopy(ref, editable.song.id, file) != null)) {
+    // A Word document opened through Attendix comes back too ("Weiter in Word").
+    await rdContinueEditing(context, ref, editable, file);
+    return;
+  }
   if (rdIsAudioFile(file)) {
     final audio = ref.read(audioPlayerServiceProvider);
     final service = ref.read(audioPlayerServiceProvider.notifier);
@@ -65,7 +79,7 @@ Future<void> rdOpenWorkFile(BuildContext context, WidgetRef ref, Song song, Song
   await openSongFile(context, file);
 }
 
-enum _FileAction { share, download, print, telegram, word, replace, part, rename, delete }
+enum _FileAction { share, download, print, telegram, word, sibelius, reveal, finish, replace, part, rename, delete }
 
 /// "•••" of one file, anchored at [button]: Teilen, Herunterladen, Drucken
 /// and Telegram for everybody; people who may edit the Werk also change the
@@ -90,6 +104,8 @@ Future<void> rdShowWorkFileActions(
   // Ionic: the iOS app saves PDFs from the viewer, only recordings download.
   final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   final chatId = data.isPublic ? null : ref.read(currentTenantUserProvider).valueOrNull?.telegramChatId;
+  // Opened in Sibelius or Word through Attendix (Mac app).
+  final openCopy = canEdit ? rdReadOpenCopy(ref, songId, file) : null;
 
   final action = await showAppActionSheet<_FileAction>(
     button,
@@ -114,7 +130,19 @@ Future<void> rdShowWorkFileActions(
       if (canEdit) ...[
         // The cards at the top only open/share; the Stimme is changed in
         // "Noten & Dateien".
-        if (rdEditsInWord(file))
+        if (openCopy != null) ...[
+          AppActionSheetAction(
+            value: rdIsWordFile(file) ? _FileAction.word : _FileAction.sibelius,
+            icon: Icons.north_east,
+            label: rdIsWordFile(file) ? l10n.redesignFilesContinueWord : l10n.redesignFilesContinueSibelius,
+          ),
+          AppActionSheetAction(
+            value: _FileAction.reveal,
+            icon: Icons.folder_open_outlined,
+            label: l10n.redesignFilesContinueReveal,
+          ),
+          AppActionSheetAction(value: _FileAction.finish, icon: Icons.task_alt, label: l10n.redesignFilesContinueFinish),
+        ] else if (rdEditsInWord(file))
           AppActionSheetAction(value: _FileAction.word, icon: Icons.edit_note, label: l10n.redesignFilesWordEdit),
         if (!audio)
           AppActionSheetAction(
@@ -171,6 +199,12 @@ Future<void> rdShowWorkFileActions(
       });
     case _FileAction.word:
       await rdEditInWord(button, ref, data, file);
+    case _FileAction.sibelius:
+      await rdEditInSibelius(button, ref, data, file);
+    case _FileAction.reveal:
+      await rdRevealOpenCopy(button, openCopy!);
+    case _FileAction.finish:
+      await rdFinishEditing(button, ref, openCopy!);
     case _FileAction.replace:
       await rdReplaceWorkFile(button, ref, songId!, file);
     case _FileAction.part:

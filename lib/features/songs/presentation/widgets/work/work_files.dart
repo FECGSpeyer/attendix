@@ -38,6 +38,7 @@ import '../../../../../shared/widgets/components/actions.dart';
 import '../import/import_widgets.dart' show rdImportCategoryLabel, rdImportCategoryOptions;
 import 'file_category_sheet.dart';
 import 'new_part_group.dart';
+import 'continue_editing_card.dart' show RdOpenDot;
 import 'sibelius_actions.dart';
 import 'work_file_actions.dart' show rdDownloadWorkFiles, rdReplaceWorkFile, rdIsAudioFile;
 import '../../../../../shared/widgets/components/components.dart';
@@ -195,16 +196,16 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
     final l10n = context.l10n;
     final state = ref.watch(rdWorkFilesProvider(_songId));
     final files = _files(state.hidden);
-    var waiting = const <RdSibeliusCheckout>[];
+    var open = const <RdSibeliusCheckout>[];
     var pluginInstalled = true;
     if (rdSibeliusSupported) {
-      if (files.any(rdIsSibeliusFile)) {
+      if (rdSibeliusPluginSupported && files.any(rdIsSibeliusFile)) {
         pluginInstalled = ref.watch(rdSibeliusPluginInstalledProvider).valueOrNull ?? true;
       }
       final tenantId = rdSongTenantId(ref);
-      waiting = [
+      open = [
         if (tenantId != null)
-          for (final c in ref.watch(rdSibeliusSyncProvider.select((s) => s.waiting)))
+          for (final c in ref.watch(rdSibeliusSyncProvider.select((s) => s.open)))
             if (c.tenantId == tenantId && c.songId == _songId) c,
       ];
       final parts = tenantId == null
@@ -324,7 +325,7 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                           file: file,
                           groups: widget.groups,
                           instruments: widget.data.partGroups,
-                          onlyOnMac: waiting.any((c) => c.matches(c.tenantId, _songId, file)),
+                          openCopy: open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull,
                           offerPlugin: !pluginInstalled,
                           selected: selected.contains(file.url),
                           cursor: _cursorShown && _cursor == file.url,
@@ -357,6 +358,12 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                                 rdInstallSibeliusPlugin(context, ref);
                               case _RowAction.word:
                                 rdEditInWord(context, ref, widget.data, file);
+                              case _RowAction.reveal:
+                                final copy = open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
+                                if (copy != null) rdRevealOpenCopy(context, copy);
+                              case _RowAction.finish:
+                                final copy = open.where((c) => c.matches(c.tenantId, _songId, file)).firstOrNull;
+                                if (copy != null) rdFinishEditing(context, ref, copy);
                               case _RowAction.replace:
                                 rdReplaceWorkFile(context, ref, _songId, file);
                             }

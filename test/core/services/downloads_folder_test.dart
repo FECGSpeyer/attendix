@@ -195,7 +195,7 @@ void main() {
     });
   });
 
-  group('revealInFinder', () {
+  group('revealInFolder', () {
     TestWidgetsFlutterBinding.ensureInitialized();
     const channel = MethodChannel('de.attendix/open_document');
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -224,7 +224,7 @@ void main() {
         return true;
       });
 
-      expect(await revealInFinder('/Users/x/Downloads/violine.pdf'), isTrue);
+      expect(await revealInFolder('/Users/x/Downloads/violine.pdf'), isTrue);
       expect(calls.single.method, 'reveal');
       expect(calls.single.arguments, {'path': '/Users/x/Downloads/violine.pdf'});
       expect(launched, isEmpty);
@@ -234,7 +234,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       messenger.setMockMethodCallHandler(channel, (call) async => false);
 
-      expect(await revealInFinder('/etc/passwd'), isFalse);
+      expect(await revealInFolder('/etc/passwd'), isFalse);
       expect(launched, isEmpty);
     });
 
@@ -242,7 +242,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       messenger.setMockMethodCallHandler(channel, (call) async => throw PlatformException(code: 'bad_arguments'));
 
-      expect(await revealInFinder('/Users/x/Downloads/violine.pdf'), isFalse);
+      expect(await revealInFolder('/Users/x/Downloads/violine.pdf'), isFalse);
       expect(launched, isEmpty);
     });
 
@@ -250,7 +250,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       messenger.setMockMethodCallHandler(channel, null);
 
-      expect(await revealInFinder('/Users/x/Downloads/violine.pdf'), isTrue);
+      expect(await revealInFolder('/Users/x/Downloads/violine.pdf'), isTrue);
       expect(launched.single, Uri.file('/Users/x/Downloads/'));
     });
 
@@ -258,14 +258,14 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       revealFallbackLauncher = (uri) async => throw Exception('no Finder');
 
-      expect(await revealInFinder('/Users/x/Downloads/violine.pdf'), isFalse);
+      expect(await revealInFolder('/Users/x/Downloads/violine.pdf'), isFalse);
     });
 
-    test('off the Mac it does nothing', () async {
-      for (final platform in [TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.windows]) {
+    test('off the Mac and Windows it does nothing', () async {
+      for (final platform in [TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.linux]) {
         debugDefaultTargetPlatformOverride = platform;
         messenger.setMockMethodCallHandler(channel, (call) async => fail('no channel call on $platform'));
-        expect(await revealInFinder('/Users/x/Downloads/violine.pdf'), isFalse);
+        expect(await revealInFolder('/Users/x/Downloads/violine.pdf'), isFalse);
       }
       expect(launched, isEmpty);
     });

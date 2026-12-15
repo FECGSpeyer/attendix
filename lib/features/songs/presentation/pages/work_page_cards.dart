@@ -10,6 +10,7 @@ class _FileRow extends StatelessWidget {
     required this.onMore,
     this.checked,
     this.onLongPress,
+    this.openCopy,
   });
 
   final SongFile file;
@@ -23,6 +24,9 @@ class _FileRow extends StatelessWidget {
   /// icon and "•••", as in "Mitglieder".
   final bool? checked;
   final VoidCallback? onLongPress;
+
+  /// Opened in Sibelius or Word through Attendix (Mac app): a dot at the icon.
+  final RdSibeliusCheckout? openCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +45,15 @@ class _FileRow extends StatelessWidget {
                     color: isChecked ? p.primary : p.text2,
                   ),
                 )
-                : RdRowIcon(
-                  audio
-                      ? Icons.graphic_eq
-                      : (SongUtils.isPdf(file) ? Icons.description_outlined : Icons.insert_drive_file_outlined),
-                  color: audio ? p.text2 : p.softText,
-                  background: audio ? p.track : p.soft,
+                : RdOpenDot(
+                  copy: openCopy,
+                  child: RdRowIcon(
+                    audio
+                        ? Icons.graphic_eq
+                        : (SongUtils.isPdf(file) ? Icons.description_outlined : Icons.insert_drive_file_outlined),
+                    color: audio ? p.text2 : p.softText,
+                    background: audio ? p.track : p.soft,
+                  ),
                 ),
         title: label,
         subtitle: detail,
@@ -297,6 +304,11 @@ class _AddFilesCard extends StatelessWidget {
   }
 }
 
+/// The top card of the Werk page alone (layout tests).
+@visibleForTesting
+Widget rdWorkPartCardForTest({required String title, required String detail, String? continueLabel}) =>
+    _PartCard(eyebrow: 'Für die Leitung', title: title, detail: detail, onOpen: () {}, continueLabel: continueLabel);
+
 /// The top card with "Öffnen": "Deine Stimme" (the person's part), or for
 /// conductors the score or all parts. The whole card opens it too; sharing
 /// and the rest are in the file's "•••" under Noten & Dateien.
@@ -307,12 +319,16 @@ class _PartCard extends StatelessWidget {
     required this.detail,
     required this.onOpen,
     this.recordings = const [],
+    this.continueLabel,
   });
 
   final String eyebrow;
   final String title;
   final String detail;
   final VoidCallback onOpen;
+
+  /// "Weiter in Sibelius" instead of "Öffnen" while the file is open there.
+  final String? continueLabel;
 
   /// Recording rows in the same card, below the file.
   final List<Widget> recordings;
@@ -337,7 +353,17 @@ class _PartCard extends StatelessWidget {
           ),
         ),
         onPressed: onOpen,
-        child: Text(l10n.redesignWorkOpen),
+        child:
+            continueLabel == null
+                ? Text(l10n.redesignWorkOpen)
+                : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(continueLabel!)),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.north_east, size: 18),
+                  ],
+                ),
       ),
     ];
     final info = Row(
@@ -381,14 +407,18 @@ class _PartCard extends StatelessWidget {
       builder: (context, constraints) {
         // Small phones and large text: the buttons move below the text,
         // next to it they would squeeze the title into one letter a line.
-        final compact = constraints.maxWidth < MediaQuery.textScalerOf(context).scale(300);
+        // "Weiter in Sibelius" is longer than "Öffnen".
+        final compact =
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(continueLabel == null ? 300 : 400);
         if (compact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               info,
               const SizedBox(height: 10),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+              // Flexible: a longer label ("Continue in Sibelius") wraps
+              // inside the button instead of running out of the card.
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [for (final a in actions) Flexible(child: a)]),
             ],
           );
         }

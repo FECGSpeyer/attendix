@@ -12,7 +12,7 @@ const String _pluginHintDismissedKey = 'rd_sibelius_plugin_hint_dismissed';
 /// it was installed from here. A plug-in of an older Attendix is brought up
 /// to date on the way. Checked again each time a Werk page asks.
 final rdSibeliusPluginInstalledProvider = FutureProvider.autoDispose<bool>((ref) async {
-  if (!rdSibeliusSupported) return false;
+  if (!rdSibeliusPluginSupported) return false;
   final home = await ref.read(rdSibeliusSyncProvider.notifier).home();
   if (home != null) {
     final plugins = Directory(rdSibeliusPluginsFolder(home));
@@ -41,7 +41,7 @@ final rdSibeliusPluginInstalledProvider = FutureProvider.autoDispose<bool>((ref)
 class RdSibeliusPluginHint extends AutoDisposeAsyncNotifier<bool> {
   @override
   Future<bool> build() async {
-    if (!rdSibeliusSupported) return false;
+    if (!rdSibeliusPluginSupported) return false;
     try {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool(_pluginHintDismissedKey) ?? false) return false;

@@ -16583,6 +16583,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignFilesConflictTitle => 'Schon vorhanden';
 
   @override
+  String get redesignFilesContinueFinish => 'Bearbeitung abschließen';
+
+  @override
+  String get redesignFilesContinueFinishConfirm => 'Trotzdem abschließen';
+
+  @override
+  String redesignFilesContinueFinishMessage(Object name) {
+    return 'Die letzten Änderungen an „$name“ sind noch nicht in Attendix. Die Datei bleibt im Ordner auf diesem Gerät.';
+  }
+
+  @override
+  String get redesignFilesContinueFinishTitle => 'Noch nicht hochgeladen';
+
+  @override
+  String redesignFilesContinueMore(Object name) {
+    return 'Mehr zu $name';
+  }
+
+  @override
+  String redesignFilesContinueNotUploadedAt(Object time) {
+    return 'Noch nicht hochgeladen ($time)';
+  }
+
+  @override
+  String redesignFilesContinueOpenedAt(Object time) {
+    return 'Geöffnet $time';
+  }
+
+  @override
+  String get redesignFilesContinueRetry => 'Erneut hochladen';
+
+  @override
+  String get redesignFilesContinueReveal => 'Im Ordner zeigen';
+
+  @override
+  String get redesignFilesContinueRevealFailed =>
+      'Der Ordner ließ sich nicht öffnen.';
+
+  @override
+  String get redesignFilesContinueSibelius => 'Weiter in Sibelius';
+
+  @override
+  String get redesignFilesContinueTitle => 'Weiterbearbeiten';
+
+  @override
+  String get redesignFilesContinueWaitsForClose =>
+      'Wird hochgeladen, sobald die Datei geschlossen ist';
+
+  @override
+  String get redesignFilesContinueWord => 'Weiter in Word';
+
+  @override
   String get redesignFilesDelete => 'Löschen';
 
   @override
@@ -16737,7 +16789,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesSibeliusIntro(Object name) {
-    return 'Attendix legt „$name“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.';
+    return 'Attendix legt „$name“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Gerät.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.';
   }
 
   @override
@@ -16756,7 +16808,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesSibeliusOpened(Object name) {
-    return '„$name“ wird in Sibelius geöffnet. Jedes Speichern dort lädt die Datei hier hoch.';
+    return '„$name“ wird in Sibelius geöffnet.';
   }
 
   @override
@@ -16813,7 +16865,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesSibeliusSaveFailed(Object name, Object error) {
-    return '„$name“ ist auf dem Mac gespeichert, aber noch nicht in Attendix ($error). Attendix lädt es von selbst hoch, sobald du wieder online bist.';
+    return '„$name“ ist gespeichert, aber noch nicht hochgeladen ($error). Attendix versucht es von selbst wieder.';
   }
 
   @override
@@ -16835,16 +16887,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesSibeliusUploadedLater(Object name) {
-    return 'Wieder online: „$name“ aus Sibelius ist jetzt in Attendix gespeichert';
+    return '„$name“ aus Sibelius ist jetzt in Attendix gespeichert';
   }
 
   @override
-  String get redesignFilesSibeliusWaiting =>
-      'Nur auf dem Mac gespeichert. Wird von selbst hochgeladen, sobald du wieder online bist.';
+  String get redesignFilesSibeliusWaiting => 'Noch nicht hochgeladen';
 
   @override
   String redesignFilesSibeliusWorkGone(Object name) {
-    return 'Das Werk zu „$name“ gibt es in Attendix nicht mehr. Deine Fassung bleibt auf dem Mac unter „Downloads › Attendix Noten“.';
+    return 'Das Werk zu „$name“ gibt es in Attendix nicht mehr. Deine Fassung bleibt in „Downloads › Attendix Noten“.';
   }
 
   @override
@@ -16871,7 +16922,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesWordOpened(Object name) {
-    return '„$name“ wird in Word geöffnet (bzw. deinem Standardprogramm für .docx). Jedes Speichern als .docx lädt die Datei hier hoch.';
+    return '„$name“ wird in Word geöffnet.';
   }
 
   @override
@@ -16886,7 +16937,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redesignFilesWordUploadedLater(Object name) {
-    return 'Wieder online: „$name“ aus Word ist jetzt in Attendix gespeichert';
+    return '„$name“ aus Word ist jetzt in Attendix gespeichert';
   }
 
   @override

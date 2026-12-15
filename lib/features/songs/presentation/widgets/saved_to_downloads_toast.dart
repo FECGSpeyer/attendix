@@ -27,7 +27,7 @@ void showSavedToDownloads(BuildContext context, String? path) {
   final action = TextButton(
     onPressed: () {
       bar.close();
-      revealInFinder(path);
+      revealInFolder(path);
     },
     style: TextButton.styleFrom(
       foregroundColor: p.toastAction,

@@ -20022,6 +20022,74 @@
   "@redesignFilesConflictTitle": {
     "description": "redesign.files.conflictTitle"
   },
+  "redesignFilesContinueFinish": "Bearbeitung abschließen",
+  "@redesignFilesContinueFinish": {
+    "description": "redesign.files.continueFinish"
+  },
+  "redesignFilesContinueFinishConfirm": "Trotzdem abschließen",
+  "@redesignFilesContinueFinishConfirm": {
+    "description": "redesign.files.continueFinishConfirm"
+  },
+  "redesignFilesContinueFinishMessage": "Die letzten Änderungen an „{name}“ sind noch nicht in Attendix. Die Datei bleibt im Ordner auf diesem Gerät.",
+  "@redesignFilesContinueFinishMessage": {
+    "description": "redesign.files.continueFinishMessage",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignFilesContinueFinishTitle": "Noch nicht hochgeladen",
+  "@redesignFilesContinueFinishTitle": {
+    "description": "redesign.files.continueFinishTitle"
+  },
+  "redesignFilesContinueMore": "Mehr zu {name}",
+  "@redesignFilesContinueMore": {
+    "description": "redesign.files.continueMore",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignFilesContinueNotUploadedAt": "Noch nicht hochgeladen ({time})",
+  "@redesignFilesContinueNotUploadedAt": {
+    "description": "redesign.files.continueNotUploadedAt",
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "redesignFilesContinueOpenedAt": "Geöffnet {time}",
+  "@redesignFilesContinueOpenedAt": {
+    "description": "redesign.files.continueOpenedAt",
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "redesignFilesContinueRetry": "Erneut hochladen",
+  "@redesignFilesContinueRetry": {
+    "description": "redesign.files.continueRetry"
+  },
+  "redesignFilesContinueReveal": "Im Ordner zeigen",
+  "@redesignFilesContinueReveal": {
+    "description": "redesign.files.continueReveal"
+  },
+  "redesignFilesContinueRevealFailed": "Der Ordner ließ sich nicht öffnen.",
+  "@redesignFilesContinueRevealFailed": {
+    "description": "redesign.files.continueRevealFailed"
+  },
+  "redesignFilesContinueSibelius": "Weiter in Sibelius",
+  "@redesignFilesContinueSibelius": {
+    "description": "redesign.files.continueSibelius"
+  },
+  "redesignFilesContinueTitle": "Weiterbearbeiten",
+  "@redesignFilesContinueTitle": {
+    "description": "redesign.files.continueTitle"
+  },
+  "redesignFilesContinueWaitsForClose": "Wird hochgeladen, sobald die Datei geschlossen ist",
+  "@redesignFilesContinueWaitsForClose": {
+    "description": "redesign.files.continueWaitsForClose"
+  },
+  "redesignFilesContinueWord": "Weiter in Word",
+  "@redesignFilesContinueWord": {
+    "description": "redesign.files.continueWord"
+  },
   "redesignFilesDelete": "Löschen",
   "@redesignFilesDelete": {
     "description": "redesign.files.delete"
@@ -20216,7 +20284,7 @@
   "@redesignFilesSibeliusHintTitle": {
     "description": "redesign.files.sibeliusHintTitle"
   },
-  "redesignFilesSibeliusIntro": "Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius. Jedes Speichern in Sibelius lädt sie hier automatisch hoch.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Mac.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.",
+  "redesignFilesSibeliusIntro": "Attendix legt „{name}“ in „Downloads › Attendix Noten“ ab und öffnet die Datei in Sibelius.\n\nNeue Stimmen: In Sibelius „Plug-ins › Attendix › Stimmen für Attendix exportieren“ wählen. Das speichert die Partitur, fragt, ob alle Stimmen oder nur einzelne nach Attendix sollen, und legt sie als PDF ab. Attendix zeigt dir dann, welche Dateien es ersetzt. Das Plugin installierst du einmal pro Gerät.\n\nTipp: In Sibelius unter Einstellungen (⌘,) › „Keyboard Shortcuts“ kannst du dem Plugin ein Tastenkürzel geben, z. B. ⌘⇧S: bei „Tab or category“ „Plug-ins“ wählen, bei „Feature“ „Stimmen für Attendix exportieren“, dann „Add“. Sibelius fragt, ob es „Speichern unter“ dafür abgeben soll.",
   "@redesignFilesSibeliusIntro": {
     "description": "redesign.files.sibeliusIntro",
     "placeholders": {
@@ -20239,7 +20307,7 @@
   "@redesignFilesSibeliusOpen": {
     "description": "redesign.files.sibeliusOpen"
   },
-  "redesignFilesSibeliusOpened": "„{name}“ wird in Sibelius geöffnet. Jedes Speichern dort lädt die Datei hier hoch.",
+  "redesignFilesSibeliusOpened": "„{name}“ wird in Sibelius geöffnet.",
   "@redesignFilesSibeliusOpened": {
     "description": "redesign.files.sibeliusOpened",
     "placeholders": {
@@ -20300,7 +20368,7 @@
   "@redesignFilesSibeliusPluginWrongFolder": {
     "description": "redesign.files.sibeliusPluginWrongFolder"
   },
-  "redesignFilesSibeliusSaveFailed": "„{name}“ ist auf dem Mac gespeichert, aber noch nicht in Attendix ({error}). Attendix lädt es von selbst hoch, sobald du wieder online bist.",
+  "redesignFilesSibeliusSaveFailed": "„{name}“ ist gespeichert, aber noch nicht hochgeladen ({error}). Attendix versucht es von selbst wieder.",
   "@redesignFilesSibeliusSaveFailed": {
     "description": "redesign.files.sibeliusSaveFailed",
     "placeholders": {
@@ -20331,18 +20399,18 @@
   "@redesignFilesSibeliusShortcutTitle": {
     "description": "redesign.files.sibeliusShortcutTitle"
   },
-  "redesignFilesSibeliusUploadedLater": "Wieder online: „{name}“ aus Sibelius ist jetzt in Attendix gespeichert",
+  "redesignFilesSibeliusUploadedLater": "„{name}“ aus Sibelius ist jetzt in Attendix gespeichert",
   "@redesignFilesSibeliusUploadedLater": {
     "description": "redesign.files.sibeliusUploadedLater",
     "placeholders": {
       "name": {}
     }
   },
-  "redesignFilesSibeliusWaiting": "Nur auf dem Mac gespeichert. Wird von selbst hochgeladen, sobald du wieder online bist.",
+  "redesignFilesSibeliusWaiting": "Noch nicht hochgeladen",
   "@redesignFilesSibeliusWaiting": {
     "description": "redesign.files.sibeliusWaiting"
   },
-  "redesignFilesSibeliusWorkGone": "Das Werk zu „{name}“ gibt es in Attendix nicht mehr. Deine Fassung bleibt auf dem Mac unter „Downloads › Attendix Noten“.",
+  "redesignFilesSibeliusWorkGone": "Das Werk zu „{name}“ gibt es in Attendix nicht mehr. Deine Fassung bleibt in „Downloads › Attendix Noten“.",
   "@redesignFilesSibeliusWorkGone": {
     "description": "redesign.files.sibeliusWorkGone",
     "placeholders": {
@@ -20377,7 +20445,7 @@
   "@redesignFilesWordNotOpened": {
     "description": "redesign.files.wordNotOpened"
   },
-  "redesignFilesWordOpened": "„{name}“ wird in Word geöffnet (bzw. deinem Standardprogramm für .docx). Jedes Speichern als .docx lädt die Datei hier hoch.",
+  "redesignFilesWordOpened": "„{name}“ wird in Word geöffnet.",
   "@redesignFilesWordOpened": {
     "description": "redesign.files.wordOpened",
     "placeholders": {
@@ -20399,7 +20467,7 @@
       "copy": {}
     }
   },
-  "redesignFilesWordUploadedLater": "Wieder online: „{name}“ aus Word ist jetzt in Attendix gespeichert",
+  "redesignFilesWordUploadedLater": "„{name}“ aus Word ist jetzt in Attendix gespeichert",
   "@redesignFilesWordUploadedLater": {
     "description": "redesign.files.wordUploadedLater",
     "placeholders": {
