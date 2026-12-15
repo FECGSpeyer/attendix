@@ -10577,14 +10577,6 @@
   "@parentRegisterShareButton": {
     "description": "parentRegister.shareButton"
   },
-  "parentRegisterShareHint": "Schick den Eltern den Anmeldelink. Sie wählen dort „Mein Kind“ und du schaltest frei.",
-  "@parentRegisterShareHint": {
-    "description": "parentRegister.shareHint"
-  },
-  "parentRegisterShareTitle": "Kind neu dabei?",
-  "@parentRegisterShareTitle": {
-    "description": "parentRegister.shareTitle"
-  },
   "parentRegisterSuccessNewPending": "Dein Konto wurde erstellt und die Anmeldung wartet auf die Freigabe durch die Leitung. Bitte bestätige deine E-Mail. Sobald du freigeschaltet bist, siehst du in der App die Termine deiner Kinder und kannst sie an- und abmelden.",
   "@parentRegisterSuccessNewPending": {
     "description": "parentRegister.successNewPending"
@@ -16025,10 +16017,6 @@
   "@rdRolesNoPeople": {
     "description": "rdRoles.noPeople"
   },
-  "rdRolesOff": "Aus",
-  "@rdRolesOff": {
-    "description": "rdRoles.off"
-  },
   "rdRolesOtherAccounts": "{count, plural, one{1 weiterer Zugang} other{{count} weitere Zugänge}} ohne Person in dieser Gruppe.",
   "@rdRolesOtherAccounts": {
     "description": "rdRoles.otherAccounts",
@@ -16180,14 +16168,6 @@
   "rdSettingsName": "Name",
   "@rdSettingsName": {
     "description": "rdSettings.name"
-  },
-  "rdSettingsParents": "Eltern-Zugang",
-  "@rdSettingsParents": {
-    "description": "rdSettings.parents"
-  },
-  "rdSettingsParentsHint": "Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab",
-  "@rdSettingsParentsHint": {
-    "description": "rdSettings.parentsHint"
   },
   "rdSettingsPermAbsence": "Abwesenheit selbst eintragen",
   "@rdSettingsPermAbsence": {
@@ -22924,17 +22904,32 @@
   "@redesignParentsListAccounts": {
     "description": "redesign.parentsList.accounts"
   },
-  "redesignParentsListAdd": "Elternteil einladen",
+  "redesignParentsListAdd": "Eltern hinzufügen",
   "@redesignParentsListAdd": {
     "description": "redesign.parentsList.add"
   },
-  "redesignParentsListEmpty": "Noch keine Eltern eingeladen.",
+  "redesignParentsListEmpty": "Noch keine Eltern angemeldet",
   "@redesignParentsListEmpty": {
     "description": "redesign.parentsList.empty"
   },
-  "redesignParentsListIntro": "Eltern sehen die Anwesenheiten ihrer Kinder und tragen Abwesenheiten ein.",
+  "redesignParentsListEmptyHint": "Eltern melden sich über den Link an und wählen „Mein Kind“. Danach schaltest du sie frei.",
+  "@redesignParentsListEmptyHint": {
+    "description": "redesign.parentsList.emptyHint"
+  },
+  "redesignParentsListIntro": "Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab.",
   "@redesignParentsListIntro": {
     "description": "redesign.parentsList.intro"
+  },
+  "redesignParentsListPending": "Wartet auf Freigabe",
+  "@redesignParentsListPending": {
+    "description": "redesign.parentsList.pending"
+  },
+  "redesignParentsListPendingFrom": "von {name}",
+  "@redesignParentsListPendingFrom": {
+    "description": "redesign.parentsList.pendingFrom",
+    "placeholders": {
+      "name": {}
+    }
   },
   "redesignParentsListRemove": "Elternteil entfernen",
   "@redesignParentsListRemove": {

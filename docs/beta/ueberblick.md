@@ -32,7 +32,7 @@ sehen diesen Bereich. Oben stehen die Gruppen-Karte (direkter Zugriff auf „Nam
 | **Auswertung und Mitteilungen** | Auswertung, Mitteilungen |
 | **Gruppe und Organisation** | Name und Kürzel, Organisation |
 
-Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel der Eltern-Zugang),
+Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel Eltern),
 stehen unten unter „Noch nicht genutzt“ mit einem Satz, wofür sie gut sind.
 
 Manches aus der früheren Verwaltung sitzt jetzt dort, wo man es braucht. Die

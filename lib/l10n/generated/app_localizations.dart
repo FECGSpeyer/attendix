@@ -13731,18 +13731,6 @@ abstract class AppLocalizations {
   /// **'Anmeldelink teilen'**
   String get parentRegisterShareButton;
 
-  /// parentRegister.shareHint
-  ///
-  /// In de, this message translates to:
-  /// **'Schick den Eltern den Anmeldelink. Sie wählen dort „Mein Kind“ und du schaltest frei.'**
-  String get parentRegisterShareHint;
-
-  /// parentRegister.shareTitle
-  ///
-  /// In de, this message translates to:
-  /// **'Kind neu dabei?'**
-  String get parentRegisterShareTitle;
-
   /// parentRegister.successNewPending
   ///
   /// In de, this message translates to:
@@ -20719,12 +20707,6 @@ abstract class AppLocalizations {
   /// **'Noch niemand mit dieser Rolle.'**
   String get rdRolesNoPeople;
 
-  /// rdRoles.off
-  ///
-  /// In de, this message translates to:
-  /// **'Aus'**
-  String get rdRolesOff;
-
   /// rdRoles.otherAccounts
   ///
   /// In de, this message translates to:
@@ -20940,18 +20922,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Name'**
   String get rdSettingsName;
-
-  /// rdSettings.parents
-  ///
-  /// In de, this message translates to:
-  /// **'Eltern-Zugang'**
-  String get rdSettingsParents;
-
-  /// rdSettings.parentsHint
-  ///
-  /// In de, this message translates to:
-  /// **'Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab'**
-  String get rdSettingsParentsHint;
 
   /// rdSettings.perm.absence
   ///
@@ -29121,20 +29091,38 @@ abstract class AppLocalizations {
   /// redesign.parentsList.add
   ///
   /// In de, this message translates to:
-  /// **'Elternteil einladen'**
+  /// **'Eltern hinzufügen'**
   String get redesignParentsListAdd;
 
   /// redesign.parentsList.empty
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Eltern eingeladen.'**
+  /// **'Noch keine Eltern angemeldet'**
   String get redesignParentsListEmpty;
+
+  /// redesign.parentsList.emptyHint
+  ///
+  /// In de, this message translates to:
+  /// **'Eltern melden sich über den Link an und wählen „Mein Kind“. Danach schaltest du sie frei.'**
+  String get redesignParentsListEmptyHint;
 
   /// redesign.parentsList.intro
   ///
   /// In de, this message translates to:
-  /// **'Eltern sehen die Anwesenheiten ihrer Kinder und tragen Abwesenheiten ein.'**
+  /// **'Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab.'**
   String get redesignParentsListIntro;
+
+  /// redesign.parentsList.pending
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Freigabe'**
+  String get redesignParentsListPending;
+
+  /// redesign.parentsList.pendingFrom
+  ///
+  /// In de, this message translates to:
+  /// **'von {name}'**
+  String redesignParentsListPendingFrom(Object name);
 
   /// redesign.parentsList.remove
   ///

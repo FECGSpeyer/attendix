@@ -332,9 +332,9 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
         .toList();
     // Typed on purpose: an untyped `const []` made the list dynamic, so the
     // `fullName` extension getter failed at runtime and the tap did nothing.
-    final List<ParentModel> parents =
-        (tenant?.parents ?? false) ? ref.watch(parentsProvider).valueOrNull ?? const [] : const [];
-    final parentRow = (tenant?.parents ?? false) && !isMain
+    // Shown as soon as the group has Eltern (there is no switch for it).
+    final List<ParentModel> parents = rdLoadedValue(ref.watch(parentsProvider)) ?? const [];
+    final parentRow = parents.isNotEmpty && !isMain
         ? RdListRow(
           title: l10n.personParents,
           value: parents.where((x) => x.id == _p.parentId).firstOrNull?.fullName ?? l10n.personNotSet,

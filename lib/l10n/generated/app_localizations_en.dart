@@ -8595,13 +8595,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parentRegisterShareButton => 'Share sign-up link';
 
   @override
-  String get parentRegisterShareHint =>
-      'Send the parents the sign-up link. They choose \"My child\" there and you approve.';
-
-  @override
-  String get parentRegisterShareTitle => 'New child joining?';
-
-  @override
   String get parentRegisterSuccessNewPending =>
       'Your account has been created and the registration is waiting for approval by the leaders. Please confirm your email. Once you are approved, you will see your children\'s events in the app and can sign them in and out.';
 
@@ -12984,9 +12977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdRolesNoPeople => 'Nobody has this role yet.';
 
   @override
-  String get rdRolesOff => 'Off';
-
-  @override
   String rdRolesOtherAccounts(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13118,13 +13108,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdSettingsName => 'Name';
-
-  @override
-  String get rdSettingsParents => 'Parent access';
-
-  @override
-  String get rdSettingsParentsHint =>
-      'Parents see their children\'s attendance and excuse them';
 
   @override
   String get rdSettingsPermAbsence => 'Enter own absence';
@@ -19014,14 +18997,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignParentsListAccounts => 'Other accounts with parent access';
 
   @override
-  String get redesignParentsListAdd => 'Invite parent';
+  String get redesignParentsListAdd => 'Add parents';
 
   @override
-  String get redesignParentsListEmpty => 'No parents invited yet.';
+  String get redesignParentsListEmpty => 'No parents signed up yet';
+
+  @override
+  String get redesignParentsListEmptyHint =>
+      'Parents sign up via the link and choose \"My child\". Then you approve them.';
 
   @override
   String get redesignParentsListIntro =>
-      'Parents see their children\'s attendance and enter absences.';
+      'Parents see their children\'s attendance and excuse them.';
+
+  @override
+  String get redesignParentsListPending => 'Waiting for approval';
+
+  @override
+  String redesignParentsListPendingFrom(Object name) {
+    return 'from $name';
+  }
 
   @override
   String get redesignParentsListRemove => 'Remove parent';

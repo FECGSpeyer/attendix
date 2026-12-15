@@ -1,17 +1,22 @@
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/admin_providers.dart';
+import 'package:attendix/core/providers/debug_providers.dart';
+import 'package:attendix/core/providers/demo_providers.dart';
+import 'package:attendix/core/providers/role_permission_providers.dart' show canAccessFilesProvider;
 import 'package:attendix/core/providers/attendance_type_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
 import 'package:attendix/core/providers/organisation_providers.dart';
 import 'package:attendix/core/providers/parent_providers.dart';
 import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/shift_providers.dart';
+import 'package:attendix/core/providers/teacher_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/providers/viewer_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/data/models/parent/parent_model.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/features/settings/data/manage_logic.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
@@ -144,7 +149,7 @@ void main() {
     });
 
     test('tenant features and roles switch rows on', () {
-      const a = RdManageAccess(isAdmin: true, parentsEnabled: true, maintainTeachers: true, hasMissingAccounts: true);
+      const a = RdManageAccess(isAdmin: true, hasParents: true, maintainTeachers: true, hasMissingAccounts: true);
       expect(rdManageEntries(a, area: RdManageArea.members), [
         RdManageEntry.groups,
         RdManageEntry.extraFields,
@@ -170,6 +175,8 @@ void main() {
       expect(rdManageVisible(RdManageEntry.admins, const RdManageAccess(isAdmin: true, isSuperAdmin: true, isDemo: true)),
           isFalse);
       expect(rdManageVisible(RdManageEntry.parents, a), isTrue);
+      // Eltern leave "Noch nicht genutzt" as soon as the group has one.
+      expect(rdManageUnused(a), isNot(contains(RdManageEntry.parents)));
       expect(rdManageVisible(RdManageEntry.orgPlans, a), isFalse);
     });
 
@@ -180,6 +187,39 @@ void main() {
       expect(rdManageVisible(RdManageEntry.workHistory, general), isFalse);
       expect(rdMeShowsFiles(canAccessFiles: true, hasWorksTab: false), isTrue);
       expect(rdMeShowsFiles(canAccessFiles: true, hasWorksTab: true), isFalse);
+    });
+
+    test('Eltern count as used once the group has one (no switch)', () async {
+      Future<RdManageAccess> accessWith(List<ParentModel> parents) async {
+        final container = ProviderContainer(
+          overrides: [
+            supabaseAuthProvider.overrideWithValue(_auth),
+            effectiveRoleProvider.overrideWithValue(Role.admin),
+            currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
+            parentsProvider.overrideWith((ref) async => parents),
+            isDemoProvider.overrideWithValue(false),
+            canAccessFilesProvider.overrideWithValue(false),
+            currentOrganisationProvider.overrideWith((ref) async => null),
+            rdMissingAccountsProvider.overrideWith((ref) => const []),
+            rdShowTeamProvider.overrideWith((ref) => false),
+            teachersProvider.overrideWith((ref) async => const []),
+          ],
+        );
+        addTearDown(container.dispose);
+        final sub = container.listen(rdManageAccessProvider, (_, _) {});
+        addTearDown(sub.close);
+        await container.read(parentsProvider.future);
+        return container.read(rdManageAccessProvider);
+      }
+
+      final none = await accessWith(const []);
+      expect(none.hasParents, isFalse);
+      expect(rdManageUnused(none), contains(RdManageEntry.parents));
+      final some = await accessWith(const [
+        ParentModel(id: 1, appId: 'a', email: 'eva@test.de', firstName: 'Eva', lastName: 'Muster'),
+      ]);
+      expect(some.hasParents, isTrue);
+      expect(rdManageUnused(some), isNot(contains(RdManageEntry.parents)));
     });
   });
 

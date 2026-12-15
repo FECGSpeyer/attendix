@@ -342,7 +342,6 @@ extension _RdRolePermissionsMatrix on _RdRolePermissionsPageState {
           l10n.rolesParents,
           l10n.rdAdminParentsHint,
           count: rdLoadedValue(ref.watch(parentsProvider))?.length,
-          value: access.parentsEnabled ? null : l10n.rdRolesOff,
           location: RedesignRoutes.parents,
         ),
         _roleRow(

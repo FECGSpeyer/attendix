@@ -73,9 +73,6 @@ enum RdTenantSettings {
 
   /// Lehrer pflegen (Lehrer-Seite; Orchester).
   teachers,
-
-  /// Eltern-Zugang (Eltern-Seite).
-  parents,
 }
 
 /// Group settings page: displays a [RdTenantSettingsBlock] for the selected
@@ -174,7 +171,6 @@ String rdTenantSettingsTitle(AppLocalizations l10n, RdTenantSettings s) => switc
       RdTenantSettings.assistant => l10n.assistantSettingsToggle,
       RdTenantSettings.sharing => l10n.rdAdminSharing,
       RdTenantSettings.teachers => l10n.rdSettingsTeachers,
-      RdTenantSettings.parents => l10n.rdSettingsParents,
     };
 
 String? rdTenantSettingsIntro(AppLocalizations l10n, RdTenantSettings s) => switch (s) {
@@ -461,19 +457,6 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
                 subtitle: l10n.rdSettingsTeachersHint,
                 value: t.maintainTeachers,
                 onChanged: on((v) => _save(t.id, {'maintainTeachers': v}, (c) => c.copyWith(maintainTeachers: v))),
-              ),
-            ],
-          ),
-        ];
-      case RdTenantSettings.parents:
-        return [
-          RdGroupedList(
-            children: [
-              RdSwitchRow(
-                title: l10n.rdSettingsParents,
-                subtitle: l10n.rdSettingsParentsHint,
-                value: t.parents ?? false,
-                onChanged: on((v) => _save(t.id, {'parents': v}, (c) => c.copyWith(parents: v))),
               ),
             ],
           ),

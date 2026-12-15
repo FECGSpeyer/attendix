@@ -46,7 +46,7 @@ Die Seite listet die Rollen. Jede Zeile öffnet die Seite der Rolle:
 | „Helfer“ | Tragen die Anwesenheit ein, mit Schaltern | L-53 |
 | „Stimmführer“ | Sehen „Meine Stimme“ | L-53 |
 | „Mitglied“ | Melden sich an und ab, mit Schaltern | L-53 |
-| „Eltern“ | Sehen ihre Kinder und melden sie ab. Zeigt „Aus“, solange der Eltern-Zugang aus ist. | L-54 |
+| „Eltern“ | Sehen ihre Kinder und melden sie ab. Zeigt, wie viele Eltern die Gruppe hat. | L-54 |
 | „Beobachter“ | Sehen alles, ändern nichts | L-55 |
 
 ### Termine

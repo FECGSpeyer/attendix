@@ -48,8 +48,9 @@ class _TenantNotifier extends CurrentTenantNotifier {
 final _person = TestFactories.createPerson(id: 1, tenantId: 42, firstName: 'Anna', lastName: 'Beispiel')
     .copyWith(phone: '0176 1234567');
 
+/// The old switch "Eltern-Zugang" off: the row follows the Eltern list only.
 class _ParentsTenant extends StateNotifier<Tenant?> implements CurrentTenantNotifier {
-  _ParentsTenant() : super(const Tenant(id: 42, shortName: 'X', longName: 'X', parents: true, type: 'orchestra'));
+  _ParentsTenant() : super(const Tenant(id: 42, shortName: 'X', longName: 'X', parents: false, type: 'orchestra'));
   @override
   dynamic noSuchMethod(Invocation i) => null;
 }
@@ -386,6 +387,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(written, {'parent_id': 7});
+  });
+
+  testWidgets('Weitere Angaben: no "Eltern" row while the group has no Eltern', (tester) async {
+    tester.view.physicalSize = const Size(430, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map<String, dynamic>? written;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        currentTenantProvider.overrideWith((ref) => _ParentsTenant()),
+        groupsProvider.overrideWith((ref) async => const []),
+        churchesProvider.overrideWith((ref) async => const []),
+        teachersProvider.overrideWith((ref) async => const []),
+        parentsProvider.overrideWith((ref) async => const []),
+        shiftsProvider.overrideWith((ref) async => const []),
+      ],
+      child: MaterialApp(
+        theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RdPersonMoreFields(
+              person: const Person(id: 1, firstName: 'A', lastName: 'B'),
+              isMainGroup: false,
+              additionalValues: const {},
+              onColumns: (c, {typing = false}) => written = c,
+              onExtra: (a, b, {typing = false}) {},
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Eltern'), findsNothing);
+    expect(written, isNull);
   });
 
   testWidgets('Weitere Angaben: without a teacher the picker says so and offers "Neuer Lehrer"', (tester) async {
