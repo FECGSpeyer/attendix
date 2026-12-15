@@ -398,6 +398,8 @@ void main() {
       router.push(RedesignRoutes.groups);
       await _settle(tester);
       expect(find.text('page groups'), findsOneWidget);
+      // No "Übersicht" row: "‹ Zurück" leads back to where it came from.
+      expect(find.byKey(const Key('rd-manage-overview-row')), findsNothing);
       expect(find.text('Ich'), findsNothing);
       await tester.enterText(find.byType(TextField), 'termin');
       await _settle(tester);

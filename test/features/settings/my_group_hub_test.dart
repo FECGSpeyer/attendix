@@ -365,7 +365,14 @@ void main() {
       );
       // Name and organisation are the group card of the overview; Auswertung
       // and Mitteilungen are in the app sidebar.
-      for (final text in ['Name und Kürzel', 'Organisation', 'Auswertung', 'Mitteilungen', 'Gruppe und Organisation']) {
+      for (final text in [
+        'Name und Kürzel',
+        'Organisation',
+        'Auswertung',
+        'Mitteilungen',
+        'GRUPPE UND ORGANISATION',
+        'AUSWERTUNG UND MITTEILUNGEN',
+      ]) {
         expect(find.descendant(of: list, matching: find.text(text)), findsNothing, reason: text);
       }
 
@@ -407,6 +414,91 @@ void main() {
       await tester.tap(overview);
       await _settle(tester);
       expect(find.text('route:${RedesignRoutes.manage}'), findsOneWidget);
+    });
+
+    testWidgets('phone: "Zuletzt geöffnet" says what an entry is for, not its section', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManagePage(),
+          path: '/ich/verwaltung',
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+            rdManageRecentProvider.overrideWith(_Recent.new),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.byType(TextField));
+      await _settle(tester);
+      expect(find.text('ZULETZT GEÖFFNET'), findsOneWidget);
+      expect(find.text('Schreiben, Gesendetes, Automatik'), findsOneWidget);
+      expect(find.text('Auswertung und Mitteilungen'), findsNothing);
+    });
+
+    testWidgets('wide screens: the search still finds the left-out entries and says what they are for', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(),
+          path: '/ich/verwaltung',
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+
+      final list = find.byType(RdManagePage);
+      await tester.enterText(find.descendant(of: list, matching: find.byType(TextField)), 'mitteilungen');
+      await _settle(tester);
+      expect(find.descendant(of: list, matching: find.text('Mitteilungen')), findsOneWidget);
+      expect(find.descendant(of: list, matching: find.text('Schreiben, Gesendetes, Automatik')), findsOneWidget);
+      expect(find.descendant(of: list, matching: find.text('Auswertung und Mitteilungen')), findsNothing);
+
+      await tester.enterText(find.descendant(of: list, matching: find.byType(TextField)), 'kürzel');
+      await _settle(tester);
+      expect(find.descendant(of: list, matching: find.text('Name und Kürzel')), findsOneWidget);
+    });
+
+    testWidgets('wide screens: a general group keeps "Werke öffentlich teilen" under Gruppe und Organisation', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(),
+          path: '/ich/verwaltung',
+          overrides: [
+            ..._baseOverrides(role: Role.admin, tenantType: 'general'),
+            rdManageAccessProvider.overrideWithValue(
+              const RdManageAccess(isAdmin: true, isSuperAdmin: true, isGeneral: true, sharingEnabled: true),
+            ),
+          ],
+        ),
+      );
+      await _settle(tester);
+
+      final list = find.byType(RdManagePage);
+      final leftScroll = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(
+        find.descendant(of: list, matching: find.text('Werke öffentlich teilen')),
+        300,
+        scrollable: leftScroll,
+      );
+      expect(find.descendant(of: list, matching: find.text('GRUPPE UND ORGANISATION')), findsOneWidget);
+      expect(find.descendant(of: list, matching: find.text('Name und Kürzel')), findsNothing);
+      expect(find.descendant(of: list, matching: find.text('Organisation')), findsNothing);
     });
 
     testWidgets('wide screens: "Übersicht" stays highlighted on the pages of the group card', (tester) async {
