@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../providers/branding_providers.dart';
+import '../downloads_folder.dart';
 import 'audio_player_state.dart';
 import 'media_session.dart';
 
@@ -29,7 +30,8 @@ final audioLocalCopyProvider = Provider<Future<String?> Function(String url, Str
 Future<String?> _downloadAudio(String url, String fileName) async {
   try {
     final dir = Directory('${(await getTemporaryDirectory()).path}/audio');
-    final dot = fileName.lastIndexOf('.');
+    // Only a real extension from the (server) name: no "/../" in the path.
+    final dot = fileExtensionStart(fileName);
     final ext = dot < 0 ? '.mp3' : fileName.substring(dot).toLowerCase();
     // Signed URLs carry a token: the path without the query names the file.
     final key = sha1.convert(Uri.parse(url).replace(query: '').toString().codeUnits).toString();

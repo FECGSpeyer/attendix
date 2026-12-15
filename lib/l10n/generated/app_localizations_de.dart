@@ -21370,7 +21370,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignWorkFileShowInFolder => 'Im Ordner zeigen';
 
   @override
+  String get redesignWorkFileShowInFolderFailed =>
+      'Der Ordner konnte nicht geöffnet werden.';
+
+  @override
   String get redesignWorkFileTelegram => 'Per Telegram an mich';
+
+  @override
+  String get redesignWorkFileTypeBlocked =>
+      'Diese Art von Datei speichert die App aus Sicherheitsgründen nicht in Downloads.';
 
   @override
   String get redesignWorkFiles => 'Noten & Dateien';

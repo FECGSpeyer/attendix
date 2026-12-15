@@ -480,10 +480,10 @@ Future<bool> exportRegisterPlan(
         break;
       }
       if (png == null) throw StateError('no page');
-      await NativeFileService.saveBytes(png, '$shortName Registerprobenplan: $date.png');
+      await NativeFileService.saveBytes(png, '$shortName Registerprobenplan $date.png');
     } else {
       // Ionic `Utils.downloadFileNative`: save, not print.
-      await NativeFileService.saveBytes(pdf, '$shortName Registerprobenplan: $date.pdf');
+      await NativeFileService.saveBytes(pdf, '$shortName Registerprobenplan $date.pdf');
     }
   } catch (e) {
     if (context.mounted) ToastHelper.showError(context, l10n.planningFlutterExportFailed(friendlyErrorMessage(e)));

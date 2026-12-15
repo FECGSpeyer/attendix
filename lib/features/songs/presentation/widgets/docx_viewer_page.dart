@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/services/pdf_bytes_loader.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -78,10 +79,12 @@ class _DocxViewerPageState extends State<DocxViewerPage> {
     if (bytes == null) return _openExternally();
     final box = button.findRenderObject() as RenderBox?;
     final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
-    final name =
-        widget.fileName.toLowerCase().endsWith('.docx')
-            ? widget.fileName
-            : '${widget.fileName.isEmpty ? 'dokument' : widget.fileName}.docx';
+    // share_plus writes the file under this name into the temporary folder.
+    final name = shareFileName(
+      widget.fileName.toLowerCase().endsWith('.docx')
+          ? widget.fileName
+          : '${widget.fileName.isEmpty ? 'dokument' : widget.fileName}.docx',
+    );
     try {
       final result = await Share.shareXFiles(
         [XFile.fromData(bytes, name: name, mimeType: docxMimeType)],

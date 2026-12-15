@@ -5,10 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/choir_file_utils.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/services/audio_player/audio_player_service.dart';
+import '../../../../core/services/downloads_folder.dart';
 import '../../../../core/services/native/native_file_service.dart';
+import '../../../../core/services/song_file_service.dart';
+import '../../../../core/services/zip_service_stub.dart'
+    if (dart.library.io) '../../../../core/services/zip_service_io.dart'
+    if (dart.library.js_interop) '../../../../core/services/zip_service_web.dart'
+    as file_saver;
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/song/song.dart';
 import '../../../songs/data/song_print_service.dart';
+import '../../../songs/presentation/widgets/saved_to_downloads_toast.dart';
 import '../../../songs/presentation/widgets/song_file_opener.dart';
 import 'upcoming_songs_sheet.dart' show hasSongNotesForPlayer;
 import '../../../../l10n/l10n.dart';
@@ -79,6 +86,35 @@ Future<void> _downloadFile(BuildContext context, SongFile file) async {
     final ok = await NativeFileService.downloadInBrowser(file.url, file.fileName);
     if (!ok && context.mounted) {
       ToastHelper.showError(context, context.l10n.signoutFlutterFileDownloadFailed);
+    }
+    return;
+  }
+  // Mac and Windows app: straight into "Downloads" like on the Werk page,
+  // not through the browser.
+  if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.windows)) {
+    // The file picker sheet may have outlived the page.
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    final files = ProviderScope.containerOf(context, listen: false).read(songFileServiceProvider);
+    // The sheet may close during the download: the result still shows.
+    final root = Navigator.of(context, rootNavigator: true).context;
+    try {
+      final bytes = await files.downloadFileBytes(file.url);
+      if (bytes == null) throw Exception('download failed');
+      final path = await file_saver.saveDownload(bytes, file.fileName);
+      if (context.mounted) {
+        showSavedToDownloads(context, path);
+      } else if (root.mounted) {
+        showSavedToDownloads(root, path);
+      }
+    } catch (e) {
+      debugPrint('[SongOptions] download failed: $e');
+      final message = e is DownloadsFolderException ? e.message(l10n) : l10n.signoutFlutterFileDownloadFailed;
+      if (context.mounted) {
+        ToastHelper.showError(context, message);
+      } else if (root.mounted) {
+        ToastHelper.showError(root, message);
+      }
     }
     return;
   }

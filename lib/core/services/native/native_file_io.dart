@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../downloads_folder.dart' show childPath;
 import 'native_file_service.dart' show NativeFileService;
 
 /// NATIVE_MISC: writes [bytes] to the cache dir and opens the system viewer
@@ -12,9 +13,10 @@ import 'native_file_service.dart' show NativeFileService;
 /// `FileViewer.openDocumentFromLocalPath`). Returns false when no app could
 /// open the file.
 Future<bool> writeAndOpen(Uint8List bytes, String fileName) async {
-  final dir = Directory('${(await getTemporaryDirectory()).path}/attendix_files');
+  final dir = Directory('${(await getTemporaryDirectory()).path}${Platform.pathSeparator}attendix_files');
   if (!await dir.exists()) await dir.create(recursive: true);
-  final file = File('${dir.path}/${NativeFileService.cacheFileName(fileName)}');
+  // The last check before the name touches the disk.
+  final file = File(childPath(dir.path, NativeFileService.cacheFileName(fileName), separator: Platform.pathSeparator));
   await file.writeAsBytes(bytes, flush: true);
   final result = await OpenFilex.open(file.path);
   return result.type == ResultType.done;

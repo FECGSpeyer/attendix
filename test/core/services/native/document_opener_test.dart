@@ -130,11 +130,42 @@ void main() {
       expect(await revealInFolder(r'D:\\Attendix Noten\Partitur.sib'), isFalse);
     });
 
-    test('a path with a comma but no space is not shown (Explorer would cut it there)', () async {
-      present.add(r'C:\Users\x\Downloads\a,b.sib');
-      expect(await revealInFolder(r'C:\Users\x\Downloads\a,b.sib'), isFalse);
+    test('a name Explorer would cut at a comma or expand (%VAR%): its folder opens instead', () async {
+      for (final name in ['Violine_1,2.pdf', '%USERPROFILE%.pdf', 'Noten 50%.pdf']) {
+        started.clear();
+        final path = 'C:\\Users\\x\\Downloads\\$name';
+        present.add(path);
+        expect(await revealInFolder(path), isTrue, reason: name);
+        expect(started.single.$1, windowsExplorer(), reason: name);
+        expect(started.single.$2, [r'C:\Users\x\Downloads'], reason: name);
+      }
+      // With a space Dart quotes the argument: the comma stays inside it.
+      started.clear();
       present.add(r'C:\Users\x\Downloads\Attendix Noten\a,b.sib');
       expect(await revealInFolder(r'C:\Users\x\Downloads\Attendix Noten\a,b.sib'), isTrue);
+      expect(started.single.$2, ['/select,', r'C:\Users\x\Downloads\Attendix Noten\a,b.sib']);
+    });
+
+    test('a folder Explorer would read differently too: nothing starts, false', () async {
+      windowsDownloadsDirectory = () async => Directory(r'C:\Users\%x%\Downloads');
+      present.add(r'C:\Users\%x%\Downloads\a.pdf');
+      expect(await revealInFolder(r'C:\Users\%x%\Downloads\a.pdf'), isFalse);
+      expect(started, isEmpty);
+      expect(windowsRevealFolder(r'D:\a,b.pdf'), r'D:\');
+      expect(windowsRevealFolder(r'C:\Users\x\Downloads\a,b.pdf'), r'C:\Users\x\Downloads');
+      expect(windowsRevealFolder(r'C:\Users\a,b\Downloads\c,d.pdf'), isNull);
+    });
+
+    test('opening never hands Explorer a name it would cut or expand', () async {
+      for (final name in ['Partitur_1,2.sib', '%APPDATA%.docx']) {
+        final path = 'C:\\Users\\x\\Downloads\\$name';
+        present.add(path);
+        expect(await openDocumentInApp(Uri.file(path, windows: true)), isFalse, reason: name);
+      }
+      expect(started, isEmpty);
+      expect(windowsExplorerTakesPath(r'C:\a b\c,d.sib'), isTrue);
+      expect(windowsExplorerTakesPath(r'C:\a\c,d.sib'), isFalse);
+      expect(windowsExplorerTakesPath(r'C:\a b\%x%.sib'), isFalse);
     });
 
     test('no Downloads folder or Explorer failing to start: false instead of an error', () async {

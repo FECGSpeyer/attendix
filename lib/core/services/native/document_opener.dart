@@ -53,14 +53,16 @@ Future<void> _startDetached(String executable, List<String> arguments) =>
 
 Future<bool> _fileExists(String path) => File(path).exists();
 
-/// "Im Ordner zeigen" after a download (Mac app) or for a file kept in step
+/// "Im Ordner zeigen" after a download (Mac and Windows app) or for a file kept in step
 /// with Sibelius or Word (Mac and Windows app): a Finder or Explorer window
 /// with the file at [path] selected, only for an existing file inside
 /// "Downloads".
 ///
 /// Mac: `DocumentOpener`, method `reveal`; without that channel (an older
 /// Mac build) the folder of the file opens. Windows: `explorer /select,`
-/// ([windowsRevealArguments]). Elsewhere it does nothing and returns false.
+/// ([windowsRevealArguments]); for a name Explorer cannot take
+/// ([windowsExplorerTakesPath]) only its folder opens. Elsewhere it does
+/// nothing and returns false.
 Future<bool> revealInFolder(String path) async {
   if (kIsWeb) return false;
   if (defaultTargetPlatform == TargetPlatform.windows) return _revealOnWindows(path);
@@ -105,10 +107,14 @@ bool windowsPathInside(String path, String folder) {
 /// The arguments of `explorer.exe` that open the folder of [path] with the
 /// file selected: `/select,` and the path as its own argument. Dart quotes
 /// an argument with spaces, so Explorer gets `/select, "C:\…\Partitur.sib"`
-/// (a path in "Attendix Noten" always has a space; a path with a comma but
-/// no space would be cut at the comma and is not shown).
+/// (a path in "Attendix Noten" always has a space).
 List<String> windowsRevealArguments(String path) => ['/select,', path];
 
+/// Whether Explorer takes [path] as one path, exactly as it is: it cuts an
+/// unquoted argument at a comma (Dart quotes only one with a space:
+/// "Violine_1,2.pdf" would become "Violine_1" and "2.pdf") and replaces
+/// "%NAME%" with an environment variable ("%USERPROFILE%.pdf").
+bool windowsExplorerTakesPath(String path) => !path.contains('%') && (!path.contains(',') || path.contains(' '));
 /// Explorer by its full path (a program name alone is looked up in the
 /// app's and the current folder first).
 String windowsExplorer() => '${Platform.environment['SystemRoot'] ?? r'C:\Windows'}\\explorer.exe';
@@ -120,8 +126,6 @@ Future<String?> _windowsDownload(String path) async {
   final downloads = await windowsDownloadsDirectory();
   if (downloads == null) return null;
   if (!windowsPathInside(file, windowsBackslashPath(downloads.path))) return null;
-  // Explorer cuts an unquoted argument at a comma (Dart quotes only one with a space).
-  if (file.contains(',') && !file.contains(' ')) return null;
   if (!await windowsFileExists(file)) return null;
   return file;
 }
@@ -131,12 +135,30 @@ Future<bool> _revealOnWindows(String path) async {
     final file = await _windowsDownload(path);
     if (file == null) return false;
     // Explorer ends with exit code 1 also when it worked: not looked at.
-    await windowsProcessStarter(windowsExplorer(), windowsRevealArguments(file));
+    if (windowsExplorerTakesPath(file)) {
+      await windowsProcessStarter(windowsExplorer(), windowsRevealArguments(file));
+      return true;
+    }
+    // A name Explorer would read differently ("a,b.pdf", "%TEMP%.pdf"):
+    // its folder opens, without the file selected.
+    final folder = windowsRevealFolder(file);
+    if (folder == null) return false;
+    await windowsProcessStarter(windowsExplorer(), [folder]);
     return true;
   } catch (e) {
     debugPrint('[DocumentOpener] $e');
     return false;
   }
+}
+
+/// The folder of [file] ("\" only) as Explorer takes it ("D:\" for a file
+/// at a drive root), or null when Explorer would read the folder
+/// differently too ([windowsExplorerTakesPath]).
+String? windowsRevealFolder(String file) {
+  final cut = file.lastIndexOf(r'\');
+  if (cut < 2) return null;
+  final folder = cut == 2 ? file.substring(0, 3) : file.substring(0, cut);
+  return windowsExplorerTakesPath(folder) ? folder : null;
 }
 
 /// Whether Explorer may open [path] in its app: only a score or a Word
@@ -150,8 +172,8 @@ Future<bool> _openOnWindows(String path) async {
   try {
     if (!windowsOpenableDocument(path)) return false;
     final file = await _windowsDownload(path);
-    // Checked again on the path Explorer gets.
-    if (file == null || !windowsOpenableDocument(file)) return false;
+    // Checked again on the path Explorer gets, which it must read as it is.
+    if (file == null || !windowsOpenableDocument(file) || !windowsExplorerTakesPath(file)) return false;
     await windowsProcessStarter(windowsExplorer(), [file]);
     return true;
   } catch (e) {

@@ -2,7 +2,9 @@ import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/features/songs/presentation/widgets/saved_to_downloads_toast.dart';
 import 'package:attendix/l10n/l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +17,7 @@ void main() {
     Size size = const Size(1280, 800),
     double textScale = 1,
     Brightness brightness = Brightness.light,
+    bool fromSheet = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -40,7 +43,22 @@ void main() {
             builder:
                 (context) => Center(
                   child: TextButton(
-                    onPressed: () => showSavedToDownloads(context, '/Users/x/Downloads/violine.pdf'),
+                    onPressed:
+                        fromSheet
+                            ? () => showModalBottomSheet<void>(
+                              context: context,
+                              builder:
+                                  (sheet) => SizedBox(
+                                    height: 600,
+                                    child: Center(
+                                      child: TextButton(
+                                        onPressed: () => showSavedToDownloads(sheet, '/Users/x/Downloads/violine.pdf'),
+                                        child: const Text('save'),
+                                      ),
+                                    ),
+                                  ),
+                            )
+                            : () => showSavedToDownloads(context, '/Users/x/Downloads/violine.pdf'),
                     child: const Text('go'),
                   ),
                 ),
@@ -50,7 +68,16 @@ void main() {
     );
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
+    if (fromSheet) {
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+    }
   }
+
+  const channel = MethodChannel('de.attendix/open_document');
+  TestDefaultBinaryMessenger messenger() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  void reveal(bool shown) => messenger().setMockMethodCallHandler(channel, (call) async => shown);
+  tearDown(() => messenger().setMockMethodCallHandler(channel, null));
 
   testWidgets('floats at the bottom with the toast colours, at most 560 wide', (tester) async {
     await show(tester);
@@ -103,5 +130,50 @@ void main() {
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('"Im Ordner zeigen" that opens nothing: a short error says so', (tester) async {
+    // The Mac app: Finder answers through the native channel.
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    reveal(false);
+    await show(tester);
+    await tester.tap(find.text('Im Ordner zeigen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Der Ordner konnte nicht geöffnet werden.'), findsOneWidget);
+    // The toast goes away by itself.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('"Im Ordner zeigen" that works shows no error', (tester) async {
+    // The Mac app: Finder answers through the native channel.
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    reveal(true);
+    await show(tester);
+    await tester.tap(find.text('Im Ordner zeigen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Der Ordner konnte nicht geöffnet werden.'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('from a bottom sheet (song menu) it shows above the sheet, not behind it', (tester) async {
+    // The Mac app: Finder answers through the native channel.
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    reveal(true);
+    await show(tester, fromSheet: true);
+    // Not the page's bar under the sheet.
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('In Downloads gespeichert'), findsOneWidget);
+    // Drawn above the sheet: a tap on "Im Ordner zeigen" reaches the toast.
+    final button = find.textContaining(RegExp('Im Ordner zeigen', caseSensitive: false));
+    expect(button, findsOneWidget);
+    final hit = tester.hitTestOnBinding(tester.getCenter(button));
+    expect(hit.path.any((e) => e.target == tester.renderObject(button)), isTrue);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    debugDefaultTargetPlatformOverride = null;
   });
 }
