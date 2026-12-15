@@ -53,7 +53,7 @@ Future<void> _startDetached(String executable, List<String> arguments) =>
 
 Future<bool> _fileExists(String path) => File(path).exists();
 
-/// "Im Ordner zeigen" after a download (Mac app) or for a file kept in step
+/// "Im Ordner zeigen" after a download (Mac and Windows app) or for a file kept in step
 /// with Sibelius or Word (Mac and Windows app): a Finder or Explorer window
 /// with the file at [path] selected, only for an existing file inside
 /// "Downloads".

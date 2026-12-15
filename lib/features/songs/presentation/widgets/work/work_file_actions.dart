@@ -425,7 +425,7 @@ Future<void> rdShowWorkMenu(
 /// Downloads [files] of [song]: one file as it is, several as one ZIP
 /// ("Alle Dateien herunterladen" and the selection). For a ZIP a small
 /// window with "3 von 19" appears right away while the files load, then the
-/// share sheet (Mac app: "Downloads" with a toast; web: download). Returns
+/// share sheet (Mac and Windows app: "Downloads" with a toast; web: download). Returns
 /// true on success.
 Future<bool> rdDownloadWorkFiles(BuildContext context, WidgetRef ref, Song song, List<SongFile> files) async {
   if (files.isEmpty) return false;
@@ -477,7 +477,12 @@ Future<bool> rdShareWorkFiles(BuildContext context, WidgetRef ref, Song song, Li
     if (!context.mounted) return;
     final used = <String>{};
     final names = [
-      for (final f in files) ZipService.uniqueArchiveName(f.fileName.isEmpty ? 'datei' : f.fileName, used),
+      for (final f in files)
+        ZipService.uniqueArchiveName(
+          f.fileName.isEmpty ? 'datei' : f.fileName,
+          used,
+          windows: defaultTargetPlatform == TargetPlatform.windows,
+        ),
     ];
     await Share.shareXFiles(
       [for (var i = 0; i < files.length; i++) XFile.fromData(bodies[i]!, name: names[i])],

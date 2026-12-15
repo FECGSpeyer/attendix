@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/providers/push_providers.dart';
 import '../../../core/providers/tenant_providers.dart';
+import '../../../core/services/downloads_folder.dart';
 import '../../../core/services/song_file_service.dart';
 import '../../../core/theme/design_theme.dart';
 import '../../../core/utils/toast_helper.dart';
@@ -130,7 +131,9 @@ Future<void> rdShareSongFile(
         // Measured after the download: the button may have moved meanwhile.
         final box = button.findRenderObject() as RenderBox?;
         final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
-        final name = file.fileName.isEmpty ? 'datei' : file.fileName;
+        // share_plus writes the file under this name into the temporary
+        // folder: a server name like "../x" must not leave it.
+        final name = shareFileName(file.fileName);
         final result = await Share.shareXFiles(
           [XFile.fromData(bytes, name: name, mimeType: _mimeType(name))],
           subject: title,

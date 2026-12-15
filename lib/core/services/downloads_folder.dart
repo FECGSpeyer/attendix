@@ -1,8 +1,10 @@
 import 'dart:convert' show utf8;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+
 import '../../l10n/l10n.dart';
 
-/// Werk files downloaded in the Mac app land in "Downloads" (no share
+/// Werk files downloaded in the Mac and Windows app land in "Downloads" (no share
 /// sheet). Shared by the platform savers (`zip_service_io.dart` writes the
 /// file, the web and stub savers never do) and the toast after saving.
 
@@ -70,18 +72,66 @@ int fileExtensionStart(String name) {
 
 /// Name of the [n]th try for [fileName] in "Downloads", like the Finder
 /// and Safari: `Noten.pdf`, `Noten (1).pdf`, `Noten (2).pdf` … Characters a
-/// file name cannot hold (`/`, `:`, NUL, control and direction characters)
-/// go, leading dots too; a long stem is shortened before the extension; an
+/// file name cannot hold (`/`, `\`, `:`, NUL, control and direction
+/// characters) go, leading dots too, so the name never leaves its folder
+/// ("../../x" is "_.._x"); a long stem is shortened before the extension; an
 /// empty name is "datei".
-String downloadFileName(String fileName, int n) {
+///
+/// [windows]: also as Windows can store it ([windowsSafeName]: no
+/// `< > " | ? *`, no trailing dot or space, no device name like "CON"), and
+/// at most [maxLength] characters (UTF-16, as Windows counts) for the whole
+/// name, so the full path stays below the Windows limit.
+String downloadFileName(String fileName, int n, {bool windows = false, int? maxLength}) {
   var name = stripUnsafeNameChars(fileName.replaceAll(RegExp(r'[/\\:]'), '_'));
+  if (windows) name = stripUnsafeNameChars(windowsSafeName(name));
   if (name.isEmpty) name = 'datei';
   final dot = fileExtensionStart(name);
   final ext = dot < 0 ? '' : name.substring(dot);
   var stem = dot < 0 ? name : name.substring(0, dot);
+  final suffix = n == 0 ? '' : ' ($n)';
   stem = truncateUtf8(stem, maxFileStemBytes).trimRight();
+  if (maxLength != null) {
+    // Windows: room for the "_" a cut down to a device name gets.
+    final room = maxLength - suffix.length - ext.length - (windows ? 1 : 0);
+    if (stem.length > room) stem = _truncateChars(stem, room).trimRight();
+  }
   if (stem.isEmpty) stem = 'datei';
-  return n == 0 ? '$stem$ext' : '$stem ($n)$ext';
+  final result = '$stem$suffix$ext';
+  // "Lied." without an extension, or a stem cut to a device name ("CON").
+  return windows ? windowsSafeName(result) : result;
+}
+
+/// [fileName] (from the server) as the name of a file the app writes
+/// itself before sharing it (share_plus writes `XFile.fromData` under this
+/// name into the temporary folder): [downloadFileName], on Windows with its
+/// naming rules.
+String shareFileName(String fileName) =>
+    downloadFileName(fileName, 0, windows: defaultTargetPlatform == TargetPlatform.windows);
+
+/// [text] shortened to at most [max] UTF-16 code units, never inside a
+/// surrogate pair.
+String _truncateChars(String text, int max) {
+  if (max <= 0) return '';
+  if (text.length <= max) return text;
+  final cut = text.codeUnitAt(max - 1);
+  // A high surrogate at the end would be half a character.
+  return text.substring(0, cut >= 0xD800 && cut <= 0xDBFF ? max - 1 : max);
+}
+
+/// Windows refuses a path of 260 characters or more (MAX_PATH, with the
+/// final NUL); Explorer cannot select such a file either.
+const windowsMaxPath = 259;
+
+/// The path of the file [name] directly in [folder] ([separator] between
+/// them), or a [DownloadsFolderException] when [name] would land anywhere
+/// else: empty, "." or "..", or with a folder in it ("/", "\", a drive
+/// "C:"). The last check before a server file name touches the disk.
+String childPath(String folder, String name, {required String separator}) {
+  if (name.isEmpty || name == '.' || name == '..' || name.contains(RegExp(r'[/\\:\x00]'))) {
+    throw DownloadsFolderException('unsafe file name: $name');
+  }
+  final root = folder.endsWith(separator) ? folder.substring(0, folder.length - separator.length) : folder;
+  return '$root$separator$name';
 }
 
 /// The sandboxed Mac app gets "Downloads" inside its container

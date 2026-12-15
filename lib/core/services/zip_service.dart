@@ -39,7 +39,7 @@ class ZipService {
   /// Download all song files as a ZIP archive. [onProgress] is told how
   /// many download attempts have finished (for a "3 von 19" hint);
   /// [onPacked] runs right before the share sheet (or download) opens.
-  /// Returns where the Mac app saved the ZIP ("Downloads"), else null.
+  /// Returns where the Mac or Windows app saved the ZIP ("Downloads"), else null.
   Future<String?> downloadSongFilesAsZip({
     required List<SongFile> files,
     required String songName,
@@ -119,9 +119,10 @@ class ZipService {
   /// [name] cleaned like a file in "Downloads" ([downloadFileName]: no
   /// folders, NUL, control or direction characters, leading dots), or
   /// "name (2).ext", "name (3).ext" … when [used] has it; the returned name
-  /// is added to [used].
-  static String uniqueArchiveName(String name, Set<String> used) {
-    final clean = downloadFileName(name, 0);
+  /// is added to [used]. [windows]: also with the Windows naming rules
+  /// (the files shared one by one in the Windows app).
+  static String uniqueArchiveName(String name, Set<String> used, {bool windows = false}) {
+    final clean = downloadFileName(name, 0, windows: windows);
     var result = clean;
     final dot = fileExtensionStart(clean);
     final base = dot < 0 ? clean : clean.substring(0, dot);

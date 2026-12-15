@@ -7,7 +7,7 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 
-/// After "Herunterladen" of Werk files in the Mac app: "In Downloads
+/// After "Herunterladen" of Werk files in the Mac or Windows app: "In Downloads
 /// gespeichert" with "Im Ordner zeigen". [path] is where the file went;
 /// null (share sheet, browser download) shows nothing.
 ///
