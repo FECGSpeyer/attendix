@@ -80,7 +80,7 @@ void main() {
       expect(block, contains(".select('*')"));
       expect(block, contains(".eq('id', playerId)"));
       expect(block, contains(".eq('tenantId', tenantId)"));
-      expect(block, contains('addPlayerToAttendancesByDate(registrationBackfillPerson(storedRow))'));
+      expect(block, contains('.addPlayerToAttendancesByDate(\n                registrationBackfillPerson(storedRow),'));
       expect(block, isNot(contains('addToUpcomingAttendances(Person(')));
     });
   });
