@@ -35,6 +35,13 @@ sehen diesen Bereich. Oben stehen die Gruppen-Karte (direkter Zugriff auf „Nam
 Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel der Eltern-Zugang),
 stehen unten unter „Noch nicht genutzt“ mit einem Satz, wofür sie gut sind.
 
+Am Computer und auf dem Tablet quer steht links die Liste der Bereiche und
+rechts die gewählte Seite. Die erste Zeile der Liste (Gruppenname mit
+„Übersicht“) führt von jeder Seite zurück zur Übersicht: Gruppen-Karte mit
+„Name und Kürzel“ und „Organisation“, „Zuletzt geöffnet“ und „Noch nicht
+genutzt“. „Auswertung“ und „Mitteilungen“ stehen dort in der Seitenleiste
+unter „Leitung“ statt in der Liste.
+
 Manches aus der früheren Verwaltung sitzt jetzt dort, wo man es braucht. Die
 Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
 

@@ -42,6 +42,30 @@ const _phoneHubEntries = <RdManageEntry>[
   RdManageEntry.organisation,
 ];
 
+/// Entries the list leaves out on wide screens: name and organisation are
+/// the group card of the overview (the "Übersicht" row on top leads there),
+/// Auswertung and Mitteilungen have their own place in the app sidebar.
+const _splitHiddenEntries = <RdManageEntry>[
+  RdManageEntry.general,
+  RdManageEntry.organisation,
+  RdManageEntry.statistics,
+  RdManageEntry.announcements,
+];
+
+/// Entries the list leaves out: [_splitHiddenEntries] next to a page,
+/// [_phoneHubEntries] on the phone (they are in the hub on top).
+List<RdManageEntry> _hiddenEntries({required bool inSplit}) => inSplit ? _splitHiddenEntries : _phoneHubEntries;
+
+/// Second line of a "Zuletzt geöffnet" row: what the entry is for; for an
+/// entry that moved, where it is now ("Im Werke-Tab unter •••"). The
+/// section name alone ("Auswertung und Mitteilungen" under "Mitteilungen")
+/// says nothing new.
+String _recentSubtitle(AppLocalizations l10n, RdManageEntry e, RdManageAccess access, String kind) {
+  if (rdManageAreaOf(e, access) == null) return rdManagePlace(l10n, e, access);
+  final hint = rdManageHint(l10n, e, access, kind: kind);
+  return hint.isNotEmpty ? hint : rdManagePlace(l10n, e, access);
+}
+
 /// REDESIGN: Ich › Mein Orchester / Mein Chor / Meine Gruppe: only for
 /// Dirigent and Verantwortliche. The group on top, a search that also finds
 /// what moved into the tabs, four quick-access tiles, then the remaining
@@ -165,6 +189,9 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
         if (split == null) ...[
           const _GroupHero(),
           const SizedBox(height: 14),
+        ] else ...[
+          const _OverviewRow(),
+          const SizedBox(height: 14),
         ],
         TextField(
           controller: _search,
@@ -209,7 +236,8 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
             RdGroupLabel(l10n.redesignManageRecent),
             RdGroupedList(
               children: [
-                for (final e in recent) _EntryRow(entry: e, subtitle: rdManagePlace(l10n, e, access), inSplit: split != null),
+                for (final e in recent)
+                  _EntryRow(entry: e, subtitle: _recentSubtitle(l10n, e, access, kind), inSplit: split != null),
               ],
             ),
             const SizedBox(height: 20),
@@ -220,11 +248,11 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
           ],
           for (final (i, area) in [
             for (final a in areas)
-              if (split != null || rdManageEntries(access, area: a).any((e) => !_phoneHubEntries.contains(e))) a,
+              if (rdManageEntries(access, area: a).any((e) => !_hiddenEntries(inSplit: split != null).contains(e))) a,
           ].indexed) ...[
             if (i > 0) const SizedBox(height: 20),
             RdGroupLabel(rdManageAreaName(l10n, area)),
-            _AreaList(area: area, access: access, inSplit: split != null, excludePhoneHub: split == null),
+            _AreaList(area: area, access: access, inSplit: split != null, excludeHub: true),
           ],
           // On wide screens in the overview on the right.
           if (split == null && unused.isNotEmpty) ...[
@@ -384,26 +412,74 @@ class _GroupHero extends ConsumerWidget {
   }
 }
 
+/// Wide screens: the first row of the list, the group with "Übersicht".
+/// Highlighted while the overview is open on the right (and on "Name und
+/// Kürzel" and "Organisation", which its group card opens); a tap brings the
+/// overview back from any page.
+class _OverviewRow extends ConsumerWidget {
+  const _OverviewRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tenant = ref.watch(currentTenantProvider);
+    final name =
+        tenant == null
+            ? l10n.rdWordsMyGroup(ref.watch(rdGroupKindProvider))
+            : (tenant.longName.isNotEmpty ? tenant.longName : tenant.shortName);
+    final selectedId = RdSplitScope.of(context)?.selectedId;
+    final selected =
+        selectedId == null ||
+        selectedId == RdManageEntry.general.index ||
+        selectedId == RdManageEntry.organisation.index;
+    return RdGroupedList(
+      children: [
+        RdListRow(
+          key: const Key('rd-manage-overview-row'),
+          leading: ExcludeSemantics(
+            child: RdInitials(
+              rdInitialsOf(tenant != null && tenant.shortName.isNotEmpty ? tenant.shortName : name),
+              size: 34,
+              square: true,
+            ),
+          ),
+          title: name,
+          subtitle: l10n.rdAdminOverview,
+          showChevron: false,
+          selected: selected,
+          onTap:
+              selectedId == null
+                  ? null
+                  // A Verwaltung pushed from elsewhere keeps the page below.
+                  : () => rdIsPushed(context) ? context.push(RedesignRoutes.manage) : context.go(RedesignRoutes.manage),
+        ),
+      ],
+    );
+  }
+}
+
 /// The rows of one section with their hint and counts.
 class _AreaList extends ConsumerWidget {
   const _AreaList({
     required this.area,
     required this.access,
     this.inSplit = false,
-    this.excludePhoneHub = false,
+    this.excludeHub = false,
   });
 
   final RdManageArea area;
   final RdManageAccess access;
   final bool inSplit;
-  final bool excludePhoneHub;
+
+  /// Leaves out what the Verwaltung shows elsewhere ([_hiddenEntries]).
+  final bool excludeHub;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final entries = [
       for (final e in rdManageEntries(access, area: area))
-        if (!excludePhoneHub || !_phoneHubEntries.contains(e)) e,
+        if (!excludeHub || !_hiddenEntries(inSplit: inSplit).contains(e)) e,
     ];
     if (entries.isEmpty) return const SizedBox.shrink();
     return RdGroupedList(
@@ -594,15 +670,18 @@ class _ManageOverview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final access = ref.watch(rdManageAccessProvider);
+    final kind = ref.watch(rdGroupKindProvider);
     final searchable = rdManageSearchable(access);
     final recent = ref.watch(rdManageRecentProvider).where(searchable.contains).take(5).toList();
     final unused = rdManageUnused(access);
     return RdPage(
       children: [
         const SizedBox(height: 44),
+        // Only what the list next to it does not show: the group, the last
+        // opened entries and the features not used yet. Instrumente and
+        // Terminarten are rows with their count right there, Auswertung and
+        // Mitteilungen sit in the app sidebar.
         const _GroupHero(inSplit: true),
-        const SizedBox(height: 16),
-        _QuickHubGrid(access: access, inSplit: true),
         const SizedBox(height: 24),
         if (recent.isEmpty)
           RdInfoCard(icon: Icons.touch_app_outlined, text: l10n.rdAdminPickHint)
@@ -610,7 +689,8 @@ class _ManageOverview extends ConsumerWidget {
           RdGroupLabel(l10n.redesignManageRecent),
           RdGroupedList(
             children: [
-              for (final e in recent) _EntryRow(entry: e, subtitle: rdManagePlace(l10n, e, access), inSplit: true),
+              for (final e in recent)
+                _EntryRow(entry: e, subtitle: _recentSubtitle(l10n, e, access, kind), inSplit: true),
             ],
           ),
         ],

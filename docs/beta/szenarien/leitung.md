@@ -883,7 +883,7 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-57 Name und Kürzel der Gruppe ändern
 
-- **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auch in der Liste unter Gruppe und Organisation › „Name und Kürzel“)
+- **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auf der Übersicht rechts; zurück dorthin über die erste Zeile der Liste, „Übersicht“)
 - **Schritte:**
   1. Tippe auf die Gruppen-Karte oben (Stift-Symbol) bzw. auf „Name und Kürzel“.
   2. Ändere „Name“ oder „Kürzel“.
@@ -898,7 +898,7 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
   2. Tippe auf den Treffer. Liegt er nicht in der Verwaltung, sagt die Zeile,
      wo er ist, zum Beispiel „Im Werke-Tab unter •••“.
 - **Ergebnis:** Du landest direkt bei der Einstellung. Die zuletzt geöffneten
-  stehen unter „Zuletzt geöffnet“.
+  stehen unter „Zuletzt geöffnet“, jeweils mit einem Satz, wofür sie gut sind.
 
 ---
 

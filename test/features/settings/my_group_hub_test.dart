@@ -30,6 +30,7 @@ import 'package:attendix/features/settings/data/manage_logic.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
 import 'package:attendix/features/settings/presentation/widgets/manage/manage_entries.dart';
 import 'package:attendix/features/today/data/providers/today_providers.dart';
+import 'package:attendix/shared/widgets/components/components.dart' show RdListRow;
 import 'package:attendix/features/today/presentation/pages/today_page.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -335,7 +336,7 @@ void main() {
       expect(find.text('route:${RedesignRoutes.organisation}'), findsOneWidget);
     });
 
-    testWidgets('wide screens keep Name und Kürzel and Organisation in sidebar and wire overview hero card', (
+    testWidgets('wide screens: list leaves out the overview and sidebar entries, overview has no tiles', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1280, 800);
@@ -349,25 +350,85 @@ void main() {
           overrides: [
             ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
             currentOrganisationProvider.overrideWith((ref) async => const Organisation(id: 1, name: 'FECG Speyer')),
+            rdManageRecentProvider.overrideWith(_Recent.new),
           ],
         ),
       );
       await _settle(tester);
 
-      // Left sidebar keeps the GRUPPE UND ORGANISATION entries.
-      final leftScroll = find.descendant(of: find.byType(RdManagePage), matching: find.byType(Scrollable)).first;
+      final list = find.byType(RdManagePage);
+      final leftScroll = find.descendant(of: list, matching: find.byType(Scrollable)).first;
       await tester.scrollUntilVisible(
-        find.descendant(of: find.byType(RdManagePage), matching: find.text('Name und Kürzel')),
+        find.descendant(of: list, matching: find.text('Ablaufplan ohne Termin')),
         300,
         scrollable: leftScroll,
       );
-      expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Name und Kürzel')), findsOneWidget);
-      expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Organisation')), findsOneWidget);
+      // Name and organisation are the group card of the overview; Auswertung
+      // and Mitteilungen are in the app sidebar.
+      for (final text in ['Name und Kürzel', 'Organisation', 'Auswertung', 'Mitteilungen', 'Gruppe und Organisation']) {
+        expect(find.descendant(of: list, matching: find.text(text)), findsNothing, reason: text);
+      }
 
-      // Tapping the right overview hero card opens RedesignRoutes.groupName.
+      // The overview: no quick tiles (the list shows the counts next to it).
+      expect(find.text('Statistik & Export'), findsNothing);
+      expect(find.text('Nachricht senden'), findsNothing);
+
+      // "Zuletzt geöffnet" says what an entry is for, not its section.
+      expect(find.text('Schreiben, Gesendetes, Automatik'), findsOneWidget);
+      expect(find.text('Auswertung und Mitteilungen'), findsNothing);
+
+      // The first row of the list stands for the overview and is highlighted.
+      final overview = find.byKey(const Key('rd-manage-overview-row'));
+      expect(find.descendant(of: overview, matching: find.text('Übersicht')), findsOneWidget);
+      expect(tester.widget<RdListRow>(overview).selected, isTrue);
+
+      // Tapping the overview hero card opens RedesignRoutes.groupName.
       await tester.tap(find.byKey(const Key('rd-manage-group-hero')));
       await _settle(tester);
       expect(find.text('route:${RedesignRoutes.groupName}'), findsOneWidget);
     });
+
+    testWidgets('wide screens: "Übersicht" in the list leads back from a page to the overview', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(entry: RdManageEntry.attendanceTypes, detail: Text('Terminarten-Seite')),
+          path: RedesignRoutes.attendanceTypes,
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+
+      final overview = find.byKey(const Key('rd-manage-overview-row'));
+      expect(tester.widget<RdListRow>(overview).selected, isFalse);
+      await tester.tap(overview);
+      await _settle(tester);
+      expect(find.text('route:${RedesignRoutes.manage}'), findsOneWidget);
+    });
+
+    testWidgets('wide screens: "Übersicht" stays highlighted on the pages of the group card', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          page: const RdManageSplit(entry: RdManageEntry.general, detail: Text('Name-Seite')),
+          path: RedesignRoutes.groupName,
+          overrides: _baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ),
+      );
+      await _settle(tester);
+
+      expect(tester.widget<RdListRow>(find.byKey(const Key('rd-manage-overview-row'))).selected, isTrue);
+    });
   });
+}
+
+class _Recent extends RdManageRecentNotifier {
+  @override
+  List<RdManageEntry> build() => const [RdManageEntry.announcements];
 }

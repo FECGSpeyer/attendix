@@ -18649,6 +18649,12 @@ abstract class AppLocalizations {
   /// **'Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne'**
   String get rdAdminOrganisationHint;
 
+  /// rdAdmin.overview
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht'**
+  String get rdAdminOverview;
+
   /// rdAdmin.parentsHint
   ///
   /// In de, this message translates to:

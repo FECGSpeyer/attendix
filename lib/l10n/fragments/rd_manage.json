@@ -80,7 +80,8 @@
       "missingBanner": "{count, plural, one {1 Mitglied hat eine E-Mail, aber noch keinen Zugang zur App.} other {{count} Mitglieder haben eine E-Mail, aber noch keinen Zugang zur App.}}",
       "typesCount": "{count, plural, one {1 Art} other {{count} Arten}}",
       "quickStatsHint": "Statistik & Export",
-      "quickMessagesHint": "Nachricht senden"
+      "quickMessagesHint": "Nachricht senden",
+      "overview": "Übersicht"
     },
     "rdTeacherNew": {
       "title": "Neuer Lehrer",
@@ -176,7 +177,8 @@
       "missingBanner": "{count, plural, one {1 member has an e-mail address but no app account yet.} other {{count} members have an e-mail address but no app account yet.}}",
       "typesCount": "{count, plural, one {1 type} other {{count} types}}",
       "quickStatsHint": "Statistics & export",
-      "quickMessagesHint": "Send message"
+      "quickMessagesHint": "Send message",
+      "overview": "Overview"
     },
     "rdTeacherNew": {
       "title": "New teacher",

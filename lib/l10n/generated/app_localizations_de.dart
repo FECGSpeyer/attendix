@@ -11695,6 +11695,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne';
 
   @override
+  String get rdAdminOverview => 'Übersicht';
+
+  @override
   String get rdAdminParentsHint => 'Sehen ihre Kinder und melden sie ab';
 
   @override
