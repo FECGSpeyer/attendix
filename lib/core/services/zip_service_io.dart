@@ -44,7 +44,7 @@ Future<void> saveZipFile(Uint8List data, String fileName, {String? text, Rect? s
   await shareFiles([XFile(file.path)], text: text, sharePositionOrigin: sharePositionOrigin ?? shareOriginFor());
 }
 
-const _shareFolderPrefix = 'share_';
+const _shareFolderPrefix = 'attendix_share_';
 
 /// How long a shared file stays in the temporary folder: the app that got
 /// it (Mail, WhatsApp …) may read it a while after the share sheet closed.

@@ -96,7 +96,7 @@ void main() {
       }
       for (final name in [
         'x.exe', 'x.url', 'x.lnk', 'x.library-ms', 'x.search-ms', 'x.settingcontent-ms', 'x.bat', 'x.cmd', 'x.ps1', //
-        'x.js', 'x.vbs', 'x.hta', 'x.scr', 'x.msi', 'x.pdf.exe', 'x.{20D04FE0-3AEA-1069-A2D8-08002B30309D}', 'x.docm',
+        'x.js', 'x.vbs', 'x.hta', 'x.scr', 'x.msi', 'x.pdf.exe', 'x.{20D04FE0-3AEA-1069-A2D8-08002B30309D}', 'x.docm', 'x.doc', 'x.xls',
       ]) {
         expect(windowsAllowedDownloadType(name), isFalse, reason: name);
       }
@@ -173,7 +173,7 @@ void main() {
     test('folders of earlier shares are removed, other folders stay', () async {
       final original = saver.shareFolderMaxAge;
       addTearDown(() => saver.shareFolderMaxAge = original);
-      final old = Directory('${temp.path}/share_old')..createSync();
+      final old = Directory('${temp.path}/attendix_share_old')..createSync();
       File('${old.path}/a.pdf').writeAsBytesSync([1]);
       final other = Directory('${temp.path}/other')..createSync();
 
@@ -347,6 +347,7 @@ void main() {
       final sheet = readDartLibrary('lib/features/self_service/presentation/widgets/song_options_sheet.dart');
       expect(sheet, contains('file_saver.saveDownload(bytes, file.fileName)'));
       expect(sheet, contains('showSavedToDownloads(context, path)'));
+      expect(sheet, contains('showSavedToDownloads(root, path)'));
       final desktop = sheet.indexOf('defaultTargetPlatform == TargetPlatform.windows');
       expect(desktop, greaterThan(0));
       expect(desktop, lessThan(sheet.indexOf('NativeFileService.openUrl(url')));

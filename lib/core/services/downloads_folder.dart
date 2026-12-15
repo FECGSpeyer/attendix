@@ -159,9 +159,9 @@ String childPath(String folder, String name, {required String separator}) {
 /// File types the Windows app saves into "Downloads": what Attendix keeps
 /// as Werk files (notes, scores, documents, recordings, pictures) and its
 /// ZIP. Explorer runs or follows anything else it is handed (".exe",
-/// ".lnk", ".url", ".library-ms" …).
+/// ".lnk", ".url", ".library-ms" …); no ".doc"/".xls" with macros either.
 const windowsAllowedDownloadTypes = {
-  'pdf', 'sib', 'docx', 'doc', 'odt', 'rtf', 'txt', 'xlsx', 'xls', 'csv', 'pptx', //
+  'pdf', 'sib', 'docx', 'odt', 'txt', 'xlsx', 'csv', 'pptx', //
   'mp3', 'm4a', 'wav', 'aac', 'ogg', 'flac', 'aif', 'aiff', 'wma', 'opus', //
   'mp4', 'mov', 'm4v', //
   'mid', 'midi', 'musicxml', 'mxl', 'xml', 'mscz', 'mscx', 'dorico', 'cap', 'capx', //

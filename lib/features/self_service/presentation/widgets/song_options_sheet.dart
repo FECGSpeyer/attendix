@@ -96,18 +96,24 @@ Future<void> _downloadFile(BuildContext context, SongFile file) async {
     if (!context.mounted) return;
     final l10n = context.l10n;
     final files = ProviderScope.containerOf(context, listen: false).read(songFileServiceProvider);
+    // The sheet may close during the download: the result still shows.
+    final root = Navigator.of(context, rootNavigator: true).context;
     try {
       final bytes = await files.downloadFileBytes(file.url);
       if (bytes == null) throw Exception('download failed');
       final path = await file_saver.saveDownload(bytes, file.fileName);
-      if (context.mounted) showSavedToDownloads(context, path);
+      if (context.mounted) {
+        showSavedToDownloads(context, path);
+      } else if (root.mounted) {
+        showSavedToDownloads(root, path);
+      }
     } catch (e) {
       debugPrint('[SongOptions] download failed: $e');
+      final message = e is DownloadsFolderException ? e.message(l10n) : l10n.signoutFlutterFileDownloadFailed;
       if (context.mounted) {
-        ToastHelper.showError(
-          context,
-          e is DownloadsFolderException ? e.message(l10n) : l10n.signoutFlutterFileDownloadFailed,
-        );
+        ToastHelper.showError(context, message);
+      } else if (root.mounted) {
+        ToastHelper.showError(root, message);
       }
     }
     return;
