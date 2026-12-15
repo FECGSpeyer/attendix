@@ -110,6 +110,16 @@ class _RecordingBridge implements MediaSessionBridge {
   }
 }
 
+class _Added extends ProviderObserver {
+  _Added(this.reads);
+
+  final List<ProviderBase<Object?>> reads;
+
+  @override
+  void didAddProvider(ProviderBase<Object?> provider, Object? value, ProviderContainer container) =>
+      reads.add(provider);
+}
+
 void main() {
   late _RecordingBridge bridge;
   late ProviderContainer container;
@@ -150,6 +160,25 @@ void main() {
     expect(bridge.metadata?.coverUrl, 'https://example.com/logo.png');
     expect(bridge.trackSkipping.last, isFalse);
     expect(bridge.playbackStates.last, MediaSessionPlayback.playing);
+  });
+
+  test('public Werk page: no group logo as cover, branding not read', () async {
+    final reads = <ProviderBase<Object?>>[];
+    final c = ProviderContainer(
+      overrides: [
+        audioPlayerFactoryProvider.overrideWithValue(_FakeAudioPlayer.new),
+        mediaSessionBridgeProvider.overrideWithValue(bridge),
+        brandingSourceProvider.overrideWith((ref) async => (logoUrl: 'https://example.com/logo.png', text: null)),
+      ],
+      observers: [_Added(reads)],
+    );
+    addTearDown(c.dispose);
+    await c
+        .read(audioPlayerServiceProvider.notifier)
+        .playFromUrl('https://x/a.mp3', 'a.mp3', 'Hallelujah', brandedCover: false);
+    expect(bridge.metadata?.title, 'Hallelujah');
+    expect(bridge.metadata?.coverUrl, isNull);
+    expect(reads, isNot(contains(brandingSourceProvider)));
   });
 
   test('falls back to the file name when the song name is empty', () async {

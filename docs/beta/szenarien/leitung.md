@@ -499,6 +499,12 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   verfügbar; du kannst die Löschung erneut versuchen. Beim ZIP-Download
   meldet die App fehlgeschlagene Dateien und erstellt erst dann ein Archiv,
   wenn alle ausgewählten Dateien geladen wurden.
+- **Mit der Tastatur (Dateitabelle am Computer):** Mit Tab kommst du in die
+  Tabelle, ein Rahmen zeigt die aktuelle Datei, auch wenn sie ausgewählt ist.
+  ↑ und ↓ wechseln die Datei, Enter öffnet sie, Entf löscht sie, F2 benennt
+  sie um. Steht der Fokus auf einem Knopf, gehören Enter, Entf und F2 diesem
+  Knopf. Die Taste ? zeigt alle „Tastenkürzel“. Screenreader lesen zu jeder Datei
+  Name, Stimme, Typ und ob sie ausgewählt ist.
 - **Mehrere Dateien auf einmal:** Halte eine Datei gedrückt, dann tippst du
   weitere an. Am Computer klickst du auf das Häkchen, das beim Darüberfahren
   vor der Datei erscheint. In der App teilst du die ausgewählten Dateien

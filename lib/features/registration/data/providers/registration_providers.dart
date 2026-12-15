@@ -13,6 +13,7 @@ import '../../../../data/models/person/person.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../data/repositories/account_repository.dart';
 import '../../../../data/repositories/player_repository.dart';
+import '../../../../data/repositories/public_song_repository.dart' show isMissingPublicFunction;
 import '../../../../data/repositories/profile_repository.dart' show syncOwnPlayerImage;
 import '../../../../data/repositories/user_registration_repository.dart';
 import '../../../auth/data/auth_flow_service.dart';
@@ -36,38 +37,65 @@ final tenantByRegisterIdProvider = FutureProvider.family<Tenant?, String>((ref, 
   if (!isRegisterIdFormat(registerId)) return null;
   final supabase = ref.watch(supabaseClientProvider);
 
-  final response = await supabase
-      .from('tenants')
-      .select('*')
-      .eq('register_id', registerId.trim())
-      .maybeSingle();
+  // Only what the registration shows (public_register_tenant in
+  // supabase/sql/public_song_sharing.sql); without the function the same
+  // columns directly.
+  Object? response;
+  try {
+    response = await supabase.rpc('public_register_tenant', params: {'p_register_id': registerId.trim()});
+  } catch (e) {
+    if (!isMissingPublicFunction(e)) rethrow;
+    response = await supabase
+        .from('tenants')
+        .select('id, shortName, longName, type, additional_fields, registration_fields, auto_approve_registrations')
+        .eq('register_id', registerId.trim())
+        .maybeSingle();
+  }
 
-  if (response == null) return null;
-  return Tenant.fromJson(response);
+  if (response is! Map || response.isEmpty) return null;
+  return Tenant.fromJson(Map<String, dynamic>.from(response));
 });
 
-/// Provider for loading groups for a tenant (Ionic GroupService.getGroups:
-/// category, sort_order (nulls last), name; then `maingroup !== true`, so
-/// groups without a maingroup value stay in the list).
-final registrationGroupsProvider = FutureProvider.family<List<Map<String, dynamic>>, int>((ref, tenantId) async {
+/// The groups a person can choose on the registration form of a link
+/// (Ionic GroupService.getGroups: category, sort_order (nulls last), name;
+/// then `maingroup !== true`, so groups without a maingroup value stay in
+/// the list).
+///
+/// Read through `public_register_groups` (supabase/sql/public_song_sharing.sql):
+/// the database resolves the group from the link's register id and returns
+/// only id and name, so the form needs no direct access to `instruments`.
+/// Without the function the same columns directly, filtered by the tenant
+/// id of that link (from [tenantByRegisterIdProvider]).
+final registrationGroupsProvider =
+    FutureProvider.family<List<Map<String, dynamic>>, ({String registerId, int tenantId})>((ref, link) async {
   final supabase = ref.watch(supabaseClientProvider);
 
-  final response = await supabase
-      .from('instruments')
-      .select('id, name, maingroup')
-      .eq('tenantId', tenantId)
-      .order('category', ascending: true)
-      .order('sort_order', ascending: true)
-      .order('name', ascending: true);
+  Object? response;
+  try {
+    response = await supabase.rpc('public_register_groups', params: {'p_register_id': link.registerId.trim()});
+  } catch (e) {
+    if (!isMissingPublicFunction(e)) rethrow;
+    response = await supabase
+        .from('instruments')
+        .select('id, name, maingroup')
+        .eq('tenantId', link.tenantId)
+        .order('category', ascending: true)
+        .order('sort_order', ascending: true)
+        .order('name', ascending: true);
+  }
 
-  return (response as List)
-      .where((g) => g['maingroup'] != true)
-      .map((g) => {
-            'id': g['id'] as int,
-            'name': g['name'] as String,
-          })
-      .toList();
+  return registrationGroupsFromRows(response);
 });
+
+/// The selectable groups of [response] (rows of `public_register_groups` or
+/// of `instruments`): main groups left out, only id and name.
+@visibleForTesting
+List<Map<String, dynamic>> registrationGroupsFromRows(Object? response) => [
+      if (response is List)
+        for (final g in response)
+          if (g is Map && g['maingroup'] != true && g['id'] is int && g['name'] is String)
+            {'id': g['id'] as int, 'name': g['name'] as String},
+    ];
 
 /// Ionic tenant-register ngOnInit: the extra fields of the registration in
 /// the order of `registration_fields`.
@@ -356,7 +384,14 @@ class RegistrationService {
               .single();
           final playerRepo = PlayerRepository(_ref)..bindTenantId(tenantId);
           await playerRepo
-              .addPlayerToAttendancesByDate(registrationBackfillPerson(storedRow));
+              .addPlayerToAttendancesByDate(
+                registrationBackfillPerson(storedRow),
+                // From the registration link (public_register_tenant): a
+                // visitor may not read tenants.additional_fields.
+                extraFieldDefaults: {
+                  for (final f in tenant.additionalFields ?? const <ExtraField>[]) f.id: f.defaultValue,
+                },
+              );
         } catch (e) {
           debugPrint('Attendance backfill failed: $e');
         }

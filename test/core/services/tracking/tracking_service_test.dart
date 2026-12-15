@@ -103,6 +103,17 @@ void main() {
       expect(captured.properties, const {'foo': 'bar'});
     });
 
+    test('track books the event on the given group (public Werk page)', () async {
+      final container = makeContainer(tenant: TestFactories.createTenant(id: 99));
+      addTearDown(container.dispose);
+
+      container.read(trackingServiceProvider).track(TrackingEvent.songShared, tenantId: 7);
+      await Future<void>.delayed(Duration.zero);
+
+      final captured = verify(() => repo.insert(captureAny())).captured.single as UsageEvent;
+      expect(captured.tenantId, 7);
+    });
+
     test('track sends tenant_id null when no tenant is selected', () async {
       final container = makeContainer(tenant: null);
       addTearDown(container.dispose);

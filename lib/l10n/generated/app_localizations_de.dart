@@ -16741,6 +16741,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignFilesRestored => 'Wiederhergestellt';
 
   @override
+  String redesignFilesRowLabel(Object name, Object part, Object type) {
+    return '$name, Stimme: $part, Typ: $type';
+  }
+
+  @override
+  String redesignFilesRowSelected(Object label) {
+    return '$label, ausgewählt';
+  }
+
+  @override
   String redesignFilesSaveFailed(Object error) {
     return 'Speichern fehlgeschlagen: $error';
   }
@@ -21517,6 +21527,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String redesignWorkPractice(Object name) {
     return 'Übe-Aufnahme · $name';
   }
+
+  @override
+  String get redesignWorkPublicInvalidHint =>
+      'Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.';
 
   @override
   String get redesignWorkRecording => 'Aufnahme';

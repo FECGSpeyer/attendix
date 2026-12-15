@@ -83,11 +83,11 @@ final songsListDataProvider =
     if (shared == null) return null;
     final tid = shared.id;
     final results = await Future.wait([
-      repo.getSongs(tid),
-      repo.getSongCategories(tid),
-      repo.getGroups(tid),
-      repo.getGroupCategories(tid).catchError((_) => <GroupCategory>[]),
-      repo.getCurrentSongs(tid).catchError((_) => <CurrentSongsGroup>[]),
+      repo.getSongs(shared),
+      repo.getSongCategories(shared),
+      repo.getGroups(shared),
+      repo.getGroupCategories(shared).catchError((_) => <GroupCategory>[]),
+      repo.getCurrentSongs(shared).catchError((_) => <CurrentSongsGroup>[]),
     ]);
     final groups = results[2] as List<Group>;
     final isOrchestra = shared.tenant.type == 'orchestra';
@@ -197,26 +197,36 @@ final songDetailDataProvider = FutureProvider.autoDispose
     final repo = ref.watch(publicSongRepositoryProvider);
     final shared = await repo.getTenantBySongSharingId(params.sharingId!);
     if (shared == null) return null;
-    final song = await repo.getSong(params.songId, shared.id);
+    // Not public (other Sammlung) or gone: the page says "Link ungültig".
+    final song = await repo.getSong(params.songId, shared);
     if (song == null) return null;
     final isOrchestra = shared.tenant.type == 'orchestra';
-    final groups = isOrchestra ? await repo.getGroups(shared.id) : const <Group>[];
+    // Every kind of group: a choir's files are named by their voice.
+    List<Group> groups;
+    try {
+      groups = await repo.getGroups(shared);
+    } catch (_) {
+      // Without groups the files keep their kind ("Partitur", "Aufnahme").
+      groups = const [];
+    }
+    final partGroups = groups.where((g) => g.maingroup != true).toList();
     List<SongCategory> categories;
     try {
-      categories = await repo.getSongCategories(shared.id);
+      categories = await repo.getSongCategories(shared);
     } catch (_) {
       categories = const [];
     }
     return SongDetailData(
       song: song,
       tenantType: shared.tenant.type,
-      instruments: groups.where((g) => g.maingroup != true).toList(),
+      instruments: isOrchestra ? partGroups : const [],
+      partGroups: partGroups,
       categories: categories,
       additionalFields: shared.additionalFields,
       history: const [],
       readOnly: true,
       publicTenant: shared.tenant,
-      songSharingId: params.sharingId,
+      songSharingId: shared.tenant.songSharingId ?? params.sharingId,
     );
   }
 

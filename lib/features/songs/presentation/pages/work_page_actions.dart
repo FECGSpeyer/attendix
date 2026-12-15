@@ -4,7 +4,8 @@ part of 'work_page.dart';
 /// for [RdWorkPage].
 extension _RdWorkPageActions on RdWorkPage {
   /// "Über das Werk": the quiet details. Termine only as "Als Nächstes" and
-  /// "Zuletzt gespielt"; the Besetzung is what the Noten say.
+  /// "Zuletzt gespielt"; the Besetzung is what the Noten say (without Noten
+  /// the groups the Werk was given).
   List<Widget> _aboutRows(
     BuildContext context,
     WidgetRef ref,
@@ -16,6 +17,12 @@ extension _RdWorkPageActions on RdWorkPage {
     final l10n = context.l10n;
     // A practice recording is no Noten: same groups as "X fehlt".
     final fileGroups = data.isOrchestra ? rdFileGroups([...files.where(rdIsNotes)], groups) : const <Group>[];
+    final instrumentation = _instrumentationRow(
+      l10n,
+      ref.watch(rdGroupKindProvider),
+      fromFiles: fileGroups,
+      given: data.isOrchestra ? rdGivenGroups(song, groups) : const [],
+    );
     final beamer = !data.isPublic && PlanBeamer.active(ref.watch(currentOrganisationProvider).valueOrNull, true);
     return [
       if (song.nextPlanned != null)
@@ -33,13 +40,7 @@ extension _RdWorkPageActions on RdWorkPage {
         // The whole history (loaded for the leads, like the old page).
         onTap: data.history.isEmpty ? null : () => _showHistory(context, data),
       ),
-      if (fileGroups.isNotEmpty)
-        RdListRow(
-          title: l10n.redesignWorkInstrumentation,
-          subtitle: l10n.redesignWorkInstrumentationHint(fileGroups.map((g) => g.name).join(', ')),
-          value: l10n.rdWordsGroupCount(ref.watch(rdGroupKindProvider), fileGroups.length),
-          showChevron: false,
-        ),
+      if (instrumentation != null) instrumentation,
       if ((song.difficulty ?? 0) >= 1 && (song.difficulty ?? 0) <= 3)
         RdListRow(
           title: l10n.redesignWorkDifficulty,
@@ -66,8 +67,8 @@ extension _RdWorkPageActions on RdWorkPage {
       if ((song.link ?? '').isNotEmpty)
         RdListRow(
           title: l10n.redesignWorkLink,
-          value: Uri.tryParse(song.link!)?.host ?? song.link!,
-          onTap: () => _openLink(context, song.link!),
+          value: _linkLabel(song.link!),
+          onTap: () => _openWorkLink(context, song.link!),
         ),
       if (beamer)
         RdListRow(
@@ -90,17 +91,6 @@ extension _RdWorkPageActions on RdWorkPage {
     final picked = await ref.read(songFileServiceProvider).pickMultipleFiles();
     if (picked == null || picked.isEmpty || !context.mounted) return;
     await rdAddWorkFiles(context, ref, data, picked);
-  }
-
-  Future<void> _openLink(BuildContext context, String link) async {
-    final uri = Uri.tryParse(link);
-    var ok = false;
-    try {
-      if (uri != null) ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      ok = false;
-    }
-    if (!ok && context.mounted) ToastHelper.showError(context, context.l10n.songsFlutterOpenFileFailed);
   }
 
   /// "Verlauf": every Termin the Werk was played in, newest first.
@@ -230,4 +220,47 @@ extension _RdWorkPageActions on RdWorkPage {
       },
     );
   }
+}
+
+/// Opens the link of a Werk ("Link" in "Über das Werk") outside the app.
+/// Only web links open (no `javascript:`, `file:` or app schemes).
+Future<void> _openWorkLink(BuildContext context, String link) async {
+  final uri = SongUtils.isValidHttpUrl(link) ? Uri.tryParse(link.trim()) : null;
+  var ok = false;
+  try {
+    if (uri != null) ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    ok = false;
+  }
+  if (!ok && context.mounted) ToastHelper.showError(context, context.l10n.songsFlutterOpenFileFailed);
+}
+
+/// The host of a Werk link ("www.youtube.com"), the link itself when it has
+/// none (no scheme).
+String _linkLabel(String link) {
+  final host = Uri.tryParse(link.trim())?.host ?? '';
+  return host.isNotEmpty ? host : link.trim();
+}
+
+/// "Besetzung" in "Über das Werk": the groups with Noten ("aus den Noten:
+/// …"); a Werk without such Noten shows the groups it was given
+/// ([rdGivenGroups]), so nothing the old song page showed gets lost.
+Widget? _instrumentationRow(
+  AppLocalizations l10n,
+  String kind, {
+  required List<Group> fromFiles,
+  required List<Group> given,
+}) {
+  final shown = fromFiles.isNotEmpty ? fromFiles : given;
+  if (shown.isEmpty) return null;
+  final names = shown.map((g) => g.name).join(', ');
+  // The count leads the line below, so "Besetzung" keeps the full width
+  // (small phones, large text).
+  final count = l10n.rdWordsGroupCount(kind, shown.length);
+  return RdListRow(
+    key: const Key('rd-work-instrumentation'),
+    title: l10n.redesignWorkInstrumentation,
+    subtitle: '$count · ${fromFiles.isNotEmpty ? l10n.redesignWorkInstrumentationHint(names) : names}',
+    showChevron: false,
+  );
 }

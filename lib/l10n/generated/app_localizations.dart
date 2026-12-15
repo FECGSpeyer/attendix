@@ -25836,6 +25836,18 @@ abstract class AppLocalizations {
   /// **'Wiederhergestellt'**
   String get redesignFilesRestored;
 
+  /// redesign.files.rowLabel
+  ///
+  /// In de, this message translates to:
+  /// **'{name}, Stimme: {part}, Typ: {type}'**
+  String redesignFilesRowLabel(Object name, Object part, Object type);
+
+  /// redesign.files.rowSelected
+  ///
+  /// In de, this message translates to:
+  /// **'{label}, ausgewählt'**
+  String redesignFilesRowSelected(Object label);
+
   /// redesign.files.saveFailed
   ///
   /// In de, this message translates to:
@@ -32735,6 +32747,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Übe-Aufnahme · {name}'**
   String redesignWorkPractice(Object name);
+
+  /// redesign.work.publicInvalidHint
+  ///
+  /// In de, this message translates to:
+  /// **'Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.'**
+  String get redesignWorkPublicInvalidHint;
 
   /// redesign.work.recording
   ///

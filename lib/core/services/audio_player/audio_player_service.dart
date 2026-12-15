@@ -185,14 +185,17 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
   }
 
   /// Plays a single file. Stops any previous playback and clears the queue.
+  /// [brandedCover] false (public Werk page): the system player shows the
+  /// Attendix icon, not the logo of a group the visitor is signed in to.
   Future<void> playFromUrl(
     String url,
     String fileName,
-    String songName,
-  ) async {
+    String songName, {
+    bool brandedCover = true,
+  }) async {
     _loadToken++;
     _setQueue(const [], -1);
-    await _load(url, fileName, songName);
+    await _load(url, fileName, songName, brandedCover: brandedCover);
   }
 
   /// INTEGRATION: plays a list of audio files starting at [startIndex] and
@@ -237,8 +240,9 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
   Future<void> _load(
     String url,
     String fileName,
-    String songName,
-  ) async {
+    String songName, {
+    bool brandedCover = true,
+  }) async {
     await _stopInternal(keepQueue: true);
 
     final player = ref.read(audioPlayerFactoryProvider)();
@@ -287,7 +291,7 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
         _mediaSession.setMetadata(
           songName.isNotEmpty ? songName : fileName,
           'Attendix',
-          coverUrl: _coverUrl(),
+          coverUrl: brandedCover ? _coverUrl() : null,
         );
         _mediaSession.setTrackSkipping(_queue.length > 1);
       }

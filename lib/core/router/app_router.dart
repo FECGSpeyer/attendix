@@ -23,7 +23,6 @@ import '../../features/tenant_selection/presentation/pages/tenant_detail_page.da
 import '../../features/settings/presentation/pages/attendance_type_edit_page.dart';
 import '../../features/people/person_create_prefill.dart';
 import '../../features/songs/presentation/pages/songs_list_page.dart';
-import '../../features/songs/presentation/pages/song_detail_page.dart';
 import '../../features/songs/presentation/utils/song_utils.dart' show SongUtils;
 import '../../data/models/plan/plan.dart' show SharedPlan;
 import '../../features/planning/presentation/pages/planning_page.dart';
@@ -529,7 +528,6 @@ class AppRoutes {
   static const String settings = 'settings';
   static const String profile = 'profile';
   static const String songs = 'songs';
-  static const String songDetail = 'songDetail';
   static const String songCreate = 'songCreate';
   static const String songEdit = 'songEdit';
   static const String instruments = 'instruments';

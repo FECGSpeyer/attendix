@@ -99,7 +99,7 @@ void main() {
         'lib/core/router/app_router.dart': ['TrackingEvent.login'],
         'lib/core/providers/signout_providers.dart': ['TrackingEvent.attendanceCheckIn', 'TrackingEvent.attendanceCheckOut'],
         'lib/features/today/presentation/widgets/parent_today.dart': ['TrackingEvent.parentSignIn', 'TrackingEvent.parentSignOut'],
-        'lib/features/songs/presentation/pages/song_detail_page.dart': ['TrackingEvent.songShared'],
+        'lib/features/songs/presentation/pages/work_page.dart': ['TrackingEvent.songShared'],
         'lib/features/export/presentation/export_logic.dart': ['TrackingEvent.reportExported'],
         'lib/core/providers/player_providers.dart': ['TrackingEvent.playerAdded', 'TrackingEvent.playerUpdated', 'TrackingEvent.playerRemoved'],
         'lib/core/providers/teacher_providers.dart': ['TrackingEvent.teacherAdded', 'TrackingEvent.teacherUpdated'],

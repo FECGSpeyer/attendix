@@ -192,6 +192,6 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Vorbereitung | L-07 |
 | Werk anlegen | L-29, L-35 |
 | Werke eines Termins | L-05 |
-| Werke teilen | L-37 |
+| Werke teilen | L-37, M-35 |
 | Zugang zur App geben | L-22 |
 | Zusagen | M-01, M-05, E-01 |

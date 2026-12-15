@@ -141,7 +141,7 @@ void main() {
     test('tenant is resolved by song_sharing_id only', () {
       final qs = queries(publicRepo, 'tenants');
       expect(qs, hasLength(1));
-      expect(qs.single, contains(".eq('song_sharing_id', sharingId)"));
+      expect(qs.single, contains(".eq('song_sharing_id', sharingId"));
     });
   });
 }

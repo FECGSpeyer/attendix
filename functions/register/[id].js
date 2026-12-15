@@ -13,7 +13,7 @@
 // reachable) returns the page unchanged with the generic preview.
 //
 // The group is read like the app's registration page does
-// (tenantByRegisterIdProvider: tenants where register_id = id) with the
+// (tenantByRegisterIdProvider: the function public_register_tenant) with the
 // public anon key the web app ships in assets/.env.app, so the Function
 // needs no own settings in Cloudflare.
 
@@ -80,18 +80,27 @@ async function groupName(context, id) {
   const env = await appEnv(context);
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return null;
 
-  const url = `${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/tenants` +
-    `?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`;
-  const res = await fetch(url, {
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
-      Accept: 'application/json',
-    },
+  // public_register_tenant (supabase/sql/public_song_sharing.sql): anon may
+  // no longer filter tenants by register_id itself. Until the function is
+  // installed (404) the same columns are read directly.
+  const base = env.SUPABASE_URL.replace(/\/+$/, '');
+  const headers = {
+    apikey: env.SUPABASE_ANON_KEY,
+    Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+    Accept: 'application/json',
+  };
+  let res = await fetch(`${base}/rest/v1/rpc/public_register_tenant`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_register_id: id }),
   });
+  if (res.status === 404) {
+    res = await fetch(`${base}/rest/v1/tenants` +
+      `?select=shortName,longName&register_id=eq.${encodeURIComponent(id)}&limit=1`, { headers });
+  }
   if (!res.ok) return null;
-  const rows = await res.json();
-  const row = Array.isArray(rows) ? rows[0] : null;
+  const body = await res.json();
+  const row = Array.isArray(body) ? body[0] : (body && typeof body === 'object' ? body : null);
   const name = row ? (String(row.longName || '').trim() || String(row.shortName || '').trim()) : '';
 
   // Also remember "no group" so a wrong id does not hit Supabase each time.

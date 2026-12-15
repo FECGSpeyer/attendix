@@ -16,6 +16,8 @@ import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/services/audio_player/audio_player_service.dart';
 import 'package:attendix/core/services/song_file_service.dart';
+import 'package:attendix/core/services/tracking/tracking_event.dart';
+import 'package:attendix/core/services/tracking/tracking_service.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/attendance/attendance.dart';
@@ -52,6 +54,16 @@ import 'package:attendix/features/songs/presentation/widgets/work/removed_files_
 
 import '../../factories/test_factories.dart';
 import '../../helpers/source_reader.dart';
+
+/// Tracking without a backend: records the events.
+class _Tracking extends TrackingService {
+  _Tracking(super.ref);
+
+  static final events = <TrackingEvent>[];
+
+  @override
+  void track(TrackingEvent event, {Map<String, dynamic> properties = const {}, int? tenantId}) => events.add(event);
+}
 
 class _TenantNotifier extends CurrentTenantNotifier {
   _TenantNotifier(super.ref) {
@@ -200,6 +212,7 @@ List<Override> _common(Role role, {List<SongCollection>? collections}) => [
         const RedesignSettings(world: RdFarbwelt.petrol),
       ),
       effectiveRoleProvider.overrideWithValue(role),
+      trackingServiceProvider.overrideWith(_Tracking.new),
       currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
       rdGroupKindProvider.overrideWithValue('orchestra'),
       // Own Werke (the group shows no other group's).
@@ -1069,9 +1082,12 @@ void main() {
       await tester.tap(find.text('Abbrechen'));
       await _settle(tester);
 
+      _Tracking.events.clear();
       await tester.tap(find.bySemanticsLabel('Link zum Werk teilen'));
       await _settle(tester);
       expect(calls.single.method, 'share');
+      // Counted like the old song page's "Link kopieren".
+      expect(_Tracking.events, [TrackingEvent.songShared]);
       final args = Map<String, dynamic>.from(calls.single.arguments as Map);
       expect(args['text'], '🎼 Festliche Ouvertüre · D. Schostakowitsch\n${SongUtils.shareLink('abc', 5)}');
       expect(args['subject'], 'Festliche Ouvertüre · D. Schostakowitsch');
@@ -1308,8 +1324,7 @@ void main() {
       expect(find.text('Klarinette fehlt'), findsNothing);
       expect(find.text('Hochladen'), findsNothing);
       await tester.scrollUntilVisible(find.text('Besetzung'), 200);
-      expect(find.text('1 Instrument'), findsOneWidget);
-      expect(find.text('aus den Noten: Flöte'), findsOneWidget);
+      expect(find.text('1 Instrument · aus den Noten: Flöte'), findsOneWidget);
     });
 
     testWidgets('admin: multiple missing parts are shown directly without expand toggle', (tester) async {

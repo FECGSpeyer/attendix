@@ -58,6 +58,9 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
     final theme = Theme.of(context);
     const medium = Color(0xFF92949C);
     final primary = theme.colorScheme.primary;
+    // Large text: less room beside the time labels, so the seek bar keeps
+    // its length on a small phone.
+    final double timeGap = MediaQuery.textScalerOf(context).scale(10) > 12 ? 8 : 16;
     Widget iconButton(IconData icon, double size, Color color, VoidCallback? onTap,
         {String? tooltip}) {
       final button = InkResponse(
@@ -108,8 +111,10 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
-                        height: 22,
+                      // At least 22 px; grows with large text (1.6x) so
+                      // the title is not cut off.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 22),
                         child: Row(
                           children: [
                             Expanded(
@@ -146,15 +151,8 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          SizedBox(
-                            width: 30,
-                            child: Text(
-                              AudioPlayerService.formatTime(state.currentTime),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 10, color: medium),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
+                          _TimeLabel(AudioPlayerService.formatTime(state.currentTime)),
+                          SizedBox(width: timeGap),
                           Expanded(
                             child: SizedBox(
                               height: 16,
@@ -188,15 +186,8 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          SizedBox(
-                            width: 30,
-                            child: Text(
-                              AudioPlayerService.formatTime(state.duration),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 10, color: medium),
-                            ),
-                          ),
+                          SizedBox(width: timeGap),
+                          _TimeLabel(AudioPlayerService.formatTime(state.duration)),
                         ],
                       ),
                     ],
@@ -211,6 +202,28 @@ class _AudioPlayerWidgetState extends ConsumerState<AudioPlayerWidget> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Position / length beside the seek bar: at least 30 px, wider for large
+/// text or long tracks ("12:34" at 1.6x), never wrapped.
+class _TimeLabel extends StatelessWidget {
+  const _TimeLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 30),
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 10, color: Color(0xFF92949C)),
       ),
     );
   }

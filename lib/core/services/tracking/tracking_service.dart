@@ -35,23 +35,27 @@ class TrackingService {
 
   final Ref _ref;
 
+  /// [tenantId]: the group the event belongs to when it is not the
+  /// signed-in one (the public Werk page counts for the shared group).
   void track(
     TrackingEvent event, {
     Map<String, dynamic> properties = const {},
+    int? tenantId,
   }) {
-    unawaited(_fire(event, properties));
+    unawaited(_fire(event, properties, tenantId));
   }
 
   Future<void> _fire(
     TrackingEvent event,
     Map<String, dynamic> properties,
+    int? tenantId,
   ) async {
     try {
-      final tenant = _ref.read(currentTenantProvider);
+      final id = tenantId ?? _ref.read(currentTenantProvider)?.id;
       final repo = _ref.read(usageEventsRepositoryProvider);
       await repo.insert(UsageEvent(
         eventName: event.wireName,
-        tenantId: tenant?.id,
+        tenantId: id,
         deviceType: _ref.read(trackingDeviceTypeProvider),
         properties: properties,
       ));

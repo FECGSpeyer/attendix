@@ -20223,6 +20223,22 @@
   "@redesignFilesRestored": {
     "description": "redesign.files.restored"
   },
+  "redesignFilesRowLabel": "{name}, Stimme: {part}, Typ: {type}",
+  "@redesignFilesRowLabel": {
+    "description": "redesign.files.rowLabel",
+    "placeholders": {
+      "name": {},
+      "part": {},
+      "type": {}
+    }
+  },
+  "redesignFilesRowSelected": "{label}, ausgewählt",
+  "@redesignFilesRowSelected": {
+    "description": "redesign.files.rowSelected",
+    "placeholders": {
+      "label": {}
+    }
+  },
   "redesignFilesSaveFailed": "Speichern fehlgeschlagen: {error}",
   "@redesignFilesSaveFailed": {
     "description": "redesign.files.saveFailed",
@@ -25773,6 +25789,10 @@
     "placeholders": {
       "name": {}
     }
+  },
+  "redesignWorkPublicInvalidHint": "Die Adresse stimmt nicht, das Teilen ist ausgeschaltet oder das Werk gibt es nicht mehr. Bitte frag nach einem neuen Link.",
+  "@redesignWorkPublicInvalidHint": {
+    "description": "redesign.work.publicInvalidHint"
   },
   "redesignWorkRecording": "Aufnahme",
   "@redesignWorkRecording": {

@@ -64,13 +64,11 @@ void main() {
     expect(files.downloads, ['local://violine.pdf']);
     expect(downloads.listSync().map((f) => f.uri.pathSegments.last), ['violine.pdf']);
     expect(rdDownloadsInFlight, isEmpty);
-    // The old public page blocks a second download while one runs.
-    expect(
-      readDartLibrary('lib/features/songs/presentation/pages/song_detail_page.dart'),
-      contains(
-        "case 'download':\n        // A download is still running: no second copy (\"Noten (1).pdf\").\n        if (_busy) return;",
-      ),
-    );
+    // The public Werk page downloads through the same actions (no own
+    // download code), so the same guard holds there.
+    final publicPage = readDartLibrary('lib/features/songs/presentation/pages/work_page_public.dart');
+    expect(publicPage, contains('rdShowWorkFileActions('));
+    expect(publicPage, isNot(contains('downloadFileBytes(')));
 
     // After the first one finished, a new click downloads again.
     files.gate = null;
