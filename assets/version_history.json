@@ -1,6 +1,34 @@
 {
   "versions": [
     {
+      "version": "0.182.0",
+      "date": "15.12.2026",
+      "changes": [
+        "🐛 Heruntergeladene und geteilte Dateien landen nur noch im vorgesehenen Ordner, auch bei ungewöhnlichen Dateinamen vom Server",
+        "🐛 Windows-App: Werk-Dateien und ZIP landen direkt in Downloads mit „In Downloads gespeichert“ und „Im Ordner zeigen“ statt im Teilen-Fenster; „Noten downloaden“ im Lied-Menü der Desktop-App speichert ebenfalls in Downloads statt den Browser zu öffnen",
+        "🐛 Windows-App: Downloads werden als aus dem Internet geladen markiert, nur Dateiarten von Attendix werden gespeichert; „Im Ordner zeigen“ klappt auch bei Namen mit Komma oder %, sonst kommt eine kurze Meldung",
+        "🐛 Mac-App: „Herunterladen“ bei Dateien eines Werks speichert direkt in „Downloads“ statt das Teilen-Menü zu öffnen, mit Bestätigung und „Im Ordner zeigen“",
+        "✨ Mac- und Windows-App: Karte „Weiterbearbeiten“ auf der Werk-Seite zeigt, welche Dateien du in Sibelius oder Word geöffnet hast, mit „Weiter in Sibelius/Word“, „Lädt hoch …“ und „Noch nicht hochgeladen“ samt „Erneut hochladen“; „Bearbeitung abschließen“ im •••-Menü; die Partitur oben öffnet in Sibelius statt einer zweiten Kopie",
+        "✨ Windows-App: Sibelius-Partituren und Word-Dokumente eines Werks lassen sich wie auf dem Mac bearbeiten; jedes Speichern wird hochgeladen, „Im Ordner zeigen“ öffnet den Explorer; hält Word die Datei offen, steht dort „Wird hochgeladen, sobald die Datei geschlossen ist“",
+        "✨ Geteilte Werk-Links öffnen die neue Werk-Seite (ohne Anmeldung, mit Gruppe, Aufnahme, Dateien und Besetzung); wer in der Gruppe angemeldet ist, landet direkt beim Werk in der App",
+        "🐛 Öffentliche Werk-Links laden nur noch die öffentlichen Angaben der Gruppe und zeigen Chor-Stimmen mit Namen",
+        "🐛 Registrierung per Link: Die Auswahl der Gruppen kommt aus einer eigenen Datenbankfunktion, nur für die Gruppe des Links",
+        "🐛 Abspielleiste: Titel und Zeiten bei großer Schrift auf kleinen Handys nicht mehr abgeschnitten oder umgebrochen",
+        "🐛 Besprechungen zeigen jetzt auch das Jahr im Datum",
+        "🐛 Besprechungsprotokolle: Notizen brechen nur noch an Wortgrenzen um (geschützte Leerzeichen aus dem alten Editor)",
+        "🔒 Anmelde-Link einer Gruppe sehen nur noch Admins und Verantwortliche, die Anmeldung per Link prüft den Link selbst",
+        "🐛 Chat-Assistent: Geburtstage nur noch für Admins und Verantwortliche wie auf „Heute“ (ohne unbestätigte Geburtstage), Anwesenheitsquoten anderer nur für Rollen, die sie in der Personenliste sehen, und „zuletzt gesungen“ nicht für Eltern",
+        "🐛 Chat-Assistent: Abwesenheiten anderer nur für Admins und Verantwortliche, Helfer mit eingeschränkter Gruppe sehen und ändern nur ihre Gruppe, Rechte werden vor jedem Speichern erneut geprüft, ein Rollen- oder Gruppenwechsel startet einen neuen Chat",
+        "🐛 Chat-Assistent: findet die Werke auch bei Werk-Synchronisierung und setzt nur planbare Werke auf einen Termin",
+        "🐛 Wer als „Verspätet“ gemeldet war und sich doch anmeldet, löst die Benachrichtigung „doch pünktlich“ an die Leitung aus (sobald der Server aktualisiert ist); Benachrichtigungen über An- und Abmeldungen und Pausen werden dann strenger geprüft",
+        "🐛 Telegram verbinden: Der Link aus der App gilt nur einmal und 15 Minuten, damit niemand fremde Benachrichtigungen auf sein Telegram umleiten kann",
+        "🐛 Werk-Seite: Eine Datei-Zeile bleibt nach dem Öffnen und Schließen der PDF nicht mehr grau markiert",
+        "🐛 Geburtstags-Benachrichtigungen einer Gruppe gehen nur noch an deren aktive Admins und Verantwortliche, andere Mitglieder bekommen nur ihren eigenen Glückwunsch, und jede Benachrichtigung kommt höchstens einmal am Tag",
+        "✨ PDF-Ansicht: Am Computer im Browser gibt es oben rechts einen „Drucken“-Knopf, der direkt den Druckdialog öffnet",
+        "🐛 Werk-Seite, „Noten & Dateien“ am Computer: Die Datei unter der Tastatur hat jetzt einen gut sichtbaren Rahmen (auch wenn sie ausgewählt ist), Tab führt in die Tabelle, Entf und F2 wirken nur, wenn die Tabelle den Fokus hat, und Screenreader lesen Name, Stimme, Typ und Auswahl jeder Datei"
+      ]
+    },
+    {
       "version": "0.181.0",
       "date": "14.12.2026",
       "changes": [

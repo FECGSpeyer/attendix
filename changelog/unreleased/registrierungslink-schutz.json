@@ -1,1 +1,0 @@
-{"bump": "patch", "changes": ["🔒 Anmelde-Link einer Gruppe sehen nur noch Admins und Verantwortliche, die Anmeldung per Link prüft den Link selbst"]}

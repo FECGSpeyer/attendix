@@ -1,1 +1,0 @@
-{"bump": "patch", "changes": ["🐛 Werk-Seite, „Noten & Dateien“ am Computer: Die Datei unter der Tastatur hat jetzt einen gut sichtbaren Rahmen (auch wenn sie ausgewählt ist), Tab führt in die Tabelle, Entf und F2 wirken nur, wenn die Tabelle den Fokus hat, und Screenreader lesen Name, Stimme, Typ und Auswahl jeder Datei"]}

@@ -1,1 +1,0 @@
-{"bump": "patch", "changes": ["🐛 Wer als „Verspätet“ gemeldet war und sich doch anmeldet, löst die Benachrichtigung „doch pünktlich“ an die Leitung aus (sobald der Server aktualisiert ist); Benachrichtigungen über An- und Abmeldungen und Pausen werden dann strenger geprüft"]}
