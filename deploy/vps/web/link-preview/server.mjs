@@ -120,14 +120,13 @@ async function werkPreview(sharingId, songId) {
     }
     const songRpc = await rpc('public_song_share_songs', { p_sharing_id: sharingId, p_werk_id: Number(songId) });
     const song = songRpc.missing
-      ? await rest(`songs?select=name,composer&id=eq.${songId}&tenantId=eq.${encodeURIComponent(tenant.id)}&limit=1`)
+      ? await rest(`songs?select=name&id=eq.${songId}&tenantId=eq.${encodeURIComponent(tenant.id)}&limit=1`)
       : firstRow(songRpc.value);
     // Like the public page: a Werk outside the public link has no preview.
     const name = song?.collection_public === false ? '' : String(song?.name || '').trim();
     if (!name) return null;
-    const composer = String(song.composer || '').trim();
     return {
-      title: composer ? `${name} · ${composer}` : name,
+      title: name,
       description: `Noten und Stimmen von ${group}. Ohne Anmeldung ansehen.`,
     };
   });

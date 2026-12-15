@@ -21,7 +21,7 @@ extension _TenantRegistrationForm on _TenantRegistrationPageState {
 
     if (_forChildren == null) return _buildChoice(tenant);
 
-    final groupsAsync = ref.watch(registrationGroupsProvider(tenant.id!));
+    final groupsAsync = ref.watch(registrationGroupsProvider((registerId: widget.registerId, tenantId: tenant.id!)));
     final registrationFields = tenant.registrationFields ?? [];
     final additionalFields = tenant.additionalFields ?? [];
     if (!_defaultsApplied) {

@@ -38,7 +38,7 @@ class SharedSongTenant {
 /// inside the group.
 const publicTenantColumns = 'id, shortName, longName, type, song_sharing_id, song_additional_fields';
 const publicSongColumns =
-    'id, tenantId, name, number, prefix, composer, link, files, withChoir, withSolo, withOrchestra, '
+    'id, tenantId, name, number, prefix, link, files, withChoir, withSolo, withOrchestra, '
     'instrument_ids, category, category_ids, additional_fields';
 const publicGroupColumns = 'id, tenantId, name, maingroup, category, sort_order';
 
@@ -86,7 +86,7 @@ class PublicSongRepository extends BaseRepository {
   /// Resolve the tenant of a sharing id (`tenants` has no tenantId column,
   /// it is selected by its `song_sharing_id`).
   Future<SharedSongTenant?> getTenantBySongSharingId(String sharingId) async {
-    if (sharingId.isEmpty) return null;
+    if (sharingId.trim().isEmpty) return null;
     try {
       final response = await _call(
         'public_song_share_tenant',
@@ -232,14 +232,15 @@ class PublicSongRepository extends BaseRepository {
   /// Current (upcoming) songs of the shared tenant
   Future<List<CurrentSongsGroup>> getCurrentSongs(SharedSongTenant shared) async {
     try {
+      // The start of the visitor's day, like the app's own list
+      // (loadCurrentSongsForTenant).
       final now = DateTime.now();
-      final today = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-'
-          '${now.day.toString().padLeft(2, '0')}';
+      final from = DateTime(now.year, now.month, now.day).toUtc().toIso8601String();
       Object? response;
       try {
         response = await supabase.rpc(
           'public_song_share_current',
-          params: {'p_sharing_id': shared.sharingId, 'p_from_day': today},
+          params: {'p_sharing_id': shared.sharingId, 'p_from': from},
         );
       } catch (e) {
         if (!isMissingPublicFunction(e)) rethrow;

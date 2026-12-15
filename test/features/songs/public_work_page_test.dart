@@ -710,7 +710,18 @@ void main() {
         expect(sql, contains('on function public.$fn('));
       }
       expect(sql, contains('security definer'));
-      expect(sql, contains('public.song_collection_visible(s.collection_id)'));
+      // Only Werke of the public link, for every visitor.
+      expect(sql, contains('and public.public_song_collection_public(s.collection_id);'));
+      // Aktuelle Werke: Werk, conductor and Termin only of the shared group,
+      // a Werk outside the public link is left out, no old history.
+      expect(sql, contains('left join songs s on s.id = h."songId" and s."tenantId" = h."tenantId"'));
+      expect(sql, contains('left join player p on p.id = h.person_id and p."tenantId" = h."tenantId"'));
+      expect(sql, contains('left join attendance a on a.id = h.attendance_id and a."tenantId" = h."tenantId"'));
+      expect(sql, contains('(s.id is not null and public.public_song_collection_public(s.collection_id))'));
+      expect(sql, contains("h.date > greatest(coalesce(p_from, now()), now() - interval '2 days')"));
+      // The app passes the start of the visitor's day under that name.
+      expect(sql, contains('public_song_share_current(p_sharing_id text, p_from timestamptz)'));
+      expect(readDartLibrary('lib/data/repositories/public_song_repository.dart'), contains("'p_from': from"));
       expect(sql, isNot(contains("'register_id'")));
       expect(sql, isNot(contains("'removed_files'")));
       expect(sql, contains('tu.role not in (6, 7, 99)'));
