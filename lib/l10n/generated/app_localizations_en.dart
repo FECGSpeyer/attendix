@@ -16601,6 +16601,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignFilesRestored => 'Restored';
 
   @override
+  String redesignFilesRowLabel(Object name, Object part, Object type) {
+    return '$name, part: $part, type: $type';
+  }
+
+  @override
+  String redesignFilesRowSelected(Object label) {
+    return '$label, selected';
+  }
+
+  @override
   String redesignFilesSaveFailed(Object error) {
     return 'Saving failed: $error';
   }

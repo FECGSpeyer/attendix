@@ -248,13 +248,14 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
     if (_renaming != null) return KeyEventResult.ignored;
     final primary = FocusManager.instance.primaryFocus;
-    if (primary != null && primary != node && primary.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+    final inTable = primary == _focus;
+    if (primary != null && !inTable && primary.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
-    // Enter and Leertaste on a focused button, menu, checkbox or row (Tab)
-    // belong to that control, not to the keyboard row.
-    if (primary != node && _activateKeys.contains(key)) return KeyEventResult.ignored;
+    // Enter, Leertaste, Entf and F2 on a focused button, menu or checkbox
+    // (Tab) belong to that control, not to the keyboard row.
+    if (!inTable && _rowKeys.contains(key)) return KeyEventResult.ignored;
     // Held keys repeat only ↑ ↓; a held Entf must not delete row after row
     // (each delete stores the one before, Rückgängig brings back only one).
     if (event is KeyRepeatEvent && key != LogicalKeyboardKey.arrowDown && key != LogicalKeyboardKey.arrowUp) {
@@ -288,7 +289,8 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
         _cursorShown = true;
       });
       // The focus leaves a control Tab moved to: only one place looks focused.
-      if (primary != node) _focus.requestFocus();
+      if (!inTable) _focus.requestFocus();
+      _announceRow(files.firstWhere((f) => f.url == next));
       return KeyEventResult.handled;
     }
 
@@ -327,8 +329,6 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     return KeyEventResult.handled;
   }
 
-  static final _activateKeys = {LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, LogicalKeyboardKey.space};
-
   static final _rowKeys = {
     LogicalKeyboardKey.enter,
     LogicalKeyboardKey.numpadEnter,
@@ -337,6 +337,14 @@ extension _RdWorkFilesActions on _RdWorkFilesState {
     LogicalKeyboardKey.backspace,
     LogicalKeyboardKey.f2,
   };
+
+  /// Screen readers stay on the table while ↑ ↓ move the keyboard row:
+  /// they read the row that is marked now.
+  void _announceRow(SongFile file) {
+    final label = _rowLabel(context, file, widget.groups);
+    final message = _selected.contains(file.url) ? context.l10n.redesignFilesRowSelected(label) : label;
+    unawaited(SemanticsService.sendAnnouncement(View.of(context), message, Directionality.of(context)));
+  }
 
   KeyEventResult _onModKey(LogicalKeyboardKey key, List<SongFile> files) {
     switch (key) {
