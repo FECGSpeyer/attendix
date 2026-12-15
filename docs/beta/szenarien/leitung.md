@@ -650,7 +650,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-40 Eine Mitteilung an die Gruppe schreiben
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“ › Plus
+- **Wo:** Ich › Verwaltung › „Mitteilungen“ › Plus (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle bei „An wen?“ alle aktiven Mitglieder oder einzelne Instrumente.
   2. Trag „Betreff“ und „Text“ ein.
@@ -664,7 +664,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-41 Sehen, wer eine Mitteilung gelesen hat
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“
+- **Wo:** Ich › Verwaltung › „Mitteilungen“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Unter „Gesendet“ steht bei jeder Mitteilung „… von … gelesen“.
   2. Tippe auf eine Mitteilung für die Einzelheiten.
@@ -673,7 +673,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-42 Automatische Nachrichten nach einem Termin einrichten
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“ › „Automatische Nachrichten“
+- **Wo:** Ich › Verwaltung › „Mitteilungen“ › „Automatische Nachrichten“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Tippe auf „Neue Regel“ oder starte mit einer Vorlage.
   2. Lege fest, wann geschickt wird, wie oft, für welche Termine und nach
@@ -691,7 +691,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-43 Die Anwesenheit der Gruppe auswerten
 
-- **Wo:** Ich › Verwaltung › „Auswertung“
+- **Wo:** Ich › Verwaltung › „Auswertung“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle oben im „Zeitraum“-Menü: „Saison“, „3 Monate“, „12 Monate“ oder „Eigener …“.
   2. „Filter“ grenzt auf Terminarten und Instrumente ein.
@@ -702,7 +702,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-44 Festlegen, was zur Anwesenheitsquote zählt
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Was zur Anwesenheitsquote zählt“
+- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Was zur Anwesenheitsquote zählt“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Setze den „Saisonbeginn“.
   2. Entscheide, ob Arbeit und Schicht als anwesend zählen.
@@ -713,7 +713,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-45 Mitgliederliste oder Anwesenheit als Datei exportieren
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Export“
+- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Export“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle bei „Was“ die „Mitgliederliste“ oder die „Anwesenheit“.
   2. Lege unter „Spalten“ fest, welche Spalten in welcher Reihenfolge
@@ -883,9 +883,9 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-57 Name und Kürzel der Gruppe ändern
 
-- **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auch in der Liste unter Gruppe und Organisation › „Name und Kürzel“)
+- **Wo:** Verwaltung › Gruppen-Karte ganz oben (am Computer auf der Übersicht rechts; zurück dorthin über die erste Zeile der Liste, „Übersicht“)
 - **Schritte:**
-  1. Tippe auf die Gruppen-Karte oben (Stift-Symbol) bzw. auf „Name und Kürzel“.
+  1. Tippe auf die Gruppen-Karte oben (Stift-Symbol).
   2. Ändere „Name“ oder „Kürzel“.
 - **Ergebnis:** Der Name steht überall in der App. Das Kürzel dient vor allem
   als Dateiname bei Exporten.
@@ -898,7 +898,7 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
   2. Tippe auf den Treffer. Liegt er nicht in der Verwaltung, sagt die Zeile,
      wo er ist, zum Beispiel „Im Werke-Tab unter •••“.
 - **Ergebnis:** Du landest direkt bei der Einstellung. Die zuletzt geöffneten
-  stehen unter „Zuletzt geöffnet“.
+  stehen unter „Zuletzt geöffnet“, jeweils mit einem Satz, wofür sie gut sind.
 
 ---
 

@@ -14354,6 +14354,10 @@
   "@rdAdminOrganisationHint": {
     "description": "rdAdmin.organisationHint"
   },
+  "rdAdminOverview": "Übersicht",
+  "@rdAdminOverview": {
+    "description": "rdAdmin.overview"
+  },
   "rdAdminParentsHint": "Sehen ihre Kinder und melden sie ab",
   "@rdAdminParentsHint": {
     "description": "rdAdmin.parentsHint"

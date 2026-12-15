@@ -357,7 +357,7 @@ void main() {
       await tester.pumpWidget(_app(_admin, router: router));
       await _settle(tester);
       // Nothing chosen: the group on the right, all entries on the left.
-      expect(find.text('Attendix Test'), findsOneWidget);
+      expect(find.byKey(const Key('rd-manage-group-hero')), findsOneWidget);
       expect(find.text('Wähle links einen Eintrag, er öffnet sich hier.'), findsOneWidget);
       expect(find.descendant(of: find.byType(RdManagePage), matching: find.text('Terminarten')), findsOneWidget);
       expect(find.text('Rollen und Rechte'), findsOneWidget);
@@ -368,7 +368,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(RdManagePage), matching: find.text('Instrumente')));
       await _settle(tester);
       expect(find.text('page groups'), findsOneWidget);
-      expect(find.text('Attendix Test'), findsNothing);
+      expect(find.byKey(const Key('rd-manage-group-hero')), findsNothing);
       expect(find.widgetWithText(TextField, 'regist'), findsOneWidget);
 
       // The next entry replaces the page on the right.
@@ -381,6 +381,15 @@ void main() {
       expect(find.widgetWithText(TextField, 'termin'), findsOneWidget);
       expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.attendanceTypes);
 
+      // "Übersicht" on top of the list brings the overview back; the list
+      // keeps its search.
+      await tester.tap(find.byKey(const Key('rd-manage-overview-row')));
+      await _settle(tester);
+      expect(find.text('page types'), findsNothing);
+      expect(find.byKey(const Key('rd-manage-group-hero')), findsOneWidget);
+      expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.manage);
+      expect(find.widgetWithText(TextField, 'termin'), findsOneWidget);
+
       // Pushed from elsewhere (a picker): "‹ Zurück" pops back there
       // instead of leaving it for "Ich"; pages opened from a pushed list
       // are pushed too and the list below shows the same search.
@@ -389,6 +398,8 @@ void main() {
       router.push(RedesignRoutes.groups);
       await _settle(tester);
       expect(find.text('page groups'), findsOneWidget);
+      // No "Übersicht" row: "‹ Zurück" leads back to where it came from.
+      expect(find.byKey(const Key('rd-manage-overview-row')), findsNothing);
       expect(find.text('Ich'), findsNothing);
       await tester.enterText(find.byType(TextField), 'termin');
       await _settle(tester);

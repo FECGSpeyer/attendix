@@ -63,15 +63,15 @@ Die Seite listet die Rollen. Jede Zeile öffnet die Seite der Rolle:
 
 | Eintrag | Wofür | Erscheint | Szenario |
 |---------|-------|-----------|----------|
-| „Auswertung“ | Statistik, Saison, Zählweise und Export | immer | L-43 bis L-45 |
-| „Mitteilungen“ | Schreiben, Gesendetes, Automatik | immer | L-40 bis L-42 |
+| „Auswertung“ | Statistik, Saison, Zählweise und Export | auf dem Handy; am Computer in der Seitenleiste unter „Leitung“ | L-43 bis L-45 |
+| „Mitteilungen“ | Schreiben, Gesendetes, Automatik | auf dem Handy; am Computer in der Seitenleiste unter „Leitung“ | L-40 bis L-42 |
 
 ### Gruppe und Organisation
 
 | Eintrag | Wofür | Erscheint | Szenario |
 |---------|-------|-----------|----------|
-| „Name und Kürzel“ | Wie die Gruppe heißt, Kürzel für Dateinamen | auf dem Handy oben in der Gruppen-Karte, am Computer auch hier in der Liste | L-57 |
-| „Organisation“ | Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne | auf dem Handy oben in der Gruppen-Karte, am Computer auch hier in der Liste | L-59, L-60, L-66, L-67, A-04 bis A-09 |
+| „Name und Kürzel“ | Wie die Gruppe heißt, Kürzel für Dateinamen | auf dem Handy oben in der Gruppen-Karte, am Computer in der Gruppen-Karte der Übersicht | L-57 |
+| „Organisation“ | Gruppenübergreifend: Personen, Branding, Vorlagen, Org-Pläne | auf dem Handy oben in der Gruppen-Karte, am Computer in der Gruppen-Karte der Übersicht | L-59, L-60, L-66, L-67, A-04 bis A-09 |
 | „Werke öffentlich teilen“ | Werkliste per Link, ohne Anmeldung | nur in allgemeinen Gruppen hier, sonst im Reiter „Werke“ | L-37 |
 
 ### Noch nicht genutzt

@@ -65,7 +65,7 @@ Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 ### A-04 Eine Organisation erstellen oder die Gruppe mit einer verknüpfen
 
-- **Wo:** Ich › Verwaltung › Gruppe und Organisation › „Organisation“
+- **Wo:** Ich › Verwaltung › Gruppen-Karte ganz oben › Zeile „Organisation“ (am Computer auf der Übersicht rechts)
 - **Voraussetzung:** Die Gruppe gehört noch zu keiner Organisation. Die Seite
   zeigt dann „Keine Organisation“.
 - **Schritte:**
