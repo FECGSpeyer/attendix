@@ -139,6 +139,7 @@ class _FileRow extends StatefulWidget {
     super.key,
     required this.compact,
     required this.selecting,
+    this.isLast = false,
     required this.file,
     required this.groups,
     required this.instruments,
@@ -175,6 +176,9 @@ class _FileRow extends StatefulWidget {
   /// The keyboard row while the table has the focus: the focus ring.
   final bool focused;
   final bool compact;
+
+  /// Last row of the table: its bottom corners follow the card.
+  final bool isLast;
 
   /// Selection mode: the checkbox column shows.
   final bool selecting;
@@ -216,6 +220,7 @@ class _FileRowState extends State<_FileRow> {
       :cursor,
       :focused,
       :compact,
+      :isLast,
       :selecting,
       :renaming,
       :renameController,
@@ -256,6 +261,8 @@ class _FileRowState extends State<_FileRow> {
               ),
             );
 
+    final rowRadius = BorderRadius.vertical(bottom: isLast ? Radius.circular(p.cardRadius) : Radius.zero);
+
     return Semantics(
       container: true,
       selected: selected,
@@ -265,11 +272,14 @@ class _FileRowState extends State<_FileRow> {
       // drawn over the background so it shows on selected rows too.
       child: DecoratedBox(
         position: DecorationPosition.foreground,
-        // Rounded like the card, so the ring is whole on the first and last row.
+        // Rectangular like the rows; only the last row follows the card at the
+        // bottom. The fill below is clipped the same way.
         decoration: BoxDecoration(
           border: focused ? Border.all(color: p.primary, width: 2) : null,
-          borderRadius: BorderRadius.circular(p.cardRadius),
+          borderRadius: rowRadius,
         ),
+        child: ClipRRect(
+        borderRadius: rowRadius,
         child: Material(
         color: selected ? p.soft : (cursor ? p.track.withValues(alpha: 0.5) : Colors.transparent),
         child: MouseRegion(
@@ -360,6 +370,7 @@ class _FileRowState extends State<_FileRow> {
               ],
             ),
           ),
+        ),
         ),
         ),
         ),

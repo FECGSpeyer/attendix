@@ -380,6 +380,7 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                                 Divider(height: 1, thickness: 0.5, color: p.line),
                                 _FileRow(
                                   key: ValueKey('rd-file-${file.url}'),
+                                  isLast: file == files.last,
                                   compact: compact,
                                   selecting: selecting,
                                   file: file,
