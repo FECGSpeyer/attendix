@@ -117,6 +117,9 @@ extension _RdTenantSettingsEditors on _RdTenantSettingsBlockState {
   bool _hasSelectableGroups() => (ref.read(groupsProvider).valueOrNull ?? const []).any((g) => g.maingroup != true);
 
   Future<void> _toggleRegistration(Tenant t, bool on) async {
+    // Bound before the awaits: the link is reloaded even when the page was
+    // left while saving.
+    final container = ProviderScope.containerOf(context, listen: false);
     if (on) {
       // Ionic: registration needs a group to choose (not the main group).
       final groups = await _load(groupsProvider);
@@ -125,12 +128,13 @@ extension _RdTenantSettingsEditors on _RdTenantSettingsBlockState {
         ToastHelper.showError(context, context.l10n.rdWordsNoGroupsYet(ref.read(rdGroupKindProvider)));
         return;
       }
-      final id = (t.registerId ?? '').isNotEmpty ? t.registerId! : const Uuid().v4();
+      final id = rdLoadedValue(container.read(currentTenantRegisterIdProvider)) ?? const Uuid().v4();
       final fields = initialRegistrationFields(t.registrationFields);
-      await _save(t.id, {
+      final saved = await _save(t.id, {
         'register_id': id,
         'registration_fields': fields,
-      }, (c) => c.copyWith(registerId: id, registrationFields: fields));
+      }, (c) => c.copyWith(registrationFields: fields));
+      if (saved) container.invalidate(currentTenantRegisterIdProvider);
     } else {
       // The link dies with the switch: said before, since a new one has to
       // be handed out again.
@@ -143,11 +147,12 @@ extension _RdTenantSettingsEditors on _RdTenantSettingsBlockState {
       );
       if (!confirmed || !mounted) return;
       // Ionic: off -> no link, no auto approval, no fields.
-      await _save(t.id, {
+      final saved = await _save(t.id, {
         'register_id': null,
         'auto_approve_registrations': false,
         'registration_fields': <String>[],
-      }, (c) => c.copyWith(registerId: null, autoApproveRegistrations: false, registrationFields: const []));
+      }, (c) => c.copyWith(autoApproveRegistrations: false, registrationFields: const []));
+      if (saved) container.invalidate(currentTenantRegisterIdProvider);
     }
   }
 

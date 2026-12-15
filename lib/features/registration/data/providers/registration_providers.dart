@@ -53,7 +53,9 @@ final tenantByRegisterIdProvider = FutureProvider.family<Tenant?, String>((ref, 
   }
 
   if (response is! Map || response.isEmpty) return null;
-  return Tenant.fromJson(Map<String, dynamic>.from(response));
+  // The visitor knows the link: the registration sends it along with its
+  // inserts (registerLinkHeader), the database checks it there.
+  return Tenant.fromJson(Map<String, dynamic>.from(response)).copyWith(registerId: registerId.trim());
 });
 
 /// The groups a person can choose on the registration form of a link
@@ -196,7 +198,7 @@ class RegistrationService {
             ),
             'id': generateIonicId(),
           },
-      ]);
+      ]).withRegisterLink(tenant.registerId);
       return RegistrationResult.success(
         isNewAccount: created && !otpMode,
         role: Role.applicant,
@@ -271,12 +273,13 @@ class RegistrationService {
             role: role,
             tenantId: tenantId,
             selfRegister: true,
+            registerLink: tenant.registerId,
           );
         } else {
           userId = user.id;
           created = true;
           await registration.addUserToTenant(userId, role, email,
-              tenantId: tenantId);
+              tenantId: tenantId, registerLink: tenant.registerId);
         }
       } else {
         userId = await registration.registerUser(
@@ -285,6 +288,7 @@ class RegistrationService {
           role: role,
           tenantId: tenantId,
           selfRegister: true,
+          registerLink: tenant.registerId,
         );
       }
 
@@ -318,7 +322,8 @@ class RegistrationService {
           .eq('appId', userId)
           .eq('tenantId', tenantId)
           .limit(1)
-          .maybeSingle();
+          .maybeSingle()
+          .withRegisterLink(tenant.registerId);
 
       final int playerId;
       if (existing != null) {
@@ -327,14 +332,16 @@ class RegistrationService {
             .from('player')
             .update(reactivationPlayerData(playerData))
             .eq('id', playerId)
-            .eq('tenantId', tenantId);
+            .eq('tenantId', tenantId)
+            .withRegisterLink(tenant.registerId);
       } else {
         final playerResponse = await supabase
             .from('player')
             // DB_FIX: Ionic addPlayer sets the id client-side (Utils.getId)
             .insert({...playerData, 'id': generateIonicId()})
             .select('id')
-            .single();
+            .single()
+            .withRegisterLink(tenant.registerId);
         playerId = playerResponse['id'] as int;
       }
 
@@ -358,7 +365,8 @@ class RegistrationService {
               .from('player')
               .update({'img': publicUrl})
               .eq('id', playerId)
-              .eq('tenantId', tenantId);
+              .eq('tenantId', tenantId)
+              .withRegisterLink(tenant.registerId);
           // Ionic tenant-register: updateImage with the signed-in account →
           // the picture goes to all of its instances.
           if (supabase.auth.currentUser?.id == userId) {
@@ -381,7 +389,8 @@ class RegistrationService {
               .select('*')
               .eq('id', playerId)
               .eq('tenantId', tenantId)
-              .single();
+              .single()
+              .withRegisterLink(tenant.registerId);
           final playerRepo = PlayerRepository(_ref)..bindTenantId(tenantId);
           await playerRepo
               .addPlayerToAttendancesByDate(
@@ -478,7 +487,7 @@ extension _ParentAccount on RegistrationService {
     }
     if (role == null) {
       await registration.addUserToTenant(userId, Role.applicant, email,
-          tenantId: tenantId);
+          tenantId: tenantId, registerLink: tenant.registerId);
     }
     return (userId, created);
   }

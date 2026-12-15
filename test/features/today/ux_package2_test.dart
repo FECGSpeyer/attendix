@@ -41,9 +41,9 @@ void main() {
 
   group('D1: invite link', () {
     test('only while registration is on', () {
-      expect(rdInviteLink(TestFactories.createTenant().copyWith(registerId: 'abc')), 'https://attendix.de/register/abc');
-      expect(rdInviteLink(TestFactories.createTenant().copyWith(registerId: '')), isNull);
-      expect(rdInviteLink(TestFactories.createTenant()), isNull);
+      expect(rdInviteLink('abc'), 'https://attendix.de/register/abc');
+      expect(rdInviteLink(' abc '), 'https://attendix.de/register/abc');
+      expect(rdInviteLink(''), isNull);
       expect(rdInviteLink(null), isNull);
     });
   });

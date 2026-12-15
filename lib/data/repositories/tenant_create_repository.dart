@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/tenant_selection/tenant_defaults.dart';
 import '../models/tenant/tenant.dart';
+import '../models/tenant/tenant_columns.dart';
 import 'base_repository.dart';
 import '../../l10n/l10n.dart';
 
@@ -43,7 +44,7 @@ class TenantCreateRepository extends BaseRepository {
             type: type,
             timezone: timezone ?? defaultTenantTimezone,
           ))
-          .select()
+          .select(tenantColumns)
           .single();
       final tenantId = tenantRow['id'] as int;
 

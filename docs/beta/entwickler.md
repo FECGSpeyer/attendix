@@ -191,6 +191,12 @@ Leitlinien für neue Seiten:
 - Bereichs-Provider liegen in `features/<domäne>/data/providers/`. Sie
   bauen auf den Repositories mit Tenant auf
   (`…RepositoryWithTenantProvider`), nicht auf eigenen Abfragen.
+- Gruppen (`tenants`) liest die App mit der Spaltenliste `tenantColumns`
+  (`lib/data/models/tenant/tenant_columns.dart`), nie mit `select('*')`. Den
+  Anmelde-Link (`register_id`) bekommen nur Admins und Verantwortliche über
+  `currentTenantRegisterIdProvider`. Eine neue Spalte in `tenants` braucht in
+  ihrer SQL-Datei `grant select ("spalte") on public.tenants to authenticated;`
+  und erst danach einen Eintrag in `tenantColumns`.
 - `rd_event_phase.dart` bestimmt die Phase eines Termins (davor, am Tag,
   läuft, danach, archiviert). Die Karte oben im Termin und „Heute“ richten sich danach.
 - `rd_write_queue.dart` ordnet das Schreiben der Anwesenheit: Änderungen an

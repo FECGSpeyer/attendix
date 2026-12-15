@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/organisation/organisation.dart';
 import '../models/person/person.dart';
 import '../models/tenant/tenant.dart';
+import '../models/tenant/tenant_columns.dart';
 import 'base_repository.dart';
 
 /// Provider for OrganisationRepository
@@ -205,7 +206,7 @@ class OrganisationRepository extends BaseRepository {
       // User has access, now load all tenants
       final response = await supabase
           .from('tenant_group_tenants')
-          .select('tenant:tenant_id(*)')
+          .select('tenant:tenant_id($tenantColumns)')
           .eq('tenant_group', organisationId);
 
       return (response as List)
@@ -335,7 +336,7 @@ class OrganisationRepository extends BaseRepository {
 
       final response = await supabase
           .from('tenant_group_tenants')
-          .select('tenant:tenant_id(*)')
+          .select('tenant:tenant_id($tenantColumns)')
           .eq('tenant_group', organisation!.id!);
 
       return (response as List)
@@ -391,7 +392,7 @@ class OrganisationRepository extends BaseRepository {
       // Get all tenants in those groups (server-side filtered)
       final response = await supabase
           .from('tenant_group_tenants')
-          .select('tenant_id, tenant:tenant_id(*)')
+          .select('tenant_id, tenant:tenant_id($tenantColumns)')
           .inFilter('tenant_group', myGroupIds)
           .neq('tenant_id', tenantId); // Exclude current tenant
 

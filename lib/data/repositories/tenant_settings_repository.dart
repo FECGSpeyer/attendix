@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/tenant/tenant.dart';
 import 'base_repository.dart';
+import 'public_song_repository.dart' show isMissingPublicFunction;
 
 /// Provider (ohne Tenant – nutze tenantSettingsRepositoryWithTenantProvider)
 final tenantSettingsRepositoryProvider = Provider<TenantSettingsRepository>((ref) {
@@ -22,6 +23,31 @@ class TenantSettingsRepository extends BaseRepository with TenantAwareRepository
       await supabase.from('tenants').update(values).eq('id', currentTenantId);
     } catch (e, stack) {
       handleError(e, stack, 'updateSettings');
+      rethrow;
+    }
+  }
+
+  /// The registration link id (`tenants.register_id`) of the current
+  /// instance; null while registration is off and for every role except
+  /// admins and Verantwortliche. Accounts may not read the column itself
+  /// (`supabase/sql/register_link_schutz_stufe3.sql`); the database hands
+  /// the link only to those roles (`public.tenant_register_id`,
+  /// `register_link_schutz.sql`). Without that function (Stufe 1 not run
+  /// yet) the column directly.
+  Future<String?> getRegisterId() async {
+    try {
+      Object? id;
+      try {
+        id = await supabase.rpc('tenant_register_id', params: {'p_tenant_id': currentTenantId});
+      } catch (e) {
+        if (!isMissingPublicFunction(e)) rethrow;
+        final row =
+            await supabase.from('tenants').select('register_id').eq('id', currentTenantId).maybeSingle();
+        id = row?['register_id'];
+      }
+      return id is String && id.trim().isNotEmpty ? id.trim() : null;
+    } catch (e, stack) {
+      handleError(e, stack, 'getRegisterId');
       rethrow;
     }
   }

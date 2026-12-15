@@ -723,7 +723,11 @@ class _EntryRow extends ConsumerWidget {
     final t = ref.watch(currentTenantProvider);
     if (t == null) return null;
     return switch (entry) {
-      RdManageEntry.registration => (t.registerId ?? '').isNotEmpty ? l10n.rdAdminOn : l10n.rdAdminOff,
+      // The link comes from the database (admins and Verantwortliche only).
+      RdManageEntry.registration => switch (ref.watch(currentTenantRegisterIdProvider)) {
+          AsyncValue(hasValue: true, :final value) => value != null ? l10n.rdAdminOn : l10n.rdAdminOff,
+          _ => null,
+        },
       RdManageEntry.critical =>
         (t.criticalRules ?? const []).isEmpty ? null : l10n.rdAdminCriticalCount(t.criticalRules!.length),
       RdManageEntry.holidays => !t.showHolidays

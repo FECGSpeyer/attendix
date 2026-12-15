@@ -5,9 +5,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes;
 
 import '../../core/config/supabase_config.dart';
 import '../../data/models/tenant/tenant.dart';
+import '../../data/models/tenant/tenant_columns.dart';
 import '../constants/enums.dart';
 import '../services/native/ionic_session_takeover.dart'
     show ionicTakeoverTenantKey;
+import 'files_providers.dart' show tenantSettingsRepositoryWithTenantProvider;
 import 'user_preferences_provider.dart';
 import '../utils/demo_guard.dart';
 import '../../l10n/l10n.dart';
@@ -34,6 +36,19 @@ final currentTenantProvider =
 /// Convenience provider for just the tenant ID
 final currentTenantIdProvider = Provider<int?>((ref) {
   return ref.watch(currentTenantProvider)?.id;
+});
+
+/// The registration link id (`tenants.register_id`) of the current group
+/// (`TenantSettingsRepository.getRegisterId`): null while registration is
+/// off and for every role except admins and Verantwortliche. Follows the
+/// role, so a changed role reloads it. Invalidate after switching the link
+/// on or off.
+final currentTenantRegisterIdProvider = FutureProvider<String?>((ref) async {
+  final role = ref.watch(currentRoleProvider);
+  if (!(role.isAdmin || role.isResponsible)) return null;
+  final repo = ref.watch(tenantSettingsRepositoryWithTenantProvider);
+  if (!repo.hasTenantId) return null;
+  return repo.getRegisterId();
 });
 
 /// Ionic `setTenant`: the instance stored on this device (localStorage)
@@ -143,7 +158,7 @@ class CurrentTenantNotifier extends StateNotifier<Tenant?> {
           ? null
           : await supabase
               .from('tenants')
-              .select('*')
+              .select(tenantColumns)
               .eq('id', tenantId)
               .maybeSingle();
       if (response == null) {
@@ -197,7 +212,7 @@ class CurrentTenantNotifier extends StateNotifier<Tenant?> {
       // Load the tenant data
       final response = await supabase
           .from('tenants')
-          .select('*')
+          .select(tenantColumns)
           .eq('id', tenantId)
           .maybeSingle();
 
@@ -340,7 +355,7 @@ final userTenantsProvider = FutureProvider<List<Tenant>>((ref) async {
   // Then get the tenants
   final tenantsResponse = await supabase
       .from('tenants')
-      .select('*')
+      .select(tenantColumns)
       .inFilter('id', tenantIds);
 
   final List<Tenant> tenants = [];
