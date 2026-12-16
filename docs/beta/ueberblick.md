@@ -32,7 +32,7 @@ sehen diesen Bereich. Oben stehen die Gruppen-Karte (direkter Zugriff auf „Nam
 | **Auswertung und Mitteilungen** | Auswertung, Mitteilungen (auf dem Handy in den Schnellzugriffen, am Computer in der Seitenleiste) |
 | **Gruppe und Organisation** | Name und Kürzel, Organisation (in der Gruppen-Karte) |
 
-Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel der Eltern-Zugang),
+Funktionen, die eine Gruppe noch nicht nutzt (zum Beispiel Eltern),
 stehen unten unter „Noch nicht genutzt“ mit einem Satz, wofür sie gut sind.
 
 Am Computer und auf dem Tablet quer steht links die Liste der Bereiche und

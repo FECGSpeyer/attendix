@@ -881,9 +881,12 @@
         "remove": "Admin entfernen"
       },
       "parentsList": {
-        "intro": "Eltern sehen die Anwesenheiten ihrer Kinder und tragen Abwesenheiten ein.",
-        "empty": "Noch keine Eltern eingeladen.",
-        "add": "Elternteil einladen",
+        "intro": "Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab.",
+        "empty": "Noch keine Eltern angemeldet",
+        "emptyHint": "Eltern melden sich über den Link an und wählen „Mein Kind“. Danach schaltest du sie frei.",
+        "add": "Eltern hinzufügen",
+        "pending": "Wartet auf Freigabe",
+        "pendingFrom": "von {name}",
         "remove": "Elternteil entfernen",
         "accounts": "Weitere Konten mit Eltern-Zugang"
       },
@@ -2724,9 +2727,12 @@
         "remove": "Remove admin"
       },
       "parentsList": {
-        "intro": "Parents see their children's attendance and enter absences.",
-        "empty": "No parents invited yet.",
-        "add": "Invite parent",
+        "intro": "Parents see their children's attendance and excuse them.",
+        "empty": "No parents signed up yet",
+        "emptyHint": "Parents sign up via the link and choose \"My child\". Then you approve them.",
+        "add": "Add parents",
+        "pending": "Waiting for approval",
+        "pendingFrom": "from {name}",
         "remove": "Remove parent",
         "accounts": "Other accounts with parent access"
       },

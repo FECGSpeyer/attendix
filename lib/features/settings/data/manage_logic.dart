@@ -90,7 +90,7 @@ class RdManageAccess {
     this.isSuperAdmin = false,
     this.isGeneral = false,
     this.isDemo = false,
-    this.parentsEnabled = false,
+    this.hasParents = false,
     this.maintainTeachers = false,
     this.canAccessFiles = false,
     this.hasOrganisation = false,
@@ -110,7 +110,8 @@ class RdManageAccess {
   /// `tenants.type == 'general'` (no Werke tab).
   final bool isGeneral;
   final bool isDemo;
-  final bool parentsEnabled;
+  /// The group has at least one Elternteil (there is no switch for it).
+  final bool hasParents;
   final bool maintainTeachers;
   final bool canAccessFiles;
   final bool hasOrganisation;
@@ -160,7 +161,7 @@ bool rdManageVisible(RdManageEntry entry, RdManageAccess access) {
 /// are for; once on, they move into their section.
 List<RdManageEntry> rdManageUnused(RdManageAccess access) => [
       if (access.isAdmin && access.isOrchestra && !access.maintainTeachers) RdManageEntry.teachers,
-      if (access.isAdmin && !access.parentsEnabled) RdManageEntry.parents,
+      if (access.isAdmin && !access.hasParents) RdManageEntry.parents,
       if (access.isAdmin && !access.sharingEnabled) RdManageEntry.sharing,
     ];
 

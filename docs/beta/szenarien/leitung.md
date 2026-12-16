@@ -851,15 +851,23 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-54 Eltern einladen
 
-- **Wo:** Verwaltung › „Rollen und Rechte“ › „Eltern“
-- **Voraussetzung:** Der Eltern-Zugang ist für die Gruppe eingeschaltet.
+- **Wo:** Verwaltung › „Rollen und Rechte“ › „Eltern“ (solange die Gruppe
+  noch keine Eltern hat, auch unter „Noch nicht genutzt“)
 - **Schritte:**
-  1. Tippe auf das Plus und lade ein Elternteil per E-Mail ein. Oder schick
-     den Eltern mit „Anmeldelink teilen“ den Link, sie wählen dort „Mein Kind“.
-  2. Zum Entfernen tippst du auf einen Eintrag und dann auf „Elternteil
+  1. Gibt es noch keine Eltern, steht dort „Noch keine Eltern angemeldet“.
+     Tippe auf „Anmeldelink teilen“ und schick den Eltern den Link. Sie wählen
+     dort „Mein Kind“. Oder tippe auf „Per E-Mail einladen“.
+  2. Gibt es schon Eltern, tippst du auf das Plus („Eltern hinzufügen“) und
+     wählst „Anmeldelink teilen“ oder „Per E-Mail einladen“.
+  3. Kinder, die Eltern über den Link angemeldet haben, stehen oben unter
+     „Wartet auf Freigabe“. Tippe auf ein Kind und schalte es frei (L-17).
+  4. Zum Entfernen tippst du auf einen Eintrag und dann auf „Elternteil
      entfernen“.
 - **Ergebnis:** Eltern sehen die Termine und die Anwesenheit ihrer Kinder und
   melden sie ab (siehe [Elternteil](eltern.md)).
+- **Gut zu wissen:** Einen eigenen Schalter für Eltern gibt es nicht. Sobald
+  die Gruppe ein Elternteil hat, erscheint beim Bearbeiten einer Person die
+  Zeile „Eltern“, mit der du das Kind seinem Elternteil zuordnest.
 
 ### L-55 Beobachter einladen
 

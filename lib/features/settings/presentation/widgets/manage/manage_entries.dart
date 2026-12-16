@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../core/providers/debug_providers.dart';
 import '../../../../../core/providers/demo_providers.dart';
 import '../../../../../core/providers/organisation_providers.dart';
+import '../../../../../core/providers/parent_providers.dart';
 import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/realtime_providers.dart';
 import '../../../../../core/providers/role_permission_providers.dart';
@@ -70,7 +71,7 @@ final rdManageAccessProvider = Provider.autoDispose<RdManageAccess>((ref) {
     isSuperAdmin: role.isAdmin,
     isGeneral: tenant?.type == 'general',
     isDemo: ref.watch(isDemoProvider),
-    parentsEnabled: tenant?.parents == true,
+    hasParents: rdLoadedValue(ref.watch(parentsProvider))?.isNotEmpty ?? false,
     maintainTeachers: tenant?.maintainTeachers == true || hasTeachers,
     canAccessFiles: ref.watch(canAccessFilesProvider),
     hasOrganisation: ref.watch(currentOrganisationProvider).valueOrNull != null,
@@ -271,11 +272,7 @@ List<String> rdManageKeywords(AppLocalizations l10n, RdManageEntry entry) => swi
           l10n.rdSettingsPermPause,
           l10n.rdSettingsFilesForAll,
         ],
-      RdManageEntry.parents => [
-          l10n.rdSettingsParents,
-          l10n.generalSettingsParentsFeature,
-          l10n.redesignManageGeneralTitle,
-        ],
+      RdManageEntry.parents => [l10n.generalSettingsParentsFeature],
       RdManageEntry.reasons => [l10n.generalSettingsAbsenceReasons, l10n.generalSettingsLateReasons],
       RdManageEntry.holidays => [l10n.rdSettingsRegion],
       RdManageEntry.statistics => [

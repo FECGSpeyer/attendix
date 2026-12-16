@@ -8692,13 +8692,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentRegisterShareButton => 'Anmeldelink teilen';
 
   @override
-  String get parentRegisterShareHint =>
-      'Schick den Eltern den Anmeldelink. Sie wählen dort „Mein Kind“ und du schaltest frei.';
-
-  @override
-  String get parentRegisterShareTitle => 'Kind neu dabei?';
-
-  @override
   String get parentRegisterSuccessNewPending =>
       'Dein Konto wurde erstellt und die Anmeldung wartet auf die Freigabe durch die Leitung. Bitte bestätige deine E-Mail. Sobald du freigeschaltet bist, siehst du in der App die Termine deiner Kinder und kannst sie an- und abmelden.';
 
@@ -13115,9 +13108,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdRolesNoPeople => 'Noch niemand mit dieser Rolle.';
 
   @override
-  String get rdRolesOff => 'Aus';
-
-  @override
   String rdRolesOtherAccounts(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13250,13 +13240,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdSettingsName => 'Name';
-
-  @override
-  String get rdSettingsParents => 'Eltern-Zugang';
-
-  @override
-  String get rdSettingsParentsHint =>
-      'Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab';
 
   @override
   String get rdSettingsPermAbsence => 'Abwesenheit selbst eintragen';
@@ -19178,14 +19161,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignParentsListAccounts => 'Weitere Konten mit Eltern-Zugang';
 
   @override
-  String get redesignParentsListAdd => 'Elternteil einladen';
+  String get redesignParentsListAdd => 'Eltern hinzufügen';
 
   @override
-  String get redesignParentsListEmpty => 'Noch keine Eltern eingeladen.';
+  String get redesignParentsListEmpty => 'Noch keine Eltern angemeldet';
+
+  @override
+  String get redesignParentsListEmptyHint =>
+      'Eltern melden sich über den Link an und wählen „Mein Kind“. Danach schaltest du sie frei.';
 
   @override
   String get redesignParentsListIntro =>
-      'Eltern sehen die Anwesenheiten ihrer Kinder und tragen Abwesenheiten ein.';
+      'Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab.';
+
+  @override
+  String get redesignParentsListPending => 'Wartet auf Freigabe';
+
+  @override
+  String redesignParentsListPendingFrom(Object name) {
+    return 'von $name';
+  }
 
   @override
   String get redesignParentsListRemove => 'Elternteil entfernen';

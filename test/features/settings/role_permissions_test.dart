@@ -159,7 +159,8 @@ void main() {
       expect(count('Helfer'), '2');
       expect(count('Stimmführer'), '1');
       expect(count('Mitglied'), '2');
-      expect(count('Eltern'), 'Aus');
+      // No switch for Eltern: the row shows how many there are, also 0.
+      expect(count('Eltern'), '0');
 
       await tester.tap(find.text('Helfer'));
       await _settle(tester);

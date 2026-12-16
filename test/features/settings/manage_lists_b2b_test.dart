@@ -9,6 +9,7 @@ import 'package:attendix/core/providers/viewer_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/core/utils/parent_registration.dart' show kParentRegistrationKey;
 import 'package:attendix/data/models/parent/parent_model.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/data/models/viewer/viewer.dart';
@@ -24,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../factories/test_factories.dart';
 
 /// Bounded pumps: loading spinners never settle.
 Future<void> _settle(WidgetTester tester) async {
@@ -122,6 +125,143 @@ void main() {
     expect(find.text('Elternteil entfernen'), findsOneWidget);
   });
 
+  group('Eltern without a switch', () {
+    final eva = const ParentModel(id: 1, appId: 'a', email: 'eva@test.de', firstName: 'Eva', lastName: 'Muster');
+    final mia = TestFactories.createPerson(id: 90, firstName: 'Mia', lastName: 'Klein', tenantId: 7).copyWith(
+      pending: true,
+      additionalFields: {
+        kParentRegistrationKey: {'appId': 'p9', 'firstName': 'Sara', 'lastName': 'Klein', 'email': 'sara@test.de'},
+      },
+    );
+    // Waits as well, but registered herself: not a child of Eltern.
+    final self = TestFactories.createPerson(id: 91, firstName: 'Lea', lastName: 'Selbst', tenantId: 7).copyWith(pending: true);
+
+    Widget page(List<ParentModel> parents, {List<Person> pending = const [], Stream<List<Person>>? pendingStream}) {
+      final router = GoRouter(
+        initialLocation: RedesignRoutes.parents,
+        routes: [
+          GoRoute(path: RedesignRoutes.parents, builder: (_, _) => const RdParentsPage()),
+          GoRoute(path: '/:rest(.*)', builder: (_, s) => Scaffold(body: Text('page ${s.uri}'))),
+        ],
+      );
+      addTearDown(router.dispose);
+      return ProviderScope(
+        overrides: [
+          parentsProvider.overrideWith((ref) async => parents),
+          realtimePendingPlayersProvider.overrideWith((ref) => pendingStream ?? Stream.value(pending)),
+          tenantUsersProvider.overrideWith((ref) async => const <TenantUser>[]),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+          routerConfig: router,
+        ),
+      );
+    }
+
+    testWidgets('no "Eltern-Zugang" switch; empty: the link as main action, e-mail as second, no "+"', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(page(const []));
+      await _settle(tester);
+      expect(find.text('Eltern-Zugang'), findsNothing);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.text('Eltern sehen die Anwesenheit ihrer Kinder und melden sie ab.'), findsOneWidget);
+      expect(find.text('Noch keine Eltern angemeldet'), findsOneWidget);
+      expect(
+        find.text('Eltern melden sich über den Link an und wählen „Mein Kind“. Danach schaltest du sie frei.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('rd-parents-share')), findsOneWidget);
+      expect(find.text('Anmeldelink teilen'), findsOneWidget);
+      expect(find.byKey(const Key('rd-parents-invite')), findsOneWidget);
+      expect(find.text('Per E-Mail einladen'), findsOneWidget);
+      expect(find.byKey(const Key('rd-manage-list-add')), findsNothing);
+      expect(find.byKey(const Key('rd-manage-list-more')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-parents-invite')));
+      await _settle(tester);
+      expect(find.text('Elternteil hinzufügen'), findsOneWidget);
+    });
+
+    testWidgets('with Eltern: waiting children on top, then "Eltern"; a waiting child opens its review', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(page([eva], pending: [mia, self]));
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.text('Wartet auf Freigabe · 1'), findsOneWidget);
+      expect(find.text('Mia Klein'), findsOneWidget);
+      expect(find.text('von Sara Klein'), findsOneWidget);
+      expect(find.text('Lea Selbst'), findsNothing);
+      expect(find.text('Eltern · 1'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Mia Klein')).dy,
+        lessThan(tester.getTopLeft(find.text('Eva Muster')).dy),
+      );
+      // Inviting moved from "•••" to "+".
+      expect(find.byKey(const Key('rd-manage-list-more')), findsNothing);
+
+      await tester.tap(find.text('Mia Klein'));
+      await _settle(tester);
+      expect(find.text('page ${RedesignRoutes.approvalReview(90)}'), findsOneWidget);
+    });
+
+    testWidgets('only waiting children (no Eltern yet): no empty card, the child waits', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(page(const [], pending: [mia]));
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.text('Mia Klein'), findsOneWidget);
+      expect(find.byKey(const Key('rd-manage-list-add')), findsOneWidget);
+    });
+
+    testWidgets('"+" offers the sign-up link and the invitation by e-mail', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(page([eva]));
+      await _settle(tester);
+      expect(find.byTooltip('Eltern hinzufügen'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('rd-manage-list-add')));
+      await _settle(tester);
+      expect(find.text('Anmeldelink teilen'), findsOneWidget);
+      expect(find.text('Per E-Mail einladen'), findsOneWidget);
+
+      await tester.tap(find.text('Per E-Mail einladen'));
+      await _settle(tester);
+      expect(find.text('Elternteil hinzufügen'), findsOneWidget);
+    });
+
+    testWidgets('no Eltern yet: no empty card until the waiting children are loaded', (tester) async {
+      _phone(tester);
+      final controller = StreamController<List<Person>>();
+      addTearDown(controller.close);
+      await tester.pumpWidget(page(const [], pendingStream: controller.stream));
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.byKey(const Key('rd-manage-list-add')), findsNothing);
+      controller.add([mia]);
+      await _settle(tester);
+      expect(find.text('Noch keine Eltern angemeldet'), findsNothing);
+      expect(find.text('Mia Klein'), findsOneWidget);
+    });
+
+    testWidgets('a waiting child without parent name shows the e-mail', (tester) async {
+      _phone(tester);
+      final noName = mia.copyWith(additionalFields: {
+        kParentRegistrationKey: {'appId': 'p9', 'email': 'sara@test.de'},
+      });
+      await tester.pumpWidget(page([eva], pending: [noName]));
+      await _settle(tester);
+      expect(find.text('von sara@test.de'), findsOneWidget);
+    });
+
+    test('waiting children: only pending persons with a parent marker', () {
+      expect(rdWaitingChildren(AsyncData([mia, self])), [mia]);
+      expect(rdWaitingChildren(AsyncData([mia.copyWith(pending: false)])), isEmpty);
+      expect(rdWaitingChildren(const AsyncLoading()), isEmpty);
+    });
+  });
+
   testWidgets('Beobachter: empty state with invite', (tester) async {
     _phone(tester);
     await tester.pumpWidget(
@@ -206,7 +346,7 @@ void main() {
     expect(rdLoadedValue(const AsyncLoading<List<int>>()), isNull);
   });
 
-  testWidgets('Eltern: after a group switch no list and no invite menu (•••) until the new group is loaded', (tester) async {
+  testWidgets('Eltern: after a group switch no list and no "+" until the new group is loaded', (tester) async {
     _phone(tester);
     final tenant = StateProvider<int>((_) => 1);
     final second = Completer<List<ParentModel>>();
@@ -222,18 +362,18 @@ void main() {
     );
     await _settle(tester);
     expect(find.text('Eva Alt'), findsOneWidget);
-    expect(find.byKey(const Key('rd-manage-list-more')), findsOneWidget);
+    expect(find.byKey(const Key('rd-manage-list-add')), findsOneWidget);
 
     final container = ProviderScope.containerOf(tester.element(find.byType(RdParentsPage)));
     container.read(tenant.notifier).state = 2;
     await _settle(tester);
     expect(find.text('Eva Alt'), findsNothing);
-    expect(find.byKey(const Key('rd-manage-list-more')), findsNothing);
+    expect(find.byKey(const Key('rd-manage-list-add')), findsNothing);
 
     second.complete(const [ParentModel(id: 2, appId: 'b', email: 'neu@test.de', firstName: 'Nina', lastName: 'Neu')]);
     await _settle(tester);
     expect(find.text('Nina Neu'), findsOneWidget);
-    expect(find.byKey(const Key('rd-manage-list-more')), findsOneWidget);
+    expect(find.byKey(const Key('rd-manage-list-add')), findsOneWidget);
   });
 
   testWidgets('Freigaben: leaving does not close a sheet of the root navigator', (tester) async {

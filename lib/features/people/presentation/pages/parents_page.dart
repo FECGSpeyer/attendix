@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/enums.dart' show Role;
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import '../../../../core/providers/parent_providers.dart';
+import '../../../../core/providers/realtime_providers.dart' show realtimePendingPlayersProvider;
 import '../../../../core/providers/user_registration_providers.dart';
 import '../../../../core/providers/viewer_providers.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/design_theme.dart';
+import '../../../../core/utils/parent_registration.dart';
 import '../../../../core/utils/error_message.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/parent/parent_model.dart';
+import '../../../../data/models/person/person.dart';
 import '../../../../data/models/viewer/viewer.dart';
 import '../../../../data/repositories/parent_repository.dart';
 import '../../../../data/repositories/user_registration_repository.dart' show AccountFlowException;
@@ -22,14 +27,15 @@ import '../../../settings/data/manage_logic.dart' show RdManageEntry;
 import '../../../settings/presentation/widgets/manage/manage_entries.dart' show rdManageTitle;
 import '../../../settings/presentation/widgets/manage/manage_list.dart';
 import '../widgets/members/invite_sheet.dart' show showRdInviteSheet;
-import '../../../../shared/widgets/components/components.dart' show RdPrimaryButton, rdBack;
-import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
-import '../../../settings/presentation/pages/general_settings_page.dart' show RdTenantSettings, RdTenantSettingsBlock;
+import '../../../../shared/widgets/components/components.dart';
 
 /// REDESIGN: Verwaltung › Eltern in the template "Verwaltungsliste"
-/// (replaces the old parents sheet while the Beta is on; leads only). Name
-/// and e-mail, "+" invites (old dialog incl. account), a tap offers
-/// "Elternteil entfernen" (old confirmation).
+/// (replaces the old parents sheet while the Beta is on; leads only).
+/// There is no switch: whether a group has Eltern shows in the list.
+/// Children registered via the link ("Mein Kind") wait on top, a tap opens
+/// "Anfrage prüfen". Then the Eltern (name and e-mail, a tap offers
+/// "Elternteil entfernen"), then accounts with the role but no entry. "+"
+/// offers the sign-up link and the invitation by e-mail (old dialog).
 class RdParentsPage extends ConsumerWidget {
   const RdParentsPage({super.key});
 
@@ -39,9 +45,15 @@ class RdParentsPage extends ConsumerWidget {
     final async = ref.watch(parentsProvider);
     // TENANT: never the old group's list after a group or account switch.
     final parents = rdLoadedValue(async);
+    final users = ref.watch(tenantUsersProvider);
+    final pending = ref.watch(realtimePendingPlayersProvider);
     final accounts = parents == null
         ? const <TenantUser>[]
-        : rdRoleAccountsWithoutEntry(ref.watch(tenantUsersProvider), Role.parent, {for (final p in parents) p.appId});
+        : rdRoleAccountsWithoutEntry(users, Role.parent, {for (final p in parents) p.appId});
+    final waiting = parents == null ? const <Person>[] : rdWaitingChildren(pending);
+    // Without Eltern the page waits for the waiting children and the
+    // accounts too: else the empty card flashes before they arrive.
+    final settled = parents != null && (parents.isNotEmpty || (_settled(users) && _settled(pending)));
     return RdManageListPage(
       title: rdManageTitle(l10n, RdManageEntry.parents),
       // A row of Rollen und Rechte: back leads there, also on wide screens.
@@ -49,29 +61,25 @@ class RdParentsPage extends ConsumerWidget {
       onBack: () => rdBack(context, RedesignRoutes.rolePermissions),
       backInSplit: true,
       intro: l10n.redesignParentsListIntro,
-      // The switch of the old "Allgemein", then the one main action: the
-      // sign-up link, where parents register their child ("Mein Kind").
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const RdTenantSettingsBlock(sections: [RdTenantSettings.parents]),
-          const SizedBox(height: 12),
-          RdInfoCard(
-            key: const Key('rd-parents-share'),
-            icon: Icons.link,
-            text: '${l10n.parentRegisterShareTitle} ${l10n.parentRegisterShareHint}',
-            action: RdPrimaryButton(
-              label: l10n.parentRegisterShareButton,
-              icon: Icons.ios_share,
-              onPressed: () => showRdInviteSheet(context),
-            ),
-          ),
-        ],
-      ),
-      sections: parents == null
+      sections: !settled
           ? null
           : [
               RdManageListSection(
+                key: 'pending',
+                title: l10n.redesignParentsListPending,
+                items: [
+                  for (final child in waiting)
+                    RdManageListItem(
+                      id: 'pending-${child.id}',
+                      title: child.fullName,
+                      subtitle: l10n.redesignParentsListPendingFrom(_parentName(parentRegistrationOf(child)!)),
+                      onTap: () => context.push(RedesignRoutes.approvalReview(child.id!)),
+                    ),
+                ],
+              ),
+              RdManageListSection(
+                key: 'parents',
+                title: l10n.rolesParents,
                 items: [
                   for (final p in parents)
                     RdManageListItem(
@@ -87,28 +95,120 @@ class RdParentsPage extends ConsumerWidget {
       loadFailed: async.hasError && !async.isLoading,
       onRetry: () => ref.invalidate(parentsProvider),
       emptyText: l10n.redesignParentsListEmpty,
-      emptyIcon: Icons.favorite_border,
-      // Inviting by e-mail stays, in the "•••" menu (one main action).
-      actions: [
-        RdManageListAction(
-          label: l10n.parentRegisterInviteByEmail,
-          icon: Icons.mail_outline,
-          onSelected: () => _showAddParentDialog(context, ref),
-        ),
-      ],
+      emptyState: _ParentsEmptyCard(
+        onShare: () => showRdInviteSheet(context),
+        onInvite: () => _showAddParentDialog(context, ref),
+      ),
+      addLabel: l10n.redesignParentsListAdd,
+      onAdd: !settled ? null : () => _add(context, ref),
       onRefresh: () async {
         ref.invalidate(parentsProvider);
         ref.invalidate(tenantUsersProvider);
+        ref.invalidate(realtimePendingPlayersProvider);
         await ref.read(parentsProvider.future).catchError((_) => const <ParentModel>[]);
       },
     );
   }
+
+  /// "+": the sign-up link (parents register their child, "Mein Kind") or
+  /// the invitation by e-mail.
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final choice = await showAppActionSheet<_AddParent>(
+      context,
+      title: l10n.redesignParentsListAdd,
+      actions: [
+        AppActionSheetAction(value: _AddParent.link, icon: Icons.ios_share, label: l10n.parentRegisterShareButton),
+        AppActionSheetAction(value: _AddParent.email, icon: Icons.mail_outline, label: l10n.parentRegisterInviteByEmail),
+      ],
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case _AddParent.link:
+        await showRdInviteSheet(context);
+      case _AddParent.email:
+        await _showAddParentDialog(context, ref);
+      case null:
+        break;
+    }
+  }
+
+  /// Loaded, or failed (then it simply shows nothing).
+  static bool _settled(AsyncValue<Object?> async) => rdHasLoadedValue(async) || (async.hasError && !async.isLoading);
 
   Future<void> _onTap(BuildContext context, WidgetRef ref, ParentModel parent) async {
     // TENANT: bound to the group of the shown list before the first await.
     final repo = ref.read(parentRepositoryWithTenantProvider);
     if (!await rdConfirmRemoveAction(context, parent.fullName, context.l10n.redesignParentsListRemove)) return;
     if (context.mounted) await _removeParentWithConfirmation(context, ref, parent, repo: repo);
+  }
+}
+
+enum _AddParent { link, email }
+
+/// The name of the Elternteil, or the e-mail when the marker has no name.
+String _parentName(ParentRegistration parent) => parent.fullName.isEmpty ? parent.email : parent.fullName;
+
+/// The children that Eltern registered via the link ("Mein Kind") and that
+/// wait for approval. Empty while the persons load or cannot be read.
+List<Person> rdWaitingChildren(AsyncValue<List<Person>> pending) => [
+  for (final p in rdLoadedValue(pending) ?? const <Person>[])
+    if (p.pending && p.id != null && parentRegistrationOf(p) != null) p,
+];
+
+/// Empty Eltern page: how Eltern get in (the link, "Mein Kind", then the
+/// approval) with the link as main action and the e-mail invitation as the
+/// second one.
+class _ParentsEmptyCard extends StatelessWidget {
+  const _ParentsEmptyCard({required this.onShare, required this.onInvite});
+
+  final VoidCallback onShare;
+  final VoidCallback onInvite;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return RdCard(
+      key: const Key('rd-parents-empty'),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(color: p.soft, shape: BoxShape.circle),
+              child: Icon(Icons.favorite_border, size: 26, color: p.primary),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(l10n.redesignParentsListEmpty, style: RdType.section(p), textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(l10n.redesignParentsListEmptyHint, style: RdType.meta(p, size: 14), textAlign: TextAlign.center),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: RdPrimaryButton(
+              key: const Key('rd-parents-share'),
+              label: l10n.parentRegisterShareButton,
+              icon: Icons.ios_share,
+              onPressed: onShare,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: RdOutlineButton(
+              key: const Key('rd-parents-invite'),
+              label: l10n.parentRegisterInviteByEmail,
+              icon: Icons.mail_outline,
+              onPressed: onInvite,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

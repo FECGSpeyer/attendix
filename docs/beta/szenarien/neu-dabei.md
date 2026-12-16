@@ -56,8 +56,8 @@ Freigabe warten.
 - **Wo:** Einladungslink oder QR-Code der Gruppe
 - **Schritte:**
   1. Öffne den Link oder scanne den QR-Code.
-  2. Wähle bei „Wen möchtest du anmelden?“ die Antwort „Mich selbst“. Die
-     Frage erscheint nur, wenn die Gruppe Eltern erlaubt (sonst siehe E-10).
+  2. Wähle bei „Wen möchtest du anmelden?“ die Antwort „Mich selbst“. Für ein
+     Kind wählst du „Mein Kind“ (siehe E-10).
   3. Fülle „Vorname“, „Nachname“ und die Felder aus, die die Gruppe abfragt,
      und wähle dein Instrument, deine Stimme oder deine Untergruppe.
   4. Lege unter „Account“ ein Konto an. Hast du schon eines, meldest du dich
