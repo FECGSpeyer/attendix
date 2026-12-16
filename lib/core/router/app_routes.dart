@@ -97,6 +97,11 @@ class RedesignRoutes {
   /// Verwaltung › Auswertung (statistics of the new design).
   static const String stats = '$manage/auswertung';
 
+  /// [stats] opened from another page: [from] names it for the back link
+  /// ('verwaltung'). Without it (sidebar, tab bar) the page has none on
+  /// wide screens.
+  static String statsFrom(String from) => '$stats?von=$from';
+
   /// Verwaltung › Mitteilung schreiben.
   static const String compose = '$manage/mitteilung';
 
@@ -106,6 +111,9 @@ class RedesignRoutes {
 
   /// Verwaltung › Mitteilungen (same page as `/settings/messages`).
   static const String messages = '$manage/mitteilungen';
+
+  /// [messages] opened from another page, like [statsFrom].
+  static String messagesFrom(String from) => '$messages?von=$from';
 
   /// Verwaltung › Organisation (same page as `/settings/org-settings`).
   static const String organisation = '$manage/organisation';

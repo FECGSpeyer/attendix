@@ -18,6 +18,7 @@ import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
 import 'package:attendix/shared/shell/destinations.dart';
 import 'package:attendix/features/settings/presentation/widgets/manage/manage_entries.dart';
 import 'package:attendix/shared/widgets/components/components.dart' show rdBack;
+import 'package:attendix/shared/widgets/components/split_view.dart' show RdManageBackLink;
 import 'package:attendix/features/settings/data/left_players_actions.dart'
     show leftPlayersProvider;
 import 'package:attendix/l10n/l10n.dart';
@@ -195,6 +196,12 @@ void main() {
       expect(RedesignRoutes.roleRedirect(RedesignRoutes.workHistory, Role.player), RedesignRoutes.me);
       expect(RedesignRoutes.roleRedirect(RedesignRoutes.teachers, Role.viewer), isNull);
       expect(RedesignRoutes.roleRedirect(RedesignRoutes.teacherEdit(3), Role.viewer), RedesignRoutes.teachers);
+    });
+
+    test('Auswertung and Mitteilungen name the page they came from', () {
+      expect(RedesignRoutes.statsFrom('verwaltung'), '/ich/verwaltung/auswertung?von=verwaltung');
+      expect(RedesignRoutes.messagesFrom('verwaltung'), '/ich/verwaltung/mitteilungen?von=verwaltung');
+      expect(Uri.parse(RedesignRoutes.statsFrom('verwaltung')).path, RedesignRoutes.stats);
     });
 
     test('Werkhistorie belongs to the Werke tab; Ich pages are not the Verwaltung', () {
@@ -500,6 +507,136 @@ void main() {
       });
     }
 
+    for (final width in [390.0, 900.0, 1280.0]) {
+      testWidgets('Auswertung and Mitteilungen from the Verwaltung lead back to it at width $width', (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        // Like RdStatsPage: "‹ Mein Orchester" pops or goes to the Verwaltung.
+        Widget page(String name) => Builder(
+              builder: (c) => Scaffold(
+                body: Column(children: [
+                  RdManageBackLink(
+                    label: 'Mein Orchester',
+                    onTap: () => c.canPop() ? c.pop() : c.go(RedesignRoutes.manage),
+                  ),
+                  Text('page $name'),
+                ]),
+              ),
+            );
+        final router = GoRouter(
+          initialLocation: RedesignRoutes.manage,
+          routes: [
+            GoRoute(
+              path: RedesignRoutes.me,
+              builder: (_, __) => const Scaffold(body: Text('page me')),
+              routes: [
+                GoRoute(
+                  path: 'verwaltung',
+                  builder: (c, _) => width >= 1024 ? const RdManageSplit() : const RdManagePage(),
+                  routes: [
+                    for (final route in [
+                      ('auswertung', RdManageEntry.statistics),
+                      ('mitteilungen', RdManageEntry.announcements),
+                    ])
+                      GoRoute(
+                        path: route.$1,
+                        pageBuilder: (c, s) => rdManageRoutePage(
+                          c,
+                          s,
+                          route.$2,
+                          page(route.$1),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_app(_admin, router: router));
+        await _settle(tester);
+
+        for (final entry in [('Auswertung', 'auswertung'), ('Mitteilungen', 'mitteilungen')]) {
+          await tester.enterText(find.byType(TextField), entry.$1);
+          await _settle(tester);
+          // The row, not the search field holding the same text.
+          final row = find.byWidgetPredicate((w) => w is Text && w.data == entry.$1);
+          await tester.tap(find.descendant(of: find.byType(RdManagePage), matching: row).first);
+          await _settle(tester);
+          expect(find.text('page ${entry.$2}'), findsOneWidget);
+          // The full page, like from the sidebar (no Verwaltung column).
+          expect(find.byType(RdManageSplit), findsNothing);
+          // Named only where the page is reached by `go` (the split list).
+          expect(router.state.uri.queryParameters['von'], width >= 1024 ? 'verwaltung' : isNull);
+          // "‹ Mein Orchester" leads back to the Verwaltung.
+          await tester.tap(find.text('Mein Orchester'));
+          await _settle(tester);
+          expect(find.text('page ${entry.$2}'), findsNothing);
+          expect(find.byType(RdManagePage), findsOneWidget);
+          expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.manage);
+        }
+
+        // From the sidebar (no `?von=`) wide screens show no back link, also
+        // when the same page was open from the Verwaltung just before.
+        for (final route in [
+          (RedesignRoutes.statsFrom('verwaltung'), RedesignRoutes.stats),
+          (RedesignRoutes.messagesFrom('verwaltung'), RedesignRoutes.messages),
+        ]) {
+          router.go(route.$1);
+          await _settle(tester);
+          expect(find.text('Mein Orchester'), findsOneWidget);
+          router.go(route.$2);
+          await _settle(tester);
+          expect(find.text('page ${route.$2.split('/').last}'), findsOneWidget);
+          expect(find.text('Mein Orchester'), width >= 840 ? findsNothing : findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the back link follows a change of only `?von=` on the same page', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: RedesignRoutes.stats,
+        routes: [
+          GoRoute(path: '/detail', builder: (_, __) => const Scaffold(body: Text('page detail'))),
+          GoRoute(
+            path: RedesignRoutes.stats,
+            // const like the real pages: the route rebuild alone skips it.
+            builder: (_, __) => const _BackLinkProbe(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(_admin, router: router));
+      await _settle(tester);
+      expect(find.text('Mein Orchester'), findsNothing);
+      router.go(RedesignRoutes.statsFrom('verwaltung'));
+      await _settle(tester);
+      expect(find.text('Mein Orchester'), findsOneWidget);
+      router.go(RedesignRoutes.stats);
+      await _settle(tester);
+      expect(find.text('Mein Orchester'), findsNothing);
+
+      // A page pushed over the sidebar entry leaves it without a back link.
+      router.push('/detail');
+      await _settle(tester);
+      expect(find.text('page detail'), findsOneWidget);
+      expect(find.text('Mein Orchester', skipOffstage: false), findsNothing);
+      router.pop();
+      await _settle(tester);
+      expect(find.text('Mein Orchester'), findsNothing);
+
+      // Only the Verwaltung is named for now: another `?von=` is no back link.
+      router.go('${RedesignRoutes.stats}?von=heute');
+      await _settle(tester);
+      expect(find.text('Mein Orchester'), findsNothing);
+    });
+
     testWidgets('a section page (old link)', (tester) async {
       _phone(tester);
       await tester.pumpWidget(_app(_admin, initial: '/ich/verwaltung/zugaenge'));
@@ -515,4 +652,13 @@ void main() {
       expect(find.text('Keine Einstellung passt zur Suche.'), findsOneWidget);
     });
   });
+}
+
+/// A page that is const like RdStatsPage / RdMessagesPage.
+class _BackLinkProbe extends StatelessWidget {
+  const _BackLinkProbe();
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: RdManageBackLink(label: 'Mein Orchester', onTap: () {}));
 }

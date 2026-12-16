@@ -402,10 +402,13 @@ void rdOpenManageEntry(BuildContext context, WidgetRef ref, RdManageEntry entry,
       open(RedesignRoutes.shiftPlans);
     case RdManageEntry.adHocPlanning:
       push('/settings/planung');
+    // Also sidebar entries on wide screens, reached by `go` from the split
+    // Verwaltung like from the sidebar: `?von=` keeps "‹ Mein …" there
+    // (pushed pages have it anyway, also from the Mitglieder •••).
     case RdManageEntry.statistics:
-      open(RedesignRoutes.stats);
+      open(inSplit ? RedesignRoutes.statsFrom('verwaltung') : RedesignRoutes.stats);
     case RdManageEntry.announcements:
-      open(RedesignRoutes.messages);
+      open(inSplit ? RedesignRoutes.messagesFrom('verwaltung') : RedesignRoutes.messages);
     case RdManageEntry.general:
       open(RedesignRoutes.groupName);
     case RdManageEntry.organisation:

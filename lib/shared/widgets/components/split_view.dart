@@ -129,14 +129,29 @@ class RdManageBackLink extends StatelessWidget {
   }
 }
 
-/// Whether the page on top is one the desktop sidebar leads to directly
-/// (Auswertung, Mitteilungen) and the sidebar is on screen: a back link
-/// "‹ Verwaltung" would lead somewhere the user never was.
+/// Whether this page is one the desktop sidebar leads to directly
+/// (Auswertung, Mitteilungen), reached like from the sidebar, and the sidebar
+/// is on screen: a back link "‹ Verwaltung" would lead somewhere the user
+/// never was. Opened from the Verwaltung (`?von=verwaltung`) or pushed from
+/// elsewhere the back link stays.
+///
+/// Reads the page's own [GoRouterState], not the router's top route: the
+/// link updates when only `?von=` changes, and a page pushed over this one
+/// does not change its answer underneath.
 bool rdIsSidebarEntry(BuildContext context) {
   if (MediaQuery.sizeOf(context).width < rdSidebarBreakpoint) return false;
-  final config = GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration;
-  if (config == null || config.lastOrNull is ImperativeRouteMatch) return false;
-  final path = config.uri.path;
+  final GoRouterState state;
+  try {
+    state = GoRouterState.of(context);
+  } catch (_) {
+    // Not below a GoRoute page (tests, dialogs).
+    return false;
+  }
+  // Pushed pages keep a unique page key; reached by `go` it is the path
+  // (like in `rdManageRoutePage`).
+  if (!state.pageKey.value.startsWith('/')) return false;
+  if (state.uri.queryParameters['von'] == 'verwaltung') return false;
+  final path = state.matchedLocation;
   return path == RedesignRoutes.stats || path == RedesignRoutes.messages;
 }
 
