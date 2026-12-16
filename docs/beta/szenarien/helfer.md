@@ -41,7 +41,8 @@ sieht.
 - **Wo:** Termine
 - **Schritte:**
   1. Öffne „Termine“. Unter „Kommend“ steht jeder Termin mit den Zahlen der
-     Rückmeldungen.
+     Rückmeldungen. Solange sie laden, steht an ihrer Stelle ein grauer
+     Balken; die Karten bleiben dabei gleich hoch.
   2. Gibt es mehrere Terminarten, grenzt du die Liste oben auf eine Art ein.
   3. Mit der Lupe suchst du nach Titel oder Ort.
   4. „Vergangen“ zeigt je Termin, wie viel Prozent anwesend waren.

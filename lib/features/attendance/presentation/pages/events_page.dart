@@ -36,6 +36,7 @@ import '../widgets/event/own_answer_sheet.dart';
 import '../widgets/event/signout_sheet.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/loading/skeleton_reserve.dart';
 import '../../../today/presentation/widgets/today_common.dart';
 import '../../../../core/logic/dates.dart';
 import '../../data/event_phase.dart' show rdEffectiveDurationDays;
@@ -242,9 +243,9 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
       return _matches(info.title, a.place);
     }).toList();
     final sections = rdGroupEvents(list, (a) => a.date, past: isPast);
-    final counts = isPast || isOrgTab
-        ? const <int, RdStatusCounts>{}
-        : (ref.watch(rdUpcomingCountsProvider).valueOrNull ?? const {});
+    final countsAsync = isPast || isOrgTab ? null : ref.watch(rdUpcomingCountsProvider);
+    final counts = countsAsync?.valueOrNull ?? const <int, RdStatusCounts>{};
+    final countsLoading = countsAsync?.isLoading ?? false;
     final canOpen = role.canAddAttendance;
     final own = role.canSeeSelfServiceTab && !isPast && !isOrgTab
         ? _ownByAttendance()
@@ -286,6 +287,7 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
                       attendance: a,
                       type: typeById[a.typeId],
                       counts: a.id == null ? null : counts[a.id],
+                      countsLoading: countsLoading && a.id != null && counts[a.id] == null,
                       own: a.id == null ? null : own[a.id],
                       past: isPast,
                       orgName: org?.name,

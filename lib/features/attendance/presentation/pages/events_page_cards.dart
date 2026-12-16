@@ -28,11 +28,16 @@ class _LeaderEventCard extends StatelessWidget {
     this.own,
     this.orgName,
     this.selected = false,
+    this.countsLoading = false,
   });
 
   final Attendance attendance;
   final AttendanceType? type;
   final RdStatusCounts? counts;
+
+  /// The answers of the upcoming Termine are still loading: their line
+  /// shimmers in its place.
+  final bool countsLoading;
 
   /// The Helfer's own answer for this Termin (chip opens the answer sheet).
   final CrossTenantPersonAttendance? own;
@@ -115,14 +120,30 @@ class _LeaderEventCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (!past && c != null && c.total > 0) ...[
+                if (!past) ...[
                   const SizedBox(height: 8),
                   // Compact number-and-word pairs below the event details.
-                  RdStatusCounters(
-                    inline: true,
-                    counters: rdAnswerCounters(context, c),
-                    semanticLabel: _countsLine(l10n, c),
-                  ),
+                  // The answers arrive after the list: the line keeps its
+                  // height meanwhile (shimmer) and when there are none, so
+                  // the card never jumps.
+                  if (c != null && c.total > 0)
+                    RdStatusCounters(
+                      inline: true,
+                      counters: rdAnswerCounters(context, c),
+                      semanticLabel: _countsLine(l10n, c),
+                    )
+                  else
+                    SkeletonReserve(
+                      key: const Key('rd-event-counts-slot'),
+                      loading: countsLoading,
+                      // One counter line without words: same height, and no
+                      // hidden "0 zugesagt" for a finder or screen reader.
+                      sizer: RdStatusCounters(
+                        inline: true,
+                        counters: [RdCounter(0, '', p.text, always: true)],
+                        semanticLabel: '',
+                      ),
+                    ),
                 ],
                 if (past && percentage != null) ...[
                   const SizedBox(height: 4),
