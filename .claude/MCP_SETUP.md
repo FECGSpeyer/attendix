@@ -1,59 +1,35 @@
-# Supabase MCP Server Setup
+# Supabase MCP Server (optional)
 
-## Aktueller Status
+Ein MCP-Server gibt Claude Zugriff auf eine Datenbank, z. B. um Schema und Spalten mit den Freezed-Models zu vergleichen. Für die Entwicklung reicht dafür das **lokale Supabase** mit Testdaten.
 
-✅ MCP Server installiert mit **Service Role Key** (voller Zugriff)
+## Empfehlung: lokales Supabase
 
-## Upgrade auf Service Key
-
-Sobald du den Service Key von deinem Kollegen hast:
+Das lokale Supabase liegt unter `e2e/supabase/` und wird genauso aufgesetzt wie für die E2E-Abläufe (Docker, Supabase CLI, Testdaten; Schritte in `docs/testing.md`, Abschnitt „Run locally“):
 
 ```bash
-# Alten MCP Server entfernen
-claude mcp remove supabase
-
-# Neu mit Service Key hinzufügen
-claude mcp add \
-  -e SUPABASE_URL=https://api.attendix.de \
-  -e SUPABASE_SERVICE_ROLE_KEY=<DEIN_SERVICE_KEY> \
-  --transport stdio supabase -- npx -y @supabase/mcp-server-postgrest
+supabase start --workdir e2e
+supabase status --workdir e2e      # zeigt lokale URLs und Schlüssel
 ```
 
-Optional: Service Key in `.env` speichern (ist gitignored):
-```
-SUPABASE_SERVICE_KEY=<DEIN_SERVICE_KEY>
-```
+Dann einen MCP-Server auf die **lokale** Datenbank zeigen lassen, z. B. den lesenden Postgres-Server:
 
-## Was geht mit anon key vs service key?
-
-| Aktion | anon key | service_role |
-|--------|----------|--------------|
-| Schema einer Tabelle anzeigen | ❌ | ✅ |
-| Alle Spalten/Typen auflisten | ❌ | ✅ |
-| Daten ohne Login abfragen | ❌ (RLS blockiert) | ✅ |
-| Foreign Keys erkennen | ❌ | ✅ |
-
-## Verwendung (mit Service Key)
-
-Mit dem MCP Server kannst du direkt mit der Supabase-Datenbank interagieren:
-
-### Schema abfragen
-```
-Zeige mir die Struktur der 'player' Tabelle
+```bash
+claude mcp add --transport stdio supabase-local -- \
+  npx -y @modelcontextprotocol/server-postgres "<DB_URL aus supabase status>"
 ```
 
-### Daten abfragen
-```
-Welche Spalten hat die attendance Tabelle?
-```
+Die lokalen Schlüssel und URLs gelten nur für den eigenen Rechner und enthalten nur Testdaten. Nach der Arbeit: `supabase stop --workdir e2e --no-backup`.
 
-### Migrationen prüfen
-```
-Gibt es Unterschiede zwischen dem Supabase-Schema und meinen Freezed-Models?
-```
+## Keine Verbindung zur Produktiv-Datenbank mit vollen Rechten
 
-## Sicherheitshinweis
+- **Keinen Service Role Key** für einen MCP-Server verwenden. Er umgeht alle Zugriffsregeln (RLS) und gibt vollen Lese- und Schreibzugriff auf alle Mandanten.
+- Wenn Produktivdaten wirklich nötig sind, dann höchstens mit einem **nur lesenden** Zugang und nur nach Absprache mit dem Owner.
+- Zugangsdaten nie committen und nie in Doku, Issues, PRs oder Chats einfügen. Lokale Werte gehören in gitignorte Dateien (z. B. `.env`) oder direkt in die lokale MCP-Konfiguration.
 
-- Service Key NIEMALS committen
-- Nur in lokaler Entwicklung verwenden
-- `.env` ist bereits in `.gitignore`
+## Beispiel-Fragen
+
+```
+Zeige mir die Struktur der Tabelle 'player'.
+Welche Spalten hat die Tabelle 'attendance'?
+Gibt es Unterschiede zwischen dem Schema und meinen Freezed-Models?
+```

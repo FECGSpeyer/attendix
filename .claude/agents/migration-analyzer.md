@@ -12,16 +12,16 @@ Analysiere das Ionic-Quellprojekt und identifiziere noch zu migrierende Features
 ## Deine Aufgabe
 
 1. **Ionic-Projekt scannen:**
-   - Pfad: `/Users/I576226/repositories/attendance/src/app/`
+   - Pfad: `../attendance/src/app/` (lokaler Klon neben diesem Repo, sonst github.com/FECGSpeyer/attendance)
    - Finde alle Pages, Services, und Components
 
 2. **Flutter-Projekt prüfen:**
-   - Pfad: `/Users/I576226/repositories/attendix/lib/`
+   - Pfad: `lib/` dieses Repos
    - Prüfe welche Features bereits migriert wurden
 
-3. **Migration-Status lesen:**
-   - Datei: `/Users/I576226/repositories/attendix/.claude/migration-status.md`
-   - Vergleiche mit aktuellem Stand
+3. **Neue Änderungen der alten App prüfen:**
+   - Die Migration ist weitgehend abgeschlossen; es gibt keine Status-Datei mehr
+   - Commits der alten App (`git log` im Ionic-Repo) mit dem Stand in Attendix vergleichen
 
 4. **Analyse erstellen:**
    - Liste aller Ionic-Features

@@ -1,11 +1,13 @@
-# Attendix - Flutter Migration Instructions
+# Attendix - Flutter Instructions
 
 ## Project Overview
 
-Attendix is a Flutter migration of the Ionic/Angular "Attendance" app. It's a multi-tenant attendance tracking app for organizations (orchestras, choirs, groups).
+Attendix is a multi-tenant attendance tracking and management app for organizations (orchestras, choirs, groups). It runs on iOS, Android, macOS, Windows and the web (PWA).
 
-**Source:** Ionic 8 + Angular 18 + Capacitor + Supabase  
-**Target:** Flutter 3.x + Riverpod + go_router + Supabase
+**Stack:** Flutter 3.x + Riverpod + go_router + Supabase  
+**Origin:** Migrated from the Ionic/Angular "Attendance" app ([FECGSpeyer/attendance](https://github.com/FECGSpeyer/attendance), Ionic 8 + Angular 18 + Capacitor + Supabase).
+
+**Status:** The migration is largely complete; the focus is now on further development, especially better UX/UI. The old Ionic app still gets occasional changes that have to be ported to Attendix: review the commits/diff in the old app, then re-implement them with the Flutter patterns below (tenant-filtered repositories, Riverpod providers, `lib/l10n/` texts) instead of copying 1:1. The "Migration Mappings" section below helps with that.
 
 ## Architecture
 
@@ -551,8 +553,9 @@ Für Bottom-Navigation in `lib/shared/widgets/layout/main_shell.dart` die `_buil
 ## Commands
 
 ```bash
-# Generate freezed/json files
-dart run build_runner build --delete-conflicting-outputs
+# Generated *.freezed.dart / *.g.dart files are checked in.
+# Do NOT run `dart run build_runner build --delete-conflicting-outputs` under
+# Flutter 3.47.9 (analyzer 7.6.0): it deletes the generated files and hangs (see CLAUDE.md).
 
 # Analyze code
 dart analyze lib/
