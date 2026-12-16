@@ -2,12 +2,26 @@
 
 ## Projekt-Übersicht
 
-- **App:** Flutter PWA für Anwesenheits-Tracking (Orchester, Chöre, Gruppen)
+- **App:** Flutter-App für Anwesenheits-Tracking und Verwaltung (Orchester, Chöre, Gruppen)
+- **Plattformen:** iOS, Android, macOS, Windows und Web (PWA) – Native APIs müssen auf allen Zielen inkl. Web abgesichert sein
 - **Migriert von:** Ionic/Angular → Flutter-native Patterns bevorzugen
 - **Backend:** Supabase (Auth, Database, Realtime)
 - **State Management:** Riverpod
 - **Routing:** go_router
 - **Models:** Freezed (immutable)
+
+### Stand & Fokus
+
+Die Migration von der alten Ionic-App ([FECGSpeyer/attendance](https://github.com/FECGSpeyer/attendance)) ist weitgehend abgeschlossen. Der Fokus liegt jetzt auf der Weiterentwicklung, vor allem auf besserer UX/UI (Beta-Design, `docs/beta/`).
+
+In der alten App kommen gelegentlich noch Änderungen dazu, die nach Attendix übernommen werden müssen:
+
+1. Neue Commits bzw. den Diff der alten App seit der letzten Übernahme ansehen (`git log`/`git diff` im Ionic-Repo oder auf GitHub).
+2. Fachliche Änderung verstehen (Logik, Datenmodell, SQL, Texte) und prüfen, ob Attendix sie schon hat.
+3. Auf Flutter-Patterns übertragen, nicht 1:1 kopieren: Repository mit `tenantId`-Filter, Riverpod-Provider, Beta-Komponenten aus `lib/shared/widgets/`, Texte in `lib/l10n/`.
+4. Tests ergänzen, betroffenes Szenario in `docs/beta/` anpassen, Changelog-Fragment anlegen (siehe unten).
+
+Hilfen: Skill `ionic-migrate` (einzelnes Feature/eine Änderung übertragen, nutzt den Agent `migration-analyzer`) und Skill `migration-crawl` (Page-für-Page-Vergleich beider Apps, um Lücken zu finden).
 
 ## Architektur
 
@@ -255,6 +269,17 @@ open /Applications/Attendix.app
 <key>com.apple.security.network.client</key>
 <true/>
 ```
+
+### Windows
+
+Der Projektordner `windows/` existiert. Gebaut wird nur auf einem Windows-Rechner (Visual Studio mit „Desktop development with C++“):
+
+```bash
+flutter build windows --release
+# Ergebnis: build/windows/x64/runner/Release/
+```
+
+Es gibt dafür noch keinen CI-Build und keine Store-Auslieferung; das Ziel wird bisher nicht automatisch getestet (siehe `README.md`).
 
 ## Code Review
 
