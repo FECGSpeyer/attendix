@@ -285,11 +285,9 @@ List<RouteBase> _redesignShellRoutes(Ref ref) => [
         path: 'verwaltung',
         name: 'redesignManage',
         // Wide screens: areas on the left, the chosen one on the right.
-        // Pushed from elsewhere (Ich › Mein Orchester): "‹ Zurück" leads
-        // back there, like on its pages (see `rdManageRoutePage`).
-        builder: (context, state) => rdUseSplit(context)
-            ? RdManageSplit(pushed: !state.pageKey.value.startsWith('/'))
-            : const RdManagePage(),
+        // Sidebar and Ich › Mein Orchester both `go` here and show the
+        // same page (see `rdManageRouteBuilder`).
+        builder: rdManageRouteBuilder,
         routes: [
           // Fixed pages before the `:area` pattern.
           GoRoute(

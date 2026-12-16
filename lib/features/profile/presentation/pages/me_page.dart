@@ -118,7 +118,10 @@ class RdMePage extends ConsumerWidget {
                       : const RdRowIcon(Icons.tune),
                   title: myGroupTitle,
                   subtitle: l10n.redesignMeAdminHint(kind),
-                  onTap: () => context.push(RedesignRoutes.manage),
+                  // `go`, like the sidebar: the same page on wide screens
+                  // ("Übersicht" on top, no duplicate entries). Verwaltung is
+                  // a child of /ich, so back still leads here.
+                  onTap: () => context.go(RedesignRoutes.manage),
                 ),
               if (showVoice)
                 RdListRow(

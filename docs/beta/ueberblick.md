@@ -40,7 +40,8 @@ rechts die gewählte Seite. Die erste Zeile der Liste (Gruppenname mit
 „Übersicht“) führt von jeder Seite zurück zur Übersicht: Gruppen-Karte mit
 „Name und Kürzel“ und „Organisation“, „Zuletzt geöffnet“ und „Noch nicht
 genutzt“. „Auswertung“ und „Mitteilungen“ stehen dort in der Seitenleiste
-unter „Leitung“ statt in der Liste.
+unter „Leitung“ statt in der Liste. Ob über „Ich“ oder über „Mein Orchester“
+in der Seitenleiste geöffnet: Es ist dieselbe Seite.
 
 Manches aus der früheren Verwaltung sitzt jetzt dort, wo man es braucht. Die
 Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:

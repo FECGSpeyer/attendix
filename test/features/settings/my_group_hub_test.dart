@@ -611,6 +611,101 @@ void main() {
       expect(tester.widget<RdListRow>(find.byKey(const Key('rd-manage-overview-row'))).selected, isTrue);
     });
   });
+
+  group('Mein Orchester: Ich and the sidebar lead to the same page', () {
+    /// `/ich` with the real `/ich/verwaltung` builder underneath, as in the
+    /// app router.
+    (Widget, GoRouter) routedApp() {
+      final router = GoRouter(
+        initialLocation: RedesignRoutes.me,
+        routes: [
+          GoRoute(
+            path: RedesignRoutes.me,
+            builder: (_, __) => const RdMePage(),
+            routes: [GoRoute(path: 'verwaltung', builder: rdManageRouteBuilder)],
+          ),
+          GoRoute(path: '/:rest(.*)', builder: (_, state) => Scaffold(body: Text('route:${state.uri}'))),
+        ],
+      );
+      addTearDown(router.dispose);
+      final app = ProviderScope(
+        overrides: [
+          supabaseAuthProvider.overrideWithValue(_auth),
+          initialRedesignSettingsProvider.overrideWithValue(const RedesignSettings()),
+          savedAccountsProvider.overrideWith((ref) => Stream.value(const <SavedAccount>[])),
+          appUpdateAvailableProvider.overrideWith((ref) => false),
+          isSuperDeveloperProvider.overrideWithValue(false),
+          currentOrganisationProvider.overrideWith((ref) async => null),
+          userNotificationsRealtimeProvider.overrideWith((ref) => const Stream<void>.empty()),
+          unreadNotificationCountProvider.overrideWith((ref) async => 0),
+          myTasksProvider.overrideWith((ref) async => const []),
+          ..._baseOverrides(role: Role.admin, tenantType: 'orchestra'),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildRdTheme(RdFarbwelt.petrol, Brightness.light),
+          routerConfig: router,
+        ),
+      );
+      return (app, router);
+    }
+
+    /// What the wide Verwaltung shows: the split with "Übersicht" on top,
+    /// no "‹ Zurück", the sidebar entries left out of the list.
+    void expectSidebarVariant(WidgetTester tester, GoRouter router) {
+      expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.manage);
+      expect(tester.widget<RdManageSplit>(find.byType(RdManageSplit)).pushed, isFalse);
+      expect(tester.widget<RdManagePage>(find.byType(RdManagePage)).pushed, isFalse);
+      expect(find.byKey(const Key('rd-manage-overview-row')), findsOneWidget);
+      expect(find.text('Zurück'), findsNothing);
+      final list = find.byType(RdManagePage);
+      expect(find.descendant(of: list, matching: find.text('Name und Kürzel')), findsNothing);
+      expect(find.descendant(of: list, matching: find.text('Auswertung')), findsNothing);
+    }
+
+    testWidgets('wide screens: Ich › Mein Orchester shows the page the sidebar opens', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      // Sidebar: `RdShell.navigate` goes to the route.
+      final (sidebarApp, sidebarRouter) = routedApp();
+      await tester.pumpWidget(sidebarApp);
+      await _settle(tester);
+      sidebarRouter.go(RedesignRoutes.manage);
+      await _settle(tester);
+      expectSidebarVariant(tester, sidebarRouter);
+
+      // Ich › Mein Orchester.
+      final (meApp, meRouter) = routedApp();
+      await tester.pumpWidget(meApp);
+      await _settle(tester);
+      await tester.tap(find.descendant(of: find.byType(RdMePage), matching: find.text('Mein Orchester')));
+      await _settle(tester);
+      expectSidebarVariant(tester, meRouter);
+    });
+
+    testWidgets('phone: back from Mein Orchester leads to Ich again', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final (app, router) = routedApp();
+      await tester.pumpWidget(app);
+      await _settle(tester);
+      await tester.tap(find.text('Mein Orchester'));
+      await _settle(tester);
+      expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.manage);
+      expect(router.canPop(), isTrue);
+
+      await tester.tap(find.text('Ich'));
+      await _settle(tester);
+      expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.me);
+      expect(find.byType(RdMePage), findsOneWidget);
+    });
+  });
 }
 
 class _Recent extends RdManageRecentNotifier {
