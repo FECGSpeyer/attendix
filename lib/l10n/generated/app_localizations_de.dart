@@ -20345,6 +20345,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignSplitOverviewTitle => 'Überblick';
 
   @override
+  String get redesignSplitPlansEmpty => 'Wähle links einen Ablaufplan aus.';
+
+  @override
   String get redesignSplitWorksCount => 'Werke';
 
   @override

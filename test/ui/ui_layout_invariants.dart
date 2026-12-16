@@ -185,6 +185,7 @@ Future<void> settleUi(WidgetTester tester, {int steps = 15}) async {
 
 /// Pumps [child] inside a full `ProviderScope` + `MaterialApp.router` matching
 /// [profile], German l10n, Redesign theme tokens, and [goldenBackend].
+/// [location] opens [path] with a query (`/termine?tab=plans`).
 Future<void> pumpUiApp(
   WidgetTester tester,
   Widget child, {
@@ -193,6 +194,7 @@ Future<void> pumpUiApp(
   Map<String, List<Map<String, dynamic>>> tables = const {},
   Widget Function(Widget)? shell,
   String path = '/',
+  String? location,
   RdFarbwelt world = RdFarbwelt.petrol,
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -227,7 +229,7 @@ Future<void> pumpUiApp(
     ),
   ];
   final router = GoRouter(
-    initialLocation: path,
+    initialLocation: location ?? path,
     routes: [
       if (shell == null)
         ...routes

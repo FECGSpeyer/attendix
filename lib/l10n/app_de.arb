@@ -24364,6 +24364,10 @@
   "@redesignSplitOverviewTitle": {
     "description": "redesign.split.overviewTitle"
   },
+  "redesignSplitPlansEmpty": "Wähle links einen Ablaufplan aus.",
+  "@redesignSplitPlansEmpty": {
+    "description": "redesign.split.plansEmpty"
+  },
   "redesignSplitWorksCount": "Werke",
   "@redesignSplitWorksCount": {
     "description": "redesign.split.worksCount"

@@ -12,11 +12,12 @@ import '../../../../core/utils/plan_utils.dart';
 import '../../../../data/models/plan/plan.dart' show PlanField, SharedPlan, isPlanPublished;
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/components/split_view.dart' show RdSplitScope;
 import '../../../planning/presentation/widgets/plan_widgets.dart' show showRdPlanSheet;
 import '../../../settings/presentation/widgets/manage/manage_list.dart' show rdLoadedValue;
 import '../../../today/presentation/widgets/today_common.dart' show RdEventDateBox, RdInfoCard;
 import '../pages/org_plans_page.dart'
-    show openOrgPlanEntry, openSharedPlanEntry, orgPlanDate, orgPlanPoints;
+    show openOrgPlanEntry, openSharedPlanEntry, orgPlanDate, orgPlanPoints, orgPlanViewerPage, sharedPlanViewerPage;
 import 'org_info_sheet.dart' show showRdOrgInfoSheet;
 
 /// One ORG-Plan dated today, annotated with whether it is running right now.
@@ -583,6 +584,19 @@ class RdOrgPlansSegmentBody extends ConsumerWidget {
     final hasAnyUpcoming = freeUpcoming.isNotEmpty || orgUpcoming.isNotEmpty;
     final hasErrorBanner = freeFailed || orgFailed;
 
+    // Wide screens: a tap shows the plan on the right instead of opening it.
+    final split = RdSplitScope.of(context);
+    final inSplit = split != null && !split.isDetail;
+    final selectedKey = inSplit
+        ? rdResolveSplitPlanKey(
+            ref.watch(rdSplitPlanKeyProvider),
+            free: freeSplit.upcoming,
+            org: orgSplit?.upcoming ?? const <OrgPlanEntry>[],
+          )
+        : null;
+    VoidCallback? choose(String key) =>
+        inSplit ? () => ref.read(rdSplitPlanKeyProvider.notifier).state = key : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -606,7 +620,11 @@ class RdOrgPlansSegmentBody extends ConsumerWidget {
           for (final sp in freeUpcoming)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _FreePlanListCard(plan: sp),
+              child: _FreePlanListCard(
+                plan: sp,
+                selected: selectedKey == rdFreePlanKey(sp),
+                onChoose: choose(rdFreePlanKey(sp)),
+              ),
             ),
         ],
         if (orgAsync.hasError && org == null) ...[
@@ -709,6 +727,8 @@ class RdOrgPlansSegmentBody extends ConsumerWidget {
                   orgName: org.name,
                   borderColor: p.primary.withValues(alpha: 0.28),
                   canEditAdHoc: userId != null && entry.sharedPlan?.creatorUserId == userId,
+                  selected: selectedKey == rdOrgPlanKey(entry),
+                  onChoose: choose(rdOrgPlanKey(entry)),
                 ),
               ),
         ],
@@ -824,9 +844,15 @@ class RdOrgPlansSegmentBody extends ConsumerWidget {
 }
 
 class _FreePlanListCard extends StatelessWidget {
-  const _FreePlanListCard({required this.plan});
+  const _FreePlanListCard({required this.plan, this.selected = false, this.onChoose});
 
   final SharedPlan plan;
+
+  /// Shown on the right of the split (wide screens).
+  final bool selected;
+
+  /// Wide screens: shows the plan on the right instead of opening it.
+  final VoidCallback? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -845,7 +871,8 @@ class _FreePlanListCard extends StatelessWidget {
     return RdCard(
       key: ValueKey('rd-free-plan-${plan.id}'),
       padding: const EdgeInsets.all(14),
-      onTap: () => openSharedPlanEntry(context, plan, backLabel: l10n.rdOrgPlanBackPlans),
+      border: selected ? Border.all(color: p.primary, width: 2) : null,
+      onTap: onChoose ?? () => openSharedPlanEntry(context, plan, backLabel: l10n.rdOrgPlanBackPlans),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -891,12 +918,20 @@ class _OrgPlanListCard extends StatelessWidget {
     required this.orgName,
     required this.borderColor,
     required this.canEditAdHoc,
+    this.selected = false,
+    this.onChoose,
   });
 
   final OrgPlanEntry entry;
   final String? orgName;
   final Color borderColor;
   final bool canEditAdHoc;
+
+  /// Shown on the right of the split (wide screens).
+  final bool selected;
+
+  /// Wide screens: shows the plan on the right instead of opening it.
+  final VoidCallback? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -912,14 +947,15 @@ class _OrgPlanListCard extends StatelessWidget {
 
     return RdCard(
       padding: const EdgeInsets.all(14),
-      border: Border.all(color: borderColor),
-      onTap: () => openOrgPlanEntry(
-        context,
-        entry,
-        backLabel: l10n.rdOrgPlanBackPlans,
-        orgName: orgName,
-        canEditAdHoc: canEditAdHoc,
-      ),
+      border: selected ? Border.all(color: p.primary, width: 2) : Border.all(color: borderColor),
+      onTap: onChoose ??
+          () => openOrgPlanEntry(
+                context,
+                entry,
+                backLabel: l10n.rdOrgPlanBackPlans,
+                orgName: orgName,
+                canEditAdHoc: canEditAdHoc,
+              ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -961,6 +997,79 @@ class _OrgPlanListCard extends StatelessWidget {
           Icon(Icons.chevron_right, size: 20, color: p.text2),
         ],
       ),
+    );
+  }
+}
+
+/// Wide screens: the Ablaufplan chosen in the list on the left (see
+/// [rdFreePlanKey], [rdOrgPlanKey]); null until one is tapped, then the
+/// first upcoming plan is shown ([rdResolveSplitPlanKey]).
+final rdSplitPlanKeyProvider = StateProvider.autoDispose<String?>((ref) => null);
+
+/// Key of a free / external plan in [rdSplitPlanKeyProvider].
+String rdFreePlanKey(SharedPlan plan) => 'free:${plan.id}';
+
+/// Key of an org plan in [rdSplitPlanKeyProvider].
+String rdOrgPlanKey(OrgPlanEntry entry) => entry.sharedPlan != null
+    ? 'shared:${entry.sharedPlan!.id}'
+    : 'attendance:${entry.attendance?.id}:${entry.date}';
+
+/// The plan shown on the right: [chosen] while it is still upcoming,
+/// otherwise the first upcoming plan in the order of the list (free plans,
+/// then org plans). Null without upcoming plans.
+String? rdResolveSplitPlanKey(
+  String? chosen, {
+  required List<SharedPlan> free,
+  required List<OrgPlanEntry> org,
+}) {
+  final keys = [for (final sp in free) rdFreePlanKey(sp), for (final e in org) rdOrgPlanKey(e)];
+  if (chosen != null && keys.contains(chosen)) return chosen;
+  return keys.firstOrNull;
+}
+
+/// Wide screens: right column of "Termine" › "Ablaufpläne". Shows the chosen
+/// (or first upcoming) plan in the read/live view, like a Termin next to
+/// "Kommend"; without upcoming plans a hint.
+class RdSplitPlanDetail extends ConsumerWidget {
+  const RdSplitPlanDetail({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final orgAsync = ref.watch(currentOrganisationProvider);
+    final org = rdLoadedValue(orgAsync);
+    final freeAsync = ref.watch(mySharedPlansProvider);
+    final orgPlansAsync = org != null ? ref.watch(orgPlansProvider) : null;
+    final freeLoaded = rdLoadedValue(freeAsync);
+    final orgLoaded = orgPlansAsync == null ? null : rdLoadedValue(orgPlansAsync);
+    final loading = (orgAsync.isLoading && !orgAsync.isRefreshing) ||
+        (freeLoaded == null && !freeAsync.hasError) ||
+        (org != null && orgLoaded == null && !(orgPlansAsync?.hasError ?? false));
+    if (loading) {
+      return RdPage(children: [RdInfoCard(text: l10n.redesignTodayLoading, loading: true)]);
+    }
+    final free = splitMyFreePlans(freeLoaded ?? const <SharedPlan>[]).upcoming;
+    final orgEntries = org != null && orgLoaded != null
+        ? splitOrgPlanEntries(orgLoaded).upcoming
+        : const <OrgPlanEntry>[];
+    final key = rdResolveSplitPlanKey(ref.watch(rdSplitPlanKeyProvider), free: free, org: orgEntries);
+    final sharedPlan = free.where((sp) => rdFreePlanKey(sp) == key).firstOrNull;
+    if (sharedPlan != null) {
+      return sharedPlanViewerPage(context, sharedPlan, key: ValueKey('rd-split-plan-$key'));
+    }
+    final entry = orgEntries.where((e) => rdOrgPlanKey(e) == key).firstOrNull;
+    if (entry != null) {
+      final userId = ref.watch(currentAuthUserIdProvider);
+      return orgPlanViewerPage(
+        context,
+        entry,
+        key: ValueKey('rd-split-plan-$key'),
+        orgName: org?.name,
+        canEditAdHoc: userId != null && entry.sharedPlan?.creatorUserId == userId,
+      );
+    }
+    return RdPage(
+      children: [RdInfoCard(text: l10n.redesignSplitPlansEmpty, icon: Icons.event_note_outlined)],
     );
   }
 }

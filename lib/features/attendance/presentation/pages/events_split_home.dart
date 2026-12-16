@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
@@ -10,14 +11,17 @@ import '../../data/providers/events_providers.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import '../../../organisation/presentation/widgets/org_plans_ui.dart' show RdSplitPlanDetail;
 import 'event_page.dart';
 import 'events_page.dart';
 
 /// REDESIGN: "Termine" on wide screens (canvas "Beta: Desktop-UX", A).
 ///
-/// The right column is never empty: until a Termin is chosen on the left,
-/// the next upcoming Termin is open there. Roles that do not open the
-/// Termin page from the list (Mitglieder, Eltern) keep the list alone.
+/// Until a Termin is chosen on the left, the next upcoming Termin is open on
+/// the right. In the segment "Ablaufpläne" (`?tab=plans`) the right column
+/// shows the chosen, at first the next upcoming Ablaufplan instead
+/// ([RdSplitPlanDetail]), never a Termin from "Kommend". Roles that do not
+/// open the Termin page from the list (Mitglieder, Eltern) keep the list alone.
 class RdEventsSplitHome extends ConsumerWidget {
   const RdEventsSplitHome({super.key});
 
@@ -27,11 +31,23 @@ class RdEventsSplitHome extends ConsumerWidget {
     if (role.isParent || !role.canSeeAttendanceTab || !role.canAddAttendance) {
       return const RdEventsPage();
     }
+    final l10n = context.l10n;
+    final tab = GoRouter.maybeOf(context) != null ? GoRouterState.of(context).uri.queryParameters['tab'] : null;
+    // Same condition as the segment itself (`RdEventsPage._leaderBody`).
+    final plansTab = (tab == 'plans' || tab == 'org') && (role.isAdmin || role.isResponsible);
+    if (plansTab) {
+      return RdSplitView(
+        list: const RdEventsPage(),
+        detail: const RdSplitPlanDetail(),
+        selectedId: null,
+        emptyText: l10n.redesignSplitPlansEmpty,
+        emptyIcon: Icons.event_note_outlined,
+      );
+    }
     final async = ref.watch(realtimeAttendanceListProvider);
     final all = async.valueOrNull;
     final types = ref.watch(attendanceTypesProvider).valueOrNull ?? const <AttendanceType>[];
     final next = all == null ? null : rdUpcoming(all, types: types).where((a) => a.id != null).firstOrNull?.id;
-    final l10n = context.l10n;
     return RdSplitView(
       list: const RdEventsPage(),
       detail: next == null ? null : RdEventPage(key: ValueKey('rd-event-$next'), attendanceId: next),

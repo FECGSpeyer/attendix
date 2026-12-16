@@ -18,6 +18,7 @@ import '../widgets/plan_view_list.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/components/split_view.dart' show RdSplitScope;
 import '../../../../shared/widgets/common/escape_to_close.dart';
 
 /// Read-only Ablaufplan with chips for several plans, live mode and export
@@ -237,15 +238,20 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
         '${PlanUtils.formatMinutes(startMin)}–${PlanUtils.formatMinutes(startMin + PlanUtils.totalMinutes(_plan.fields))}',
     ].join(' · ');
     final liveNow = _isLiveNow();
+    // Wide screens: next to the list of "Ablaufpläne" (no route of its own),
+    // so there is no back link and "Bearbeiten" pops nothing.
+    final embedded = RdSplitScope.of(context)?.isDetail ?? false;
     return RdPage(
       children: [
         Row(
           children: [
             Expanded(
-              child: RdBackLink(
-                label: widget.backLabel ?? l10n.redesignPlanBack,
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
+              child: embedded
+                  ? const SizedBox(height: 44)
+                  : RdBackLink(
+                      label: widget.backLabel ?? l10n.redesignPlanBack,
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
             ),
             if (widget.onEdit != null) ...[
               RdCircleButton(
@@ -253,7 +259,7 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
                 icon: Icons.edit_outlined,
                 label: l10n.attendanceEditRunSheet,
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  if (!embedded) Navigator.of(context).pop();
                   widget.onEdit!(_index);
                 },
               ),
@@ -382,3 +388,10 @@ Future<void> showPlanViewer(
     builder: page,
   ));
 }
+
+/// Opens [page] as full screen dialog, like [showPlanViewer].
+Future<void> pushPlanViewerPage(BuildContext context, PlanViewerPage page) =>
+    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => EscapeToClose(child: page),
+    ));

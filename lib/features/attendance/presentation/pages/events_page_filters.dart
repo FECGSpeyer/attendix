@@ -136,12 +136,22 @@ extension _RdEventsFilters on _RdEventsPageState {
     final router = GoRouter.maybeOf(context);
     if (router != null) {
       final uri = GoRouterState.of(context).uri;
+      final tab = uri.queryParameters['tab'];
+      final onPlansTab = tab == 'plans' || tab == 'org';
       if (uri.path == RedesignRoutes.events) {
-        final tab = uri.queryParameters['tab'];
-        if (segment != RdEventsSegment.orgPlans && (tab == 'plans' || tab == 'org')) {
+        if (segment != RdEventsSegment.orgPlans && onPlansTab) {
           _lastRouteTab = null;
           router.go(RedesignRoutes.events);
         }
+      }
+      // Wide screens: the right column follows the segment. "Ablaufpläne"
+      // has no Termin there, so it leaves a Termin that is open on the right.
+      if (segment == RdEventsSegment.orgPlans &&
+          RdSplitScope.of(context) != null &&
+          uri.path.startsWith(RedesignRoutes.events) &&
+          !(uri.path == RedesignRoutes.events && onPlansTab)) {
+        _lastRouteTab = 'plans';
+        router.go('${RedesignRoutes.events}?tab=plans');
       }
     }
   }
