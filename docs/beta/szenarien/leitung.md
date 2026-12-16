@@ -952,8 +952,9 @@ Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
      darunter die Org-Pläne (mit „Verwalten“ für Kalender-Abo & öffentlichen Link).
   3. Tippe auf einen Plan, um ihn in der Lese-/Live-Ansicht zu öffnen. Eigene
      freie Pläne lassen sich oben rechts direkt über das Stift-Symbol („Ablaufplan bearbeiten“) weiterändern.
-     Am Computer steht rechts neben der Liste kein Termin, sondern
-     „Wähle links einen Ablaufplan aus.“; der Plan öffnet sich groß.
+     Am Computer steht der Plan rechts neben der Liste, zuerst der nächste
+     bevorstehende; ein Tipp auf einen anderen Plan zeigt diesen. Ohne
+     bevorstehende Pläne steht dort „Wähle links einen Ablaufplan aus.“
   4. Das ＋ öffnet im Segment „Ablaufpläne“ direkt die „Ablaufplanung“ für einen
      neuen freien Plan (optional für die Organisation freigebbar).
 - **Ergebnis:** Freie Gottesdienst-Pläne und Org-Pläne sind an einem gemeinsamen

@@ -48,6 +48,29 @@ Future<void> openOrgPlanEntry(
   String? orgName,
   bool canEditAdHoc = false,
   VoidCallback? onBeforeEdit,
+}) =>
+    pushPlanViewerPage(
+      context,
+      orgPlanViewerPage(
+        context,
+        entry,
+        backLabel: backLabel,
+        orgName: orgName,
+        canEditAdHoc: canEditAdHoc,
+        onBeforeEdit: onBeforeEdit,
+      ),
+    );
+
+/// The [PlanViewerPage] of [openOrgPlanEntry]; on wide screens it also sits
+/// next to the list of "Ablaufpläne" (`RdSplitPlanDetail`).
+PlanViewerPage orgPlanViewerPage(
+  BuildContext context,
+  OrgPlanEntry entry, {
+  Key? key,
+  String? backLabel,
+  String? orgName,
+  bool canEditAdHoc = false,
+  VoidCallback? onBeforeEdit,
 }) {
   final l10n = context.l10n;
   final d = entry.dateTime;
@@ -62,8 +85,8 @@ Future<void> openOrgPlanEntry(
   final hint = orgName != null && orgName.isNotEmpty ? orgName : null;
   final shared = entry.sharedPlan;
   final router = canEditAdHoc && shared != null ? GoRouter.maybeOf(context) : null;
-  return showPlanViewer(
-    context,
+  return PlanViewerPage(
+    key: key,
     attendance: att,
     plan: entry.plan,
     title: entry.title,
@@ -89,6 +112,20 @@ Future<void> openSharedPlanEntry(
   SharedPlan sharedPlan, {
   String? backLabel,
   VoidCallback? onBeforeEdit,
+}) =>
+    pushPlanViewerPage(
+      context,
+      sharedPlanViewerPage(context, sharedPlan, backLabel: backLabel, onBeforeEdit: onBeforeEdit),
+    );
+
+/// The [PlanViewerPage] of [openSharedPlanEntry]; on wide screens it also
+/// sits next to the list of "Ablaufpläne" (`RdSplitPlanDetail`).
+PlanViewerPage sharedPlanViewerPage(
+  BuildContext context,
+  SharedPlan sharedPlan, {
+  Key? key,
+  String? backLabel,
+  VoidCallback? onBeforeEdit,
 }) {
   final l10n = context.l10n;
   final dateStr = sharedPlan.date ?? '';
@@ -103,8 +140,8 @@ Future<void> openSharedPlanEntry(
     title: sharedPlan.planTitle,
   );
   final router = GoRouter.maybeOf(context);
-  return showPlanViewer(
-    context,
+  return PlanViewerPage(
+    key: key,
     attendance: PlanAttendance(id: null, date: dateStr),
     plan: plan,
     title: title,

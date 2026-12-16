@@ -11,6 +11,7 @@ import '../../data/providers/events_providers.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import '../../../organisation/presentation/widgets/org_plans_ui.dart' show RdSplitPlanDetail;
 import 'event_page.dart';
 import 'events_page.dart';
 
@@ -18,9 +19,9 @@ import 'events_page.dart';
 ///
 /// Until a Termin is chosen on the left, the next upcoming Termin is open on
 /// the right. In the segment "Ablaufpläne" (`?tab=plans`) the right column
-/// shows a hint instead: no Termin from "Kommend", which the list does not
-/// show. Plans open in their own read/live view. Roles that do not open the
-/// Termin page from the list (Mitglieder, Eltern) keep the list alone.
+/// shows the chosen, at first the next upcoming Ablaufplan instead
+/// ([RdSplitPlanDetail]), never a Termin from "Kommend". Roles that do not
+/// open the Termin page from the list (Mitglieder, Eltern) keep the list alone.
 class RdEventsSplitHome extends ConsumerWidget {
   const RdEventsSplitHome({super.key});
 
@@ -37,7 +38,7 @@ class RdEventsSplitHome extends ConsumerWidget {
     if (plansTab) {
       return RdSplitView(
         list: const RdEventsPage(),
-        detail: null,
+        detail: const RdSplitPlanDetail(),
         selectedId: null,
         emptyText: l10n.redesignSplitPlansEmpty,
         emptyIcon: Icons.event_note_outlined,
