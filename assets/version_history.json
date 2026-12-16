@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.183.1",
+      "date": "16.12.2026",
+      "changes": [
+        "🐛 Termine am Computer: Im Segment „Ablaufpläne“ steht rechts der gewählte bzw. nächste Ablaufplan statt eines Termins aus „Kommend“",
+        "🐛 Mein Orchester am Computer: Über „Ich“ geöffnet sieht die Seite jetzt genauso aus wie über die Seitenleiste (Übersicht oben, keine doppelten Einträge)"
+      ]
+    },
+    {
       "version": "0.183.0",
       "date": "16.12.2026",
       "changes": [
