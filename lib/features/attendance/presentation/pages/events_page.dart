@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
@@ -242,9 +245,12 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
       return _matches(info.title, a.place);
     }).toList();
     final sections = rdGroupEvents(list, (a) => a.date, past: isPast);
+    // Watched on every segment, so swiping back to Kommend does not load
+    // the answers again.
+    final countsAsync = ref.watch(rdUpcomingCountsProvider);
     final counts = isPast || isOrgTab
         ? const <int, RdStatusCounts>{}
-        : (ref.watch(rdUpcomingCountsProvider).valueOrNull ?? const {});
+        : (countsAsync.valueOrNull ?? const {});
     final canOpen = role.canAddAttendance;
     final own = role.canSeeSelfServiceTab && !isPast && !isOrgTab
         ? _ownByAttendance()
@@ -286,6 +292,12 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
                       attendance: a,
                       type: typeById[a.typeId],
                       counts: a.id == null ? null : counts[a.id],
+                      // The answers come with a second query after the list:
+                      // until then a placeholder of their height, so the card
+                      // does not grow when they arrive.
+                      countsLoading: !isPast &&
+                          countsAsync.isLoading &&
+                          !(countsAsync.valueOrNull?.containsKey(a.id) ?? false),
                       own: a.id == null ? null : own[a.id],
                       past: isPast,
                       orgName: org?.name,

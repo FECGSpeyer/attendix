@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -18,8 +20,17 @@ import '../event_phase.dart';
 
 /// Answers of all upcoming Termine of the list, loaded with one query
 /// (like `attendanceListStatusCountsProvider`, but split like the cards).
+///
+/// Kept for a few minutes after the Termine tab closes: coming back shows
+/// the last numbers at once (realtime keeps them fresh meanwhile) instead of
+/// loading placeholders on every visit.
 final rdUpcomingCountsProvider =
     FutureProvider.autoDispose<Map<int, RdStatusCounts>>((ref) async {
+  final link = ref.keepAlive();
+  Timer? release;
+  ref.onCancel(() => release = Timer(const Duration(minutes: 5), link.close));
+  ref.onResume(() => release?.cancel());
+  ref.onDispose(() => release?.cancel());
   ref.watch(attendanceRefetchCounter);
   // Refetch only when the set of upcoming Termine changes.
   // Watch the types too, so the list is recomputed once they are loaded.
