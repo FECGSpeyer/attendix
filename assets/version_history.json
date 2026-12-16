@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.183.2",
+      "date": "16.12.2026",
+      "changes": [
+        "🐛 Termine: Die Zahlen der Rückmeldungen laden mit einem grauen Platzhalter, die Karten springen beim Laden nicht mehr"
+      ]
+    },
+    {
       "version": "0.183.1",
       "date": "16.12.2026",
       "changes": [
