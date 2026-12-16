@@ -107,7 +107,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      final counters = find.byType(RdStatusCounters);
+      // Cards without answers keep an invisible stand-in (SkeletonReserve).
+      final counters = find.byWidgetPredicate(
+        (w) => w is RdStatusCounters && w.semanticLabel.isNotEmpty,
+      );
       expect(counters, findsOneWidget);
       for (final label in [
         'zugesagt',

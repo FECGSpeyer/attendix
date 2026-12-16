@@ -93,6 +93,7 @@ Widget _app(
   List<CrossTenantPersonAttendance> extraUpcoming = const [],
   Future<SignoutData> Function(Ref ref)? signout,
   List<Attendance>? attendances,
+  Future<Map<int, RdStatusCounts>> Function(Ref ref)? counts,
 }) {
   final router = GoRouter(
     initialLocation: '/termine',
@@ -240,6 +241,7 @@ Widget _app(
         ],
       ),
       rdUpcomingCountsProvider.overrideWith(
+        counts ??
         (ref) async => const {
           21: RdStatusCounts(
             present: 24,
@@ -616,6 +618,56 @@ void main() {
 
     test('Termine without a date are left out', () {
       expect(rdGroupEvents<String?>([null, ''], (d) => d, now: now), isEmpty);
+    });
+  });
+
+  group('answers line of the upcoming cards', () {
+    Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(RdCard)).first;
+    final bar = find.byKey(const Key('skeleton-reserve-bar'));
+
+    for (final scale in [1.0, 1.6]) {
+      testWidgets('keeps the card height from loading to loaded (text scale $scale)', (tester) async {
+        _size(tester, const Size(393, 852));
+        final answers = Completer<Map<int, RdStatusCounts>>();
+        await tester.pumpWidget(_app(Role.admin, textScale: scale, counts: (ref) => answers.future));
+        await _settle(tester);
+
+        // Loading: every upcoming card shimmers in the line of its answers.
+        expect(bar, findsNWidgets(3));
+        expect(_answers(RegExp('^24 zugesagt')), findsNothing);
+        final loading = {
+          for (final t in ['Gesamtprobe', 'Konzert', 'Herbstprobe']) t: tester.getSize(card(t)).height,
+        };
+
+        // Loaded: numbers for 21, an empty answer list for 22, nothing for 24.
+        // One pair: the wide test font would wrap two (the golden test checks
+        // "43 zugesagt  4 entschuldigt" with the real fonts).
+        answers.complete(const {
+          21: RdStatusCounts(present: 43),
+          22: RdStatusCounts(),
+        });
+        await _settle(tester);
+
+        expect(bar, findsNothing);
+        expect(_answers(RegExp(r'^43 zugesagt$')), findsOneWidget);
+        for (final e in loading.entries) {
+          expect(tester.getSize(card(e.key)).height, e.value, reason: '${e.key} must not jump');
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('past cards have no answers line and no shimmer', (tester) async {
+      _size(tester, const Size(393, 852));
+      final answers = Completer<Map<int, RdStatusCounts>>();
+      await tester.pumpWidget(_app(Role.admin, counts: (ref) => answers.future));
+      await _settle(tester);
+      await tester.tap(find.text('Vergangen'));
+      await _settle(tester);
+
+      expect(find.text('Vorbei'), findsOneWidget);
+      expect(bar, findsNothing);
+      expect(find.byKey(const Key('rd-event-counts-slot')), findsNothing);
     });
   });
 
