@@ -16,6 +16,8 @@
       "Bash(mkdir *)",
       "Bash(xcrun devicectl *)",
       "Bash(npx supabase *)",
+      "Bash(python3 tool/*)",
+      "Bash(gh *)",
       "Read(**)",
       "Edit(**)",
       "Write(**)"

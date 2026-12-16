@@ -17,8 +17,8 @@ PHASE 0: WORKTREE ERSTELLEN (IMMER!)
            ▼
 PHASE 1: STATUS AKTUALISIEREN
   • migration-analyzer Agent starten
-  • migration-status.md automatisch aktualisieren
-  • Aktuellen Stand dem Benutzer zeigen
+  • Stand der Änderung in Attendix prüfen (ist sie schon drin?)
+  • Ergebnis dem Benutzer zeigen
            ▼
 PHASE 2: ANALYSE (Parallel Agents)
   • migration-analyzer (Ionic Feature Details)
@@ -36,8 +36,7 @@ PHASE 5: VERIFICATION & COMMIT
   • dart analyze lib/
   • flutter-reviewer Agent (PFLICHT!)
   • Kritische Probleme fixen
-  • /commit Skill
-  • migration-status.md aktualisieren
+  • Commit (git commit), Beta-Doku + Changelog-Fragment
 ```
 
 ---
@@ -74,10 +73,9 @@ Starte den `migration-analyzer` Agent mit folgendem Prompt:
 
 ```
 Analysiere den aktuellen Migrations-Stand:
-1. Scanne /Users/I576226/repositories/attendance/src/app/ für alle Ionic Features
-2. Scanne /Users/I576226/repositories/attendix/lib/features/ für migrierte Flutter Features
-3. Vergleiche und aktualisiere /Users/I576226/repositories/attendix/.claude/migration-status.md
-4. Gib eine Zusammenfassung: Was ist migriert, was fehlt noch?
+1. Lies in der alten Ionic-App (lokaler Klon `../attendance` neben diesem Repo, sonst github.com/FECGSpeyer/attendance) die Commits bzw. den Code zu "$ARGUMENTS" unter `src/app/`
+2. Suche in `lib/` dieses Repos, ob und wie Attendix das schon umsetzt
+3. Gib eine Zusammenfassung: Was ist schon da, was fehlt noch?
 ```
 
 ### Schritt 1.2: Benutzer informieren
@@ -98,7 +96,7 @@ Falls nicht angegeben, frage welches Feature migriert werden soll.
 
 **Agent 1: migration-analyzer**
 ```
-Analysiere das Ionic-Feature "$ARGUMENTS" in /Users/I576226/repositories/attendance/src/app/
+Analysiere das Ionic-Feature "$ARGUMENTS" in `../attendance/src/app/`
 - Welche Dateien gehören dazu? (Pages, Services, Components)
 - Welche Supabase-Tabellen werden genutzt?
 - Welche UI-Elemente sind enthalten?
@@ -106,7 +104,7 @@ Analysiere das Ionic-Feature "$ARGUMENTS" in /Users/I576226/repositories/attenda
 
 **Agent 2: Explore (Flutter Patterns)**
 ```
-Finde in /Users/I576226/repositories/attendix/lib/ ähnliche implementierte Features.
+Finde in `lib/` ähnliche implementierte Features.
 - Welche Patterns werden verwendet?
 - Gibt es wiederverwendbare Widgets in lib/shared/widgets/?
 - Wie sind ähnliche Pages strukturiert?
@@ -151,7 +149,7 @@ Zeige dem Benutzer:
 
 1. **Task als in_progress markieren** (TaskUpdate)
 
-2. **Ionic-Code lesen** aus `/Users/I576226/repositories/attendance/src/app/`
+2. **Ionic-Code lesen** aus `../attendance/src/app/`
 
 3. **Flutter-Code schreiben** mit Pattern-Mapping (siehe unten)
 
@@ -213,16 +211,14 @@ Falls ja: Starte `test-generator` Agent.
 
 ### Schritt 5.4: Commit
 
-Rufe den `/commit` Skill auf mit Message:
+Committen (Changelog-Fragment nach `CLAUDE.md` nicht vergessen), Message z. B.:
 ```
 feat: Migrate $ARGUMENTS from Ionic to Flutter
 ```
 
-### Schritt 5.5: Migration-Status aktualisieren
+### Schritt 5.5: Doku aktualisieren
 
-Aktualisiere `.claude/migration-status.md`:
-- Feature von "Ausstehend" nach "Vollständig migriert" verschieben
-- Datum aktualisieren
+Betroffenes Szenario in `docs/beta/` anpassen (siehe `CLAUDE.md`).
 
 ---
 
@@ -306,9 +302,8 @@ try {
 
 | Typ | Pfad |
 |-----|------|
-| **Ionic Quelle** | `/Users/I576226/repositories/attendance/src/app/` |
-| **Flutter Ziel** | `/Users/I576226/repositories/attendix/lib/` |
-| **Migration Status** | `/Users/I576226/repositories/attendix/.claude/migration-status.md` |
+| **Ionic Quelle** | `../attendance/src/app/` |
+| **Flutter Ziel** | `lib/` |
 
 ### Flutter-Struktur
 
@@ -355,4 +350,4 @@ Aus `lib/shared/widgets/`:
 - [ ] **Code Review mit flutter-reviewer (PFLICHT!)**
 - [ ] Kritische Probleme gefixt
 - [ ] Committed
-- [ ] `migration-status.md` aktualisiert
+- [ ] Beta-Doku und Changelog-Fragment angepasst
