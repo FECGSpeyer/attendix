@@ -624,6 +624,14 @@ class _QuickHubTile extends ConsumerWidget {
   }
 }
 
+/// The route `/ich/verwaltung` itself. Wide screens: the list on the left,
+/// the overview on the right ([RdManageSplit]). Reached by `go` (sidebar,
+/// Ich › Mein Orchester, a link) the list has "Übersicht" on top; pushed
+/// from elsewhere it keeps "‹ Zurück" (see [RdManagePage.pushed]).
+Widget rdManageRouteBuilder(BuildContext context, GoRouterState state) => rdUseSplit(context)
+    ? RdManageSplit(pushed: !state.pageKey.value.startsWith('/'))
+    : const RdManagePage();
+
 /// REDESIGN: a page of the Verwaltung. On wide screens it opens on the
 /// right of the Verwaltung list; one page key for all of them, so switching
 /// pages keeps the list (its scroll position and search) as it is.
