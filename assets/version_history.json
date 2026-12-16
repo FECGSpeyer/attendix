@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.183.0",
+      "date": "16.12.2026",
+      "changes": [
+        "🐛 Auswertung und Mitteilungen: aus „Mein Orchester“ geöffnet führt „‹ Mein Orchester“ auch auf breiten Bildschirmen zurück",
+        "✨ Eltern-Seite ohne Schalter „Eltern-Zugang“: Ob es Eltern gibt, zeigt die Liste. Leer erklärt sie den Weg über den Anmeldelink, mit Eltern stehen wartende Kinder oben unter „Wartet auf Freigabe“, und „+“ bietet Anmeldelink und E-Mail-Einladung."
+      ]
+    },
+    {
       "version": "0.182.1",
       "date": "15.12.2026",
       "changes": [
