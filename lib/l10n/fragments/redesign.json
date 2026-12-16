@@ -1024,6 +1024,7 @@
       },
       "split": {
         "eventsEmpty": "Wähle links einen Termin aus.",
+        "plansEmpty": "Wähle links einen Ablaufplan aus.",
         "membersEmpty": "Wähle links eine Person aus.",
         "worksEmpty": "Wähle links ein Werk aus.",
         "overviewTitle": "Überblick",
@@ -2870,6 +2871,7 @@
       },
       "split": {
         "eventsEmpty": "Choose an event on the left.",
+        "plansEmpty": "Choose a run sheet on the left.",
         "membersEmpty": "Choose a person on the left.",
         "worksEmpty": "Choose a work on the left.",
         "overviewTitle": "Overview",

@@ -30912,6 +30912,12 @@ abstract class AppLocalizations {
   /// **'Überblick'**
   String get redesignSplitOverviewTitle;
 
+  /// redesign.split.plansEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle links einen Ablaufplan aus.'**
+  String get redesignSplitPlansEmpty;
+
   /// redesign.split.worksCount
   ///
   /// In de, this message translates to:

@@ -20179,6 +20179,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignSplitOverviewTitle => 'Overview';
 
   @override
+  String get redesignSplitPlansEmpty => 'Choose a run sheet on the left.';
+
+  @override
   String get redesignSplitWorksCount => 'Works';
 
   @override
