@@ -258,10 +258,10 @@ open /Applications/Attendix.app
 
 ## Code Review
 
-Ablauf wie in `~/privateRepos/CLAUDE.md` („Ablauf bei PRs“): Jeder PR, der mehr als Doku ändert, bekommt **zwei Reviews gleichzeitig**:
+Ablauf wie in `~/privateRepos/CLAUDE.md` („Reviews“): Claude entwickelt und reviewt, Modell und Effort nach Claude-Standard.
 
-1. **Ein Opus-Review mit Testläufen** (Opus 5.5 xhigh, bei Auth, Mandanten, API Opus max). Es nutzt `.claude/agents/flutter-reviewer.md` als Prüfliste (tenantId-Filter, WithTenant-Repositories, Riverpod, Freezed, PWA) und diese Datei für die Projektregeln, und es lässt `dart analyze` und die betroffenen Tests laufen. Kein zusätzlicher zweiter Claude-Reviewer.
-2. **Neon** (Gemini 4 Neon xhigh, nur lesend) als zweite Meinung von einem anderen Hersteller.
+1. **Jeder PR, der mehr als Doku ändert:** ein Claude-Review mit Testläufen. Es nutzt `.claude/agents/flutter-reviewer.md` als Prüfliste (tenantId-Filter, WithTenant-Repositories, Riverpod, Freezed, PWA) und diese Datei für die Projektregeln, und es lässt `dart analyze` und die betroffenen Tests laufen. Kein zusätzlicher zweiter Claude-Reviewer.
+2. **Nur bei komplizierten Änderungen zusätzlich Neon** (Gemini 4 Neon xhigh, nur lesend), gleichzeitig gestartet: Auth, Rollen und Rechte, Mandanten (tenantId, RLS), Edge Functions, SQL-Migrationen, Geld, oder neue Logik und geänderte Abläufe über mehrere Bereiche.
 
 Ein zweiter Neon-Durchgang nur, wenn die Fixes mehr als Kleinigkeiten waren. Ablauf im Detail: Skill `review-code`.
 
