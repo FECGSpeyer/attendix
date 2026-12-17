@@ -72,7 +72,7 @@ void main() {
       expect(unique.first.query, 'tenantId=1&personId=10&lang=en');
     });
 
-    test('filterOpenLegacyIcalHits suppresses within 2 days and re-shows afterwards', () {
+    test('filterOpenLegacyIcalHits hides a calendar marked as done for good', () {
       final hit = LegacyIcalHit(
         fn: 'ical-personal',
         query: 'tenantId=7&personId=3',
@@ -82,15 +82,45 @@ void main() {
 
       expect(filterOpenLegacyIcalHits([hit], const {}), hasLength(1));
 
-      final dismissedRecently =
-          hit.lastSeen.subtract(const Duration(hours: 47)).millisecondsSinceEpoch;
-      expect(filterOpenLegacyIcalHits([hit], {id: dismissedRecently}), isEmpty);
+      // The old address is still fetched weeks later: stays hidden anyway.
+      final dismissedLongAgo =
+          hit.lastSeen.subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+      expect(filterOpenLegacyIcalHits([hit], {id: dismissedLongAgo}), isEmpty);
+    });
 
-      final dismissedTwoDaysAgo =
-          hit.lastSeen.subtract(kIcalMigrationReshowAfter).millisecondsSinceEpoch;
+    test('filterOpenLegacyIcalHits shows further calendars once the first 3 are done', () {
+      final hits = [
+        for (var i = 1; i <= 4; i++)
+          LegacyIcalHit(
+            fn: 'ical-tenant',
+            query: 'tenantId=$i',
+            lastSeen: DateTime.utc(2026, 11, 23, 12),
+          ),
+      ];
+      final dismissed = {
+        for (final hit in hits.take(3)) legacyIcalHitId(hit): 1,
+      };
+      final open = filterOpenLegacyIcalHits(hits, dismissed);
+      expect(open.map((h) => h.query), ['tenantId=4']);
+    });
+
+    test('isIcalMigrationSnoozed respects the stored date', () async {
+      final now = DateTime.utc(2026, 12, 17, 20);
+      SharedPreferences.setMockInitialValues({
+        kIcalMigrationSnoozedUntilKey:
+            now.add(const Duration(days: 1)).millisecondsSinceEpoch,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(isIcalMigrationSnoozed(prefs, now), isTrue);
       expect(
-        filterOpenLegacyIcalHits([hit], {id: dismissedTwoDaysAgo}),
-        hasLength(1),
+        isIcalMigrationSnoozed(prefs, now.add(const Duration(days: 2))),
+        isFalse,
+      );
+
+      SharedPreferences.setMockInitialValues({});
+      expect(
+        isIcalMigrationSnoozed(await SharedPreferences.getInstance(), now),
+        isFalse,
       );
     });
 
@@ -441,6 +471,44 @@ void main() {
       await tester.pumpAndSettle();
       await checkFuture;
       await tester.pump(const Duration(seconds: 4));
+
+      // "Später" hides the notice for about a week.
+      final snoozedUntil = prefs.getInt(kIcalMigrationSnoozedUntilKey);
+      expect(snoozedUntil, isNotNull);
+      final now = DateTime.now();
+      expect(isIcalMigrationSnoozed(prefs, now), isTrue);
+      expect(
+        isIcalMigrationSnoozed(prefs, now.add(const Duration(days: 8))),
+        isFalse,
+      );
+      expect(prefs.getString(kIcalMigrationDismissedKey), isNull);
+    });
+
+    test('checkOnce skips the server check while snoozed', () async {
+      SharedPreferences.setMockInitialValues({
+        kIcalMigrationSnoozedUntilKey: DateTime.now()
+            .add(const Duration(days: 3))
+            .millisecondsSinceEpoch,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      var rpcCalls = 0;
+      final client = MockClient((request) async {
+        rpcCalls++;
+        return http.Response('[]', 200, request: request);
+      });
+      final supabase = SupabaseClient(
+        'https://api.attendix.de',
+        'test-key',
+        httpClient: client,
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      await IcalMigrationService.instance.checkOnce(
+        supabase: supabase,
+        contextResolver: () => null,
+        prefs: prefs,
+      );
+      expect(rpcCalls, 0);
     });
 
     testWidgets('showIcalMigrationDialog with multiple feeds shows tenant names and copies clean URLs',

@@ -13,12 +13,15 @@ import '../theme/design_theme.dart';
 import '../utils/toast_helper.dart';
 import 'native/native_file_service.dart';
 
-/// SharedPreferences key storing dismissed legacy calendar hit timestamps (ms).
+/// SharedPreferences key storing the calendars marked as "Erledigt" (id to
+/// timestamp in ms). A calendar listed here is never shown again.
 const kIcalMigrationDismissedKey = 'icalMigrationDismissed';
 
-/// After "Erledigt" the notice comes back only if the old address is still
-/// fetched at least this long afterwards.
-const kIcalMigrationReshowAfter = Duration(days: 2);
+/// SharedPreferences key storing until when "Später" hides the notice (ms).
+const kIcalMigrationSnoozedUntilKey = 'icalMigrationSnoozedUntil';
+
+/// How long "Später" hides the notice.
+const kIcalMigrationSnooze = Duration(days: 7);
 
 /// One entry returned by Supabase RPC `my_ical_legacy_hits`.
 class LegacyIcalHit {
@@ -69,18 +72,29 @@ List<LegacyIcalHit> uniqueLegacyIcalFeeds(List<LegacyIcalHit> hits) {
   return byFeed.values.take(3).toList();
 }
 
-/// Filters [uniqueLegacyIcalFeeds] against previously dismissed timestamps.
+/// Drops calendars marked as "Erledigt", then applies [uniqueLegacyIcalFeeds].
+///
+/// Old calendar apps keep fetching the old address for a while (other devices,
+/// a group calendar someone else subscribed), so "Erledigt" hides a calendar
+/// for good. Otherwise the notice would come back on every start.
 List<LegacyIcalHit> filterOpenLegacyIcalHits(
   List<LegacyIcalHit> hits,
   Map<String, int> dismissedMs,
 ) {
-  return uniqueLegacyIcalFeeds(hits).where((hit) {
-    final id = legacyIcalHitId(hit);
-    final dismissedAt = dismissedMs[id];
-    if (dismissedAt == null) return true;
-    return hit.lastSeen.millisecondsSinceEpoch >=
-        dismissedAt + kIcalMigrationReshowAfter.inMilliseconds;
-  }).toList();
+  return uniqueLegacyIcalFeeds([
+    for (final hit in hits)
+      if (!dismissedMs.containsKey(legacyIcalHitId(hit))) hit,
+  ]);
+}
+
+/// Whether "Später" still hides the notice at [now].
+bool isIcalMigrationSnoozed(SharedPreferences prefs, DateTime now) {
+  try {
+    final until = prefs.getInt(kIcalMigrationSnoozedUntilKey);
+    return until != null && now.millisecondsSinceEpoch < until;
+  } catch (_) {
+    return false;
+  }
 }
 
 /// Extracts the `tenantId` query parameter from a legacy iCal hit, or null.
@@ -140,6 +154,9 @@ class IcalMigrationService {
     final authUserId = supabase.auth.currentUser?.id;
 
     try {
+      final storage = prefs ?? await SharedPreferences.getInstance();
+      if (isIcalMigrationSnoozed(storage, DateTime.now())) return;
+
       final raw = await supabase.rpc('my_ical_legacy_hits');
       if (raw is! List || raw.isEmpty) return;
 
@@ -149,7 +166,6 @@ class IcalMigrationService {
           .toList();
       if (hits.isEmpty) return;
 
-      final storage = prefs ?? await SharedPreferences.getInstance();
       final dismissed = _readDismissed(storage);
       final open = filterOpenLegacyIcalHits(hits, dismissed);
       if (open.isEmpty) return;
@@ -172,6 +188,7 @@ class IcalMigrationService {
         openGuide: openGuide,
         tenantNames: tenantNames,
         onDismissed: (ids) => _saveDismissed(storage, ids),
+        onSnoozed: () => _saveSnooze(storage),
       );
     } catch (e) {
       debugPrint('[IcalMigration] check failed: $e');
@@ -191,6 +208,16 @@ class IcalMigrationService {
     } catch (_) {
       return const {};
     }
+  }
+
+  static Future<void> _saveSnooze(SharedPreferences prefs) async {
+    try {
+      final until = DateTime.now().add(kIcalMigrationSnooze);
+      await prefs.setInt(
+        kIcalMigrationSnoozedUntilKey,
+        until.millisecondsSinceEpoch,
+      );
+    } catch (_) {}
   }
 
   static Future<void> _saveDismissed(
@@ -220,6 +247,7 @@ Future<void> showIcalMigrationDialog(
   BuildContext context,
   List<LegacyIcalHit> hits, {
   required Future<void> Function(List<String> ids) onDismissed,
+  Future<void> Function()? onSnoozed,
   String? baseUrl,
   Future<void> Function(Uri uri)? openGuide,
   Map<int, String> tenantNames = const {},
@@ -300,7 +328,10 @@ Future<void> showIcalMigrationDialog(
             child: Text(ctx.l10n.icalMigrationDone),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () async {
+              await onSnoozed?.call();
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
             child: Text(ctx.l10n.svcLater),
           ),
         ],
