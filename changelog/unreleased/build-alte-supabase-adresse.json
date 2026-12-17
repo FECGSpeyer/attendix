@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 TestFlight-Builds dürfen nicht mehr mit der alten Supabase-Adresse gebaut werden (Speichern schlug dort fehl, z. B. „Fehler beim Speichern“ bei Benachrichtigungen)"]}
