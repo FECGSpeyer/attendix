@@ -2,6 +2,8 @@
 // "Zu erledigen" (what is a task, what only leads somewhere).
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/realtime_providers.dart';
+import 'package:attendix/data/models/person/person.dart';
+import 'package:attendix/features/today/data/providers/today_providers.dart';
 import 'package:attendix/features/today/presentation/pages/today_page.dart';
 import 'package:attendix/shared/shell/app_shell.dart';
 import 'package:attendix/shared/widgets/components/components.dart';
@@ -20,11 +22,13 @@ Future<void> _pump(
   Role role, {
   UiViewportProfile profile = _desktop,
   List<Override> overrides = const [],
+  Map<String, List<Map<String, dynamic>>> tables = const {},
 }) =>
     pumpUiApp(
       tester,
       const RdTodayPage(),
       profile: profile,
+      tables: tables,
       path: '/heute',
       shell: (child) => RdShell(child: child),
       overrides: [...worldOverrides(role: role), ...todayDesktopOverrides(), ...overrides],
@@ -88,6 +92,34 @@ void main() {
       expect(find.byKey(const Key('rd-today-todo-remind-104')), findsNothing);
     });
 
+    testWidgets('nobody the sheet would remind (stand-ins of a duty Termin): no task', (tester) async {
+      await _pump(tester, Role.admin, overrides: [
+        rdOpenPersonsProvider.overrideWith((ref, id) async => const <Person>[]),
+      ]);
+      expect(find.textContaining('ohne Antwort'), findsNothing);
+    });
+
+    testWidgets('"Abhaken" writes the checklist and offers "Rückgängig"', (tester) async {
+      final vortrag = todayDesktopAttendances().firstWhere((a) => a.id == 102);
+      await _pump(tester, Role.admin, tables: {
+        'attendance': [vortrag.toJson()..['tenantId'] = worldTenantId],
+      });
+      expect(find.text('Noten kopieren'), findsOneWidget);
+      await tester.tap(find.widgetWithText(RdOutlineButton, 'Abhaken'));
+      await settleUi(tester);
+      expect(find.text('Noten kopieren'), findsNothing);
+      expect(find.text('Abgehakt: Noten kopieren'), findsOneWidget);
+      expect(find.textContaining(RegExp('rückgängig', caseSensitive: false)), findsOneWidget);
+    });
+
+    testWidgets('"Abhaken" that cannot be saved shows the task again', (tester) async {
+      await _pump(tester, Role.admin);
+      await tester.tap(find.widgetWithText(RdOutlineButton, 'Abhaken'));
+      await settleUi(tester);
+      expect(find.text('Noten kopieren'), findsOneWidget);
+      expect(find.textContaining('Abgehakt'), findsNothing);
+    });
+
     testWidgets('more than three due tasks become one row', (tester) async {
       await _pump(tester, Role.admin, overrides: todayDesktopOverrides(prepTasks: 4));
       expect(find.text('4 Aufgaben zur Vorbereitung fällig'), findsOneWidget);
@@ -125,6 +157,6 @@ void main() {
 }
 
 String _dm(int days) {
-  final d = DateTime.now().add(Duration(days: days));
+  final d = todayDesktopDate(days);
   return '${d.day}.${d.month}.';
 }

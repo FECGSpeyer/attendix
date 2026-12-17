@@ -47,7 +47,8 @@ Leitung nicht.
      direkt erledigen kannst, hat einen Knopf: „Erfassen“ für einen noch
      nicht erfassten Termin, „Erinnern“ für offene Antworten, wenn die
      Antwortfrist in den nächsten 7 Tagen endet (ohne Frist: wenn der Termin in
-     den nächsten 7 Tagen ist), und „Abhaken“ für eine fällige Aufgabe der
+     den nächsten 7 Tagen ist; nach der Frist nicht mehr), und „Abhaken“ für
+     eine fällige Aufgabe der
      Vorbereitung. Neue Anmeldungen und Problemfälle öffnest du mit einem Tipp
      auf die Zeile. Ist nichts offen, steht dort „Nichts zu erledigen.“
   2. Darunter stehen „Meine Aufgaben“ (Teamorganisation, falls vorhanden) und

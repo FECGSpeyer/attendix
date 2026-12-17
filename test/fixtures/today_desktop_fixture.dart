@@ -30,7 +30,10 @@ DateTime get _today {
   return DateTime(now.year, now.month, now.day);
 }
 
-String todayDesktopDay(int days) => DateFormat('yyyy-MM-dd').format(_today.add(Duration(days: days)));
+/// Calendar days (not 24-hour steps: no shift at a clock change).
+DateTime todayDesktopDate(int days) => DateTime(_today.year, _today.month, _today.day + days);
+
+String todayDesktopDay(int days) => DateFormat('yyyy-MM-dd').format(todayDesktopDate(days));
 
 Person _p(int id, String first, String last) =>
     TestFactories.createPerson(id: id, firstName: first, lastName: last, tenantId: worldTenantId, instrument: 1);
@@ -120,8 +123,8 @@ List<Override> todayDesktopOverrides({
             Holiday(
               id: 'w',
               name: 'Weihnachtsferien',
-              startDate: _today.add(const Duration(days: 6)),
-              endDate: _today.add(const Duration(days: 22)),
+              startDate: todayDesktopDate(6),
+              endDate: todayDesktopDate(22),
             ),
           ])),
       songsProvider.overrideWith((ref) async => const [
@@ -143,6 +146,6 @@ List<Override> todayDesktopOverrides({
           )),
       dashboardBirthdaysProvider.overrideWith((ref) async => [
             for (final (i, n) in ['Jannis', 'Eva-Maria', 'Lukas', 'Maximiliane', 'Johann-Sebastian'].take(birthdays).indexed)
-              BirthdayEntry(person: _p(301 + i, n, 'Rempel'), date: _today.add(Duration(days: i * 2)), daysOffset: i * 2, age: 20 + i),
+              BirthdayEntry(person: _p(301 + i, n, 'Rempel'), date: todayDesktopDate(i * 2), daysOffset: i * 2, age: 20 + i),
           ]),
     ];

@@ -29,14 +29,14 @@ void main() {
       expect(needs(start: DateTime(2026, 12, 27, 18)), isFalse);
     });
 
-    test('a passed deadline falls back to the start', () {
-      expect(needs(deadline: '2026-12-10T18:00:00', start: DateTime(2026, 12, 18)), isTrue);
-      expect(needs(deadline: '2026-12-10T18:00:00', start: DateTime(2027, 1, 18)), isFalse);
+    test('after the deadline nobody can answer: no task', () {
+      expect(needs(deadline: '2026-12-10T18:00:00', start: DateTime(2026, 12, 18)), isFalse);
     });
 
     test('nothing open, or a type that expects no answers: no task', () {
-      expect(needs(deadline: '2026-12-23T18:00:00', open: 0), isFalse);
-      expect(needs(deadline: '2026-12-23T18:00:00', expects: false), isFalse);
+      expect(needs(deadline: '2026-12-20T18:00:00'), isTrue);
+      expect(needs(deadline: '2026-12-20T18:00:00', open: 0), isFalse);
+      expect(needs(deadline: '2026-12-20T18:00:00', expects: false), isFalse);
     });
 
     test('a Termin that already started is no reminder', () {
@@ -68,6 +68,12 @@ void main() {
       final later = Holiday(id: 'l', name: 'Später', startDate: DateTime(2027, 4, 1), endDate: DateTime(2027, 4, 10));
       final entries = rdUpcomingEntries([vortrag], holidays: [later, over, running], after: DateTime(2026, 12, 22), now: now);
       expect(entries.map(describe), ['Läuft', 'Vortrag']);
+    });
+
+    test('holidays that start in a new month stand below its name', () {
+      final january = Holiday(id: 'j', name: 'Januar-Ferien', startDate: DateTime(2027, 1, 2), endDate: DateTime(2027, 1, 6));
+      final entries = rdUpcomingEntries([probe], holidays: [january], after: DateTime(2026, 12, 22), now: now);
+      expect(entries.map(describe), ['Monat 1', 'Januar-Ferien', 'Probe']);
     });
 
     test('no later Termine: nothing to show', () {

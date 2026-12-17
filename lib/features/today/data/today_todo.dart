@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../../core/services/holiday_service.dart' show Holiday;
 import '../../../core/utils/event_list_utils.dart';
 import '../../../data/models/attendance/attendance.dart';
-import 'providers/today_providers.dart' show rdOpenDeadline;
 
 /// REDESIGN: rules of "Zu erledigen" and "Nächste Termine" on the desktop
 /// "Heute" of Dirigent and Verantwortlich (pure, see `leader_today_desktop.dart`).
@@ -13,9 +12,9 @@ import 'providers/today_providers.dart' show rdOpenDeadline;
 const rdRemindWindow = Duration(days: 7);
 
 /// Whether the open answers of a Termin belong in "Zu erledigen": there are
-/// open answers the Termin expects, and its answer deadline (or, without
-/// one or once it has passed, its start) is still ahead and at most
-/// [rdRemindWindow] away. The next Termin is left out by the caller: its
+/// open answers the Termin expects, and its answer deadline (without one:
+/// its start) is still ahead and at most [rdRemindWindow] away. After the
+/// deadline nobody can answer any more: no task. The next Termin is left out by the caller: its
 /// card has its own "Erinnern".
 bool rdNeedsReminder({
   required DateTime? start,
@@ -26,7 +25,7 @@ bool rdNeedsReminder({
 }) {
   if (open <= 0 || !expectsAnswers) return false;
   final n = now ?? DateTime.now();
-  final due = rdOpenDeadline(deadline, now: n) ?? start;
+  final due = EventListUtils.deadlineLocal(deadline) ?? start;
   if (due == null || !due.isAfter(n)) return false;
   return due.difference(n) <= rdRemindWindow;
 }
@@ -81,14 +80,21 @@ List<RdUpcomingEntry> rdUpcomingEntries(
   final result = <RdUpcomingEntry>[];
   var month = after == null ? null : DateTime(after.year, after.month);
   var h = 0;
-  for (final e in events) {
-    // Holidays that start on or before this Termin come first.
-    while (h < shown.length && !_day(shown[h].startDate).isAfter(e.day)) {
-      result.add(RdUpcomingEntry.holiday(shown[h++]));
-    }
-    final m = DateTime(e.day.year, e.day.month);
+  void newMonth(DateTime day) {
+    final m = DateTime(day.year, day.month);
     if (month != null && m != month) result.add(RdUpcomingEntry.month(m));
     month = m;
+  }
+
+  for (final e in events) {
+    // Holidays that start on or before this Termin come first; one that
+    // starts in a new month stands below that month's name.
+    while (h < shown.length && !_day(shown[h].startDate).isAfter(e.day)) {
+      final start = _day(shown[h].startDate);
+      if (start.isAfter(today)) newMonth(start);
+      result.add(RdUpcomingEntry.holiday(shown[h++]));
+    }
+    newMonth(e.day);
     result.add(RdUpcomingEntry.event(e.attendance));
   }
   return result;

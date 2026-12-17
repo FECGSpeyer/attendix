@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/logic/dates.dart' show rdDaysBetween;
 import '../../../../core/providers/attendance_type_providers.dart';
-import '../../../../core/providers/attendance_detail_providers.dart' show attendanceDetailProvider;
+import '../../../../core/providers/attendance_providers.dart' show attendanceRepositoryWithTenantProvider;
 import '../../../../core/providers/dashboard_providers.dart';
 import '../../../../core/providers/holiday_providers.dart' show holidaysProvider;
 import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
@@ -251,7 +251,7 @@ class _NextEventCard extends ConsumerWidget {
     final openEvent = canOpen && id != null ? () => context.push(RedesignRoutes.event(id)) : null;
     final excused = counts?.excused ?? 0;
     final deadline = desktop && (counts?.open ?? 0) > 0 ? rdOpenDeadline(attendance.deadline) : null;
-    final today = info.start != null && rdDaysBetween(DateTime.now(), info.start!) <= 0;
+    final today = _startedOrToday(info.start);
     final remindLink = toRemind > 0 && counts != null
         ? InkWell(
             key: const Key('rd-today-remind'),

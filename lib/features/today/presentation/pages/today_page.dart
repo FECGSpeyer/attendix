@@ -9,7 +9,10 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/providers/dashboard_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/message_providers.dart';
+import '../../../../core/providers/holiday_providers.dart' show holidaysProvider;
 import '../../../../core/providers/plan_providers.dart' show mySharedPlansProvider, orgPlansProvider;
+import '../../../../core/providers/song_providers.dart' show songsProvider;
+import '../../../attendance/data/providers/event_works_providers.dart' show rdEventWorksProvider;
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/self_service_providers.dart';
@@ -57,6 +60,10 @@ class RdTodayPage extends ConsumerWidget {
       ref.invalidate(dashboardPersonsProvider);
       ref.invalidate(orgPlansProvider);
       ref.invalidate(mySharedPlansProvider);
+      // Desktop: holidays, Werke and the Werke of the next Termin.
+      ref.invalidate(holidaysProvider);
+      ref.invalidate(songsProvider);
+      ref.invalidate(rdEventWorksProvider);
     }
     if (role.isParent) {
       ref.invalidate(childrenAttendancesProvider);

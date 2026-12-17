@@ -28,13 +28,13 @@ class _LeadDesktop extends ConsumerWidget {
         _UpcomingSection(upcoming: upcoming, types: types),
       ],
       right: [
-        // Free and Org-Ablaufpläne of today (only on such a day).
-        const RdTodayOrgPlansCard(),
         _SectionTitle(l10n.redesignTodayNextEvent),
         if (next == null)
           RdInfoCard(text: l10n.redesignTodayNoUpcoming, icon: Icons.event_available_outlined)
         else ...[
           _NextEventCard(attendance: next, canOpen: true, canRemind: true, desktop: true),
+          // Free and Org-Ablaufpläne of today (only on such a day).
+          const RdTodayOrgPlansCard(),
           _NextPlanSection(attendance: next),
           _NextWorksSection(attendance: next),
         ],
@@ -170,41 +170,83 @@ class _TodoSection extends ConsumerStatefulWidget {
 }
 
 class _TodoSectionState extends ConsumerState<_TodoSection> {
-  /// Tasks ticked here, hidden until the list has them as done.
-  final _checked = <String>{};
+  /// Tasks ticked (true) or unticked (false) here, shown so until the list
+  /// of Termine has them that way (realtime), keyed "attendanceId/itemId".
+  final _local = <String, bool>{};
+
+  /// The group the marks above belong to.
+  int? _tenantId;
+
+  /// One write after the other: each sends the whole checklist.
+  Future<void> _writes = Future.value();
 
   static const _maxPrepRows = 3;
   static const _maxRemindRows = 2;
 
-  Future<void> _check(Attendance attendance, ChecklistItem item, {bool done = true}) async {
+  /// Ticks [item] off (or back on with [done] false). Repository, session
+  /// and container are bound at the tap, so a write (or its undo) after
+  /// leaving Heute or switching the group still goes to this group – or,
+  /// once the account changed, nowhere.
+  void _check(Attendance attendance, ChecklistItem item, {bool done = true}) {
     final id = attendance.id;
-    if (id == null) return;
+    if (id == null || !mounted) return;
     final l10n = context.l10n;
-    final key = '$id/${item.id}';
-    setState(() => done ? _checked.add(key) : _checked.remove(key));
+    final repo = ref.read(attendanceRepositoryWithTenantProvider);
     final write = rdChecklistWriter(context, ref, id);
-    // The list as stored now, so a change made elsewhere is kept.
-    Attendance? fresh;
-    try {
-      fresh = await ref.read(attendanceDetailProvider(id).future);
-    } catch (_) {
-      fresh = null;
-    }
-    final items = fresh?.checklist ?? attendance.checklist ?? const <ChecklistItem>[];
-    final ok = await write([for (final i in items) i.id == item.id ? i.copyWith(completed: done) : i]);
-    if (!mounted) return;
-    if (!ok) {
-      setState(() => done ? _checked.remove(key) : _checked.add(key));
-      return;
-    }
-    ref.invalidate(realtimeAttendanceListProvider);
-    if (done) {
-      ToastHelper.showSuccess(
-        context,
-        l10n.redesignTodayTodoChecked(item.text),
-        action: ToastAction(label: l10n.redesignTodayTodoUndo, onPressed: () => _check(attendance, item, done: false)),
-      );
-    }
+    final container = ProviderScope.containerOf(context, listen: false);
+    final key = '$id/${item.id}';
+    setState(() => _local[key] = done);
+    _writes = _writes.then((_) async {
+      // The checklist as stored now, so changes made elsewhere are kept.
+      Attendance? fresh;
+      try {
+        fresh = await repo.getAttendanceById(id);
+      } catch (_) {
+        fresh = null;
+      }
+      final items = fresh?.checklist ?? attendance.checklist ?? const <ChecklistItem>[];
+      // Deleted meanwhile: nothing to tick.
+      final ok = items.any((i) => i.id == item.id) &&
+          await write([for (final i in items) i.id == item.id ? i.copyWith(completed: done) : i]);
+      container.invalidate(realtimeAttendanceListProvider);
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => _local.remove(key));
+        return;
+      }
+      if (done) {
+        ToastHelper.showSuccess(
+          context,
+          l10n.redesignTodayTodoChecked(item.text),
+          action: ToastAction(
+            label: l10n.redesignTodayTodoUndo,
+            onPressed: () => _undo(attendance, item, write, container),
+          ),
+        );
+      }
+    });
+  }
+
+  /// "Rückgängig" of the toast: with the writer of the tick, also after
+  /// Heute was left or the group switched.
+  void _undo(
+    Attendance attendance,
+    ChecklistItem item,
+    Future<bool> Function(List<ChecklistItem>) write,
+    ProviderContainer container,
+  ) {
+    final id = attendance.id!;
+    final key = '$id/${item.id}';
+    if (mounted) setState(() => _local[key] = false);
+    _writes = _writes.then((_) async {
+      final list = container.read(realtimeAttendanceListProvider).valueOrNull ?? const <Attendance>[];
+      final items = list.where((a) => a.id == id).firstOrNull?.checklist ?? attendance.checklist ?? const <ChecklistItem>[];
+      if (items.any((i) => i.id == item.id)) {
+        await write([for (final i in items) i.id == item.id ? i.copyWith(completed: false) : i]);
+      }
+      container.invalidate(realtimeAttendanceListProvider);
+      if (mounted) setState(() => _local.remove(key));
+    });
   }
 
   @override
@@ -213,19 +255,33 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
     final l10n = context.l10n;
     final types = widget.types;
     final next = widget.upcoming.firstOrNull;
-    final nextIsToday = next != null && _isToday(next);
+    final nextIsToday =
+        next != null && _startedOrToday(rdEventInfo(next, ref.watch(rdAttendanceTypeProvider(next.typeId))).start);
 
-    final pending = ref.watch(pendingPlayersProvider).valueOrNull ?? const <Person>[];
+    final pending = rdLoadedValue(ref.watch(pendingPlayersProvider)) ?? const <Person>[];
     final tenantId = ref.watch(currentTenantProvider)?.id;
+    if (tenantId != _tenantId) {
+      _tenantId = tenantId;
+      _local.clear();
+    }
     final critical =
         rdLoadedValue(ref.watch(criticalPlayersProvider))?.where((x) => !x.paused && x.tenantId == tenantId).toList() ??
         const <Person>[];
     final unrecorded = ref.watch(rdUnrecordedProvider).valueOrNull ?? const <int>[];
     final counts = ref.watch(rdUpcomingCountsProvider).valueOrNull ?? const <int, RdStatusCounts>{};
     final all = ref.watch(realtimeAttendanceListProvider).valueOrNull ?? const <Attendance>[];
+    // A mark of this page wins until the list has the item that way.
+    _local.removeWhere((key, done) {
+      for (final a in all) {
+        for (final i in a.checklist ?? const <ChecklistItem>[]) {
+          if ('${a.id}/${i.id}' == key) return i.completed == done;
+        }
+      }
+      return false;
+    });
     final prep = ref.watch(canViewAttendanceChecklistProvider)
         ? rdDuePrepTasks(all.where((a) => a.id != null && !a.archived && !_eventOver(a, types)))
-            .where((t) => !_checked.contains('${t.attendance.id}/${t.item.id}'))
+            .where((t) => _local['${t.attendance.id}/${t.item.id}'] != true)
             .toList()
         : const <({Attendance attendance, ChecklistItem item})>[];
 
@@ -241,7 +297,11 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
               open: c.open,
               expectsAnswers: rdEventExpectsAnswers(ref.watch(rdAttendanceTypeProvider(a.typeId))),
             ))
-              (attendance: a, open: c.open),
+              // Only those the sheet reminds (no stand-ins of a duty Termin,
+              // the own group of a Helfer); nobody: no task.
+              if (ref.watch(rdOpenPersonsProvider(a.id!)).valueOrNull case final people
+                  when people == null || people.isNotEmpty)
+                (attendance: a, open: people?.length ?? c.open),
     ].take(_maxRemindRows).toList();
 
     String eventLabel(Attendance a) => [
@@ -374,11 +434,10 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
   }
 }
 
-bool _isToday(Attendance a, {DateTime? now}) {
-  final d = EventListUtils.parse(a.date);
-  final n = now ?? DateTime.now();
-  return d != null && d.year == n.year && d.month == n.month && d.day == n.day;
-}
+/// The Termin starting at [start] is today or already running (as the
+/// card of the next Termin decides its main button).
+bool _startedOrToday(DateTime? start, {DateTime? now}) =>
+    start != null && rdDaysBetween(now ?? DateTime.now(), start) <= 0;
 
 /// "Nächste Termine": the Termine after the next one with their answers,
 /// holidays in between and the month where it changes.
@@ -393,12 +452,13 @@ class _UpcomingSection extends ConsumerWidget {
     final p = context.rd;
     final l10n = context.l10n;
     if (upcoming.length < 2) return const SizedBox.shrink();
-    final holidays = ref.watch(holidaysProvider).valueOrNull;
+    final holidays = rdLoadedValue(ref.watch(holidaysProvider));
     final entries = rdUpcomingEntries(
       upcoming.skip(1).toList(),
       holidays: holidays?.schoolHolidays ?? const [],
       after: EventListUtils.parse(upcoming.first.date),
     );
+    if (entries.isEmpty) return const SizedBox.shrink();
     final counts = ref.watch(rdUpcomingCountsProvider).valueOrNull ?? const <int, RdStatusCounts>{};
     Widget line(RdUpcomingEntry e) {
       if (e.attendance case final a?) {
@@ -460,7 +520,8 @@ class _UpcomingRow extends ConsumerWidget {
     final c = counts;
     final deadline = c != null && c.open > 0 ? rdOpenDeadline(a.deadline) : null;
     final stacked = MediaQuery.textScalerOf(context).scale(16) > 20;
-    final answers = c == null || c.total == 0
+    final hasAnswers = c != null && c.total > 0;
+    final answers = !hasAnswers
         ? const SizedBox.shrink()
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +540,11 @@ class _UpcomingRow extends ConsumerWidget {
                 semanticLabel: '',
               ),
               const SizedBox(height: 6),
-              RdStatusCounters(counters: rdAnswerCounters(context, c), semanticLabel: '', inline: true),
+              RdStatusCounters(
+                counters: rdAnswerCounters(context, c),
+                semanticLabel: _NextEventCard._countsLine(l10n, c),
+                inline: true,
+              ),
             ],
           );
     final text = Column(
@@ -492,7 +557,7 @@ class _UpcomingRow extends ConsumerWidget {
           const SizedBox(height: 6),
           RdPill(l10n.redesignTodayDeadline(rdDeadlineLabel(deadline))),
         ],
-        if (stacked) ...[const SizedBox(height: 8), answers],
+        if (stacked && hasAnswers) ...[const SizedBox(height: 8), answers],
       ],
     );
     return Material(
@@ -506,7 +571,7 @@ class _UpcomingRow extends ConsumerWidget {
               RdEventDateBox(date: a.date, durationDays: rdAttendanceDurationDays(a, types)),
               const SizedBox(width: 12),
               Expanded(flex: 5, child: text),
-              if (!stacked) ...[const SizedBox(width: 16), Expanded(flex: 5, child: answers)],
+              if (!stacked && hasAnswers) ...[const SizedBox(width: 16), Expanded(flex: 5, child: answers)],
               const SizedBox(width: 6),
               Icon(Icons.chevron_right, size: 20, color: p.text2),
             ],
@@ -559,7 +624,8 @@ class _NextPlanSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final plan = rdPlanOf(attendance);
     if (plan == null) return const SizedBox.shrink();
-    final songs = ref.watch(songsProvider).valueOrNull ?? const <Song>[];
+    final general = ref.watch(currentTenantProvider)?.type == 'general';
+    final songs = general ? const <Song>[] : rdLoadedValue(ref.watch(songsProvider)) ?? const <Song>[];
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: Column(
@@ -569,11 +635,14 @@ class _NextPlanSection extends ConsumerWidget {
           Semantics(
             button: true,
             label: context.l10n.redesignEventPlan,
-            child: GestureDetector(
-              key: const Key('rd-today-plan'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => openAttendancePlanViewer(context, attendance, songs: songs),
-              child: RdPlanTimeline(day: EventListUtils.parse(attendance.date), plan: plan, limit: 4),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                key: const Key('rd-today-plan'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => openAttendancePlanViewer(context, attendance, songs: songs),
+                child: RdPlanTimeline(day: EventListUtils.parse(attendance.date), plan: plan, limit: 4),
+              ),
             ),
           ),
         ],
@@ -597,7 +666,7 @@ class _NextWorksSection extends ConsumerWidget {
     if (id == null || !rdShowsProgram(ref, type)) return const SizedBox.shrink();
     final works = ref.watch(rdEventWorksProvider(id)).valueOrNull;
     if (works == null || works.entries.isEmpty) return const SizedBox.shrink();
-    final songs = {for (final s in ref.watch(songsProvider).valueOrNull ?? const <Song>[]) s.id: s};
+    final songs = {for (final s in rdLoadedValue(ref.watch(songsProvider)) ?? const <Song>[]) s.id: s};
     final source = works.own ? null : works.source;
     String? sourceLabel;
     if (source != null) {
@@ -652,7 +721,20 @@ class _WorkChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (number.isNotEmpty) ...[RdInitials(number, size: 26, square: true), const SizedBox(width: 8)],
+                if (number.isNotEmpty) ...[
+                  // Grows with longer numbers ("P128") and the text size.
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(8)),
+                    child: Text(
+                      number,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.softText),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Flexible(
                   child: Text(name, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.text)),
                 ),
@@ -677,7 +759,7 @@ class RdTodayBirthdayLinks extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.rd;
     final l10n = context.l10n;
-    final soon = rdSoonBirthdays(ref.watch(dashboardBirthdaysProvider).valueOrNull ?? const []);
+    final soon = rdSoonBirthdays(rdLoadedValue(ref.watch(dashboardBirthdaysProvider)) ?? const []);
     if (soon.isEmpty) return const SizedBox.shrink();
     final style = TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.link);
     return Semantics(
@@ -695,7 +777,7 @@ class RdTodayBirthdayLinks extends ConsumerWidget {
               borderRadius: BorderRadius.circular(6),
               onTap: b.person.id == null ? null : () => context.push(RedesignRoutes.person(b.person.id!)),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                 child: Text('${b.person.firstName} (${rdBirthdayDay(l10n, b)})', style: style),
               ),
             ),
