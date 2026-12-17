@@ -20704,6 +20704,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignTodayBirthdaysLabel => 'Geburtstage';
+
+  @override
   String get redesignTodayChangeAnswer => 'Ändern';
 
   @override
@@ -20786,6 +20789,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String redesignTodayHoliday(Object name, Object range) {
+    return '$name · $range';
+  }
+
+  @override
   String redesignTodayInHours(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -20818,6 +20826,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignTodayMore => 'Mehr zum Termin';
+
+  @override
+  String redesignTodayMoreCount(Object count) {
+    return '+$count';
+  }
 
   @override
   String get redesignTodayMySection => 'Meine Stimme';
@@ -20915,6 +20928,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get redesignTodayReasons => 'Gründe';
+
+  @override
   String get redesignTodayRecord => 'Anwesenheit erfassen';
 
   @override
@@ -20938,6 +20954,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignTodayThisWeek => 'Diese Woche';
 
   @override
+  String get redesignTodayTodo => 'Zu erledigen';
+
+  @override
+  String get redesignTodayTodoCheck => 'Abhaken';
+
+  @override
+  String redesignTodayTodoChecked(Object task) {
+    return 'Abgehakt: $task';
+  }
+
+  @override
+  String get redesignTodayTodoNone => 'Nichts zu erledigen.';
+
+  @override
+  String redesignTodayTodoPrep(Object event) {
+    return 'Vorbereitung · $event';
+  }
+
+  @override
+  String get redesignTodayTodoRecord => 'Erfassen';
+
+  @override
+  String redesignTodayTodoRemind(num count, Object event) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ohne Antwort · $event',
+      one: '1 ohne Antwort · $event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redesignTodayTodoUndo => 'Rückgängig';
+
+  @override
   String redesignTodayUnrecorded(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -20950,6 +21002,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignTodayUpNext => 'Als Nächstes';
+
+  @override
+  String get redesignTodayUpcoming => 'Nächste Termine';
 
   @override
   String get redesignTodayViewerHint =>

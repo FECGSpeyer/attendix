@@ -24,6 +24,7 @@ import '../../../team_organization/presentation/widgets/my_tasks_card.dart';
 import '../../../../shared/widgets/components/group_switch.dart';
 import '../../../../shared/widgets/components/desktop.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../attendance/presentation/widgets/event/event_create_menu.dart' show RdEventCreateMenu;
 import '../widgets/applicant_today.dart';
 import '../widgets/leader_today.dart';
 import '../widgets/parent_today.dart';
@@ -74,11 +75,7 @@ class RdTodayPage extends ConsumerWidget {
     final isApplicant = role.isApplicant || ref.watch(isApplicantProvider);
     if (isApplicant) return const RdApplicantToday();
 
-    final p = context.rd;
-    final l10n = context.l10n;
-    final firstName = role.isConductor
-        ? null
-        : ref.watch(currentSelfServicePlayerProvider).valueOrNull?.firstName;
+    final firstName = role.isConductor ? null : ref.watch(currentSelfServicePlayerProvider).valueOrNull?.firstName;
     final dateLine = DateFormat.MMMMEEEEd(currentIntlLocale()).format(DateTime.now());
 
     // Desktop: the leaders' Heute uses the width in two columns; the group
@@ -87,50 +84,121 @@ class RdTodayPage extends ConsumerWidget {
     final sidebar = MediaQuery.sizeOf(context).width >= rdSidebarBreakpoint;
     final showManage = role.isAdmin || role.isResponsible;
     final kind = ref.watch(rdGroupKindProvider);
+    // Desktop of Dirigent and Verantwortlich: date, birthdays, "+" and bell
+    // in one head; "Meine Aufgaben" sits in the left column.
+    final leadDesktop = columns && rdTodayLeadDesktop(context, role);
     return RdPage(
       onRefresh: () => _refresh(ref, role),
-      maxWidth: columns ? 1240 : 720,
+      maxWidth: leadDesktop ? 1320 : (columns ? 1240 : 720),
       children: [
-        Row(
-          children: [
-            if (sidebar)
-              const Spacer()
-            else
-              const Flexible(child: Align(alignment: Alignment.centerLeft, child: RdGroupChip())),
+        if (leadDesktop) ...[
+          _LeadDesktopHead(dateLine: dateLine),
+          const SizedBox(height: 16),
+          RdLeaderToday(role: role),
+        ] else
+          ..._standard(
+            context,
+            ref,
+            role,
+            sidebar: sidebar,
+            showManage: showManage,
+            kind: kind,
+            firstName: firstName,
+            dateLine: dateLine,
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _standard(
+    BuildContext context,
+    WidgetRef ref,
+    Role role, {
+    required bool sidebar,
+    required bool showManage,
+    required String kind,
+    required String? firstName,
+    required String dateLine,
+  }) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return [
+      Row(
+        children: [
+          if (sidebar)
+            const Spacer()
+          else
+            const Flexible(child: Align(alignment: Alignment.centerLeft, child: RdGroupChip())),
+          const SizedBox(width: 8),
+          if (!sidebar && showManage) ...[
+            RdCircleButton(
+              key: const Key('rd-today-my-group'),
+              icon: Icons.tune,
+              label: l10n.rdWordsMyGroup(kind),
+              onPressed: () => context.push('${RedesignRoutes.manage}?from=heute'),
+            ),
             const SizedBox(width: 8),
-            if (!sidebar && showManage) ...[
-              RdCircleButton(
-                key: const Key('rd-today-my-group'),
-                icon: Icons.tune,
-                label: l10n.rdWordsMyGroup(kind),
-                onPressed: () => context.push('${RedesignRoutes.manage}?from=heute'),
-              ),
-              const SizedBox(width: 8),
-            ],
-            const _RdBell(),
           ],
+          const _RdBell(),
+        ],
+      ),
+      const SizedBox(height: 18),
+      Text(
+        firstName != null && firstName.isNotEmpty ? l10n.redesignTodayGreeting(firstName) : dateLine,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text2),
+      ),
+      const SizedBox(height: 2),
+      Semantics(header: true, child: Text(l10n.redesignTabToday, style: RdType.largeTitle(p))),
+      const SizedBox(height: 18),
+      // Open tasks of the Teamorganisation (renders nothing when none).
+      if (!role.isParent) const MyTasksCard(),
+      if (role.isParent)
+        const RdParentToday()
+      else if (role.canSeeAttendanceTab)
+        RdLeaderToday(role: role)
+      else
+        RdPlayerToday(role: role),
+    ];
+  }
+}
+
+/// Head of the desktop "Heute" of the Leitung: date with the coming
+/// birthdays (they wrap below it when space is short), title, "+" and bell.
+class _LeadDesktopHead extends ConsumerWidget {
+  const _LeadDesktopHead({required this.dateLine});
+
+  final String dateLine;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 14,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(dateLine, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text2)),
+                  const RdTodayBirthdayLinks(),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Semantics(header: true, child: Text(l10n.redesignTabToday, style: RdType.largeTitle(p))),
+            ],
+          ),
         ),
-        const SizedBox(height: 18),
-        Text(
-          firstName != null && firstName.isNotEmpty
-              ? l10n.redesignTodayGreeting(firstName)
-              : dateLine,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text2),
-        ),
-        const SizedBox(height: 2),
-        Semantics(
-          header: true,
-          child: Text(l10n.redesignTabToday, style: RdType.largeTitle(p)),
-        ),
-        const SizedBox(height: 18),
-        // Open tasks of the Teamorganisation (renders nothing when none).
-        if (!role.isParent) const MyTasksCard(),
-        if (role.isParent)
-          const RdParentToday()
-        else if (role.canSeeAttendanceTab)
-          RdLeaderToday(role: role)
-        else
-          RdPlayerToday(role: role),
+        const SizedBox(width: 12),
+        // Termin or, for Teamleitungen, Besprechung (as on "Termine").
+        const RdEventCreateMenu(compact: true),
+        const SizedBox(width: 8),
+        const _RdBell(),
       ],
     );
   }
@@ -147,9 +215,7 @@ class _RdBell extends ConsumerWidget {
     final l10n = context.l10n;
     return RdCircleButton(
       icon: Icons.notifications_outlined,
-      label: unread > 0
-          ? l10n.redesignTodayNotificationsUnread(unread)
-          : l10n.redesignTodayNotifications,
+      label: unread > 0 ? l10n.redesignTodayNotificationsUnread(unread) : l10n.redesignTodayNotifications,
       dot: unread > 0,
       onPressed: () => NotificationBell.open(context, ref),
     );

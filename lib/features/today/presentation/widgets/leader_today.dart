@@ -4,23 +4,37 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
+import '../../../../core/logic/dates.dart' show rdDaysBetween;
 import '../../../../core/providers/attendance_type_providers.dart';
+import '../../../../core/providers/attendance_detail_providers.dart' show attendanceDetailProvider;
 import '../../../../core/providers/dashboard_providers.dart';
+import '../../../../core/providers/holiday_providers.dart' show holidaysProvider;
 import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/role_permission_providers.dart';
+import '../../../../core/providers/song_providers.dart' show songsProvider;
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_palette.dart' show RdPalette;
 import '../../../../core/theme/design_theme.dart';
+import '../../../../core/services/holiday_service.dart' show Holiday;
 import '../../../../core/utils/dashboard_utils.dart' show BirthdayEntry;
+import '../../../../core/utils/toast_helper.dart' show ToastAction, ToastHelper;
 import '../../../../core/utils/event_list_utils.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/person/person.dart';
+import '../../../../data/models/song/song.dart' show Song, SongExtension;
 import '../../../../data/repositories/sign_in_out_repository.dart' show CrossTenantPersonAttendance;
 import '../../../../l10n/l10n.dart';
-import '../../../attendance/data/providers/events_providers.dart' show rdAttendanceDurationDays, rdSortStartOf, rdUnrecordedProvider;
+import '../../../attendance/data/providers/events_providers.dart' show rdAttendanceDurationDays, rdSortStartOf, rdUnrecordedProvider, rdUpcomingCountsProvider;
 import '../../data/providers/today_providers.dart';
+import '../../data/today_todo.dart';
+import '../../../attendance/data/providers/event_works_providers.dart' show rdEventWorksProvider;
+import '../../../attendance/presentation/widgets/event/event_now.dart' show RdPlanTimeline, rdPlanOf;
+import '../../../attendance/presentation/widgets/event/event_sections.dart' show rdChecklistWriter, rdShowsProgram;
+import '../../../planning/presentation/attendance_plan_viewer.dart' show openAttendancePlanViewer;
+import '../../../team_organization/presentation/widgets/my_tasks_card.dart' show MyTasksCard;
 import '../../../attendance/data/event_details_logic.dart';
 import '../../../attendance/data/event_phase.dart' show rdEventSpan;
 import '../../../organisation/presentation/widgets/org_plans_ui.dart' show RdTodayOrgPlansCard;
@@ -31,6 +45,8 @@ import 'player_today.dart';
 import 'remind_open_sheet.dart';
 import 'today_common.dart';
 import 'duty_section.dart';
+
+part 'leader_today_desktop.dart';
 
 /// REDESIGN: "Heute" of Dirigent, Verantwortlich, Beobachter and Helfer
 /// (canvas D1, R3): next Termin with its answers, what needs attention,
@@ -136,8 +152,13 @@ class RdLeaderToday extends ConsumerWidget {
       if (birthday != null) RdInfoCard(text: birthday, icon: Icons.cake_outlined),
     ];
 
-    // Desktop: the next Termin on the left, what needs attention and
-    // birthdays on the right (canvas "Beta: Desktop-UX").
+    // Desktop of Dirigent and Verantwortlich: what is to do and the next
+    // Termine on the left, the next Termin with Ablauf and Werke on the
+    // right (see leader_today_desktop.dart).
+    if (rdTodayLeadDesktop(context, role)) return _LeadDesktop(upcoming: upcoming, types: types);
+
+    // Desktop of Helfer and Beobachter: the next Termin on the left, what
+    // needs attention and birthdays on the right (canvas "Beta: Desktop-UX").
     if (rdTodayColumns(context)) {
       return RdDesktopColumns(
         minWidth: 0,
@@ -166,19 +187,9 @@ class RdLeaderToday extends ConsumerWidget {
   /// the coming 7 days.
   String? _birthdayLine(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final birthdays = ref.watch(dashboardBirthdaysProvider).valueOrNull ?? const [];
-    final soon = birthdays.where((b) => b.daysOffset >= 0 && b.daysOffset <= 7).toList()
-      ..sort((a, b) => a.daysOffset.compareTo(b.daysOffset));
+    final soon = rdSoonBirthdays(ref.watch(dashboardBirthdaysProvider).valueOrNull ?? const []);
     if (soon.isEmpty) return null;
-    // Always upcoming (0–7 days): "heute", "morgen" or "Do 12.11." so it
-    // never reads like last week's Thursday.
-    final locale = currentIntlLocale();
-    String day(BirthdayEntry b) => switch (b.daysOffset) {
-          0 => l10n.redesignPersonToday,
-          1 => l10n.redesignPersonTomorrow,
-          _ => '${DateFormat.E(locale).format(b.date).replaceAll('.', '')} '
-              '${DateFormat.Md(locale).format(b.date)}',
-        };
+    String day(BirthdayEntry b) => rdBirthdayDay(l10n, b);
     if (soon.length == 1) return l10n.redesignTodayBirthday(soon.first.person.firstName, day(soon.first));
     return l10n.redesignTodayBirthdays(
       soon.map((b) => '${b.person.firstName} (${day(b)})').join(', '),
@@ -188,7 +199,18 @@ class RdLeaderToday extends ConsumerWidget {
 }
 
 class _NextEventCard extends ConsumerWidget {
-  const _NextEventCard({required this.attendance, required this.canOpen, this.canRemind = false, this.own});
+  const _NextEventCard({
+    required this.attendance,
+    required this.canOpen,
+    this.canRemind = false,
+    this.own,
+    this.desktop = false,
+  });
+
+  /// Desktop of the Leitung: the section above names it "Nächster Termin",
+  /// the whole card opens the Termin, the sign-outs have their "Gründe" and
+  /// "Anwesenheit erfassen" is the main button only on the day itself.
+  final bool desktop;
 
   /// The viewer's own entry for this Termin (helpers and leads who play):
   /// shown as the line "Du" instead of a second card.
@@ -226,7 +248,59 @@ class _NextEventCard extends ConsumerWidget {
         ? ref.watch(currentOrganisationProvider).valueOrNull?.name
         : null;
 
+    final openEvent = canOpen && id != null ? () => context.push(RedesignRoutes.event(id)) : null;
+    final excused = counts?.excused ?? 0;
+    final deadline = desktop && (counts?.open ?? 0) > 0 ? rdOpenDeadline(attendance.deadline) : null;
+    final today = info.start != null && rdDaysBetween(DateTime.now(), info.start!) <= 0;
+    final remindLink = toRemind > 0 && counts != null
+        ? InkWell(
+            key: const Key('rd-today-remind'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => showRdRemindOpenSheet(
+              context,
+              attendanceId: id!,
+              title: info.title,
+              when: rdRemindWhen(info.start, hasTime: hasTime),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    toRemind == counts.open ? l10n.redesignCountersRemind : l10n.redesignRemindSomeLink(toRemind),
+                    style: _linkStyle(p),
+                  ),
+                  Icon(Icons.chevron_right, size: 16, color: p.link),
+                ],
+              ),
+            ),
+          )
+        : null;
+    // Desktop: the reasons of the sign-outs open from the counts (the
+    // phone has its own row "Abmeldungen" for them).
+    final reasonsLink = desktop && excused > 0 && openEvent != null
+        ? InkWell(
+            key: const Key('rd-today-reasons'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: openEvent,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.redesignTodayReasons, style: _linkStyle(p)),
+                  Icon(Icons.chevron_right, size: 16, color: p.link),
+                ],
+              ),
+            ),
+          )
+        : null;
+    final links = [if (remindLink != null) remindLink, if (reasonsLink != null) reasonsLink];
+
     return RdCard(
+      key: const Key('rd-today-next'),
+      onTap: desktop ? openEvent : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -234,8 +308,10 @@ class _NextEventCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: RdEyebrow(
-                  '${l10n.redesignTodayNextEvent} · '
-                  '${info.start == null ? '' : rdRelativeDay(l10n, info.start!)}',
+                  desktop
+                      ? (info.start == null ? '' : rdRelativeDay(l10n, info.start!))
+                      : '${l10n.redesignTodayNextEvent} · '
+                          '${info.start == null ? '' : rdRelativeDay(l10n, info.start!)}',
                 ),
               ),
               if (attendance.isOrgPlan) ...[
@@ -249,6 +325,10 @@ class _NextEventCard extends ConsumerWidget {
                 if (countdown != null) const SizedBox(width: 6),
               ],
               if (countdown != null) RdPill(countdown, tone: RdTone.primary),
+              if (desktop && openEvent != null) ...[
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right, size: 20, color: p.text2),
+              ],
             ],
           ),
           const SizedBox(height: 8),
@@ -275,43 +355,21 @@ class _NextEventCard extends ConsumerWidget {
                             // "offen" always counts the open answers; when
                             // fewer are reminded (stand-ins, another group)
                             // the link says how many.
-                            trailing: toRemind > 0
-                                ? InkWell(
-                                    key: const Key('rd-today-remind'),
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: () => showRdRemindOpenSheet(
-                                      context,
-                                      attendanceId: id,
-                                      title: info.title,
-                                      when: rdRemindWhen(info.start, hasTime: hasTime),
-                                    ),
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(minHeight: 40),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            toRemind == counts.open
-                                                ? l10n.redesignCountersRemind
-                                                : l10n.redesignRemindSomeLink(toRemind),
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                              color: p.link,
-                                              decoration: TextDecoration.underline,
-                                              decorationColor: p.link,
-                                            ),
-                                          ),
-                                          Icon(Icons.chevron_right, size: 16, color: p.link),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : null,
+                            // Desktop: the links get their own line below
+                            // the numbers (the column is narrow).
+                            trailing: desktop || links.isEmpty ? null : links.first,
                           ),
+                          if (desktop && links.isNotEmpty) Wrap(spacing: 16, children: links),
                           if (counts.open == 0 && rdEventExpectsAnswers(type)) ...[
                             const SizedBox(height: 8),
                             Text(l10n.redesignTodayAnswered, style: RdType.meta(p, size: 13)),
+                          ],
+                          if (deadline != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.redesignTodayDeadline(rdDeadlineLabel(deadline)),
+                              style: RdType.meta(p, size: 13),
+                            ),
                           ],
                         ],
                       ),
@@ -323,16 +381,33 @@ class _NextEventCard extends ConsumerWidget {
           if (id != null && canOpen)
             SizedBox(
               width: double.infinity,
-              child: RdPrimaryButton(
-                label: l10n.redesignTodayRecord,
-                icon: Icons.checklist_rounded,
-                onPressed: () => context.push(RedesignRoutes.event(id, record: true)),
-              ),
+              // Desktop: before the day it is no longer the main button
+              // (the one of "Zu erledigen" or none).
+              child: desktop && !today
+                  ? RdOutlineButton(
+                      label: l10n.redesignTodayRecord,
+                      icon: Icons.checklist_rounded,
+                      onPressed: () => context.push(RedesignRoutes.event(id, record: true)),
+                    )
+                  : RdPrimaryButton(
+                      label: l10n.redesignTodayRecord,
+                      icon: Icons.checklist_rounded,
+                      wrapLabel: desktop,
+                      onPressed: () => context.push(RedesignRoutes.event(id, record: true)),
+                    ),
             ),
         ],
       ),
     );
   }
+
+  static TextStyle _linkStyle(RdPalette p) => TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: p.link,
+        decoration: TextDecoration.underline,
+        decorationColor: p.link,
+      );
 
   static String _countsLine(AppLocalizations l10n, RdStatusCounts c) => [
     l10n.redesignTodayCountYes(c.present),
@@ -486,8 +561,7 @@ String _unrecordedLine(WidgetRef ref, List<int> ids) {
 }
 
 /// "Anna Becker, Jonas Klein und 2 weitere" (the Problemfälle on Heute).
-String _criticalNames(AppLocalizations l10n, List<Person> people) {
-  const shown = 2;
+String _criticalNames(AppLocalizations l10n, List<Person> people, {int shown = 2}) {
   final names = [for (final x in people.take(shown)) '${x.firstName} ${x.lastName}'.trim()].join(', ');
   return people.length > shown ? l10n.rdCriticalNames(names, people.length - shown) : names;
 }

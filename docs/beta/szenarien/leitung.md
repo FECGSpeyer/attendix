@@ -41,12 +41,29 @@ Leitung nicht.
   2. Tippe auf eine Zeile, um direkt dorthin zu kommen.
 - **Ergebnis:** Du arbeitest ab, was offen ist. Erledigtes verschwindet aus
   der Liste.
-- **Gut zu wissen:** Darunter stehen die anstehenden Geburtstage. Am Computer
-  zeigt „Heute“ zwei Spalten.
+- **Gut zu wissen:** Darunter stehen die anstehenden Geburtstage.
+- **Am Computer** (breites Fenster) zeigt „Heute“ zwei Spalten:
+  1. Links steht „Zu erledigen“ mit der Zahl der offenen Punkte. Was du
+     direkt erledigen kannst, hat einen Knopf: „Erfassen“ für einen noch
+     nicht erfassten Termin, „Erinnern“ für offene Antworten, wenn die
+     Antwortfrist in den nächsten 7 Tagen endet (ohne Frist: wenn der Termin in
+     den nächsten 7 Tagen ist), und „Abhaken“ für eine fällige Aufgabe der
+     Vorbereitung. Neue Anmeldungen und Problemfälle öffnest du mit einem Tipp
+     auf die Zeile. Ist nichts offen, steht dort „Nichts zu erledigen.“
+  2. Darunter stehen „Meine Aufgaben“ (Teamorganisation, falls vorhanden) und
+     „Nächste Termine“: die Termine nach dem nächsten mit ihren Antworten,
+     dazwischen die Ferien.
+  3. Rechts steht der nächste Termin mit seinen Antworten, darunter sein
+     Ablauf und seine Werke. Die Abmeldungen und ihre Gründe öffnest du über
+     „Gründe“. Ein Tipp auf die Karte öffnet den Termin, ein Tipp auf den
+     Ablauf den ganzen Ablaufplan.
+  4. Oben neben dem Datum stehen die Geburtstage der nächsten 7 Tage, ein
+     Tipp öffnet die Person. Mit dem Plus legst du einen Termin an.
 
 ### L-02 Alle erinnern, die noch nicht geantwortet haben
 
-- **Wo:** Heute › „Erinnern“, oder im Termin › „Offene erinnern“
+- **Wo:** Heute › „Erinnern“, am Computer auch Heute › „Zu erledigen“ ›
+  „Erinnern“, oder im Termin › „Offene erinnern“
 - **Voraussetzung:** Für den Termin fehlen noch Antworten.
 - **Schritte:**
   1. Tippe auf „Erinnern“. Das Blatt zeigt, wie viele noch offen sind, nach

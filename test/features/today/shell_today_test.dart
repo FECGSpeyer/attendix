@@ -19,7 +19,7 @@ import 'package:attendix/features/attendance/data/providers/events_providers.dar
 import 'package:attendix/features/today/data/providers/today_providers.dart';
 import 'package:attendix/features/today/presentation/pages/today_page.dart';
 import 'package:attendix/shared/shell/app_shell.dart';
-import 'package:attendix/shared/widgets/components/components.dart' show RdOutlineButton;
+import 'package:attendix/shared/widgets/components/components.dart' show RdOutlineButton, RdPrimaryButton;
 import 'package:attendix/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -235,7 +235,7 @@ void main() {
     expect(find.text('Warum kannst du nicht?'), findsOneWidget);
   });
 
-  testWidgets('Dirigent with the sidebar: answers and attention, no week list', (tester) async {
+  testWidgets('Dirigent with the sidebar: Zu erledigen, next Termin and the Termine after it', (tester) async {
     _size(tester, const Size(1280, 900));
     await tester.pumpWidget(_app(Role.admin));
     await _settle(tester);
@@ -249,10 +249,19 @@ void main() {
     expect(find.text('Gesamtprobe'), findsOneWidget);
     expect(find.text('Anwesenheit erfassen'), findsOneWidget);
     expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
+    expect(find.text('Zu erledigen'), findsOneWidget);
+    expect(find.text('1 Termin noch nicht erfasst'), findsOneWidget);
     expect(find.text('2 neue Anmeldungen'), findsOneWidget);
-    expect(find.text('3 Abmeldungen für den nächsten Termin'), findsOneWidget);
-    // The week list is gone from Heute: the later Termin is only in Termine.
-    expect(find.text('Registerprobe'), findsNothing);
+    // The sign-outs are no task: their reasons open from the next Termin.
+    expect(find.text('3 Abmeldungen für den nächsten Termin'), findsNothing);
+    expect(find.byKey(const Key('rd-today-reasons')), findsOneWidget);
+    // The next Termin is today: "Anwesenheit erfassen" is the one main
+    // button, "Erfassen" of the past Termin is not.
+    expect(find.widgetWithText(RdPrimaryButton, 'Anwesenheit erfassen'), findsOneWidget);
+    expect(find.widgetWithText(RdOutlineButton, 'Erfassen'), findsOneWidget);
+    // The Termine after the next one, the past one only as a task.
+    expect(find.text('Nächste Termine'), findsOneWidget);
+    expect(find.text('Registerprobe'), findsOneWidget);
     expect(find.text('Vorbei'), findsNothing);
   });
 
@@ -300,7 +309,8 @@ void main() {
   });
 
   testWidgets('next event: zero counters leave no gaps and reminder follows open count', (tester) async {
-    _size(tester, const Size(1280, 900));
+    // Sidebar, one column (the two-column desktop of the Leitung has its own test).
+    _size(tester, const Size(1000, 900));
     await tester.pumpWidget(_app(Role.admin, extra: [
       rdAttendanceCountsProvider.overrideWith(
         (ref, id) async => const RdStatusCounts(present: 15, excused: 1, open: 3),
@@ -308,10 +318,12 @@ void main() {
     ]));
     await _settle(tester);
 
-    expect(find.text('später'), findsNothing);
-    final yes = tester.getRect(find.text('zugesagt'));
-    final excused = tester.getRect(find.textContaining(RegExp(r'^entsch(?:uldigt|\.)$')));
-    final open = tester.getRect(find.text('offen'));
+    // The card of the next Termin (the desktop also lists later ones).
+    Finder inCard(Finder f) => find.descendant(of: find.byKey(const Key('rd-today-next')), matching: f);
+    expect(inCard(find.text('später')), findsNothing);
+    final yes = tester.getRect(inCard(find.text('zugesagt')));
+    final excused = tester.getRect(inCard(find.textContaining(RegExp(r'^entsch(?:uldigt|\.)$'))));
+    final open = tester.getRect(inCard(find.text('offen')));
     final remind = tester.getRect(find.byKey(const Key('rd-today-remind')));
     expect(excused.left - yes.right, inInclusiveRange(12, 24));
     expect(open.left - excused.right, inInclusiveRange(12, 24));
