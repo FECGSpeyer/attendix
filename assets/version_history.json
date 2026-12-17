@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.184.0",
+      "date": "17.12.2026",
+      "changes": [
+        "✨ Heute am Computer für Dirigent und Verantwortliche: „Zu erledigen“ mit direkten Knöpfen (Erfassen, Erinnern, Abhaken), die nächsten Termine mit Ferien, der nächste Termin mit Ablauf und Werken"
+      ]
+    },
+    {
       "version": "0.183.2",
       "date": "16.12.2026",
       "changes": [
