@@ -25350,6 +25350,12 @@ abstract class AppLocalizations {
   /// **'Vergangen · {percent} % da'**
   String redesignEventsPastOwn(Object percent);
 
+  /// redesign.events.pastRate
+  ///
+  /// In de, this message translates to:
+  /// **'Vergangen · {percent} %'**
+  String redesignEventsPastRate(Object percent);
+
   /// redesign.events.percentPresent
   ///
   /// In de, this message translates to:
