@@ -31,10 +31,11 @@ class _LeadDesktop extends ConsumerWidget {
         _SectionTitle(l10n.redesignTodayNextEvent),
         if (next == null)
           RdInfoCard(text: l10n.redesignTodayNoUpcoming, icon: Icons.event_available_outlined)
-        else ...[
+        else
           _NextEventCard(attendance: next, canOpen: true, canRemind: true, desktop: true),
-          // Free and Org-Ablaufpläne of today (only on such a day).
-          const RdTodayOrgPlansCard(),
+        // Free and Org-Ablaufpläne of today (only on such a day).
+        const RdTodayOrgPlansCard(),
+        if (next != null) ...[
           _NextPlanSection(attendance: next),
           _NextWorksSection(attendance: next),
         ],
@@ -170,9 +171,12 @@ class _TodoSection extends ConsumerStatefulWidget {
 }
 
 class _TodoSectionState extends ConsumerState<_TodoSection> {
-  /// Tasks ticked (true) or unticked (false) here, shown so until the list
-  /// of Termine has them that way (realtime), keyed "attendanceId/itemId".
-  final _local = <String, bool>{};
+  /// Tasks ticked here, hidden until the list of Termine arrives again
+  /// after the write (keyed "attendanceId/itemId").
+  final _hidden = <String>{};
+
+  /// Writes still running per key: their task stays hidden meanwhile.
+  final _running = <String, int>{};
 
   /// The group the marks above belong to.
   int? _tenantId;
@@ -183,11 +187,11 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
   static const _maxPrepRows = 3;
   static const _maxRemindRows = 2;
 
-  /// Ticks [item] off (or back on with [done] false). Repository, session
-  /// and container are bound at the tap, so a write (or its undo) after
-  /// leaving Heute or switching the group still goes to this group – or,
-  /// once the account changed, nowhere.
-  void _check(Attendance attendance, ChecklistItem item, {bool done = true}) {
+  /// Ticks [item] off. Repository, writer (with the session of the account)
+  /// and container are bound at the tap, so the write and its "Rückgängig"
+  /// go to this group also after leaving Heute or switching the group, and
+  /// nowhere once the account changed.
+  void _check(Attendance attendance, ChecklistItem item) {
     final id = attendance.id;
     if (id == null || !mounted) return;
     final l10n = context.l10n;
@@ -195,58 +199,59 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
     final write = rdChecklistWriter(context, ref, id);
     final container = ProviderScope.containerOf(context, listen: false);
     final key = '$id/${item.id}';
-    setState(() => _local[key] = done);
-    _writes = _writes.then((_) async {
-      // The checklist as stored now, so changes made elsewhere are kept.
-      Attendance? fresh;
-      try {
-        fresh = await repo.getAttendanceById(id);
-      } catch (_) {
-        fresh = null;
-      }
-      final items = fresh?.checklist ?? attendance.checklist ?? const <ChecklistItem>[];
-      // Deleted meanwhile: nothing to tick.
-      final ok = items.any((i) => i.id == item.id) &&
-          await write([for (final i in items) i.id == item.id ? i.copyWith(completed: done) : i]);
-      container.invalidate(realtimeAttendanceListProvider);
+    setState(() => _hidden.add(key));
+    _enqueue(key, () async {
+      final ok = await _store(repo, write, container, id, item, done: true);
       if (!mounted) return;
       if (!ok) {
-        setState(() => _local.remove(key));
+        setState(() => _hidden.remove(key));
         return;
       }
-      if (done) {
-        ToastHelper.showSuccess(
-          context,
-          l10n.redesignTodayTodoChecked(item.text),
-          action: ToastAction(
-            label: l10n.redesignTodayTodoUndo,
-            onPressed: () => _undo(attendance, item, write, container),
-          ),
-        );
+      ToastHelper.showSuccess(
+        context,
+        l10n.redesignTodayTodoChecked(item.text),
+        action: ToastAction(
+          label: l10n.redesignTodayTodoUndo,
+          onPressed: () {
+            if (mounted) setState(() => _hidden.remove(key));
+            _enqueue(key, () => _store(repo, write, container, id, item, done: false));
+          },
+        ),
+      );
+    });
+  }
+
+  void _enqueue(String key, Future<void> Function() step) {
+    _running[key] = (_running[key] ?? 0) + 1;
+    _writes = _writes.then((_) async {
+      try {
+        await step();
+      } catch (_) {
+        // A failed step must not stop the ones after it.
+      } finally {
+        final left = (_running[key] ?? 1) - 1;
+        left <= 0 ? _running.remove(key) : _running[key] = left;
       }
     });
   }
 
-  /// "Rückgängig" of the toast: with the writer of the tick, also after
-  /// Heute was left or the group switched.
-  void _undo(
-    Attendance attendance,
-    ChecklistItem item,
+  /// Sets [item] of Termin [id] to [done] in the checklist as stored now
+  /// (changes made elsewhere are kept). False when the Termin or the task
+  /// is gone or the write failed.
+  static Future<bool> _store(
+    AttendanceRepository repo,
     Future<bool> Function(List<ChecklistItem>) write,
     ProviderContainer container,
-  ) {
-    final id = attendance.id!;
-    final key = '$id/${item.id}';
-    if (mounted) setState(() => _local[key] = false);
-    _writes = _writes.then((_) async {
-      final list = container.read(realtimeAttendanceListProvider).valueOrNull ?? const <Attendance>[];
-      final items = list.where((a) => a.id == id).firstOrNull?.checklist ?? attendance.checklist ?? const <ChecklistItem>[];
-      if (items.any((i) => i.id == item.id)) {
-        await write([for (final i in items) i.id == item.id ? i.copyWith(completed: false) : i]);
-      }
-      container.invalidate(realtimeAttendanceListProvider);
-      if (mounted) setState(() => _local.remove(key));
-    });
+    int id,
+    ChecklistItem item, {
+    required bool done,
+  }) async {
+    final fresh = await repo.getAttendanceById(id);
+    final items = fresh?.checklist ?? const <ChecklistItem>[];
+    if (!items.any((i) => i.id == item.id)) return false;
+    final ok = await write([for (final i in items) i.id == item.id ? i.copyWith(completed: done) : i]);
+    if (ok) container.invalidate(realtimeAttendanceListProvider);
+    return ok;
   }
 
   @override
@@ -254,58 +259,59 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
     final p = context.rd;
     final l10n = context.l10n;
     final types = widget.types;
+    final typeById = {for (final t in types) t.id: t};
     final next = widget.upcoming.firstOrNull;
-    final nextIsToday =
-        next != null && _startedOrToday(rdEventInfo(next, ref.watch(rdAttendanceTypeProvider(next.typeId))).start);
+    final nextIsToday = next != null && _startedOrToday(rdEventInfo(next, typeById[next.typeId]).start);
 
     final pending = rdLoadedValue(ref.watch(pendingPlayersProvider)) ?? const <Person>[];
     final tenantId = ref.watch(currentTenantProvider)?.id;
     if (tenantId != _tenantId) {
       _tenantId = tenantId;
-      _local.clear();
+      _hidden.clear();
     }
+    // The list arrived again: what it says counts (also a task unticked
+    // elsewhere), except for writes still running.
+    ref.listen(realtimeAttendanceListProvider, (_, next) {
+      if (next.hasValue && !next.isLoading && _hidden.isNotEmpty) {
+        setState(() => _hidden.removeWhere((key) => !_running.containsKey(key)));
+      }
+    });
     final critical =
         rdLoadedValue(ref.watch(criticalPlayersProvider))?.where((x) => !x.paused && x.tenantId == tenantId).toList() ??
         const <Person>[];
     final unrecorded = ref.watch(rdUnrecordedProvider).valueOrNull ?? const <int>[];
     final counts = ref.watch(rdUpcomingCountsProvider).valueOrNull ?? const <int, RdStatusCounts>{};
     final all = ref.watch(realtimeAttendanceListProvider).valueOrNull ?? const <Attendance>[];
-    // A mark of this page wins until the list has the item that way.
-    _local.removeWhere((key, done) {
-      for (final a in all) {
-        for (final i in a.checklist ?? const <ChecklistItem>[]) {
-          if ('${a.id}/${i.id}' == key) return i.completed == done;
-        }
-      }
-      return false;
-    });
     final prep = ref.watch(canViewAttendanceChecklistProvider)
         ? rdDuePrepTasks(all.where((a) => a.id != null && !a.archived && !_eventOver(a, types)))
-            .where((t) => _local['${t.attendance.id}/${t.item.id}'] != true)
+            .where((t) => !_hidden.contains('${t.attendance.id}/${t.item.id}'))
             .toList()
         : const <({Attendance attendance, ChecklistItem item})>[];
 
     // Open answers shortly before the deadline (the next Termin has its
     // own "Erinnern" in its card).
-    final remind = [
-      for (final a in widget.upcoming.skip(1))
-        if (a.id != null)
-          if (counts[a.id] case final c?)
-            if (rdNeedsReminder(
-              start: rdEventInfo(a, ref.watch(rdAttendanceTypeProvider(a.typeId))).start,
-              deadline: a.deadline,
-              open: c.open,
-              expectsAnswers: rdEventExpectsAnswers(ref.watch(rdAttendanceTypeProvider(a.typeId))),
-            ))
-              // Only those the sheet reminds (no stand-ins of a duty Termin,
-              // the own group of a Helfer); nobody: no task.
-              if (ref.watch(rdOpenPersonsProvider(a.id!)).valueOrNull case final people
-                  when people == null || people.isNotEmpty)
-                (attendance: a, open: people?.length ?? c.open),
-    ].take(_maxRemindRows).toList();
+    final remind = <({Attendance attendance, List<Person> people})>[];
+    for (final a in widget.upcoming.skip(1)) {
+      if (remind.length >= _maxRemindRows) break;
+      final c = a.id == null ? null : counts[a.id];
+      if (c == null) continue;
+      final type = typeById[a.typeId];
+      if (!rdNeedsReminder(
+        start: rdEventInfo(a, type).start,
+        deadline: a.deadline,
+        open: c.open,
+        expectsAnswers: rdEventExpectsAnswers(type),
+      )) {
+        continue;
+      }
+      // Only those the sheet reminds (no stand-ins of a duty Termin, the
+      // own group of a Helfer): shown once they are known, nobody: no task.
+      final people = rdLoadedValue(ref.watch(rdOpenPersonsProvider(a.id!)));
+      if (people != null && people.isNotEmpty) remind.add((attendance: a, people: people));
+    }
 
     String eventLabel(Attendance a) => [
-          rdEventInfo(a, ref.watch(rdAttendanceTypeProvider(a.typeId))).title,
+          rdEventInfo(a, typeById[a.typeId]).title,
           if (EventListUtils.parse(a.date) case final d?) '${d.day}.${d.month}.',
         ].join(' ');
 
@@ -322,7 +328,7 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
           // Newest first: the one most likely still to be recorded.
           onAction: () => context.push(RedesignRoutes.event(unrecorded.last, record: true)),
         ),
-      for (final r in remind) _remindRow(context, r.attendance, r.open, eventLabel(r.attendance)),
+      for (final r in remind) _remindRow(context, r.attendance, r.people, eventLabel(r.attendance), typeById[r.attendance.typeId]),
       if (prep.length > _maxPrepRows)
         _TodoRow(
           key: const Key('rd-today-prep'),
@@ -405,15 +411,13 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
     );
   }
 
-  Widget _remindRow(BuildContext context, Attendance a, int open, String label) {
+  Widget _remindRow(BuildContext context, Attendance a, List<Person> people, String label, AttendanceType? type) {
     final p = context.rd;
     final l10n = context.l10n;
     final id = a.id!;
-    final type = ref.watch(rdAttendanceTypeProvider(a.typeId));
     final info = rdEventInfo(a, type);
     final hasTime = (a.startTime ?? type?.startTime)?.isNotEmpty ?? false;
-    final people = ref.watch(rdOpenPersonsProvider(id)).valueOrNull;
-    final count = people?.length ?? open;
+    final count = people.length;
     final deadline = rdOpenDeadline(a.deadline);
     return _TodoRow(
       key: Key('rd-today-todo-remind-$id'),
@@ -421,7 +425,7 @@ class _TodoSectionState extends ConsumerState<_TodoSection> {
       title: l10n.redesignTodayTodoRemind(count, label),
       subtitle: [
         if (deadline != null) l10n.redesignTodayDeadline(rdDeadlineLabel(deadline)),
-        if (people != null && people.isNotEmpty) _criticalNames(l10n, people, shown: 3),
+        _criticalNames(l10n, people, shown: 3),
       ].join(' · '),
       action: l10n.redesignCountersRemind,
       onAction: () => showRdRemindOpenSheet(

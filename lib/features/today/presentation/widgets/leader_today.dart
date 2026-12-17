@@ -24,6 +24,7 @@ import '../../../../core/utils/toast_helper.dart' show ToastAction, ToastHelper;
 import '../../../../core/utils/event_list_utils.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/person/person.dart';
+import '../../../../data/repositories/attendance_repository.dart' show AttendanceRepository;
 import '../../../../data/models/song/song.dart' show Song, SongExtension;
 import '../../../../data/repositories/sign_in_out_repository.dart' show CrossTenantPersonAttendance;
 import '../../../../l10n/l10n.dart';

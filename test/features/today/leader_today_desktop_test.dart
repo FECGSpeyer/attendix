@@ -106,8 +106,10 @@ void main() {
       });
       expect(find.text('Noten kopieren'), findsOneWidget);
       await tester.tap(find.widgetWithText(RdOutlineButton, 'Abhaken'));
-      await settleUi(tester);
+      await tester.pump();
+      // Hidden at once, while the write runs.
       expect(find.text('Noten kopieren'), findsNothing);
+      await settleUi(tester);
       expect(find.text('Abgehakt: Noten kopieren'), findsOneWidget);
       expect(find.textContaining(RegExp('rückgängig', caseSensitive: false)), findsOneWidget);
     });

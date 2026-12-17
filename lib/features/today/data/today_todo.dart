@@ -82,7 +82,9 @@ List<RdUpcomingEntry> rdUpcomingEntries(
   var h = 0;
   void newMonth(DateTime day) {
     final m = DateTime(day.year, day.month);
-    if (month != null && m != month) result.add(RdUpcomingEntry.month(m));
+    final current = month;
+    if (current != null && !m.isAfter(current)) return;
+    if (current != null) result.add(RdUpcomingEntry.month(m));
     month = m;
   }
 
@@ -91,7 +93,7 @@ List<RdUpcomingEntry> rdUpcomingEntries(
     // starts in a new month stands below that month's name.
     while (h < shown.length && !_day(shown[h].startDate).isAfter(e.day)) {
       final start = _day(shown[h].startDate);
-      if (start.isAfter(today)) newMonth(start);
+      if (!start.isBefore(today)) newMonth(start);
       result.add(RdUpcomingEntry.holiday(shown[h++]));
     }
     newMonth(e.day);

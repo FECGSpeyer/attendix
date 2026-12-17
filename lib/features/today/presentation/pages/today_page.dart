@@ -10,8 +10,10 @@ import '../../../../core/providers/dashboard_providers.dart';
 import '../../../../core/providers/debug_providers.dart';
 import '../../../../core/providers/message_providers.dart';
 import '../../../../core/providers/holiday_providers.dart' show holidaysProvider;
-import '../../../../core/providers/plan_providers.dart' show mySharedPlansProvider, orgPlansProvider;
-import '../../../../core/providers/song_providers.dart' show songsProvider;
+import '../../../../core/providers/attendance_detail_providers.dart' show attendanceDetailProvider;
+import '../../../../core/providers/plan_providers.dart'
+    show comingPlanAttendancesProvider, mySharedPlansProvider, orgPlansProvider;
+import '../../../../core/providers/song_providers.dart' show currentSongsProvider, songsProvider;
 import '../../../attendance/data/providers/event_works_providers.dart' show rdEventWorksProvider;
 import '../../../../core/providers/player_providers.dart';
 import '../../../../core/providers/realtime_providers.dart';
@@ -64,6 +66,9 @@ class RdTodayPage extends ConsumerWidget {
       ref.invalidate(holidaysProvider);
       ref.invalidate(songsProvider);
       ref.invalidate(rdEventWorksProvider);
+      ref.invalidate(currentSongsProvider);
+      ref.invalidate(comingPlanAttendancesProvider);
+      ref.invalidate(attendanceDetailProvider);
     }
     if (role.isParent) {
       ref.invalidate(childrenAttendancesProvider);
