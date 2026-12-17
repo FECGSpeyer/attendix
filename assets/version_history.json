@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.184.1",
+      "date": "17.12.2026",
+      "changes": [
+        "🐛 Hinweis „Kalender-Abo neu einrichten“: „Erledigt“ blendet ihn für dieses Abo dauerhaft aus, „Später“ für 7 Tage. Er erscheint nicht mehr bei jedem App-Start."
+      ]
+    },
+    {
       "version": "0.184.0",
       "date": "17.12.2026",
       "changes": [
