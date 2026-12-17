@@ -31518,6 +31518,12 @@ abstract class AppLocalizations {
   /// **'Anstehende Geburtstage: {list}'**
   String redesignTodayBirthdays(Object list);
 
+  /// redesign.today.birthdaysLabel
+  ///
+  /// In de, this message translates to:
+  /// **'Geburtstage'**
+  String get redesignTodayBirthdaysLabel;
+
   /// redesign.today.changeAnswer
   ///
   /// In de, this message translates to:
@@ -31632,6 +31638,12 @@ abstract class AppLocalizations {
   /// **'Hallo {name}'**
   String redesignTodayGreeting(Object name);
 
+  /// redesign.today.holiday
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · {range}'**
+  String redesignTodayHoliday(Object name, Object range);
+
   /// redesign.today.inHours
   ///
   /// In de, this message translates to:
@@ -31667,6 +31679,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mehr zum Termin'**
   String get redesignTodayMore;
+
+  /// redesign.today.moreCount
+  ///
+  /// In de, this message translates to:
+  /// **'+{count}'**
+  String redesignTodayMoreCount(Object count);
 
   /// redesign.today.mySection
   ///
@@ -31794,6 +31812,12 @@ abstract class AppLocalizations {
   /// **'Grund: {reason}'**
   String redesignTodayReasonIs(Object reason);
 
+  /// redesign.today.reasons
+  ///
+  /// In de, this message translates to:
+  /// **'Gründe'**
+  String get redesignTodayReasons;
+
   /// redesign.today.record
   ///
   /// In de, this message translates to:
@@ -31824,6 +31848,54 @@ abstract class AppLocalizations {
   /// **'Diese Woche'**
   String get redesignTodayThisWeek;
 
+  /// redesign.today.todo
+  ///
+  /// In de, this message translates to:
+  /// **'Zu erledigen'**
+  String get redesignTodayTodo;
+
+  /// redesign.today.todoCheck
+  ///
+  /// In de, this message translates to:
+  /// **'Abhaken'**
+  String get redesignTodayTodoCheck;
+
+  /// redesign.today.todoChecked
+  ///
+  /// In de, this message translates to:
+  /// **'Abgehakt: {task}'**
+  String redesignTodayTodoChecked(Object task);
+
+  /// redesign.today.todoNone
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts zu erledigen.'**
+  String get redesignTodayTodoNone;
+
+  /// redesign.today.todoPrep
+  ///
+  /// In de, this message translates to:
+  /// **'Vorbereitung · {event}'**
+  String redesignTodayTodoPrep(Object event);
+
+  /// redesign.today.todoRecord
+  ///
+  /// In de, this message translates to:
+  /// **'Erfassen'**
+  String get redesignTodayTodoRecord;
+
+  /// redesign.today.todoRemind
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {1 ohne Antwort · {event}} other {{count} ohne Antwort · {event}}}'**
+  String redesignTodayTodoRemind(num count, Object event);
+
+  /// redesign.today.todoUndo
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get redesignTodayTodoUndo;
+
   /// redesign.today.unrecorded
   ///
   /// In de, this message translates to:
@@ -31835,6 +31907,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Als Nächstes'**
   String get redesignTodayUpNext;
+
+  /// redesign.today.upcoming
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Termine'**
+  String get redesignTodayUpcoming;
 
   /// redesign.today.viewerHint
   ///

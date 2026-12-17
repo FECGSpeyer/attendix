@@ -24808,6 +24808,10 @@
       "list": {}
     }
   },
+  "redesignTodayBirthdaysLabel": "Geburtstage",
+  "@redesignTodayBirthdaysLabel": {
+    "description": "redesign.today.birthdaysLabel"
+  },
   "redesignTodayChangeAnswer": "Ändern",
   "@redesignTodayChangeAnswer": {
     "description": "redesign.today.changeAnswer"
@@ -24913,6 +24917,14 @@
       "name": {}
     }
   },
+  "redesignTodayHoliday": "{name} · {range}",
+  "@redesignTodayHoliday": {
+    "description": "redesign.today.holiday",
+    "placeholders": {
+      "name": {},
+      "range": {}
+    }
+  },
   "redesignTodayInHours": "{count, plural, one {in {count} Std.} other {in {count} Std.}}",
   "@redesignTodayInHours": {
     "description": "redesign.today.inHours",
@@ -24946,6 +24958,13 @@
   "redesignTodayMore": "Mehr zum Termin",
   "@redesignTodayMore": {
     "description": "redesign.today.more"
+  },
+  "redesignTodayMoreCount": "+{count}",
+  "@redesignTodayMoreCount": {
+    "description": "redesign.today.moreCount",
+    "placeholders": {
+      "count": {}
+    }
   },
   "redesignTodayMySection": "Meine Stimme",
   "@redesignTodayMySection": {
@@ -25052,6 +25071,10 @@
       "reason": {}
     }
   },
+  "redesignTodayReasons": "Gründe",
+  "@redesignTodayReasons": {
+    "description": "redesign.today.reasons"
+  },
   "redesignTodayRecord": "Anwesenheit erfassen",
   "@redesignTodayRecord": {
     "description": "redesign.today.record"
@@ -25077,6 +25100,50 @@
   "@redesignTodayThisWeek": {
     "description": "redesign.today.thisWeek"
   },
+  "redesignTodayTodo": "Zu erledigen",
+  "@redesignTodayTodo": {
+    "description": "redesign.today.todo"
+  },
+  "redesignTodayTodoCheck": "Abhaken",
+  "@redesignTodayTodoCheck": {
+    "description": "redesign.today.todoCheck"
+  },
+  "redesignTodayTodoChecked": "Abgehakt: {task}",
+  "@redesignTodayTodoChecked": {
+    "description": "redesign.today.todoChecked",
+    "placeholders": {
+      "task": {}
+    }
+  },
+  "redesignTodayTodoNone": "Nichts zu erledigen.",
+  "@redesignTodayTodoNone": {
+    "description": "redesign.today.todoNone"
+  },
+  "redesignTodayTodoPrep": "Vorbereitung · {event}",
+  "@redesignTodayTodoPrep": {
+    "description": "redesign.today.todoPrep",
+    "placeholders": {
+      "event": {}
+    }
+  },
+  "redesignTodayTodoRecord": "Erfassen",
+  "@redesignTodayTodoRecord": {
+    "description": "redesign.today.todoRecord"
+  },
+  "redesignTodayTodoRemind": "{count, plural, one {1 ohne Antwort · {event}} other {{count} ohne Antwort · {event}}}",
+  "@redesignTodayTodoRemind": {
+    "description": "redesign.today.todoRemind",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "event": {}
+    }
+  },
+  "redesignTodayTodoUndo": "Rückgängig",
+  "@redesignTodayTodoUndo": {
+    "description": "redesign.today.todoUndo"
+  },
   "redesignTodayUnrecorded": "{count, plural, one {1 Termin noch nicht erfasst} other {{count} Termine noch nicht erfasst}}",
   "@redesignTodayUnrecorded": {
     "description": "redesign.today.unrecorded",
@@ -25089,6 +25156,10 @@
   "redesignTodayUpNext": "Als Nächstes",
   "@redesignTodayUpNext": {
     "description": "redesign.today.upNext"
+  },
+  "redesignTodayUpcoming": "Nächste Termine",
+  "@redesignTodayUpcoming": {
+    "description": "redesign.today.upcoming"
   },
   "redesignTodayViewerHint": "Als Beobachter siehst du den Überblick. Einzelne Termine öffnet die Leitung.",
   "@redesignTodayViewerHint": {

@@ -267,7 +267,8 @@ class _RdPlanTimelineState extends State<RdPlanTimeline> with _MinuteTicker {
         child: Row(
           children: [
             SizedBox(
-              width: 46,
+              // Grows with the text size: "17:50" stays on one line.
+              width: MediaQuery.textScalerOf(context).scale(46),
               child: Text(
                 time,
                 style: TextStyle(

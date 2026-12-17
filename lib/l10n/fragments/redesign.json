@@ -159,7 +159,20 @@
         "reasonIs": "Grund: {reason}",
         "changeTo": "Antwort ändern",
         "noSignOut": "Abmelden ist bei diesem Termin nicht vorgesehen.",
-        "prepDue": "{count, plural, one {1 Aufgabe zur Vorbereitung fällig} other {{count} Aufgaben zur Vorbereitung fällig}}"
+        "prepDue": "{count, plural, one {1 Aufgabe zur Vorbereitung fällig} other {{count} Aufgaben zur Vorbereitung fällig}}",
+        "todo": "Zu erledigen",
+        "todoNone": "Nichts zu erledigen.",
+        "todoRecord": "Erfassen",
+        "todoRemind": "{count, plural, one {1 ohne Antwort · {event}} other {{count} ohne Antwort · {event}}}",
+        "todoPrep": "Vorbereitung · {event}",
+        "todoCheck": "Abhaken",
+        "todoChecked": "Abgehakt: {task}",
+        "todoUndo": "Rückgängig",
+        "upcoming": "Nächste Termine",
+        "reasons": "Gründe",
+        "holiday": "{name} · {range}",
+        "birthdaysLabel": "Geburtstage",
+        "moreCount": "+{count}"
       },
       "applicant": {
         "title": "Bewerbung",
@@ -2006,7 +2019,20 @@
         "reasonIs": "Reason: {reason}",
         "changeTo": "Change answer",
         "noSignOut": "Signing out is not offered for this event.",
-        "prepDue": "{count, plural, one {1 preparation task due} other {{count} preparation tasks due}}"
+        "prepDue": "{count, plural, one {1 preparation task due} other {{count} preparation tasks due}}",
+        "todo": "To do",
+        "todoNone": "Nothing to do.",
+        "todoRecord": "Record",
+        "todoRemind": "{count, plural, one {1 without answer · {event}} other {{count} without answer · {event}}}",
+        "todoPrep": "Preparation · {event}",
+        "todoCheck": "Check off",
+        "todoChecked": "Checked off: {task}",
+        "todoUndo": "Undo",
+        "upcoming": "Upcoming events",
+        "reasons": "Reasons",
+        "holiday": "{name} · {range}",
+        "birthdaysLabel": "Birthdays",
+        "moreCount": "+{count}"
       },
       "applicant": {
         "title": "Application",
