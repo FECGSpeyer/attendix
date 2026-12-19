@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.185.0",
+      "date": "19.12.2026",
+      "changes": [
+        "✨ Ablaufplan: neues Feld „Info für Technik“ (Mischpult, Beamer) bei Plänen, die mit der Gemeinde App verknüpft sind"
+      ]
+    },
+    {
       "version": "0.184.2",
       "date": "19.12.2026",
       "changes": [
