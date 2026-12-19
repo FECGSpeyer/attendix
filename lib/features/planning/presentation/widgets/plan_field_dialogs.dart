@@ -11,6 +11,7 @@ class PlanFieldInput {
     required this.name,
     this.conductor = '',
     this.info,
+    this.techInfo,
     this.minutes,
     this.needsBeamer,
   });
@@ -18,6 +19,9 @@ class PlanFieldInput {
   final String name;
   final String conductor;
   final String? info;
+
+  /// Hinweise nur für die Technik; null, wenn das Feld nicht angezeigt wurde.
+  final String? techInfo;
   final int? minutes;
   final bool? needsBeamer;
 }

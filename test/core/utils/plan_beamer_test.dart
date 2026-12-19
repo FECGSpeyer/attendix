@@ -169,4 +169,11 @@ void main() {
     expect(PlanBeamer.gemeindeAppKeyHash('abc'),
         'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   });
+
+  test('Technik-Info survives a load/save round trip (Gemeinde App field)', () {
+    final field = PlanField.fromJson({'id': 'a', 'name': 'Lied', 'techInfo': 'Mikro 3 für Gitarre'});
+    expect(field.techInfo, 'Mikro 3 für Gitarre');
+    expect(field.toJson()['techInfo'], 'Mikro 3 für Gitarre');
+    expect(PlanField.fromJson({'id': 'a', 'name': 'Lied'}).toJson().containsKey('techInfo'), isFalse);
+  });
 }

@@ -163,6 +163,8 @@ extension _PlanningSheetActions on _PlanningPageState {
     final hasBlocks = !isAgenda && _fields.any(PlanUtils.isGroupHead);
     final org = ref.read(currentOrganisationProvider).valueOrNull;
     final showBeamer = PlanBeamer.active(org, _isOrgPlan) && !isNote;
+    // Only plans that go to the Gemeinde App carry the Technik notes.
+    final showTechInfo = PlanBeamer.gemeindeAppLinked(org) && _isOrgPlan && !isNote && !isAgenda;
     final loadGen = _loadGen;
     // Fields are edited right in the sheet (no second dialog) and saved when
     // the sheet closes.
@@ -183,9 +185,11 @@ extension _PlanningSheetActions on _PlanningPageState {
                 initialName: field.name,
                 initialConductor: field.conductor,
                 initialInfo: field.info,
+                initialTechInfo: field.techInfo,
                 initialMinutes: int.tryParse(field.time) ?? 20,
                 withConductor: !isNote,
                 withInfo: !isNote,
+                withTechInfo: showTechInfo,
                 withMinutes: !isNote,
                 beamer:
                     showBeamer
@@ -248,6 +252,7 @@ extension _PlanningSheetActions on _PlanningPageState {
                 name: name,
                 conductor: e.conductor,
                 info: e.info,
+                techInfo: showTechInfo ? ((e.techInfo ?? '').isEmpty ? null : e.techInfo) : field.techInfo,
                 time: e.minutes?.toString() ?? field.time,
                 needsBeamer: showBeamer ? e.needsBeamer : field.needsBeamer,
               );

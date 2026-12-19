@@ -18,6 +18,7 @@ _$PlanFieldImpl _$$PlanFieldImplFromJson(Map<String, dynamic> json) =>
       currentTime: json['currentTime'] as String?,
       songId: const PlanIntConverter().fromJson(json['songId']),
       info: json['info'] as String?,
+      techInfo: json['techInfo'] as String?,
       agendaItemId: json['agendaItemId'] as String?,
       isGroup:
           json['isGroup'] == null
@@ -50,6 +51,7 @@ Map<String, dynamic> _$$PlanFieldImplToJson(
   if (const PlanIntConverter().toJson(instance.songId) case final value?)
     'songId': value,
   if (instance.info case final value?) 'info': value,
+  if (instance.techInfo case final value?) 'techInfo': value,
   if (instance.agendaItemId case final value?) 'agendaItemId': value,
   if (const PlanBoolConverter().toJson(instance.isGroup) case final value?)
     'isGroup': value,

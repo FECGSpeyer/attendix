@@ -13034,6 +13034,14 @@
       "error": {}
     }
   },
+  "planningFlutterTechInfo": "Info für Technik",
+  "@planningFlutterTechInfo": {
+    "description": "planning.flutter.techInfo"
+  },
+  "planningFlutterTechInfoHint": "Mischpult, Beamer … (nur für die Technik)",
+  "@planningFlutterTechInfoHint": {
+    "description": "planning.flutter.techInfoHint"
+  },
   "planningFlutterTelegramNotConfigured": "Telegram nicht konfiguriert",
   "@planningFlutterTelegramNotConfigured": {
     "description": "planning.flutter.telegramNotConfigured"
