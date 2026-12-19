@@ -16921,6 +16921,18 @@ abstract class AppLocalizations {
   /// **'Fehler beim Teilen: {error}'**
   String planningFlutterShareFailedWith(Object error);
 
+  /// planning.flutter.techInfo
+  ///
+  /// In de, this message translates to:
+  /// **'Info für Technik'**
+  String get planningFlutterTechInfo;
+
+  /// planning.flutter.techInfoHint
+  ///
+  /// In de, this message translates to:
+  /// **'Mischpult, Beamer … (nur für die Technik)'**
+  String get planningFlutterTechInfoHint;
+
   /// planning.flutter.telegramNotConfigured
   ///
   /// In de, this message translates to:

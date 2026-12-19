@@ -208,7 +208,9 @@ sieht.
   Ändert ihn dort jemand, während du ihn offen hast, lädt er sich neu und du
   siehst „Der Plan wurde gerade an anderer Stelle geändert und ist
   aktualisiert.“ Ist er dort noch nicht veröffentlicht, steht das oben im
-  Editor; Mitglieder sehen ihn dann noch nicht.
+  Editor; Mitglieder sehen ihn dann noch nicht. Bei solchen Plänen hat jeder
+  Punkt unter „Info“ zusätzlich „Info für Technik“ für Hinweise zu Mischpult
+  und Beamer. Das sehen nur Planende und die Technik, nicht die Mitglieder.
 
 ### H-13 Die Anwesenheit eines Termins als Excel speichern
 

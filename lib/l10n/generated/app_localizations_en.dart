@@ -10510,6 +10510,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planningFlutterTechInfo => 'Info for tech team';
+
+  @override
+  String get planningFlutterTechInfoHint =>
+      'Mixing desk, projector … (tech team only)';
+
+  @override
   String get planningFlutterTelegramNotConfigured =>
       'Telegram is not configured';
 

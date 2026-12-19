@@ -74,6 +74,10 @@ class PlanField with _$PlanField {
     @PlanIntConverter() int? songId,
     String? info,
 
+    /// Hinweise nur für die Technik (Mischpult, Beamer). Wird mit der
+    /// Gemeinde App geteilt und nur bei verknüpften Plänen angezeigt.
+    String? techInfo,
+
     /// Set when the field is an agenda item (TOP) of the team organisation.
     String? agendaItemId,
 

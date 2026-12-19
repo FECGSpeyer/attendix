@@ -28,9 +28,11 @@ class RdPlanFieldForm extends StatefulWidget {
     this.initialName,
     this.initialConductor,
     this.initialInfo,
+    this.initialTechInfo,
     this.initialMinutes,
     this.withConductor = true,
     this.withInfo = true,
+    this.withTechInfo = false,
     this.withMinutes = true,
     this.autofocus = false,
     this.singleLineName = false,
@@ -43,9 +45,14 @@ class RdPlanFieldForm extends StatefulWidget {
   final String? initialName;
   final String? initialConductor;
   final String? initialInfo;
+  final String? initialTechInfo;
   final int? initialMinutes;
   final bool withConductor;
   final bool withInfo;
+
+  /// "Info für Technik" (Mischpult, Beamer) under "Info"; only for plans
+  /// linked with the Gemeinde App.
+  final bool withTechInfo;
   final bool withMinutes;
   final bool autofocus;
 
@@ -63,6 +70,7 @@ class _RdPlanFieldFormState extends State<RdPlanFieldForm> {
   late final TextEditingController _name = TextEditingController(text: widget.initialName ?? '');
   late final TextEditingController _conductor = TextEditingController(text: widget.initialConductor ?? '');
   late final TextEditingController _info = TextEditingController(text: widget.initialInfo ?? '');
+  late final TextEditingController _techInfo = TextEditingController(text: widget.initialTechInfo ?? '');
   late final TextEditingController _minutes = TextEditingController(text: widget.initialMinutes?.toString() ?? '');
   late bool? _manualBeamer = widget.beamer?.manual;
 
@@ -71,6 +79,7 @@ class _RdPlanFieldFormState extends State<RdPlanFieldForm> {
     _name.dispose();
     _conductor.dispose();
     _info.dispose();
+    _techInfo.dispose();
     _minutes.dispose();
     super.dispose();
   }
@@ -81,11 +90,13 @@ class _RdPlanFieldFormState extends State<RdPlanFieldForm> {
 
   void _report() {
     final info = _info.text.trim();
+    final techInfo = _techInfo.text.trim();
     widget.onChanged(
       PlanFieldInput(
         name: _name.text.trim(),
         conductor: _conductor.text.trim(),
         info: info.isEmpty ? null : info,
+        techInfo: widget.withTechInfo ? techInfo : null,
         minutes: _minutesValue,
         needsBeamer: widget.beamer != null ? _manualBeamer : null,
       ),
@@ -175,6 +186,14 @@ class _RdPlanFieldFormState extends State<RdPlanFieldForm> {
                 l10n.planningInfo,
                 widget.labels.infoHint ?? l10n.planningInfoOptional,
                 key: const Key('rd-plan-field-info'),
+                maxLines: 3,
+              ),
+            if (widget.withTechInfo)
+              _text(
+                _techInfo,
+                l10n.planningFlutterTechInfo,
+                l10n.planningFlutterTechInfoHint,
+                key: const Key('rd-plan-field-tech-info'),
                 maxLines: 3,
               ),
           ],

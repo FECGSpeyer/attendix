@@ -33,6 +33,10 @@ mixin _$PlanField {
   int? get songId => throw _privateConstructorUsedError;
   String? get info => throw _privateConstructorUsedError;
 
+  /// Hinweise nur für die Technik (Mischpult, Beamer). Wird mit der
+  /// Gemeinde App geteilt und nur bei verknüpften Plänen angezeigt.
+  String? get techInfo => throw _privateConstructorUsedError;
+
   /// Set when the field is an agenda item (TOP) of the team organisation.
   String? get agendaItemId => throw _privateConstructorUsedError;
 
@@ -89,6 +93,7 @@ abstract class $PlanFieldCopyWith<$Res> {
     String? currentTime,
     @PlanIntConverter() int? songId,
     String? info,
+    String? techInfo,
     String? agendaItemId,
     @PlanBoolConverter() bool isGroup,
     String? groupId,
@@ -125,6 +130,7 @@ class _$PlanFieldCopyWithImpl<$Res, $Val extends PlanField>
     Object? currentTime = freezed,
     Object? songId = freezed,
     Object? info = freezed,
+    Object? techInfo = freezed,
     Object? agendaItemId = freezed,
     Object? isGroup = null,
     Object? groupId = freezed,
@@ -170,6 +176,11 @@ class _$PlanFieldCopyWithImpl<$Res, $Val extends PlanField>
                 freezed == info
                     ? _value.info
                     : info // ignore: cast_nullable_to_non_nullable
+                        as String?,
+            techInfo:
+                freezed == techInfo
+                    ? _value.techInfo
+                    : techInfo // ignore: cast_nullable_to_non_nullable
                         as String?,
             agendaItemId:
                 freezed == agendaItemId
@@ -262,6 +273,7 @@ abstract class _$$PlanFieldImplCopyWith<$Res>
     String? currentTime,
     @PlanIntConverter() int? songId,
     String? info,
+    String? techInfo,
     String? agendaItemId,
     @PlanBoolConverter() bool isGroup,
     String? groupId,
@@ -299,6 +311,7 @@ class __$$PlanFieldImplCopyWithImpl<$Res>
     Object? currentTime = freezed,
     Object? songId = freezed,
     Object? info = freezed,
+    Object? techInfo = freezed,
     Object? agendaItemId = freezed,
     Object? isGroup = null,
     Object? groupId = freezed,
@@ -344,6 +357,11 @@ class __$$PlanFieldImplCopyWithImpl<$Res>
             freezed == info
                 ? _value.info
                 : info // ignore: cast_nullable_to_non_nullable
+                    as String?,
+        techInfo:
+            freezed == techInfo
+                ? _value.techInfo
+                : techInfo // ignore: cast_nullable_to_non_nullable
                     as String?,
         agendaItemId:
             freezed == agendaItemId
@@ -402,6 +420,7 @@ class _$PlanFieldImpl implements _PlanField {
     this.currentTime,
     @PlanIntConverter() this.songId,
     this.info,
+    this.techInfo,
     this.agendaItemId,
     @PlanBoolConverter() this.isGroup = false,
     this.groupId,
@@ -434,6 +453,11 @@ class _$PlanFieldImpl implements _PlanField {
   final int? songId;
   @override
   final String? info;
+
+  /// Hinweise nur für die Technik (Mischpult, Beamer). Wird mit der
+  /// Gemeinde App geteilt und nur bei verknüpften Plänen angezeigt.
+  @override
+  final String? techInfo;
 
   /// Set when the field is an agenda item (TOP) of the team organisation.
   @override
@@ -479,7 +503,7 @@ class _$PlanFieldImpl implements _PlanField {
 
   @override
   String toString() {
-    return 'PlanField(id: $id, name: $name, time: $time, conductor: $conductor, currentTime: $currentTime, songId: $songId, info: $info, agendaItemId: $agendaItemId, isGroup: $isGroup, groupId: $groupId, isNote: $isNote, uid: $uid, needsBeamer: $needsBeamer, beamerFile: $beamerFile, registerPlan: $registerPlan)';
+    return 'PlanField(id: $id, name: $name, time: $time, conductor: $conductor, currentTime: $currentTime, songId: $songId, info: $info, techInfo: $techInfo, agendaItemId: $agendaItemId, isGroup: $isGroup, groupId: $groupId, isNote: $isNote, uid: $uid, needsBeamer: $needsBeamer, beamerFile: $beamerFile, registerPlan: $registerPlan)';
   }
 
   @override
@@ -496,6 +520,8 @@ class _$PlanFieldImpl implements _PlanField {
                 other.currentTime == currentTime) &&
             (identical(other.songId, songId) || other.songId == songId) &&
             (identical(other.info, info) || other.info == info) &&
+            (identical(other.techInfo, techInfo) ||
+                other.techInfo == techInfo) &&
             (identical(other.agendaItemId, agendaItemId) ||
                 other.agendaItemId == agendaItemId) &&
             (identical(other.isGroup, isGroup) || other.isGroup == isGroup) &&
@@ -521,6 +547,7 @@ class _$PlanFieldImpl implements _PlanField {
     currentTime,
     songId,
     info,
+    techInfo,
     agendaItemId,
     isGroup,
     groupId,
@@ -554,6 +581,7 @@ abstract class _PlanField implements PlanField {
     final String? currentTime,
     @PlanIntConverter() final int? songId,
     final String? info,
+    final String? techInfo,
     final String? agendaItemId,
     @PlanBoolConverter() final bool isGroup,
     final String? groupId,
@@ -585,6 +613,11 @@ abstract class _PlanField implements PlanField {
   int? get songId;
   @override
   String? get info;
+
+  /// Hinweise nur für die Technik (Mischpult, Beamer). Wird mit der
+  /// Gemeinde App geteilt und nur bei verknüpften Plänen angezeigt.
+  @override
+  String? get techInfo;
 
   /// Set when the field is an agenda item (TOP) of the team organisation.
   @override

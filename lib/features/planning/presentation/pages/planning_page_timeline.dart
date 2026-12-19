@@ -231,6 +231,24 @@ extension _PlanningTimeline on _PlanningPageState {
         sub.add(Text(field.info!, style: RdType.meta(p, size: 13).copyWith(fontStyle: FontStyle.italic)));
       }
     }
+    if (_gemeindeAppLinked && _isOrgPlan && !isHead && !isNote && !isAgenda && (field.techInfo ?? '').isNotEmpty) {
+      sub.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(Icons.tune, size: 14, color: p.text2),
+              ),
+              const SizedBox(width: 4),
+              Flexible(child: Text(field.techInfo!, style: RdType.meta(p, size: 13))),
+            ],
+          ),
+        ),
+      );
+    }
     // "Ohne Tenor" stands at the Werke of the Termin (Überblick), not here.
     if (showBeamer && !isHead && !isNote && !isAgenda && PlanBeamer.needsBeamer(field)) {
       final file = _beamerFileOf(field);
