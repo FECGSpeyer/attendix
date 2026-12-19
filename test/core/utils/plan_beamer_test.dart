@@ -98,6 +98,18 @@ void main() {
     expect(PlanBeamer.fileOf(f('x'), lookup), isNull);
   });
 
+  test('rememberedForSong: Werk file, row without own file or a same-named copy', () {
+    const original = BeamerFile(name: 'Im Stalle geboren.sng', path: 'Lieder/I/Im Stalle geboren.sng');
+    const copy = BeamerFile(name: 'Im Stalle geboren.sng', path: 'Gottesdienste/2026-12-26/Im Stalle geboren.sng');
+    const other = BeamerFile(name: 'Er kam als Retter.sng', path: 'Gottesdienste/2026-12-26/Er kam als Retter.sng');
+    BeamerFile? lookup(int id) => id == 7 ? original : null;
+    expect(PlanBeamer.rememberedForSong(f('x', songId: 7), lookup), isTrue);
+    expect(PlanBeamer.rememberedForSong(f('x', songId: 7, beamerFile: copy), lookup), isTrue);
+    expect(PlanBeamer.rememberedForSong(f('x', songId: 7, beamerFile: other), lookup), isFalse);
+    expect(PlanBeamer.rememberedForSong(f('x', songId: 8, beamerFile: copy), lookup), isFalse);
+    expect(PlanBeamer.rememberedForSong(f('x', beamerFile: copy), lookup), isFalse);
+  });
+
   test('plan rows keep uid, needsBeamer and beamerFile through JSON', () {
     final json = {
       'id': '47',

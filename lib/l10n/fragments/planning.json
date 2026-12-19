@@ -40,7 +40,9 @@
         "conflictDraftApply": "Entwurf übernehmen",
         "conflictDraftDiscard": "Verwerfen",
         "unpublishedHint": "Dieser Plan ist in der Gemeinde App unveröffentlicht und diskret. Attendix zeigt und ändert ihn nicht.",
-        "updatedElsewhere": "Der Plan wurde gerade an anderer Stelle geändert und ist aktualisiert."
+        "updatedElsewhere": "Der Plan wurde gerade an anderer Stelle geändert und ist aktualisiert.",
+        "beamerRememberedForSong": "Für dieses Werk gemerkt, gilt in jedem Plan. Ändern kannst du das in der Gemeinde App.",
+        "beamerRememberedShort": "fürs Werk gemerkt"
       }
     },
     "orgFields": {
@@ -101,7 +103,9 @@
         "conflictDraftApply": "Apply draft",
         "conflictDraftDiscard": "Discard",
         "unpublishedHint": "This plan is unpublished in the Gemeinde App and kept private. Attendix neither shows nor changes it.",
-        "updatedElsewhere": "The plan was just changed elsewhere and has been updated."
+        "updatedElsewhere": "The plan was just changed elsewhere and has been updated.",
+        "beamerRememberedForSong": "Saved for this work, applies in every plan. You can change it in the Gemeinde App.",
+        "beamerRememberedShort": "saved for the work"
       }
     },
     "orgFields": {
