@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.184.2",
+      "date": "19.12.2026",
+      "changes": [
+        "✨ Ablaufplan: Ist die Beamer-Datei in der Gemeinde App „Für dieses Werk gemerkt“, zeigt der Plan das am Punkt („fürs Werk gemerkt“) und im Punkt-Blatt"
+      ]
+    },
+    {
       "version": "0.184.1",
       "date": "17.12.2026",
       "changes": [
