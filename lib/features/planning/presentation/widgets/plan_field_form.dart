@@ -259,7 +259,11 @@ class _RdPlanFieldFormState extends State<RdPlanFieldForm> {
                     background: beamer.file != null ? null : p.lateSoft,
                   ),
                   title: beamer.file?.name ?? l10n.planningBeamerNoFile,
-                  subtitle: beamer.file != null ? l10n.planningBeamerChangeInApp : l10n.planningBeamerLinkInApp,
+                  subtitle: beamer.file == null
+                      ? l10n.planningBeamerLinkInApp
+                      : beamer.rememberedForSong
+                          ? l10n.planningFlutterBeamerRememberedForSong
+                          : l10n.planningBeamerChangeInApp,
                   showChevron: false,
                 ),
             ],

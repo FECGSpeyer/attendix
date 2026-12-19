@@ -10399,6 +10399,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planningFirstEvent => 'This is currently the first event';
 
   @override
+  String get planningFlutterBeamerRememberedForSong =>
+      'Saved for this work, applies in every plan. You can change it in the Gemeinde App.';
+
+  @override
+  String get planningFlutterBeamerRememberedShort => 'saved for the work';
+
+  @override
   String planningFlutterBlockEntry(Object name, Object min) {
     return 'Programme block: $name ($min min)';
   }

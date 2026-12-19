@@ -243,7 +243,11 @@ extension _PlanningTimeline on _PlanningPageState {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  file?.name ?? l10n.planningBeamerMissing,
+                  file == null
+                      ? l10n.planningBeamerMissing
+                      : _beamerRememberedOf(field)
+                          ? '${file.name} · ${l10n.planningFlutterBeamerRememberedShort}'
+                          : file.name,
                   style: TextStyle(fontSize: 12, color: file == null ? p.late : p.text2),
                 ),
               ),

@@ -193,6 +193,7 @@ extension _PlanningSheetActions on _PlanningPageState {
                           manual: field.needsBeamer,
                           songId: field.songId,
                           file: _beamerFileOf(field),
+                          rememberedForSong: _beamerRememberedOf(field),
                         )
                         : null,
                 onChanged: (v) => edit = v,

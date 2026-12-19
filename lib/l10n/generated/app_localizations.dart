@@ -16747,6 +16747,18 @@ abstract class AppLocalizations {
   /// **'Dies ist die aktuell erste Veranstaltung'**
   String get planningFirstEvent;
 
+  /// planning.flutter.beamerRememberedForSong
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Werk gemerkt, gilt in jedem Plan. Ändern kannst du das in der Gemeinde App.'**
+  String get planningFlutterBeamerRememberedForSong;
+
+  /// planning.flutter.beamerRememberedShort
+  ///
+  /// In de, this message translates to:
+  /// **'fürs Werk gemerkt'**
+  String get planningFlutterBeamerRememberedShort;
+
   /// planning.flutter.blockEntry
   ///
   /// In de, this message translates to:

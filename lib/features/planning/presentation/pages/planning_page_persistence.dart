@@ -232,8 +232,12 @@ extension _PlanningPersistence on _PlanningPageState {
       _gemeindeAppLinked ? PlanBeamer.ensureFieldUids(fields) : fields;
 
   /// Ionic 4.17.11 `beamerFileOf`: the row's file, otherwise its Werk's.
-  BeamerFile? _beamerFileOf(PlanField field) => PlanBeamer.fileOf(
-      field, (songId) => _songs.where((s) => s.id == songId).firstOrNull?.beamerFile);
+  BeamerFile? _beamerFileOf(PlanField field) => PlanBeamer.fileOf(field, _songBeamerFile);
+
+  /// File stored with the Werk ("Für dieses Werk merken" in the Gemeinde App).
+  BeamerFile? _songBeamerFile(int songId) => _songs.where((s) => s.id == songId).firstOrNull?.beamerFile;
+
+  bool _beamerRememberedOf(PlanField field) => PlanBeamer.rememberedForSong(field, _songBeamerFile);
 
   /// Ionic `onAttChange` without plan / "Plan zurücksetzen".
   void _applyTypeDefaultPlan(PlanAttendance att, {bool save = true, bool clearWithoutTemplate = false}) {

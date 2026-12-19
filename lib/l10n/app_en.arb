@@ -2768,6 +2768,8 @@
   "planningFields": "Fields",
   "planningFillRequired": "Please fill in all required fields.",
   "planningFirstEvent": "This is currently the first event",
+  "planningFlutterBeamerRememberedForSong": "Saved for this work, applies in every plan. You can change it in the Gemeinde App.",
+  "planningFlutterBeamerRememberedShort": "saved for the work",
   "planningFlutterBlockEntry": "Programme block: {name} ({min} min)",
   "planningFlutterConflictDraftApply": "Apply draft",
   "planningFlutterConflictDraftDiscard": "Discard",

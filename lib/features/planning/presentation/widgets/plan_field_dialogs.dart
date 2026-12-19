@@ -24,11 +24,14 @@ class PlanFieldInput {
 
 /// Beamer options of the plan field sheet.
 class PlanFieldBeamerOptions {
-  const PlanFieldBeamerOptions({this.manual, this.songId, this.file});
+  const PlanFieldBeamerOptions({this.manual, this.songId, this.file, this.rememberedForSong = false});
 
   final bool? manual;
   final int? songId;
   final BeamerFile? file;
+
+  /// The file is also stored with the Werk, so it applies in every plan.
+  final bool rememberedForSong;
 }
 
 /// Opens the plan field sheet. Returns null when cancelled.

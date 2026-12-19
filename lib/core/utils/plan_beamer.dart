@@ -54,6 +54,21 @@ class PlanBeamer {
     return songId != null ? songFile?.call(songId) : null;
   }
 
+  /// Whether the row's file is also stored with its Werk ("Für dieses Werk
+  /// merken" in the Gemeinde App): the Werk has a file and the row either has
+  /// none of its own or a copy with the same name (the Gemeinde App keeps the
+  /// copy in the Gottesdienst folder and the original at the Werk).
+  static bool rememberedForSong(PlanField field, BeamerFile? Function(int songId)? songFile) {
+    final songId = field.songId;
+    if (songId == null) return false;
+    final atSong = songFile?.call(songId);
+    if (atSong == null) return false;
+    final own = field.beamerFile;
+    return own == null || _fileName(own) == _fileName(atSong);
+  }
+
+  static String _fileName(BeamerFile file) => (file.path.isNotEmpty ? file.path : file.name).split('/').last;
+
   /// Gives every row a unique uid so the Gemeinde App can link files to it.
   /// Returns the same list when nothing changed; a repeated uid comes from a
   /// copied row, so the copy loses its file.

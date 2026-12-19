@@ -12894,6 +12894,14 @@
   "@planningFirstEvent": {
     "description": "planning.firstEvent"
   },
+  "planningFlutterBeamerRememberedForSong": "Für dieses Werk gemerkt, gilt in jedem Plan. Ändern kannst du das in der Gemeinde App.",
+  "@planningFlutterBeamerRememberedForSong": {
+    "description": "planning.flutter.beamerRememberedForSong"
+  },
+  "planningFlutterBeamerRememberedShort": "fürs Werk gemerkt",
+  "@planningFlutterBeamerRememberedShort": {
+    "description": "planning.flutter.beamerRememberedShort"
+  },
   "planningFlutterBlockEntry": "Programmblock: {name} ({min} min)",
   "@planningFlutterBlockEntry": {
     "description": "planning.flutter.blockEntry",
