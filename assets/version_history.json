@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.185.1",
+      "date": "20.12.2026",
+      "changes": [
+        "🐛 Ablaufplan: Speichern in Attendix überschreibt keine Änderungen aus der Gemeinde App mehr (Beamer nötig, Beamer-Dateien, Beitrags-Verknüpfungen)"
+      ]
+    },
+    {
       "version": "0.185.0",
       "date": "19.12.2026",
       "changes": [
