@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.186.0",
+      "date": "20.12.2026",
+      "changes": [
+        "✨ Ablaufplan als Karte in einen Chat der Gemeinde App schicken (zeigt dort immer den aktuellen Stand)"
+      ]
+    },
+    {
       "version": "0.185.1",
       "date": "20.12.2026",
       "changes": [
