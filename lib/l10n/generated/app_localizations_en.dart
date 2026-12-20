@@ -10450,6 +10450,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planningFlutterGemeindeAppCard => 'Run sheet (card)';
+
+  @override
   String get planningFlutterLive => 'Live';
 
   @override

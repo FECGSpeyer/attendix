@@ -2781,6 +2781,7 @@
   "planningFlutterErrorWith": "Error: {error}",
   "planningFlutterExportFailed": "Export failed: {error}",
   "planningFlutterFieldEntry": "Field: {name} ({min} min)",
+  "planningFlutterGemeindeAppCard": "Run sheet (card)",
   "planningFlutterLive": "Live",
   "planningFlutterLiveMode": "Live mode",
   "planningFlutterLiveModeEnd": "End live mode",

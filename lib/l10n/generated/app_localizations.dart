@@ -16825,6 +16825,12 @@ abstract class AppLocalizations {
   /// **'Feld: {name} ({min} min)'**
   String planningFlutterFieldEntry(Object name, Object min);
 
+  /// planning.flutter.gemeindeAppCard
+  ///
+  /// In de, this message translates to:
+  /// **'Ablaufplan (Karte)'**
+  String get planningFlutterGemeindeAppCard;
+
   /// planning.flutter.live
   ///
   /// In de, this message translates to:

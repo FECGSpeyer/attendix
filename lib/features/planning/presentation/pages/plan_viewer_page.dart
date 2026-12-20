@@ -184,11 +184,15 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       ref,
       trailingActions: [
         if (toGemeindeApp) ...[
+          if (_gemeindeAppUid() != null)
+            PlanSheetAction('gemeindeAppCard', context.l10n.planningFlutterGemeindeAppCard, icon: Icons.forum_outlined),
           PlanSheetAction('gemeindeAppPdf', context.l10n.gemeindeAppChatPdf, icon: Icons.forum_outlined),
           PlanSheetAction('gemeindeAppImage', context.l10n.gemeindeAppChatImage, icon: Icons.forum_outlined),
         ],
       ],
-      onExtraAction: (action) => _sendToGemeindeApp(type, asImage: action == 'gemeindeAppImage'),
+      onExtraAction: (action) => action == 'gemeindeAppCard'
+          ? _sendCardToGemeindeApp()
+          : _sendToGemeindeApp(type, asImage: action == 'gemeindeAppImage'),
       // ABL-30: Ionic plan-viewer export sheet – cancel with role destructive.
       cancelDestructive: true,
       pages: () => [_page(_index, type)],
@@ -197,6 +201,21 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       pdf2xLabel: context.l10n.planningExportPdfA5,
       withImage: false,
     );
+  }
+
+  /// Bridge id of the shown plan: its index in `[plan, ...extraPlans]`.
+  String? _gemeindeAppUid() {
+    final att = widget.attendance;
+    final index = _labels.isNotEmpty ? _index : PlanUtils.allPlans(att).indexOf(_plan);
+    return gemeindeAppPlanUid(att.id, index);
+  }
+
+  /// Plan card instead of a file (Matthias, 20.12.2026): the chat always
+  /// shows the current plan.
+  Future<void> _sendCardToGemeindeApp() async {
+    final uid = _gemeindeAppUid();
+    if (uid == null) return;
+    await sendToGemeindeApp(context, ref, (chat, tenantId, chatId) => chat.sendPlan(tenantId, chatId, uid));
   }
 
   Future<void> _sendToGemeindeApp(AttendanceType? type, {required bool asImage}) async {
