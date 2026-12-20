@@ -176,4 +176,12 @@ void main() {
     expect(field.toJson()['techInfo'], 'Mikro 3 für Gitarre');
     expect(PlanField.fromJson({'id': 'a', 'name': 'Lied'}).toJson().containsKey('techInfo'), isFalse);
   });
+
+  test('ensureFieldUids gives rows without uid the fecg-bridge uid (id, id#2)', () {
+    final fields = PlanBeamer.ensureFieldUids(
+      [f('1'), f('1'), f('x', uid: 'fld-y'), f('y')],
+      newUid: () => 'new',
+    );
+    expect(fields.map((x) => x.uid), ['fld-1', 'fld-1#2', 'fld-y', 'new']);
+  });
 }
