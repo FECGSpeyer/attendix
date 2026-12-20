@@ -25,4 +25,16 @@ void main() {
       expect(canSendToGemeindeApp(null, Role.admin), isFalse);
     });
   });
+
+  group('gemeindeAppPlanUid', () {
+    test('matches the fecg-bridge id att-<Termin>-<index>', () {
+      expect(gemeindeAppPlanUid(42, 0), 'att-42-0');
+      expect(gemeindeAppPlanUid(42, 2), 'att-42-2');
+    });
+
+    test('null for unsaved Termine or unknown plans', () {
+      expect(gemeindeAppPlanUid(null, 0), isNull);
+      expect(gemeindeAppPlanUid(42, -1), isNull);
+    });
+  });
 }

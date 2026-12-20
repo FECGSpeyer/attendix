@@ -12960,6 +12960,10 @@
       "min": {}
     }
   },
+  "planningFlutterGemeindeAppCard": "Ablaufplan (Karte)",
+  "@planningFlutterGemeindeAppCard": {
+    "description": "planning.flutter.gemeindeAppCard"
+  },
   "planningFlutterLive": "Live",
   "@planningFlutterLive": {
     "description": "planning.flutter.live"

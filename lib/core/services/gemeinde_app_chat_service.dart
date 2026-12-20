@@ -87,6 +87,13 @@ class GemeindeAppChatService {
     await _call({'action': 'card', 'tenantId': tenantId, 'chatId': chatId, 'attendanceId': attendanceId});
   }
 
+  /// Sends the run sheet as a plan card (not a file): the Gemeinde App shows
+  /// its current state to every chat member. [planUid] is the bridge id
+  /// (`att-<attendanceId>-<planIndex>`), see [gemeindeAppPlanUid].
+  Future<void> sendPlan(int tenantId, String chatId, String planUid) async {
+    await _call({'action': 'plan', 'tenantId': tenantId, 'chatId': chatId, 'plan': planUid});
+  }
+
   /// Uploads the bytes shortly to the storage (like the Telegram flow) and lets
   /// the Gemeinde App fetch them.
   Future<void> sendBytes(
@@ -132,3 +139,9 @@ class GemeindeAppChatService {
 final gemeindeAppChatServiceProvider = Provider<GemeindeAppChatService>((ref) {
   return GemeindeAppChatService(ref.watch(supabaseClientProvider));
 });
+
+/// Id under which the Gemeinde App knows a plan of an Termin (fecg-bridge
+/// `att-<attendanceId>-<index>`, index into `[plan, ...extraPlans]`), or null
+/// when the Termin is not saved yet.
+String? gemeindeAppPlanUid(int? attendanceId, int planIndex) =>
+    attendanceId == null || planIndex < 0 ? null : 'att-$attendanceId-$planIndex';

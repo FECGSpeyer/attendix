@@ -243,7 +243,9 @@ die Leitung kann.
   und du die Gruppe leitest.
 - **So geht's:**
   1. Wähle „In die Gemeinde App senden“. Im Ablaufplan stehen
-     „Ablaufplan (PDF)“ und „Ablaufplan (Bild)“ zur Wahl.
+     „Ablaufplan (Karte)“, „Ablaufplan (PDF)“ und „Ablaufplan (Bild)“ zur
+     Wahl. Die Karte zeigt im Chat immer den aktuellen Stand des Plans, und
+     alle im Chat können ihn dort lesen.
   2. Gibt es mehrere Chats (zum Beispiel „Alle“ und „Verantwortliche“),
      wähle unter „In welchen Chat?“ den gewünschten.
 - **Ergebnis:** Die Nachricht erscheint in dem Chat, du bekommst „In die

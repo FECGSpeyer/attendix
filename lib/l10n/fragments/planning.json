@@ -44,7 +44,8 @@
         "beamerRememberedForSong": "Für dieses Werk gemerkt, gilt in jedem Plan. Ändern kannst du das in der Gemeinde App.",
         "beamerRememberedShort": "fürs Werk gemerkt",
         "techInfo": "Info für Technik",
-        "techInfoHint": "Mischpult, Beamer … (nur für die Technik)"
+        "techInfoHint": "Mischpult, Beamer … (nur für die Technik)",
+        "gemeindeAppCard": "Ablaufplan (Karte)"
       }
     },
     "orgFields": {
@@ -109,7 +110,8 @@
         "beamerRememberedForSong": "Saved for this work, applies in every plan. You can change it in the Gemeinde App.",
         "beamerRememberedShort": "saved for the work",
         "techInfo": "Info for tech team",
-        "techInfoHint": "Mixing desk, projector … (tech team only)"
+        "techInfoHint": "Mixing desk, projector … (tech team only)",
+        "gemeindeAppCard": "Run sheet (card)"
       }
     },
     "orgFields": {
