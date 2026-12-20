@@ -20,6 +20,7 @@ import '../../../../core/providers/group_providers.dart';
 import '../../../../core/providers/player_providers.dart' show missingGroupsPlayerCountsProvider;
 import '../../../../core/providers/organisation_providers.dart';
 import '../../../../core/utils/plan_beamer.dart';
+import '../../../../core/utils/plan_remote_merge.dart';
 import '../../../../core/providers/plan_providers.dart';
 import '../../../../core/providers/song_providers.dart';
 import '../../../../core/providers/team_org_providers.dart';
@@ -149,6 +150,11 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
   /// row gets a stable uid when the plan is stored (kept from the last build,
   /// also used by [_flushOnDispose]).
   bool _gemeindeAppLinked = false;
+
+  /// Rows of the open plan as this editor loaded or last stored them. ORG
+  /// plans are also edited in the Gemeinde App: before a write the editor
+  /// merges what changed there since ([PlanRemoteMerge]).
+  List<PlanField>? _editBase;
 
   /// SOL_FIX2: the explicitly requested Termin could not be loaded. The
   /// editor then shows an error and never falls back to another Termin.
@@ -327,9 +333,11 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
     final repo = _disposeRepo;
     if (attId == null || repo == null || !_hasPendingChanges) return;
     final time = _time;
-    final fields = _withFieldUids([..._fields]);
+    final rawFields = [..._fields];
+    final fields = _withFieldUids(rawFields);
     final title = _titleController.text.trim();
     final planIndex = _planIndex;
+    final editBase = _isOrgPlan && _gemeindeAppLinked ? _editBase : null;
     if (PlanUtils.validate(time, fields) != PlanValidation.ok) return;
     // SOL_FIX27: signed out or another account meanwhile: neither a write
     // nor a draft (the edit belongs to the previous account). Without a
@@ -390,8 +398,16 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
                 : l10nWithoutContext.planningFlutterPlanDeletedDraftLost));
         return;
       }
+      // Changes made in the Gemeinde App meanwhile are kept.
+      final fresh = editBase == null ? null : await _freshForMerge(repo, attId, base.att, baseIndex);
+      final writeAtt = fresh?.att ?? base.att;
+      final writeIndex = fresh?.index ?? baseIndex;
+      final writeFields = fresh == null
+          ? fields
+          : PlanBeamer.ensureFieldUids(
+              PlanRemoteMerge.merge(base: editBase!, mine: rawFields, remote: fresh.fields));
       final saved = await repo.updateAttendancePlanFields(
-          attId, _planUpdate(base.att, baseIndex, time: time, fields: fields, title: title));
+          attId, _planUpdate(writeAtt, writeIndex, time: time, fields: writeFields, title: title));
       _markWritten(attId, saved);
       await PlanningDraftStore.removeIfRevision(draftKey, rev);
     }).catchError((Object _) async {

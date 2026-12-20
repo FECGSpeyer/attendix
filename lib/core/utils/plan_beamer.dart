@@ -74,17 +74,30 @@ class PlanBeamer {
   /// copied row, so the copy loses its file.
   static List<PlanField> ensureFieldUids(List<PlanField> fields, {String Function()? newUid}) {
     final makeUid = newUid ?? PlanUtils.uuid;
-    final seen = <String>{};
+    final seen = <String>{for (final f in fields) if ((f.uid ?? '').isNotEmpty) f.uid!};
+    final taken = <String>{};
+    final ids = <String, int>{};
     var changed = false;
     final result = fields.map((field) {
       final uid = field.uid;
-      if (uid != null && uid.isNotEmpty && !seen.contains(uid)) {
-        seen.add(uid);
+      if (uid != null && uid.isNotEmpty && !taken.contains(uid)) {
+        taken.add(uid);
         return field;
       }
       changed = true;
-      final fresh = makeUid();
+      // Rows without uid get the one fecg-bridge already uses for them (id,
+      // then id#2 …), so links made in the Gemeinde App (Beiträge) keep
+      // pointing at them.
+      String? fallback;
+      if (uid == null || uid.isEmpty) {
+        final n = (ids[field.id] ?? 0) + 1;
+        ids[field.id] = n;
+        final candidate = n > 1 ? '${field.id}#$n' : field.id;
+        if (candidate.isNotEmpty && !seen.contains(candidate)) fallback = candidate;
+      }
+      final fresh = fallback ?? makeUid();
       seen.add(fresh);
+      taken.add(fresh);
       return uid != null && uid.isNotEmpty ? field.copyWith(uid: fresh, beamerFile: null) : field.copyWith(uid: fresh);
     }).toList();
     return changed ? result : fields;

@@ -180,6 +180,7 @@ extension _PlanningPersistence on _PlanningPageState {
 
   void _loadPlan(PlanAttendance att, Plan plan) {
     final history = _history;
+    _editBase = plan.fields;
     _saveTimer?.cancel();
     _loadGen++;
     _loadEditGen = _editGen;
@@ -226,6 +227,27 @@ extension _PlanningPersistence on _PlanningPageState {
       (_container.read(currentSongsProvider).valueOrNull ?? const []).expand((e) => e.history).toList();
 
   List<Song> get _songs => _container.read(planSongsProvider).valueOrNull ?? const [];
+
+  /// The newest stored row of Termin [attId] from the server and the rows of
+  /// the open plan in it, for [PlanRemoteMerge]; null when it cannot be read
+  /// or the plan is no longer there (then the write goes on as before).
+  Future<({PlanAttendance att, int index, List<PlanField> fields})?> _freshForMerge(
+    PlanRepository repo,
+    int attId,
+    PlanAttendance own,
+    int planIndex,
+  ) async {
+    try {
+      final fresh = await repo.getPlanAttendanceById(attId);
+      if (fresh == null) return null;
+      final index = _indexInLatest(fresh, own, planIndex);
+      final plans = PlanUtils.allPlans(fresh);
+      if (index == null || index >= plans.length) return null;
+      return (att: fresh, index: index, fields: plans[index].fields);
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Ionic 4.17.10: unique row uids for the Gemeinde App (linked orgs only).
   List<PlanField> _withFieldUids(List<PlanField> fields) =>
@@ -402,11 +424,30 @@ extension _PlanningPersistence on _PlanningPageState {
       await _planDeletedMeanwhile(attId, planKey, draft, base: draftBase);
       return true;
     }
+    // ORG plans are also edited in the Gemeinde App: what changed there since
+    // this editor loaded the plan is merged in, instead of being overwritten
+    // by this copy (Beamer switches, Beamer-Dateien, rows Beiträge point at).
+    var writeAtt = base.att;
+    var writeIndex = baseIndex;
+    final editBase = _isOrgPlan && _gemeindeAppLinked ? _editBase : null;
+    if (editBase != null) {
+      final fresh = await _freshForMerge(repo, attId, base.att, baseIndex);
+      if (!mounted || loadGen != _loadGen) return true;
+      if (fresh != null) {
+        writeAtt = fresh.att;
+        writeIndex = fresh.index;
+        if (!PlanRemoteMerge.same(fresh.fields, editBase)) {
+          final merged = PlanRemoteMerge.merge(base: editBase, mine: _fields, remote: fresh.fields);
+          _rdSet(() => _fields = merged);
+        }
+      }
+    }
     // Ionic 4.17.10 `ensureFieldUids`: the editor keeps the uids it stored.
     // (setState: the fields editor must emit its next change with the uids.)
     final withUids = _withFieldUids(_fields);
     if (!identical(withUids, _fields)) _rdSet(() => _fields = withUids);
-    final update = _planUpdate(base.att, baseIndex, time: _time, fields: _fields, title: title);
+    final written = _fields;
+    final update = _planUpdate(writeAtt, writeIndex, time: _time, fields: written, title: title);
     try {
       final saved = await repo.updateAttendancePlanFields(att.id!, update);
       // SOL_FIX23: every successful write is a change (caches on close).
@@ -414,8 +455,9 @@ extension _PlanningPersistence on _PlanningPageState {
       _replaceAtt(saved);
       // Baseline / dirty only for the snapshot that was really stored.
       if (loadGen == _loadGen) {
+        _editBase = written;
         // SOL_FIX28: the open plan's position in the stored row.
-        if (mounted && baseIndex != _planIndex) _rdSet(() => _planIndex = baseIndex);
+        if (mounted && writeIndex != _planIndex) _rdSet(() => _planIndex = writeIndex);
         _savedTitle = title;
         if (editGen == _editGen) _dirty = false;
         // REDESIGN: the Beta editor shows "Gespeichert".

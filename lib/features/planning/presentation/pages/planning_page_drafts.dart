@@ -178,6 +178,14 @@ extension _PlanningDrafts on _PlanningPageState {
         if (apply != true) return;
       }
       if (!mounted) return;
+      // The stored plan the draft was made from: what the Gemeinde App
+      // changed since is merged in when the draft is stored.
+      final draftBase = draft['base'];
+      if (draftBase is String) {
+        try {
+          _editBase = Plan.fromJson(jsonDecode(draftBase) as Map<String, dynamic>).fields;
+        } catch (_) {}
+      }
       _rdSet(() {
         _rdDurationIndex = null;
         _time = time;
