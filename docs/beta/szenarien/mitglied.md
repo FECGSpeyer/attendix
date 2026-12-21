@@ -252,8 +252,10 @@ Nicht in allgemeinen Gruppen.
   Eine Sibelius-Datei (.sib) öffnen die Mac- und die Windows-App in
   Sibelius, immer aus demselben Ordner Downloads › Attendix Noten: Öffnest du
   sie später wieder, kommt dieselbe Datei mit deinen Änderungen, keine neue
-  Kopie mit (1) dahinter. Gibt es in Attendix eine neuere Fassung, ersetzt sie
-  die Datei nur, wenn du dort nichts geändert hast; sonst liegt sie daneben.
+  Kopie mit (1) dahinter. Hochgeladen wird davon nichts. Gibt es in Attendix
+  eine neuere Fassung, ersetzt sie die Datei, wenn du dort nichts geändert
+  hast; sonst fragt Attendix, ob du „Meine Datei öffnen“ oder „Fassung aus
+  Attendix laden“ möchtest.
 
 ### M-18 Ein Werk suchen
 

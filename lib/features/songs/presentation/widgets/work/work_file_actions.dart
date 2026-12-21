@@ -84,7 +84,7 @@ Future<void> rdOpenWorkFile(
     return;
   }
   // A replaced or deleted version ([removed]) does not take the place of the file.
-  if (!public && !removed && await rdViewInSibelius(ref, song, file)) return;
+  if (!public && !removed && await rdViewInSibelius(context, ref, song, file)) return;
   if (!context.mounted) return;
   await openSongFile(context, file);
 }

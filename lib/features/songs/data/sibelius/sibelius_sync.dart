@@ -238,6 +238,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     required String groupName,
     int? mainGroupId,
     required SongFile file,
+    RdNewerChoice? newer,
   }) async {
     await start();
     final tenantId = service.tenantId;
@@ -311,8 +312,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           songId: songId,
           userId: userId,
           forEditing: true,
+          newer: newer,
         );
         if (place == null) return RdSibeliusOpen.notOpened;
+        if (place.ask) return RdSibeliusOpen.newerInAttendix;
         previous = _knownAt(place.path);
         if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
         written = place.bytes != null;
@@ -402,6 +405,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     int? songNumber,
     required String groupName,
     required SongFile file,
+    RdNewerChoice? newer,
   }) async {
     await start();
     final tenantId = service.tenantId;
@@ -417,7 +421,17 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       if (name == null) return RdSibeliusOpen.notOpened;
       final dir = await _workDir(root, tenantId, songId, groupName, songNumber, songName);
       if (dir == null) return RdSibeliusOpen.noFolder;
-      final place = await _place(service, dir, name, file, tenantId: tenantId, songId: songId, userId: userId);
+      final place = await _place(
+        service,
+        dir,
+        name,
+        file,
+        tenantId: tenantId,
+        songId: songId,
+        userId: userId,
+        newer: newer,
+      );
+      if (place != null && place.ask) return RdSibeliusOpen.newerInAttendix;
       if (place == null) {
         // Not loaded (offline?): the newest file of this account opens as it is.
         for (final e in _known.entries.toList().reversed) {
@@ -522,10 +536,12 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   /// already there ([RdExistingCopy]) is opened again when it is still that
   /// file of Attendix for [userId] ([rdKnownCopyCurrent], [forEditing]: only
   /// one that account kept in step) or has its content, replaced when it is
-  /// unchanged but Attendix has a newer version, and left alone when it
-  /// holds changes Attendix does not have (the version of Attendix then goes
-  /// next to it, " (2)"). A file of another Werk is never replaced. Null
-  /// when the file cannot be loaded.
+  /// unchanged but Attendix has a newer version. When it holds changes
+  /// Attendix does not have and Attendix has another version, the person
+  /// decides ([newer]; null: [_Place.ask], nothing is written): their file
+  /// opens as it is, or the version of Attendix replaces it. So there is
+  /// always one file, no "Partitur (2).sib" (only when another account keeps
+  /// the place in step). Null when the file cannot be loaded.
   Future<_Place?> _place(
     SongFileService service,
     Directory dir,
@@ -535,6 +551,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     required int songId,
     required String? userId,
     bool forEditing = false,
+    RdNewerChoice? newer,
   }) async {
     final base = '${dir.path}/$name';
     bool inUse(String path) => _checkouts.any((c) => rdSamePath(c.path, path));
@@ -552,12 +569,13 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     for (final path in candidates) {
       final known = rdKnownCopyOf(_knownAt(path), tenantId, songId);
       if (rdKnownCopyCurrent(known, file.url, userId: userId, forEditing: forEditing)) {
-        return (path: path, bytes: null, hash: known!.hash, fresh: false);
+        return (path: path, bytes: null, hash: known!.hash, fresh: false, ask: false);
       }
     }
     final bytes = await service.downloadFileBytes(file.url);
     if (bytes == null) return null;
     final serverHash = sha256.convert(bytes).toString();
+    var baseChanged = false;
     for (final path in candidates) {
       // A file left there by another Werk or before Attendix knew it is
       // only taken with the same content.
@@ -571,14 +589,22 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       }
       switch (rdExistingCopyChoice(localHash: localHash, serverHash: serverHash, known: known)) {
         case RdExistingCopy.reuse:
-          return (path: path, bytes: null, hash: serverHash, fresh: false);
+          return (path: path, bytes: null, hash: serverHash, fresh: false, ask: false);
         case RdExistingCopy.overwrite:
-          return (path: path, bytes: bytes, hash: serverHash, fresh: false);
+          return (path: path, bytes: bytes, hash: serverHash, fresh: false, ask: false);
         case RdExistingCopy.besides:
-          continue;
+          if (rdSamePath(path, base)) baseChanged = true;
       }
     }
-    return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true);
+    if (baseChanged) {
+      return switch (newer) {
+        null => (path: base, bytes: null, hash: serverHash, fresh: false, ask: true),
+        // Their file as it is: the next save replaces the version in Attendix.
+        RdNewerChoice.mine => (path: base, bytes: null, hash: serverHash, fresh: false, ask: false),
+        RdNewerChoice.load => (path: base, bytes: bytes, hash: serverHash, fresh: false, ask: false),
+      };
+    }
+    return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true, ask: false);
   }
 
   /// Writes [bytes] to [path]; false when that fails.
@@ -1246,6 +1272,8 @@ Future<void> _bringAppToFront() async {
 }
 
 /// Where [RdSibeliusSync] puts a copy: [bytes] to write there (null: the file
-/// there is opened as it is), the [hash] of the content of Attendix, and
-/// whether the file is [fresh] (written new, not one left there before).
-typedef _Place = ({String path, Uint8List? bytes, String hash, bool fresh});
+/// there is opened as it is), the [hash] of the content of Attendix, whether
+/// the file is [fresh] (written new, not one left there before), and whether
+/// the person is to be [ask]ed first (their file there holds changes and
+/// Attendix has another version, see [RdNewerChoice]).
+typedef _Place = ({String path, Uint8List? bytes, String hash, bool fresh, bool ask});

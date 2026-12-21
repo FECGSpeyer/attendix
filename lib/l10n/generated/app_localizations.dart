@@ -25944,6 +25944,36 @@ abstract class AppLocalizations {
   /// **'In Sibelius bearbeiten'**
   String get redesignFilesSibeliusIntroTitle;
 
+  /// redesign.files.sibeliusNewerEdit
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ im Ordner hat Änderungen, die nicht in Attendix sind, und Attendix hat eine andere Fassung. Öffnest du deine Datei, ersetzt sie beim nächsten Speichern die Fassung in Attendix (die bleibt unter „Dateien wiederherstellen“). Lädst du die Fassung aus Attendix, sind deine Änderungen weg.'**
+  String redesignFilesSibeliusNewerEdit(Object name);
+
+  /// redesign.files.sibeliusNewerLoad
+  ///
+  /// In de, this message translates to:
+  /// **'Fassung aus Attendix laden'**
+  String get redesignFilesSibeliusNewerLoad;
+
+  /// redesign.files.sibeliusNewerMine
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Datei öffnen'**
+  String get redesignFilesSibeliusNewerMine;
+
+  /// redesign.files.sibeliusNewerTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Datei wurde geändert'**
+  String get redesignFilesSibeliusNewerTitle;
+
+  /// redesign.files.sibeliusNewerView
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ im Ordner hat deine Änderungen, Attendix hat eine andere Fassung. Lädst du die Fassung aus Attendix, sind deine Änderungen weg.'**
+  String redesignFilesSibeliusNewerView(Object name);
+
   /// redesign.files.sibeliusNoFolder
   ///
   /// In de, this message translates to:

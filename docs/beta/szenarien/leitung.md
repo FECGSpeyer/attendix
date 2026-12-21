@@ -565,10 +565,13 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Ergebnis:** Die gespeicherte Fassung ersetzt die Datei im Werk. Nach
   „Bearbeitung abschließen“ verschwindet sie aus „Weiterbearbeiten“, die
   Datei bleibt im Ordner. Öffnest du sie später wieder, nimmt Attendix
-  diese Datei, statt eine neue Kopie mit (2) dahinter anzulegen. Gibt es in
-  Attendix inzwischen eine neuere Fassung, ersetzt sie die Datei nur, wenn du
-  dort nichts geändert hast; sonst bleibt deine Datei, wie sie ist, und die
-  neue Fassung liegt daneben.
+  immer diese eine Datei, ohne neue Kopie mit (2) dahinter. Gibt es in
+  Attendix inzwischen eine andere Fassung, ersetzt sie die Datei, wenn du dort
+  nichts geändert hast. Hast du sie geändert, fragt Attendix („Deine Datei
+  wurde geändert“): „Meine Datei öffnen“ öffnet sie, wie sie ist, beim
+  nächsten Speichern ersetzt sie die Fassung in Attendix (die alte bleibt
+  unter „Dateien wiederherstellen“); „Fassung aus Attendix laden“ ersetzt
+  deine Änderungen.
 - **Gut zu wissen:** Offene Dateien haben in der Liste einen Punkt am
   Symbol. Klappt das Hochladen nicht, steht in der Karte „Noch nicht
   hochgeladen“ mit „Erneut hochladen“ und „Im Ordner zeigen“; Attendix

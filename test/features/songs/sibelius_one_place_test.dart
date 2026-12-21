@@ -8,8 +8,11 @@ import 'package:attendix/core/services/song_file_service.dart';
 import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/features/songs/data/sibelius/sibelius_logic.dart';
 import 'package:attendix/features/songs/data/sibelius/sibelius_sync.dart';
+import 'package:attendix/features/songs/presentation/widgets/work/sibelius_actions.dart';
+import 'package:attendix/l10n/l10n.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +23,8 @@ import '../../mocks/supabase_mocks.dart';
 
 /// Bug: a .sib of a Werk opened again later came up as "Partitur (2).sib"
 /// (Mac and Windows app) or, without the right to edit, as a new download
-/// "Partitur (1).sib" each time. Now a score has one place per Werk and file.
+/// "Partitur (1).sib" each time. Now a score has one file per Werk and file;
+/// when it holds changes and Attendix has another version, Attendix asks.
 
 /// Hands out the content of each Attendix file (no network) and counts the
 /// downloads.
@@ -174,11 +178,23 @@ void main() {
     SongFile file(String url) =>
         SongFile(fileName: 'Partitur.sib', fileType: '', url: url, storageName: url.split('/').last);
 
-    Future<RdSibeliusOpen> edit(RdSibeliusSync sync, String url) =>
-        sync.edit(service: server, songId: 1, songName: 'Ouvertüre', groupName: 'Orchester', file: file(url));
+    Future<RdSibeliusOpen> edit(RdSibeliusSync sync, String url, {RdNewerChoice? newer}) => sync.edit(
+      service: server,
+      songId: 1,
+      songName: 'Ouvertüre',
+      groupName: 'Orchester',
+      file: file(url),
+      newer: newer,
+    );
 
-    Future<RdSibeliusOpen> view(RdSibeliusSync sync, String url, {int songId = 1}) =>
-        sync.view(service: server, songId: songId, songName: 'Ouvertüre', groupName: 'Orchester', file: file(url));
+    Future<RdSibeliusOpen> view(RdSibeliusSync sync, String url, {int songId = 1, RdNewerChoice? newer}) => sync.view(
+      service: server,
+      songId: songId,
+      songName: 'Ouvertüre',
+      groupName: 'Orchester',
+      file: file(url),
+      newer: newer,
+    );
 
     List<String> scores() => [
       for (final f in dir.listSync(recursive: true).whereType<File>())
@@ -213,17 +229,19 @@ void main() {
       expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isTrue);
     });
 
-    test('finished with changes not uploaded ("Trotzdem abschließen"): they stay but are never uploaded', () async {
+    test('finished with changes not uploaded ("Trotzdem abschließen"): asked before they come back', () async {
       final sync = await app();
       await edit(sync, 'https://x/partitur-1.sib');
       File(opened.single).writeAsStringSync('v1 + dropped');
       await sync.finish(opened.single);
 
-      await edit(sync, 'https://x/partitur-1.sib');
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.newerInAttendix);
       expect(content(place), 'v1 + dropped');
-      const fresh = 'Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib';
-      expect(content(fresh), 'v1');
-      expect(opened.last, '${dir.path}/$fresh');
+      expect(opened, hasLength(1));
+      // "Fassung aus Attendix laden": the same file, with the version of Attendix.
+      expect(await edit(sync, 'https://x/partitur-1.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
+      expect(scores(), [place]);
+      expect(content(place), 'v1');
       expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
     });
 
@@ -240,10 +258,11 @@ void main() {
       );
       Directory('${dir.path}/Attendix Noten/Orchester/Ouvertüre').createSync(recursive: true);
       File('${dir.path}/$place').writeAsStringSync('v0 + mine');
-      await edit(sync, 'https://x/partitur-1.sib');
+      // Not taken: the own file is asked about, nothing is written.
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.newerInAttendix);
       expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'satz 2');
       expect(content(place), 'v0 + mine');
-      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (3).sib'), 'v1');
+      expect(scores(), hasLength(2));
     });
 
     test('a file only opened before that does not open in Sibelius stays only opened', () async {
@@ -256,9 +275,8 @@ void main() {
       File('${dir.path}/$place').writeAsStringSync('v1 + notes');
       RdSibeliusSync.openFile = (uri) async => true;
       sync = await app();
-      await edit(sync, 'https://x/partitur-1.sib');
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.newerInAttendix);
       expect(content(place), 'v1 + notes');
-      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v1');
     });
 
     test('unchanged here, newer in Attendix: the new version replaces it in place', () async {
@@ -272,17 +290,41 @@ void main() {
       expect(content(place), 'v2');
     });
 
-    test('changed here and newer in Attendix: nothing is overwritten, the new version goes next to it', () async {
-      final sync = await app();
-      await edit(sync, 'https://x/partitur-1.sib');
-      await sync.finish(opened.single);
-      File(opened.single).writeAsStringSync('v1 + mine');
-      server.files['https://x/partitur-2.sib'] = 'v2';
+    group('changed here and newer in Attendix: asked, always the same file', () {
+      Future<RdSibeliusSync> changed() async {
+        final sync = await app();
+        await edit(sync, 'https://x/partitur-1.sib');
+        await sync.finish(opened.single);
+        File(opened.single).writeAsStringSync('v1 + mine');
+        server.files['https://x/partitur-2.sib'] = 'v2';
+        return sync;
+      }
 
-      await edit(sync, 'https://x/partitur-2.sib');
-      expect(scores(), ['Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib', place]);
-      expect(content(place), 'v1 + mine');
-      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v2');
+      test('nothing is written or opened before the answer', () async {
+        final sync = await changed();
+        expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.newerInAttendix);
+        expect(scores(), [place]);
+        expect(content(place), 'v1 + mine');
+        expect(opened, hasLength(1));
+      });
+
+      test('"Meine Datei öffnen": it opens as it is and the next save goes up', () async {
+        final sync = await changed();
+        expect(await edit(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.mine), RdSibeliusOpen.opened);
+        expect(scores(), [place]);
+        expect(content(place), 'v1 + mine');
+        expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isTrue);
+        // Kept in step: opening again brings it back without asking.
+        expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.opened);
+      });
+
+      test('"Fassung aus Attendix laden": the same file gets the new version', () async {
+        final sync = await changed();
+        expect(await edit(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
+        expect(scores(), [place]);
+        expect(content(place), 'v2');
+        expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
+      });
     });
 
     test('a file of the same content left there (before this fix) is opened again', () async {
@@ -325,7 +367,7 @@ void main() {
         expect(content(place), 'v1 + mine');
       });
 
-      test('a newer version in Attendix replaces an unchanged file; a changed one stays', () async {
+      test('a newer version in Attendix replaces an unchanged file; for a changed one it asks', () async {
         final sync = await app();
         await view(sync, 'https://x/partitur-1.sib');
         server.files['https://x/partitur-2.sib'] = 'v2';
@@ -335,9 +377,11 @@ void main() {
 
         File('${dir.path}/$place').writeAsStringSync('v2 + mine');
         server.files['https://x/partitur-3.sib'] = 'v3';
-        await view(sync, 'https://x/partitur-3.sib');
+        expect(await view(sync, 'https://x/partitur-3.sib'), RdSibeliusOpen.newerInAttendix);
         expect(content(place), 'v2 + mine');
-        expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v3');
+        expect(await view(sync, 'https://x/partitur-3.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
+        expect(scores(), [place]);
+        expect(content(place), 'v3');
       });
 
       test('is not kept in step (nothing is uploaded)', () async {
@@ -346,20 +390,18 @@ void main() {
         expect(await sync.hasChangesNotUploaded(opened.single), isFalse);
       });
 
-      test(
-        'opened again and again after a change here and a newer version: one copy next to it, not (3), (4) …',
-        () async {
-          final sync = await app();
-          await view(sync, 'https://x/partitur-1.sib');
-          File('${dir.path}/$place').writeAsStringSync('v1 + mine');
-          server.files['https://x/partitur-2.sib'] = 'v2';
-          for (var i = 0; i < 3; i++) {
-            await view(sync, 'https://x/partitur-2.sib');
-          }
-          expect(scores(), ['Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib', place]);
-          expect(content(place), 'v1 + mine');
-        },
-      );
+      test('"Meine Datei öffnen" once: that version is not asked about again, the file stays one', () async {
+        final sync = await app();
+        await view(sync, 'https://x/partitur-1.sib');
+        File('${dir.path}/$place').writeAsStringSync('v1 + mine');
+        server.files['https://x/partitur-2.sib'] = 'v2';
+        expect(await view(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.mine), RdSibeliusOpen.opened);
+        for (var i = 0; i < 3; i++) {
+          expect(await view(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.opened);
+        }
+        expect(scores(), [place]);
+        expect(content(place), 'v1 + mine');
+      });
 
       test('a copy the account keeps in step opens as it is (no second copy)', () async {
         final sync = await app();
@@ -402,13 +444,50 @@ void main() {
       File('${dir.path}/$place').writeAsStringSync('v1 + notes of u2');
 
       sync = await app();
-      await edit(sync, 'https://x/partitur-1.sib');
+      // Never taken without asking.
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.newerInAttendix);
       expect(content(place), 'v1 + notes of u2');
-      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v1');
-      expect(
-        await sync.hasChangesNotUploaded('${dir.path}/Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'),
-        isFalse,
+      expect(await edit(sync, 'https://x/partitur-1.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
+      expect(content(place), 'v1');
+      expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
+    });
+  });
+
+  group('"Deine Datei wurde geändert"', () {
+    Future<RdNewerChoice?> ask(WidgetTester tester, {required bool editing, required String tap}) async {
+      RdNewerChoice? answer;
+      var answered = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder:
+                (context) => TextButton(
+                  onPressed: () async {
+                    answer = await rdAskNewerVersion(context, 'Partitur.sib', editing: editing);
+                    answered = true;
+                  },
+                  child: const Text('open'),
+                ),
+          ),
+        ),
       );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Deine Datei wurde geändert'), findsOneWidget);
+      expect(find.textContaining('Dateien wiederherstellen'), editing ? findsOneWidget : findsNothing);
+      await tester.tap(find.text(tap));
+      await tester.pumpAndSettle();
+      expect(answered, isTrue);
+      return answer;
+    }
+
+    testWidgets('offers "Meine Datei öffnen" and "Fassung aus Attendix laden"', (tester) async {
+      expect(await ask(tester, editing: true, tap: 'Meine Datei öffnen'), RdNewerChoice.mine);
+      expect(await ask(tester, editing: false, tap: 'Fassung aus Attendix laden'), RdNewerChoice.load);
+      expect(await ask(tester, editing: true, tap: 'Abbrechen'), isNull);
     });
   });
 
@@ -416,6 +495,6 @@ void main() {
     final removed = readDartLibrary('lib/features/songs/presentation/widgets/work/removed_files_sheet.dart');
     expect(removed, contains('rdOpenWorkFile(button, ref, data.song, entry.songFile, removed: true)'));
     final actions = readDartLibrary('lib/features/songs/presentation/widgets/work/work_file_actions.dart');
-    expect(actions, contains('if (!public && !removed && await rdViewInSibelius(ref, song, file)) return;'));
+    expect(actions, contains('if (!public && !removed && await rdViewInSibelius(context, ref, song, file)) return;'));
   });
 }

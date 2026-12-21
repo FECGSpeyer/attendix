@@ -147,7 +147,8 @@ enum RdExistingCopy {
   overwrite,
 
   /// Changed on this computer and different from Attendix (or unknown):
-  /// it stays untouched, the version of Attendix goes next to it.
+  /// never replaced without asking ("Meine Datei öffnen" or "Fassung aus
+  /// Attendix laden"); a numbered copy is skipped.
   besides,
 }
 
