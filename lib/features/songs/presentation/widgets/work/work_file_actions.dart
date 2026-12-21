@@ -57,7 +57,8 @@ bool rdIsAudioFile(SongFile file) => SongUtils.isAudio(file) || AudioPlayerServi
 /// Without that right the score opens in Sibelius from the same place
 /// (Mac and Windows app), so it is not downloaded again each time.
 /// [public]: the public Werk page, the system player gets no group logo (see
-/// [AudioPlayerService.playFromUrl]).
+/// [AudioPlayerService.playFromUrl]). [removed]: a replaced or deleted
+/// version ("Ansehen" in "Dateien wiederherstellen").
 Future<void> rdOpenWorkFile(
   BuildContext context,
   WidgetRef ref,
@@ -65,6 +66,7 @@ Future<void> rdOpenWorkFile(
   SongFile file, {
   SongDetailData? editable,
   bool public = false,
+  bool removed = false,
 }) async {
   if (editable != null && (rdOpensInSibelius(file) || rdReadOpenCopy(ref, editable.song.id, file) != null)) {
     // A Word document opened through Attendix comes back too ("Weiter in Word").
@@ -81,7 +83,8 @@ Future<void> rdOpenWorkFile(
     }
     return;
   }
-  if (!public && await rdViewInSibelius(ref, song, file)) return;
+  // A replaced or deleted version ([removed]) does not take the place of the file.
+  if (!public && !removed && await rdViewInSibelius(ref, song, file)) return;
   if (!context.mounted) return;
   await openSongFile(context, file);
 }

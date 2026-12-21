@@ -123,13 +123,15 @@ String rdSibeliusCopyName(String fileName, String suffix) {
 
 /// A file in a work folder that Attendix wrote, or that was kept in step
 /// before ("Bearbeitung abschließen", two weeks idle, opened without the
-/// right to edit): which Attendix file it was ([url]) and its content then
-/// ([hash], SHA-256). With it the next opening knows whether the file there
-/// is still that file, changed only on this computer, or older than the one
-/// in Attendix.
-typedef RdKnownCopy = ({String url, String hash});
+/// right to edit): which Attendix file it was ([url] of the Werk [songId] in
+/// [tenantId]), its content then ([hash], SHA-256), the account that had it
+/// ([userId], null: nobody signed in) and whether it was kept in step for
+/// that account ([edited]; false: only opened). With it the next opening
+/// knows whether the file there is still that file, changed only on this
+/// computer, or older than the one in Attendix.
+typedef RdKnownCopy = ({String url, String hash, int tenantId, int songId, String? userId, bool edited});
 
-/// What happens with a file that already lies where a score is opened
+/// What happens with a file already at the place where a score is opened
 /// (Downloads › Attendix Noten › Gruppe › Werk › Name).
 enum RdExistingCopy {
   /// It is opened again as it is (no "Partitur (2).sib").
@@ -144,21 +146,43 @@ enum RdExistingCopy {
   besides,
 }
 
-/// Whether the file at the place, known as [known], is still the Attendix
-/// file [url]: then it opens as it is, with any changes made on this
-/// computer, without loading it again.
-bool rdKnownCopyCurrent(RdKnownCopy? known, String url) => known != null && known.url == url;
+/// [known] when it is a file of the Werk [songId] in [tenantId]; null for
+/// a file of another Werk (same folder name) or unknown.
+RdKnownCopy? rdKnownCopyOf(RdKnownCopy? known, int tenantId, int songId) =>
+    known != null && known.tenantId == tenantId && known.songId == songId ? known : null;
+
+/// Whether the file, known as [known] (of the same Werk, [rdKnownCopyOf]),
+/// is still the Attendix file [url] of the account [userId]: then it opens
+/// as it is, with the changes that account made on this computer, without
+/// loading it again. For editing ([forEditing]) only a file that account
+/// kept in step before: its changes are uploaded with the next save, those
+/// of a file only opened (or of another account) never are.
+bool rdKnownCopyCurrent(RdKnownCopy? known, String url, {required String? userId, bool forEditing = false}) =>
+    known != null && known.url == url && known.userId == userId && (!forEditing || known.edited);
 
 /// What happens with the file already at the place (see [RdExistingCopy]):
 /// [localHash] is its content (null: not readable, e.g. locked by Word),
 /// [serverHash] the content of the file in Attendix, [known] what Attendix
-/// knows of the file there. Changes made on this computer are never
-/// overwritten.
+/// knows of the file there (of the same Werk). Changes made on this
+/// computer are never overwritten.
 RdExistingCopy rdExistingCopyChoice({required String? localHash, required String serverHash, RdKnownCopy? known}) {
   if (localHash == null) return RdExistingCopy.besides;
   if (localHash == serverHash) return RdExistingCopy.reuse;
   if (known != null && localHash == known.hash) return RdExistingCopy.overwrite;
   return RdExistingCopy.besides;
+}
+
+/// Whether [path] is [name] in [dir] or one of its numbered copies
+/// ("Partitur (2).sib" …, see the free path of a new copy).
+bool rdIsCopyOf(String path, String dir, String name, {bool? windows}) {
+  final win = windows ?? _onWindows;
+  final file = rdBaseName(path, windows: win);
+  if (!rdSamePath('$dir/$file', path, windows: win)) return false;
+  final dot = name.lastIndexOf('.');
+  final stem = dot > 0 ? name.substring(0, dot) : name;
+  final ext = dot > 0 ? name.substring(dot) : '';
+  final pattern = RegExp('^${RegExp.escape(stem)}( \\([0-9]+\\))?${RegExp.escape(ext)}\$', caseSensitive: !win);
+  return pattern.hasMatch(file);
 }
 
 /// Most files [rdKnownCopiesJson] keeps (the newest).
@@ -169,7 +193,15 @@ String rdKnownCopiesJson(Map<String, RdKnownCopy> known) {
   final entries = known.entries.toList();
   final kept = entries.length > rdKnownCopiesMax ? entries.sublist(entries.length - rdKnownCopiesMax) : entries;
   return jsonEncode({
-    for (final e in kept) e.key: {'url': e.value.url, 'hash': e.value.hash},
+    for (final e in kept)
+      e.key: {
+        'url': e.value.url,
+        'hash': e.value.hash,
+        'tenantId': e.value.tenantId,
+        'songId': e.value.songId,
+        'userId': e.value.userId,
+        'edited': e.value.edited,
+      },
   });
 }
 
@@ -179,11 +211,23 @@ Map<String, RdKnownCopy> rdKnownCopiesFromJson(String? json) {
   try {
     final decoded = jsonDecode(json);
     if (decoded is! Map) return {};
-    return {
-      for (final e in decoded.entries)
-        if (e.key is String && e.value is Map && e.value['url'] is String && e.value['hash'] is String)
-          e.key as String: (url: e.value['url'] as String, hash: e.value['hash'] as String),
-    };
+    final known = <String, RdKnownCopy>{};
+    for (final e in decoded.entries) {
+      final v = e.value;
+      if (e.key is! String || v is! Map) continue;
+      final url = v['url'], hash = v['hash'], tenantId = v['tenantId'], songId = v['songId'], userId = v['userId'];
+      if (url is! String || hash is! String || tenantId is! int || songId is! int) continue;
+      if (userId != null && userId is! String) continue;
+      known[e.key as String] = (
+        url: url,
+        hash: hash,
+        tenantId: tenantId,
+        songId: songId,
+        userId: userId as String?,
+        edited: v['edited'] == true,
+      );
+    }
+    return known;
   } catch (_) {
     return {};
   }

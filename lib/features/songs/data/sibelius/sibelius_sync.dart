@@ -298,7 +298,16 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         if (name == null) return RdSibeliusOpen.notOpened;
         final dir = await _workDir(root, tenantId, songId, groupName, songNumber, songName);
         if (dir == null) return RdSibeliusOpen.noFolder;
-        final place = await _place(service, dir, name, file);
+        final place = await _place(
+          service,
+          dir,
+          name,
+          file,
+          tenantId: tenantId,
+          songId: songId,
+          userId: userId,
+          forEditing: true,
+        );
         if (place == null) return RdSibeliusOpen.notOpened;
         if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
         created = true;
@@ -363,7 +372,8 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   /// Opens [file] of the Werk in Sibelius without keeping it in step (no
   /// right to edit the Werk): from the same place as [edit], so opening it
   /// again opens the same file (with the changes made there) instead of a
-  /// new download "Partitur (1).sib" each time.
+  /// new download "Partitur (1).sib" each time. A copy the signed-in
+  /// account keeps in step opens as it is.
   Future<RdSibeliusOpen> view({
     required SongFileService service,
     required int songId,
@@ -375,18 +385,33 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     await start();
     final tenantId = service.tenantId;
     if (tenantId == null) return RdSibeliusOpen.notOpened;
+    final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
     final root = await _root();
     if (root == null) return RdSibeliusOpen.noFolder;
 
     final prepared = await _exclusive<Object>(() async {
+      final own = _checkouts.where((c) => c.userId == userId && c.matches(tenantId, songId, file)).firstOrNull;
+      if (own != null && await File(own.path).exists()) return own.path;
       final name = _copyName(file);
       if (name == null) return RdSibeliusOpen.notOpened;
       final dir = await _workDir(root, tenantId, songId, groupName, songNumber, songName);
       if (dir == null) return RdSibeliusOpen.noFolder;
-      final place = await _place(service, dir, name, file);
-      if (place == null) return RdSibeliusOpen.notOpened;
+      final place = await _place(service, dir, name, file, tenantId: tenantId, songId: songId, userId: userId);
+      if (place == null) {
+        // Not loaded (offline?): the file there opens as it is.
+        final base = '${dir.path}/$name';
+        final inUse = _checkouts.any((c) => rdSamePath(c.path, base));
+        return !inUse && await File(base).exists() ? base : RdSibeliusOpen.notOpened;
+      }
       if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
-      _remember(place.path, (url: file.url, hash: place.hash));
+      _remember(place.path, (
+        url: file.url,
+        hash: place.hash,
+        tenantId: tenantId,
+        songId: songId,
+        userId: userId,
+        edited: false,
+      ));
       await _save();
       return place.path;
     });
@@ -406,8 +431,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   }
 
   /// The work folder of the Werk (created when missing), null when it
-  /// cannot be created. Another Werk with the same name and number has its
-  /// own folder (its Stimmen folder must not be offered here).
+  /// cannot be created. Another Werk with the same name and number (a copy
+  /// kept in step or a file left there) has its own folder: its files and
+  /// Stimmen folder must not be taken for this one.
   Future<Directory?> _workDir(
     Directory root,
     int tenantId,
@@ -419,11 +445,11 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     var folder =
         '${root.path}/${rdSafePathSegment(groupName, fallback: 'Gruppe')}/'
         '${rdSibeliusWorkFolder(number: songNumber, name: songName)}';
-    if (_checkouts.any(
-      (c) => rdSamePath(File(c.path).parent.path, folder) && (c.tenantId != tenantId || c.songId != songId),
-    )) {
-      folder = '$folder ($songId)';
-    }
+    bool inFolder(String path) => rdSamePath(File(path).parent.path, folder);
+    final foreign =
+        _checkouts.any((c) => inFolder(c.path) && (c.tenantId != tenantId || c.songId != songId)) ||
+        _known.entries.any((e) => inFolder(e.key) && (e.value.tenantId != tenantId || e.value.songId != songId));
+    if (foreign) folder = '$folder ($songId)';
     final dir = Directory(folder);
     try {
       await dir.create(recursive: true);
@@ -434,43 +460,76 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     return dir;
   }
 
+  /// What Attendix knows of the file at [path] (on Windows in any case).
+  RdKnownCopy? _knownAt(String path) {
+    final exact = _known[path];
+    if (exact != null) return exact;
+    for (final e in _known.entries) {
+      if (rdSamePath(e.key, path)) return e.value;
+    }
+    return null;
+  }
+
   /// Where a copy of [file] named [name] goes in [dir], and what to write
-  /// there ([_Place.bytes], null: the file there is opened as it is).
-  /// A file already at `dir/name` that no copy kept in step uses
-  /// ([RdExistingCopy]): opened again when it is still that file of Attendix
-  /// or has its content, replaced when it is unchanged but Attendix has a
-  /// newer version, and left alone when it holds changes Attendix does not
-  /// have (the version of Attendix then goes next to it, " (2)"). Null when
-  /// the file cannot be loaded.
-  Future<_Place?> _place(SongFileService service, Directory dir, String name, SongFile file) async {
+  /// there ([_Place.bytes], null: the file there is opened as it is). The
+  /// place is `dir/name`, or a numbered copy of it Attendix wrote before
+  /// ("Partitur (2).sib"); one a copy kept in step uses is skipped. A file
+  /// already there ([RdExistingCopy]) is opened again when it is still that
+  /// file of Attendix for [userId] ([rdKnownCopyCurrent], [forEditing]: only
+  /// one that account kept in step) or has its content, replaced when it is
+  /// unchanged but Attendix has a newer version, and left alone when it
+  /// holds changes Attendix does not have (the version of Attendix then goes
+  /// next to it, " (2)"). A file of another Werk is never replaced. Null
+  /// when the file cannot be loaded.
+  Future<_Place?> _place(
+    SongFileService service,
+    Directory dir,
+    String name,
+    SongFile file, {
+    required int tenantId,
+    required int songId,
+    required String? userId,
+    bool forEditing = false,
+  }) async {
     final base = '${dir.path}/$name';
-    final inUse = _checkouts.any((c) => rdSamePath(c.path, base));
-    final existing = File(base);
-    if (!inUse && await existing.exists()) {
-      final known = _known[base];
-      if (rdKnownCopyCurrent(known, file.url)) return (path: base, bytes: null, hash: known!.hash, fresh: false);
-      final bytes = await service.downloadFileBytes(file.url);
-      if (bytes == null) return null;
-      final serverHash = sha256.convert(bytes).toString();
-      String? localHash;
-      try {
-        localHash = sha256.convert(await readFile(existing)).toString();
-      } on FileSystemException catch (e) {
-        // Locked (open in Word on Windows): it may hold changes.
-        debugPrint('[RdSibeliusSync] $base not readable: $e');
-      }
-      switch (rdExistingCopyChoice(localHash: localHash, serverHash: serverHash, known: known)) {
-        case RdExistingCopy.reuse:
-          return (path: base, bytes: null, hash: serverHash, fresh: false);
-        case RdExistingCopy.overwrite:
-          return (path: base, bytes: bytes, hash: serverHash, fresh: false);
-        case RdExistingCopy.besides:
-          return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true);
+    bool inUse(String path) => _checkouts.any((c) => rdSamePath(c.path, path));
+    // The place itself first, then numbered copies Attendix wrote before.
+    final candidates = <String>[
+      if (!inUse(base) && await File(base).exists()) base,
+      for (final e in _known.entries)
+        if (!rdSamePath(e.key, base) && rdIsCopyOf(e.key, dir.path, name) && !inUse(e.key) && await File(e.key).exists())
+          e.key,
+    ];
+    for (final path in candidates) {
+      final known = rdKnownCopyOf(_knownAt(path), tenantId, songId);
+      if (rdKnownCopyCurrent(known, file.url, userId: userId, forEditing: forEditing)) {
+        return (path: path, bytes: null, hash: known!.hash, fresh: false);
       }
     }
     final bytes = await service.downloadFileBytes(file.url);
     if (bytes == null) return null;
-    return (path: _freePath(dir.path, name), bytes: bytes, hash: sha256.convert(bytes).toString(), fresh: true);
+    final serverHash = sha256.convert(bytes).toString();
+    for (final path in candidates) {
+      // A file left there by another Werk or before Attendix knew it is
+      // only taken with the same content.
+      final known = rdKnownCopyOf(_knownAt(path), tenantId, songId);
+      String? localHash;
+      try {
+        localHash = sha256.convert(await readFile(File(path))).toString();
+      } on FileSystemException catch (e) {
+        // Locked (open in Word on Windows): it may hold changes.
+        debugPrint('[RdSibeliusSync] $path not readable: $e');
+      }
+      switch (rdExistingCopyChoice(localHash: localHash, serverHash: serverHash, known: known)) {
+        case RdExistingCopy.reuse:
+          return (path: path, bytes: null, hash: serverHash, fresh: false);
+        case RdExistingCopy.overwrite:
+          return (path: path, bytes: bytes, hash: serverHash, fresh: false);
+        case RdExistingCopy.besides:
+          continue;
+      }
+    }
+    return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true);
   }
 
   /// Writes [bytes] to [path]; false when that fails.
@@ -487,7 +546,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   /// [checkout] is kept in step from now on (in place of any copy of its path).
   void _adopt(RdSibeliusCheckout checkout) {
     final path = checkout.path;
-    _known.remove(path);
+    _forget(path);
     _checkouts = [
       for (final c in _checkouts)
         if (c.path != path) c,
@@ -500,14 +559,27 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// [checkout] is not kept in step any more; its file stays, and what it
   /// is is remembered (opened again next time, see [_place]).
-  void _release(RdSibeliusCheckout checkout) => _remember(checkout.path, (url: checkout.url, hash: checkout.hash));
+  void _release(RdSibeliusCheckout checkout) {
+    if (!File(checkout.path).existsSync()) return;
+    _remember(checkout.path, (
+      url: checkout.url,
+      hash: checkout.hash,
+      tenantId: checkout.tenantId,
+      songId: checkout.songId,
+      userId: checkout.userId,
+      edited: true,
+    ));
+  }
 
   /// Remembers the file at [path] as [known] (as the newest, see
   /// [rdKnownCopiesMax]).
   void _remember(String path, RdKnownCopy known) {
-    _known.remove(path);
+    _forget(path);
     _known[path] = known;
   }
+
+  /// Forgets the file at [path] (on Windows in any case).
+  void _forget(String path) => _known.removeWhere((key, _) => rdSamePath(key, path));
 
   /// The new copy at [path] did not open (Sibelius or Word missing): it is
   /// not kept in step, and its file goes again while it is unchanged and

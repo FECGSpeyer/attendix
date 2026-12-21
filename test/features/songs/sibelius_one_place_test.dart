@@ -46,35 +46,72 @@ void main() {
 
   group('what happens with a file already at the place', () {
     final server = _hash('v2');
+    RdKnownCopy known(String url, String content, {String? userId = 'u1', bool edited = true, int songId = 1}) => (
+      url: url,
+      hash: _hash(content),
+      tenantId: 7,
+      songId: songId,
+      userId: userId,
+      edited: edited,
+    );
 
-    test('the same content or the same Attendix file is opened again', () {
+    test('the same Attendix file of the same account is opened again', () {
       expect(rdExistingCopyChoice(localHash: server, serverHash: server), RdExistingCopy.reuse);
-      expect(rdKnownCopyCurrent((url: 'u1', hash: _hash('v1')), 'u1'), isTrue);
-      expect(rdKnownCopyCurrent((url: 'u1', hash: _hash('v1')), 'u2'), isFalse);
-      expect(rdKnownCopyCurrent(null, 'u1'), isFalse);
+      expect(rdKnownCopyCurrent(known('u1', 'v1'), 'u1', userId: 'u1'), isTrue);
+      expect(rdKnownCopyCurrent(known('u1', 'v1'), 'u2', userId: 'u1'), isFalse);
+      expect(rdKnownCopyCurrent(null, 'u1', userId: 'u1'), isFalse);
+      // Another account's file (and its changes) is never taken as is.
+      expect(rdKnownCopyCurrent(known('u1', 'v1'), 'u1', userId: 'u2'), isFalse);
+    });
+
+    test('for editing only a file the account kept in step: changes of a file only opened are not uploaded', () {
+      expect(rdKnownCopyCurrent(known('u1', 'v1'), 'u1', userId: 'u1', forEditing: true), isTrue);
+      expect(rdKnownCopyCurrent(known('u1', 'v1', edited: false), 'u1', userId: 'u1', forEditing: true), isFalse);
+      expect(rdKnownCopyCurrent(known('u1', 'v1', edited: false), 'u1', userId: 'u1'), isTrue);
+    });
+
+    test('a file of another Werk in the same folder counts as unknown', () {
+      expect(rdKnownCopyOf(known('u1', 'v1', songId: 2), 7, 1), isNull);
+      expect(rdKnownCopyOf(known('u1', 'v1'), 8, 1), isNull);
+      expect(rdKnownCopyOf(known('u1', 'v1'), 7, 1), isNotNull);
     });
 
     test('unchanged here but newer in Attendix: replaced', () {
       expect(
-        rdExistingCopyChoice(localHash: _hash('v1'), serverHash: server, known: (url: 'u1', hash: _hash('v1'))),
+        rdExistingCopyChoice(localHash: _hash('v1'), serverHash: server, known: known('u1', 'v1')),
         RdExistingCopy.overwrite,
       );
     });
 
     test('changed here (or unknown, or not readable) and different in Attendix: never overwritten', () {
-      final known = (url: 'u1', hash: _hash('v1'));
-      expect(rdExistingCopyChoice(localHash: _hash('mine'), serverHash: server, known: known), RdExistingCopy.besides);
+      final k = known('u1', 'v1');
+      expect(rdExistingCopyChoice(localHash: _hash('mine'), serverHash: server, known: k), RdExistingCopy.besides);
       expect(rdExistingCopyChoice(localHash: _hash('v1'), serverHash: server), RdExistingCopy.besides);
-      expect(rdExistingCopyChoice(localHash: null, serverHash: server, known: known), RdExistingCopy.besides);
+      expect(rdExistingCopyChoice(localHash: null, serverHash: server, known: k), RdExistingCopy.besides);
+    });
+
+    test('numbered copies of a file are recognised, on Windows in any case', () {
+      expect(rdIsCopyOf('/d/Partitur (2).sib', '/d', 'Partitur.sib', windows: false), isTrue);
+      expect(rdIsCopyOf('/d/Partitur.sib', '/d', 'Partitur.sib', windows: false), isTrue);
+      expect(rdIsCopyOf('/d/Partitur (alt).sib', '/d', 'Partitur.sib', windows: false), isFalse);
+      expect(rdIsCopyOf('/e/Partitur (2).sib', '/d', 'Partitur.sib', windows: false), isFalse);
+      expect(rdIsCopyOf('/d/partitur (2).SIB', '/d', 'Partitur.sib', windows: false), isFalse);
+      expect(rdIsCopyOf(r'C:\d\partitur (2).SIB', 'C:/d', 'Partitur.sib', windows: true), isTrue);
     });
 
     test('is remembered across a restart, the newest ones kept', () {
-      final known = {for (var i = 0; i < rdKnownCopiesMax + 5; i++) '/p$i.sib': (url: 'u$i', hash: 'h$i')};
-      final restored = rdKnownCopiesFromJson(rdKnownCopiesJson(known));
+      final all = {for (var i = 0; i < rdKnownCopiesMax + 5; i++) '/p$i.sib': known('u$i', 'h$i')};
+      final restored = rdKnownCopiesFromJson(rdKnownCopiesJson(all));
       expect(restored, hasLength(rdKnownCopiesMax));
       expect(restored.containsKey('/p0.sib'), isFalse);
-      expect(restored['/p${rdKnownCopiesMax + 4}.sib'], (url: 'u${rdKnownCopiesMax + 4}', hash: 'h${rdKnownCopiesMax + 4}'));
+      final last = rdKnownCopiesMax + 4;
+      expect(restored['/p$last.sib'], known('u$last', 'h$last'));
+      expect(
+        rdKnownCopiesFromJson(rdKnownCopiesJson({'/x.sib': known('u', 'v', userId: null, edited: false)}))['/x.sib'],
+        known('u', 'v', userId: null, edited: false),
+      );
       expect(rdKnownCopiesFromJson('not json'), isEmpty);
+      expect(rdKnownCopiesFromJson('{"/a.sib": {"url": "u"}}'), isEmpty);
       expect(rdKnownCopiesFromJson(null), isEmpty);
     });
   });
@@ -108,9 +145,9 @@ void main() {
     });
 
     /// A fresh app start (stored state is read again).
-    Future<RdSibeliusSync> app() async {
+    Future<RdSibeliusSync> app({String userId = 'u1'}) async {
       final auth = MockGoTrueClient();
-      setupMockUser(auth, userId: 'u1');
+      setupMockUser(auth, userId: userId);
       final container = ProviderContainer(
         overrides: [
           supabaseClientProvider.overrideWithValue(createMockSupabaseClient(auth: auth)),
@@ -124,13 +161,14 @@ void main() {
       return sync;
     }
 
-    SongFile file(String url) => SongFile(fileName: 'Partitur.sib', fileType: '', url: url, storageName: url.split('/').last);
+    SongFile file(String url) =>
+        SongFile(fileName: 'Partitur.sib', fileType: '', url: url, storageName: url.split('/').last);
 
     Future<RdSibeliusOpen> edit(RdSibeliusSync sync, String url) =>
         sync.edit(service: server, songId: 1, songName: 'Ouvertüre', groupName: 'Orchester', file: file(url));
 
-    Future<RdSibeliusOpen> view(RdSibeliusSync sync, String url) =>
-        sync.view(service: server, songId: 1, songName: 'Ouvertüre', groupName: 'Orchester', file: file(url));
+    Future<RdSibeliusOpen> view(RdSibeliusSync sync, String url, {int songId = 1}) =>
+        sync.view(service: server, songId: songId, songName: 'Ouvertüre', groupName: 'Orchester', file: file(url));
 
     List<String> scores() => [
       for (final f in dir.listSync(recursive: true).whereType<File>())
@@ -249,11 +287,70 @@ void main() {
         await view(sync, 'https://x/partitur-1.sib');
         expect(await sync.hasChangesNotUploaded(opened.single), isFalse);
       });
+
+      test(
+        'opened again and again after a change here and a newer version: one copy next to it, not (3), (4) …',
+        () async {
+          final sync = await app();
+          await view(sync, 'https://x/partitur-1.sib');
+          File('${dir.path}/$place').writeAsStringSync('v1 + mine');
+          server.files['https://x/partitur-2.sib'] = 'v2';
+          for (var i = 0; i < 3; i++) {
+            await view(sync, 'https://x/partitur-2.sib');
+          }
+          expect(scores(), ['Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib', place]);
+          expect(content(place), 'v1 + mine');
+        },
+      );
+
+      test('a copy the account keeps in step opens as it is (no second copy)', () async {
+        final sync = await app();
+        await edit(sync, 'https://x/partitur-1.sib');
+        File('${dir.path}/$place').writeAsStringSync('v1 + saving');
+        expect(await view(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.opened);
+        expect(scores(), [place]);
+        expect(content(place), 'v1 + saving');
+      });
+
+      test('offline: the file there opens as it is', () async {
+        final sync = await app();
+        await view(sync, 'https://x/partitur-1.sib');
+        // Attendix has a newer version, but it cannot be loaded.
+        server.files.clear();
+        expect(await view(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.opened);
+        expect(scores(), [place]);
+      });
+
+      test('another Werk with the same folder name gets its own folder', () async {
+        final sync = await app();
+        await view(sync, 'https://x/partitur-1.sib');
+        server.files['https://x/other.sib'] = 'other';
+        await view(sync, 'https://x/other.sib', songId: 2);
+        expect(content(place), 'v1');
+        expect(content('Attendix Noten/Orchester/Ouvertüre (2)/Partitur.sib'), 'other');
+      });
+    });
+
+    test('changes another account made here are never uploaded by the next one', () async {
+      var sync = await app(userId: 'u2');
+      await view(sync, 'https://x/partitur-1.sib');
+      File('${dir.path}/$place').writeAsStringSync('v1 + notes of u2');
+
+      sync = await app();
+      await edit(sync, 'https://x/partitur-1.sib');
+      expect(content(place), 'v1 + notes of u2');
+      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v1');
+      expect(
+        await sync.hasChangesNotUploaded('${dir.path}/Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'),
+        isFalse,
+      );
     });
   });
 
-  test('a Sibelius score opens from its place also without the right to edit', () {
+  test('a Sibelius score opens from its place also without the right to edit, a removed version does not', () {
+    final removed = readDartLibrary('lib/features/songs/presentation/widgets/work/removed_files_sheet.dart');
+    expect(removed, contains('rdOpenWorkFile(button, ref, data.song, entry.songFile, removed: true)'));
     final actions = readDartLibrary('lib/features/songs/presentation/widgets/work/work_file_actions.dart');
-    expect(actions, contains('if (!public && await rdViewInSibelius(ref, song, file)) return;'));
+    expect(actions, contains('if (!public && !removed && await rdViewInSibelius(ref, song, file)) return;'));
   });
 }
