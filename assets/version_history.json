@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.186.1",
+      "date": "21.12.2026",
+      "changes": [
+        "🐛 Sibelius-Dateien eines Werks öffnen in der Mac- und Windows-App immer als dieselbe Datei im Ordner: kein „Partitur (1).sib“, „Partitur (2).sib“ … mehr; hat die Datei eigene Änderungen und Attendix eine andere Fassung, fragt die App nach"
+      ]
+    },
+    {
       "version": "0.186.0",
       "date": "20.12.2026",
       "changes": [
