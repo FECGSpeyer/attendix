@@ -539,7 +539,7 @@ class _TasksSection extends ConsumerWidget {
   final bool isLeader;
 
   String _subtitle(AppLocalizations l10n, TeamTask t) {
-    final who = t.responsiblePerson.fullName.isNotEmpty ? t.responsiblePerson.fullName : l10n.attendanceNobodyAssigned;
+    final who = t.assigneeNames.isNotEmpty ? t.assigneeNames : l10n.attendanceNobodyAssigned;
     final fmt = DateFormat(dateFmt(DateFmtKind.dayMonth));
     if (t.status == 'completed') {
       final d = DateTime.tryParse(t.completedAt ?? '')?.toLocal();

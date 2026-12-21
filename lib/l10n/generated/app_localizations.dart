@@ -39252,6 +39252,12 @@ abstract class AppLocalizations {
   /// **'Dir zugewiesen'**
   String get tasksAssignedToYou;
 
+  /// tasks.assigneesSelected
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person ausgewählt} other{{count} Personen ausgewählt}}'**
+  String tasksAssigneesSelected(num count);
+
   /// tasks.created
   ///
   /// In de, this message translates to:

@@ -424,21 +424,28 @@ class TaskPersonChip {
   final int openCount;
 }
 
-/// One chip per person with open tasks, sorted by name.
+/// One chip per person with open tasks, sorted by name (a task with
+/// several persons counts for each of them).
 List<TaskPersonChip> taskPersonChips(List<TeamTask> tasks) {
   final byId = <int, ({String name, String first, String last, int count})>{};
   for (final t in tasks) {
-    final pid = t.responsiblePersonId;
-    if (t.status == 'completed' || pid == null) continue;
-    final existing = byId[pid];
-    if (existing != null) {
-      byId[pid] = (name: existing.name, first: existing.first, last: existing.last, count: existing.count + 1);
-      continue;
+    if (t.status == 'completed') continue;
+    // A task of several persons counts for each of them.
+    for (final pid in t.assignedPersonIds) {
+      final existing = byId[pid];
+      if (existing != null) {
+        byId[pid] = (name: existing.name, first: existing.first, last: existing.last, count: existing.count + 1);
+        continue;
+      }
+      PersonRef? p;
+      for (final a in t.assignedPersons) {
+        if (a.id == pid) p = a;
+      }
+      if (p == null && t.responsiblePersonId == pid) p = t.responsiblePerson;
+      final name = p.fullName.isNotEmpty ? p.fullName : l10nWithoutContext.commonUnknown;
+      final first = (p?.firstName?.trim().isNotEmpty ?? false) ? p!.firstName!.trim() : name;
+      byId[pid] = (name: name, first: first, last: p?.lastName?.trim() ?? '', count: 1);
     }
-    final p = t.responsiblePerson;
-    final name = p.fullName.isNotEmpty ? p.fullName : l10nWithoutContext.commonUnknown;
-    final first = (p?.firstName?.trim().isNotEmpty ?? false) ? p!.firstName!.trim() : name;
-    byId[pid] = (name: name, first: first, last: p?.lastName?.trim() ?? '', count: 1);
   }
   final firstCount = <String, int>{};
   for (final c in byId.values) {
@@ -458,7 +465,7 @@ List<TeamTask> filterTasks(List<TeamTask> tasks, Object filter, int? myPersonId)
   if (filter == 'all') return tasks;
   final personId = filter == 'mine' ? myPersonId : filter as int?;
   if (personId == null) return [];
-  return tasks.where((t) => t.responsiblePersonId == personId).toList();
+  return tasks.where((t) => t.isAssignedTo(personId)).toList();
 }
 
 // dayjs 'dd' (two-letter weekday) per UI language; German is the fallback.
@@ -505,8 +512,15 @@ String formatShortWeekdayDate(String? isoDate) {
 
 String toggledStatus(String status) => status == 'completed' ? 'open' : 'completed';
 
-/// Whether the (new) responsible person must be notified.
-bool needsAssignmentNotice(int? before, int? after) => after != null && after != before;
+/// Persons in [after] who were not assigned [before] (they get notified).
+List<int> newlyAssignedPersonIds(Iterable<int> before, Iterable<int> after) {
+  final old = before.toSet();
+  return after.where((id) => !old.contains(id)).toSet().toList();
+}
+
+/// Whether anybody must be notified about the assignment.
+bool needsAssignmentNotice(Iterable<int> before, Iterable<int> after) =>
+    newlyAssignedPersonIds(before, after).isNotEmpty;
 
 /// True when a published protocol was changed afterwards.
 bool isEditedAfterPublish(Protocol? p) {

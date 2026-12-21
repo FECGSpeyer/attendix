@@ -152,7 +152,7 @@ class AttendanceProtocolSection extends ConsumerWidget {
     final p = context.rd;
     final l10n = context.l10n;
     final done = task.status == 'completed';
-    final who = task.responsiblePerson.fullName.isNotEmpty ? task.responsiblePerson.fullName : l10n.attendanceNobodyAssigned;
+    final who = task.assigneeNames.isNotEmpty ? task.assigneeNames : l10n.attendanceNobodyAssigned;
     final due = DateTime.tryParse(task.dueDate ?? '');
     final subtitle = due != null && !done
         ? '$who ${l10n.attendanceDueOn(DateFormat(dateFmt(DateFmtKind.dayMonth)).format(due))}'

@@ -1613,6 +1613,14 @@ mixin _$TeamTask {
   AgendaItemRef? get agendaItem => throw _privateConstructorUsedError;
   AttendanceRef? get attendance => throw _privateConstructorUsedError;
 
+  /// All assigned persons in the chosen order (`assignee_ids`, the first
+  /// one is mirrored into `responsible_person_id` by the database).
+  @JsonKey(name: 'assignee_ids', fromJson: _toIntList)
+  List<int> get assigneeIds => throw _privateConstructorUsedError;
+
+  /// Joined names of [assigneeIds] (`assignees:task_assignees(...)`).
+  List<PersonRef> get assignees => throw _privateConstructorUsedError;
+
   /// Serializes this TeamTask to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
@@ -1647,6 +1655,8 @@ abstract class $TeamTaskCopyWith<$Res> {
     @JsonKey(name: 'responsible_person') PersonRef? responsiblePerson,
     @JsonKey(name: 'agenda_item') AgendaItemRef? agendaItem,
     AttendanceRef? attendance,
+    @JsonKey(name: 'assignee_ids', fromJson: _toIntList) List<int> assigneeIds,
+    List<PersonRef> assignees,
   });
 
   $PersonRefCopyWith<$Res>? get responsiblePerson;
@@ -1686,6 +1696,8 @@ class _$TeamTaskCopyWithImpl<$Res, $Val extends TeamTask>
     Object? responsiblePerson = freezed,
     Object? agendaItem = freezed,
     Object? attendance = freezed,
+    Object? assigneeIds = null,
+    Object? assignees = null,
   }) {
     return _then(
       _value.copyWith(
@@ -1774,6 +1786,16 @@ class _$TeamTaskCopyWithImpl<$Res, $Val extends TeamTask>
                     ? _value.attendance
                     : attendance // ignore: cast_nullable_to_non_nullable
                         as AttendanceRef?,
+            assigneeIds:
+                null == assigneeIds
+                    ? _value.assigneeIds
+                    : assigneeIds // ignore: cast_nullable_to_non_nullable
+                        as List<int>,
+            assignees:
+                null == assignees
+                    ? _value.assignees
+                    : assignees // ignore: cast_nullable_to_non_nullable
+                        as List<PersonRef>,
           )
           as $Val,
     );
@@ -1850,6 +1872,8 @@ abstract class _$$TeamTaskImplCopyWith<$Res>
     @JsonKey(name: 'responsible_person') PersonRef? responsiblePerson,
     @JsonKey(name: 'agenda_item') AgendaItemRef? agendaItem,
     AttendanceRef? attendance,
+    @JsonKey(name: 'assignee_ids', fromJson: _toIntList) List<int> assigneeIds,
+    List<PersonRef> assignees,
   });
 
   @override
@@ -1891,6 +1915,8 @@ class __$$TeamTaskImplCopyWithImpl<$Res>
     Object? responsiblePerson = freezed,
     Object? agendaItem = freezed,
     Object? attendance = freezed,
+    Object? assigneeIds = null,
+    Object? assignees = null,
   }) {
     return _then(
       _$TeamTaskImpl(
@@ -1979,6 +2005,16 @@ class __$$TeamTaskImplCopyWithImpl<$Res>
                 ? _value.attendance
                 : attendance // ignore: cast_nullable_to_non_nullable
                     as AttendanceRef?,
+        assigneeIds:
+            null == assigneeIds
+                ? _value._assigneeIds
+                : assigneeIds // ignore: cast_nullable_to_non_nullable
+                    as List<int>,
+        assignees:
+            null == assignees
+                ? _value._assignees
+                : assignees // ignore: cast_nullable_to_non_nullable
+                    as List<PersonRef>,
       ),
     );
   }
@@ -2006,7 +2042,11 @@ class _$TeamTaskImpl implements _TeamTask {
     @JsonKey(name: 'responsible_person') this.responsiblePerson,
     @JsonKey(name: 'agenda_item') this.agendaItem,
     this.attendance,
-  });
+    @JsonKey(name: 'assignee_ids', fromJson: _toIntList)
+    final List<int> assigneeIds = const <int>[],
+    final List<PersonRef> assignees = const <PersonRef>[],
+  }) : _assigneeIds = assigneeIds,
+       _assignees = assignees;
 
   factory _$TeamTaskImpl.fromJson(Map<String, dynamic> json) =>
       _$$TeamTaskImplFromJson(json);
@@ -2066,9 +2106,35 @@ class _$TeamTaskImpl implements _TeamTask {
   @override
   final AttendanceRef? attendance;
 
+  /// All assigned persons in the chosen order (`assignee_ids`, the first
+  /// one is mirrored into `responsible_person_id` by the database).
+  final List<int> _assigneeIds;
+
+  /// All assigned persons in the chosen order (`assignee_ids`, the first
+  /// one is mirrored into `responsible_person_id` by the database).
+  @override
+  @JsonKey(name: 'assignee_ids', fromJson: _toIntList)
+  List<int> get assigneeIds {
+    if (_assigneeIds is EqualUnmodifiableListView) return _assigneeIds;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_assigneeIds);
+  }
+
+  /// Joined names of [assigneeIds] (`assignees:task_assignees(...)`).
+  final List<PersonRef> _assignees;
+
+  /// Joined names of [assigneeIds] (`assignees:task_assignees(...)`).
+  @override
+  @JsonKey()
+  List<PersonRef> get assignees {
+    if (_assignees is EqualUnmodifiableListView) return _assignees;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_assignees);
+  }
+
   @override
   String toString() {
-    return 'TeamTask(id: $id, tenantId: $tenantId, title: $title, description: $description, responsiblePersonId: $responsiblePersonId, priority: $priority, dueDate: $dueDate, status: $status, agendaItemId: $agendaItemId, protocolId: $protocolId, attendanceId: $attendanceId, createdAt: $createdAt, updatedAt: $updatedAt, completedAt: $completedAt, responsiblePerson: $responsiblePerson, agendaItem: $agendaItem, attendance: $attendance)';
+    return 'TeamTask(id: $id, tenantId: $tenantId, title: $title, description: $description, responsiblePersonId: $responsiblePersonId, priority: $priority, dueDate: $dueDate, status: $status, agendaItemId: $agendaItemId, protocolId: $protocolId, attendanceId: $attendanceId, createdAt: $createdAt, updatedAt: $updatedAt, completedAt: $completedAt, responsiblePerson: $responsiblePerson, agendaItem: $agendaItem, attendance: $attendance, assigneeIds: $assigneeIds, assignees: $assignees)';
   }
 
   @override
@@ -2105,7 +2171,15 @@ class _$TeamTaskImpl implements _TeamTask {
             (identical(other.agendaItem, agendaItem) ||
                 other.agendaItem == agendaItem) &&
             (identical(other.attendance, attendance) ||
-                other.attendance == attendance));
+                other.attendance == attendance) &&
+            const DeepCollectionEquality().equals(
+              other._assigneeIds,
+              _assigneeIds,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other._assignees,
+              _assignees,
+            ));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2129,6 +2203,8 @@ class _$TeamTaskImpl implements _TeamTask {
     responsiblePerson,
     agendaItem,
     attendance,
+    const DeepCollectionEquality().hash(_assigneeIds),
+    const DeepCollectionEquality().hash(_assignees),
   );
 
   /// Create a copy of TeamTask
@@ -2165,6 +2241,9 @@ abstract class _TeamTask implements TeamTask {
     @JsonKey(name: 'responsible_person') final PersonRef? responsiblePerson,
     @JsonKey(name: 'agenda_item') final AgendaItemRef? agendaItem,
     final AttendanceRef? attendance,
+    @JsonKey(name: 'assignee_ids', fromJson: _toIntList)
+    final List<int> assigneeIds,
+    final List<PersonRef> assignees,
   }) = _$TeamTaskImpl;
 
   factory _TeamTask.fromJson(Map<String, dynamic> json) =
@@ -2221,6 +2300,16 @@ abstract class _TeamTask implements TeamTask {
   AgendaItemRef? get agendaItem;
   @override
   AttendanceRef? get attendance;
+
+  /// All assigned persons in the chosen order (`assignee_ids`, the first
+  /// one is mirrored into `responsible_person_id` by the database).
+  @override
+  @JsonKey(name: 'assignee_ids', fromJson: _toIntList)
+  List<int> get assigneeIds;
+
+  /// Joined names of [assigneeIds] (`assignees:task_assignees(...)`).
+  @override
+  List<PersonRef> get assignees;
 
   /// Create a copy of TeamTask
   /// with the given fields replaced by the non-null parameter values.

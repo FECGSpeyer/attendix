@@ -319,7 +319,13 @@ class TeamTaskNotifier extends Notifier<AsyncValue<void>> {
     if (task?.attendanceId != null) ref.invalidate(tasksForAttendanceProvider(task!.attendanceId!));
   }
 
-  Future<TeamTask> create(TeamTask task, {bool notify = false}) async {
+  /// Push/Telegram "Neue Aufgabe" to the persons that were just assigned.
+  /// `personIds` limits the notice to them (the server only accepts persons
+  /// assigned to the task).
+  Map<String, dynamic> _assignedNotice(String taskId, List<int> personIds) =>
+      {'type': 'task_assigned', 'taskId': taskId, 'personIds': personIds};
+
+  Future<TeamTask> create(TeamTask task, {List<int> notifyPersonIds = const <int>[]}) async {
     // SOL_FIX4: bind the tenant repository before the first await.
     final repo = _repo;
     final protocolRepo = ref.read(protocolRepositoryWithTenantProvider);
@@ -327,8 +333,8 @@ class TeamTaskNotifier extends Notifier<AsyncValue<void>> {
     try {
       final created = await repo.createTask(task);
       state = const AsyncValue.data(null);
-      if (notify && created.id != null) {
-        await protocolRepo.notifyTeam({'type': 'task_assigned', 'taskId': created.id});
+      if (notifyPersonIds.isNotEmpty && created.id != null) {
+        await protocolRepo.notifyTeam(_assignedNotice(created.id!, notifyPersonIds));
       }
       _invalidate(created);
       return created;
@@ -338,7 +344,8 @@ class TeamTaskNotifier extends Notifier<AsyncValue<void>> {
     }
   }
 
-  Future<TeamTask> update(String id, Map<String, dynamic> updates, {bool notify = false}) async {
+  Future<TeamTask> update(String id, Map<String, dynamic> updates,
+      {List<int> notifyPersonIds = const <int>[]}) async {
     // SOL_FIX4: bind the tenant repository before the first await.
     final repo = _repo;
     final protocolRepo = ref.read(protocolRepositoryWithTenantProvider);
@@ -346,8 +353,8 @@ class TeamTaskNotifier extends Notifier<AsyncValue<void>> {
     try {
       final updated = await repo.updateTask(id, updates);
       state = const AsyncValue.data(null);
-      if (notify) {
-        await protocolRepo.notifyTeam({'type': 'task_assigned', 'taskId': id});
+      if (notifyPersonIds.isNotEmpty) {
+        await protocolRepo.notifyTeam(_assignedNotice(id, notifyPersonIds));
       }
       _invalidate(updated);
       return updated;
