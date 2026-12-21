@@ -48,6 +48,7 @@ void main() {
     final server = _hash('v2');
     RdKnownCopy known(String url, String content, {String? userId = 'u1', bool edited = true, int songId = 1}) => (
       url: url,
+      name: 'Partitur.sib',
       hash: _hash(content),
       tenantId: 7,
       songId: songId,
@@ -83,6 +84,12 @@ void main() {
       );
     });
 
+    test('a place only reserved (changes given up) is never opened as it is or replaced', () {
+      final blocked = (url: '', hash: '', tenantId: 7, songId: 1, userId: 'u1', edited: false, name: 'Partitur.sib');
+      expect(rdKnownCopyCurrent(blocked, '', userId: 'u1'), isFalse);
+      expect(rdExistingCopyChoice(localHash: '', serverHash: server, known: blocked), RdExistingCopy.besides);
+    });
+
     test('changed here (or unknown, or not readable) and different in Attendix: never overwritten', () {
       final k = known('u1', 'v1');
       expect(rdExistingCopyChoice(localHash: _hash('mine'), serverHash: server, known: k), RdExistingCopy.besides);
@@ -97,6 +104,9 @@ void main() {
       expect(rdIsCopyOf('/e/Partitur (2).sib', '/d', 'Partitur.sib', windows: false), isFalse);
       expect(rdIsCopyOf('/d/partitur (2).SIB', '/d', 'Partitur.sib', windows: false), isFalse);
       expect(rdIsCopyOf(r'C:\d\partitur (2).SIB', 'C:/d', 'Partitur.sib', windows: true), isTrue);
+      // Not "(1)" or a year: files of their own.
+      expect(rdIsCopyOf('/d/Partitur (1).sib', '/d', 'Partitur.sib', windows: false), isFalse);
+      expect(rdIsCopyOf('/d/Partitur (2024).sib', '/d', 'Partitur.sib', windows: false), isFalse);
     });
 
     test('is remembered across a restart, the newest ones kept', () {
@@ -215,6 +225,40 @@ void main() {
       expect(content(fresh), 'v1');
       expect(opened.last, '${dir.path}/$fresh');
       expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
+    });
+
+    test('a numbered copy of another file is never taken for this one', () async {
+      final sync = await app();
+      server.files['https://x/partitur-2-satz.sib'] = 'satz 2';
+      // Another file of the Werk named "Partitur (2).sib", opened first.
+      await sync.view(
+        service: server,
+        songId: 1,
+        songName: 'Ouvertüre',
+        groupName: 'Orchester',
+        file: const SongFile(fileName: 'Partitur (2).sib', fileType: '', url: 'https://x/partitur-2-satz.sib'),
+      );
+      Directory('${dir.path}/Attendix Noten/Orchester/Ouvertüre').createSync(recursive: true);
+      File('${dir.path}/$place').writeAsStringSync('v0 + mine');
+      await edit(sync, 'https://x/partitur-1.sib');
+      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'satz 2');
+      expect(content(place), 'v0 + mine');
+      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (3).sib'), 'v1');
+    });
+
+    test('a file only opened before that does not open in Sibelius stays only opened', () async {
+      var sync = await app();
+      await view(sync, 'https://x/partitur-1.sib');
+      RdSibeliusSync.openFile = (_) async => false;
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.notOpened);
+      expect(scores(), [place]);
+      // Changes made there later are never uploaded by an editing opening.
+      File('${dir.path}/$place').writeAsStringSync('v1 + notes');
+      RdSibeliusSync.openFile = (uri) async => true;
+      sync = await app();
+      await edit(sync, 'https://x/partitur-1.sib');
+      expect(content(place), 'v1 + notes');
+      expect(content('Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib'), 'v1');
     });
 
     test('unchanged here, newer in Attendix: the new version replaces it in place', () async {

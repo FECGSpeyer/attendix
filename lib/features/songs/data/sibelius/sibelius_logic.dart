@@ -126,10 +126,15 @@ String rdSibeliusCopyName(String fileName, String suffix) {
 /// right to edit): which Attendix file it was ([url] of the Werk [songId] in
 /// [tenantId]), its content then ([hash], SHA-256), the account that had it
 /// ([userId], null: nobody signed in) and whether it was kept in step for
-/// that account ([edited]; false: only opened). With it the next opening
+/// that account ([edited]; false: only opened), and [name], the name of
+/// the copy before any " (2)" (which Attendix file of the Werk it is: a
+/// numbered copy of another file is never taken). An entry with an empty
+/// [url] only reserves the place: its file holds changes that were given
+/// up ("Trotzdem abschließen") and is never opened as it is or replaced.
+/// With it the next opening
 /// knows whether the file there is still that file, changed only on this
 /// computer, or older than the one in Attendix.
-typedef RdKnownCopy = ({String url, String hash, int tenantId, int songId, String? userId, bool edited});
+typedef RdKnownCopy = ({String url, String hash, int tenantId, int songId, String? userId, bool edited, String name});
 
 /// What happens with a file already at the place where a score is opened
 /// (Downloads › Attendix Noten › Gruppe › Werk › Name).
@@ -158,7 +163,11 @@ RdKnownCopy? rdKnownCopyOf(RdKnownCopy? known, int tenantId, int songId) =>
 /// kept in step before: its changes are uploaded with the next save, those
 /// of a file only opened (or of another account) never are.
 bool rdKnownCopyCurrent(RdKnownCopy? known, String url, {required String? userId, bool forEditing = false}) =>
-    known != null && known.url == url && known.userId == userId && (!forEditing || known.edited);
+    known != null &&
+    known.url.isNotEmpty &&
+    known.url == url &&
+    known.userId == userId &&
+    (!forEditing || known.edited);
 
 /// What happens with the file already at the place (see [RdExistingCopy]):
 /// [localHash] is its content (null: not readable, e.g. locked by Word),
@@ -168,7 +177,7 @@ bool rdKnownCopyCurrent(RdKnownCopy? known, String url, {required String? userId
 RdExistingCopy rdExistingCopyChoice({required String? localHash, required String serverHash, RdKnownCopy? known}) {
   if (localHash == null) return RdExistingCopy.besides;
   if (localHash == serverHash) return RdExistingCopy.reuse;
-  if (known != null && localHash == known.hash) return RdExistingCopy.overwrite;
+  if (known != null && known.hash.isNotEmpty && localHash == known.hash) return RdExistingCopy.overwrite;
   return RdExistingCopy.besides;
 }
 
@@ -181,7 +190,11 @@ bool rdIsCopyOf(String path, String dir, String name, {bool? windows}) {
   final dot = name.lastIndexOf('.');
   final stem = dot > 0 ? name.substring(0, dot) : name;
   final ext = dot > 0 ? name.substring(dot) : '';
-  final pattern = RegExp('^${RegExp.escape(stem)}( \\([0-9]+\\))?${RegExp.escape(ext)}\$', caseSensitive: !win);
+  // " (2)", " (3)" … as a new copy gets them, no " (1)" or " (2024)" of another file.
+  final pattern = RegExp(
+    '^${RegExp.escape(stem)}( \\(([2-9]|[1-9][0-9]{1,2})\\))?${RegExp.escape(ext)}\$',
+    caseSensitive: !win,
+  );
   return pattern.hasMatch(file);
 }
 
@@ -201,6 +214,7 @@ String rdKnownCopiesJson(Map<String, RdKnownCopy> known) {
         'songId': e.value.songId,
         'userId': e.value.userId,
         'edited': e.value.edited,
+        'name': e.value.name,
       },
   });
 }
@@ -225,6 +239,7 @@ Map<String, RdKnownCopy> rdKnownCopiesFromJson(String? json) {
         songId: songId,
         userId: userId as String?,
         edited: v['edited'] == true,
+        name: v['name'] is String ? v['name'] as String : rdBaseName(e.key as String),
       );
     }
     return known;

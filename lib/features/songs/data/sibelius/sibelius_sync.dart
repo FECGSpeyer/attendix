@@ -257,6 +257,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       // does not open), and whether its file was written new.
       var created = false;
       var newFile = false;
+      // What was known of a file left there before, and whether it was
+      // written now (both for taking the copy back).
+      RdKnownCopy? previous;
+      var written = false;
       final local = checkout == null ? null : File(checkout.path);
       var localChanged = false;
       if (checkout != null && local != null && await local.exists()) {
@@ -309,7 +313,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           forEditing: true,
         );
         if (place == null) return RdSibeliusOpen.notOpened;
+        previous = _knownAt(place.path);
         if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
+        written = place.bytes != null;
         created = true;
         newFile = place.fresh;
         final stat = await File(place.path).stat();
@@ -346,7 +352,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
           await _save();
           _publish();
           _schedule();
-          return (path: checkout.path, created: false, newFile: false);
+          return (path: checkout.path, created: false, newFile: false, previous: null, written: false);
         }
         if (!await _write(checkout.path, bytes)) return RdSibeliusOpen.noFolder;
         final stat = await File(checkout.path).stat();
@@ -373,13 +379,14 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       }
       _publish();
       _schedule();
-      return (path: checkout.path, created: created, newFile: newFile);
+      return (path: checkout.path, created: created, newFile: newFile, previous: previous, written: written);
     });
     if (prepared is RdSibeliusOpen) return prepared;
-    final (:path, :created, :newFile) = prepared as ({String path, bool created, bool newFile});
+    final (:path, :created, :newFile, :previous, :written) =
+        prepared as ({String path, bool created, bool newFile, RdKnownCopy? previous, bool written});
 
     final opened = await openFile(Uri.file(path));
-    if (!opened && created) await _takeBack(path, delete: newFile);
+    if (!opened && created) await _takeBack(path, delete: newFile, previous: previous, written: written);
     return opened ? RdSibeliusOpen.opened : RdSibeliusOpen.notOpened;
   }
 
@@ -412,10 +419,14 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       if (dir == null) return RdSibeliusOpen.noFolder;
       final place = await _place(service, dir, name, file, tenantId: tenantId, songId: songId, userId: userId);
       if (place == null) {
-        // Not loaded (offline?): the file there opens as it is.
-        final base = '${dir.path}/$name';
-        final inUse = _checkouts.any((c) => rdSamePath(c.path, base));
-        return !inUse && await File(base).exists() ? base : RdSibeliusOpen.notOpened;
+        // Not loaded (offline?): the newest file of this account opens as it is.
+        for (final e in _known.entries.toList().reversed) {
+          final known = rdKnownCopyOf(e.value, tenantId, songId);
+          if (known == null || known.url.isEmpty || known.userId != userId || !rdSamePath(known.name, name)) continue;
+          if (!rdIsCopyOf(e.key, dir.path, name) || _checkouts.any((c) => rdSamePath(c.path, e.key))) continue;
+          if (await File(e.key).exists()) return e.key;
+        }
+        return RdSibeliusOpen.notOpened;
       }
       if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
       _remember(place.path, (
@@ -425,6 +436,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         songId: songId,
         userId: userId,
         edited: false,
+        name: name,
       ));
       await _save();
       return (path: place.path, fresh: place.bytes != null && place.fresh, hash: place.hash);
@@ -454,12 +466,14 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   /// that opens it is picked by it); null for anything but a score or a
   /// Word document (on Windows a stored ".exe" or ".bat" would run).
   String? _copyName(SongFile file) {
-    final name = rdSafePathSegment(
-      SongFileService.withStoredExtension(file.fileName, file.storageName ?? Uri.parse(file.url).path),
-      fallback: 'Partitur.sib',
-    );
+    final name = _plainCopyName(file.fileName, file.storageName, file.url);
     return rdIsSibeliusName(name) || rdIsWordName(name) ? name : null;
   }
+
+  static String _plainCopyName(String fileName, String? storageName, String url) => rdSafePathSegment(
+    SongFileService.withStoredExtension(fileName, storageName ?? Uri.tryParse(url)?.path ?? ''),
+    fallback: 'Partitur.sib',
+  );
 
   /// The work folder of the Werk (created when missing), null when it
   /// cannot be created. Another Werk with the same name and number (a copy
@@ -528,7 +542,11 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     final candidates = <String>[
       if (!inUse(base) && await File(base).exists()) base,
       for (final e in _known.entries)
-        if (!rdSamePath(e.key, base) && rdIsCopyOf(e.key, dir.path, name) && !inUse(e.key) && await File(e.key).exists())
+        if (!rdSamePath(e.key, base) &&
+            rdIsCopyOf(e.key, dir.path, name) &&
+            rdSamePath(e.value.name, name) &&
+            !inUse(e.key) &&
+            await File(e.key).exists())
           e.key,
     ];
     for (final path in candidates) {
@@ -580,7 +598,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     _forget(path);
     _checkouts = [
       for (final c in _checkouts)
-        if (c.path != path) c,
+        if (!rdSamePath(c.path, path)) c,
       checkout,
     ];
     final parts = '${File(path).parent.path}/$rdSibeliusPartsFolder';
@@ -599,6 +617,26 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       songId: checkout.songId,
       userId: checkout.userId,
       edited: true,
+      name: _plainCopyName(checkout.fileName, checkout.storageName, checkout.url),
+    ));
+  }
+
+  /// The file of [checkout] holds changes that were given up: it stays and
+  /// keeps its place (and its Werk folder), but is never opened as it is or
+  /// replaced (see [RdKnownCopy]).
+  void _block(RdSibeliusCheckout checkout) {
+    if (!File(checkout.path).existsSync()) {
+      _forget(checkout.path);
+      return;
+    }
+    _remember(checkout.path, (
+      url: '',
+      hash: '',
+      tenantId: checkout.tenantId,
+      songId: checkout.songId,
+      userId: checkout.userId,
+      edited: false,
+      name: _plainCopyName(checkout.fileName, checkout.storageName, checkout.url),
     ));
   }
 
@@ -617,8 +655,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// The new copy at [path] did not open (Sibelius or Word missing): it is
   /// not kept in step, and its file goes again while it is unchanged and
-  /// was written new ([delete]; a file left there before stays).
-  Future<void> _takeBack(String path, {required bool delete}) async {
+  /// was written new ([delete]). A file left there before stays as it was
+  /// known ([previous]; when the version of Attendix replaced it, [written],
+  /// as only opened).
+  Future<void> _takeBack(String path, {required bool delete, RdKnownCopy? previous, bool written = false}) async {
     await _exclusive(() async {
       final checkout = _checkouts.where((c) => c.path == path).firstOrNull;
       if (checkout == null) return;
@@ -634,7 +674,21 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         if (delete && await file.exists() && sha256.convert(await readFile(file)).toString() == checkout.hash) {
           await file.delete();
         } else if (await file.exists()) {
-          _release(checkout);
+          if (written && !delete) {
+            _remember(path, (
+              url: checkout.url,
+              hash: checkout.hash,
+              tenantId: checkout.tenantId,
+              songId: checkout.songId,
+              userId: checkout.userId,
+              edited: false,
+              name: _plainCopyName(checkout.fileName, checkout.storageName, checkout.url),
+            ));
+          } else if (previous != null) {
+            _remember(path, previous);
+          } else if (!delete) {
+            _forget(path);
+          }
         }
       } catch (e) {
         debugPrint('[RdSibeliusSync] $path: $e');
@@ -647,8 +701,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
 
   /// [name] in [dir], with " (2)" … when another copy or file has that path.
   String _freePath(String dir, String name) {
-    final taken = {for (final c in _checkouts) c.path};
-    bool used(String path) => taken.contains(path) || File(path).existsSync();
+    bool used(String path) => _checkouts.any((c) => rdSamePath(c.path, path)) || File(path).existsSync();
     var path = '$dir/$name';
     final dot = name.lastIndexOf('.');
     for (var n = 2; used(path); n++) {
@@ -867,7 +920,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         // are never uploaded later; the file stays, a new opening puts the
         // version of Attendix next to it.
         if (await _changesNotUploaded(c)) {
-          _forget(c.path);
+          _block(c);
         } else {
           _release(c);
         }
