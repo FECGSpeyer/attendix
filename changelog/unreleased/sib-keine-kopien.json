@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 Sibelius-Dateien eines Werks öffnen in der Mac- und Windows-App immer aus demselben Ordner: kein „Partitur (1).sib“, „Partitur (2).sib“ … mehr bei jedem Öffnen, lokale Änderungen bleiben erhalten"]}

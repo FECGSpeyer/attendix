@@ -124,6 +124,33 @@ Future<void> _editHere(BuildContext context, WidgetRef ref, SongDetailData data,
   }
 }
 
+/// Opens the Sibelius score [file] of [song] without the right to edit the
+/// Werk (Mac and Windows app): from its place in Downloads › Attendix Noten,
+/// so every opening opens the same file instead of a new download
+/// ("Partitur (1).sib", "Partitur (2).sib" …). False when it did not open
+/// (no folder, Sibelius missing): the caller opens it as before.
+Future<bool> rdViewInSibelius(WidgetRef ref, Song song, SongFile file) async {
+  final songId = song.id;
+  if (!rdOpensInSibelius(file) || songId == null) return false;
+  try {
+    final service = await ref.read(readySongFileServiceProvider.future);
+    final result = await ref
+        .read(rdSibeliusSyncProvider.notifier)
+        .view(
+          service: service,
+          songId: songId,
+          songName: song.name,
+          songNumber: song.number,
+          groupName: ref.read(currentTenantProvider)?.name ?? '',
+          file: file,
+        );
+    return result == RdSibeliusOpen.opened;
+  } catch (e) {
+    debugPrint('[Sibelius] view failed: $e');
+    return false;
+  }
+}
+
 /// Saves the Attendix plug-in into the Sibelius plug-ins folder
 /// (`~/Library/Application Support/Avid/Sibelius/Plugins/Attendix/…`). The
 /// Mac app may write there directly; without that right (older build) the

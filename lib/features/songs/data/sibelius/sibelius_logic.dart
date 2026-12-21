@@ -121,6 +121,74 @@ String rdSibeliusCopyName(String fileName, String suffix) {
   return '${fileName.substring(0, dot)} $suffix${fileName.substring(dot)}';
 }
 
+/// A file in a work folder that Attendix wrote, or that was kept in step
+/// before ("Bearbeitung abschließen", two weeks idle, opened without the
+/// right to edit): which Attendix file it was ([url]) and its content then
+/// ([hash], SHA-256). With it the next opening knows whether the file there
+/// is still that file, changed only on this computer, or older than the one
+/// in Attendix.
+typedef RdKnownCopy = ({String url, String hash});
+
+/// What happens with a file that already lies where a score is opened
+/// (Downloads › Attendix Noten › Gruppe › Werk › Name).
+enum RdExistingCopy {
+  /// It is opened again as it is (no "Partitur (2).sib").
+  reuse,
+
+  /// Unchanged on this computer, but Attendix has a newer version: that
+  /// version replaces it.
+  overwrite,
+
+  /// Changed on this computer and different from Attendix (or unknown):
+  /// it stays untouched, the version of Attendix goes next to it.
+  besides,
+}
+
+/// Whether the file at the place, known as [known], is still the Attendix
+/// file [url]: then it opens as it is, with any changes made on this
+/// computer, without loading it again.
+bool rdKnownCopyCurrent(RdKnownCopy? known, String url) => known != null && known.url == url;
+
+/// What happens with the file already at the place (see [RdExistingCopy]):
+/// [localHash] is its content (null: not readable, e.g. locked by Word),
+/// [serverHash] the content of the file in Attendix, [known] what Attendix
+/// knows of the file there. Changes made on this computer are never
+/// overwritten.
+RdExistingCopy rdExistingCopyChoice({required String? localHash, required String serverHash, RdKnownCopy? known}) {
+  if (localHash == null) return RdExistingCopy.besides;
+  if (localHash == serverHash) return RdExistingCopy.reuse;
+  if (known != null && localHash == known.hash) return RdExistingCopy.overwrite;
+  return RdExistingCopy.besides;
+}
+
+/// Most files [rdKnownCopiesJson] keeps (the newest).
+const int rdKnownCopiesMax = 300;
+
+/// [known] as stored (at most [rdKnownCopiesMax], the last ones added).
+String rdKnownCopiesJson(Map<String, RdKnownCopy> known) {
+  final entries = known.entries.toList();
+  final kept = entries.length > rdKnownCopiesMax ? entries.sublist(entries.length - rdKnownCopiesMax) : entries;
+  return jsonEncode({
+    for (final e in kept) e.key: {'url': e.value.url, 'hash': e.value.hash},
+  });
+}
+
+/// The files stored by [rdKnownCopiesJson]; nothing when unreadable.
+Map<String, RdKnownCopy> rdKnownCopiesFromJson(String? json) {
+  if (json == null || json.isEmpty) return {};
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map) return {};
+    return {
+      for (final e in decoded.entries)
+        if (e.key is String && e.value is Map && e.value['url'] is String && e.value['hash'] is String)
+          e.key as String: (url: e.value['url'] as String, hash: e.value['hash'] as String),
+    };
+  } catch (_) {
+    return {};
+  }
+}
+
 /// The home folder of the user from a path inside it (the sandboxed Mac app
 /// sees its container as home: `/Users/x/Library/Containers/<id>/Data`).
 String rdRealHome(String path) {

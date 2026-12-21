@@ -26,6 +26,9 @@ const Duration rdSibeliusBroughtToFront = Duration(seconds: 30);
 
 const String _prefsKey = 'rd_sibelius_state_v1';
 
+/// Files in the work folders not kept in step ([RdKnownCopy]).
+const String _knownKey = 'rd_sibelius_known_v1';
+
 /// What happened with a save in Sibelius (shown as a toast).
 sealed class RdSibeliusEvent {
   const RdSibeliusEvent(this.fileName);
