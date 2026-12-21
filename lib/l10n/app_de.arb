@@ -20315,6 +20315,32 @@
   "@redesignFilesSibeliusIntroTitle": {
     "description": "redesign.files.sibeliusIntroTitle"
   },
+  "redesignFilesSibeliusNewerEdit": "„{name}“ im Ordner hat Änderungen, die nicht in Attendix sind, und Attendix hat eine andere Fassung. Öffnest du deine Datei, ersetzt sie beim nächsten Speichern die Fassung in Attendix (die bleibt unter „Dateien wiederherstellen“). Lädst du die Fassung aus Attendix, sind deine Änderungen weg.",
+  "@redesignFilesSibeliusNewerEdit": {
+    "description": "redesign.files.sibeliusNewerEdit",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "redesignFilesSibeliusNewerLoad": "Fassung aus Attendix laden",
+  "@redesignFilesSibeliusNewerLoad": {
+    "description": "redesign.files.sibeliusNewerLoad"
+  },
+  "redesignFilesSibeliusNewerMine": "Meine Datei öffnen",
+  "@redesignFilesSibeliusNewerMine": {
+    "description": "redesign.files.sibeliusNewerMine"
+  },
+  "redesignFilesSibeliusNewerTitle": "Deine Datei wurde geändert",
+  "@redesignFilesSibeliusNewerTitle": {
+    "description": "redesign.files.sibeliusNewerTitle"
+  },
+  "redesignFilesSibeliusNewerView": "„{name}“ im Ordner hat deine Änderungen, Attendix hat eine andere Fassung. Lädst du die Fassung aus Attendix, sind deine Änderungen weg.",
+  "@redesignFilesSibeliusNewerView": {
+    "description": "redesign.files.sibeliusNewerView",
+    "placeholders": {
+      "name": {}
+    }
+  },
   "redesignFilesSibeliusNoFolder": "Attendix konnte den Ordner „Downloads › Attendix Noten“ nicht anlegen.",
   "@redesignFilesSibeliusNoFolder": {
     "description": "redesign.files.sibeliusNoFolder"

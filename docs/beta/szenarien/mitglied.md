@@ -249,6 +249,13 @@ Nicht in allgemeinen Gruppen.
 - **Ergebnis:** Deine Noten öffnen sich in der App.
 - **Gut zu wissen:** Gibt es für deine Stimme keine Noten, steht dort „Für
   deine Stimme gibt es noch keine Noten.“
+  Eine Sibelius-Datei (.sib) öffnen die Mac- und die Windows-App in
+  Sibelius, immer aus demselben Ordner Downloads › Attendix Noten: Öffnest du
+  sie später wieder, kommt dieselbe Datei mit deinen Änderungen, keine neue
+  Kopie mit (1) dahinter. Hochgeladen wird davon nichts. Gibt es in Attendix
+  eine neuere Fassung, ersetzt sie die Datei, wenn du dort nichts geändert
+  hast; sonst fragt Attendix, ob du „Meine Datei öffnen“ oder „Fassung aus
+  Attendix laden“ möchtest.
 
 ### M-18 Ein Werk suchen
 

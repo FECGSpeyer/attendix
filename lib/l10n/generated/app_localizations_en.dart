@@ -16669,6 +16669,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignFilesSibeliusIntroTitle => 'Edit in Sibelius';
 
   @override
+  String redesignFilesSibeliusNewerEdit(Object name) {
+    return '“$name” in the folder has changes that are not in Attendix, and Attendix has another version. If you open your file, it replaces the version in Attendix when you next save (that one stays under “Restore files”). If you load the version from Attendix, your changes are gone.';
+  }
+
+  @override
+  String get redesignFilesSibeliusNewerLoad => 'Load version from Attendix';
+
+  @override
+  String get redesignFilesSibeliusNewerMine => 'Open my file';
+
+  @override
+  String get redesignFilesSibeliusNewerTitle => 'Your file was changed';
+
+  @override
+  String redesignFilesSibeliusNewerView(Object name) {
+    return '“$name” in the folder has your changes, Attendix has another version. If you load the version from Attendix, your changes are gone.';
+  }
+
+  @override
   String get redesignFilesSibeliusNoFolder =>
       'Attendix could not create the folder “Downloads › Attendix Noten”.';
 

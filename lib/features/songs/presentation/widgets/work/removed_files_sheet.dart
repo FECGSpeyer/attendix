@@ -50,7 +50,7 @@ Future<void> rdShowRemovedFiles(
   );
   if (action == null || !button.mounted) return;
   if (!action) {
-    await rdOpenWorkFile(button, ref, data.song, entry.songFile);
+    await rdOpenWorkFile(button, ref, data.song, entry.songFile, removed: true);
     return;
   }
   try {

@@ -26,6 +26,9 @@ const Duration rdSibeliusBroughtToFront = Duration(seconds: 30);
 
 const String _prefsKey = 'rd_sibelius_state_v1';
 
+/// Files in the work folders not kept in step ([RdKnownCopy]).
+const String _knownKey = 'rd_sibelius_known_v1';
+
 /// What happened with a save in Sibelius (shown as a toast).
 sealed class RdSibeliusEvent {
   const RdSibeliusEvent(this.fileName);
@@ -145,5 +148,14 @@ class RdSibeliusState {
   }
 }
 
-/// Result of [RdSibeliusSync.edit].
-enum RdSibeliusOpen { opened, noFolder, notOpened }
+/// Result of [RdSibeliusSync.edit] and [RdSibeliusSync.view].
+/// [newerInAttendix]: the file in the folder holds changes and Attendix has
+/// another version; nothing happened, ask which one ([RdNewerChoice]).
+/// [busy]: the file in the folder cannot be read (open in Word on Windows);
+/// nothing happened.
+enum RdSibeliusOpen { opened, noFolder, notOpened, newerInAttendix, busy }
+
+/// The answer to [RdSibeliusOpen.newerInAttendix]: "Meine Datei öffnen"
+/// ([mine]) or "Fassung aus Attendix laden" ([load], the changes in the file
+/// are gone).
+enum RdNewerChoice { mine, load }
