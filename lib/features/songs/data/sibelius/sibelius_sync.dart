@@ -53,6 +53,11 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   List<RdSibeliusCheckout> _checkouts = [];
   Map<String, int> _partsSince = {};
 
+  /// Files asked about ([RdSibeliusOpen.newerInAttendix]): path → the
+  /// account, the Attendix file, the content of the file there and the
+  /// version of Attendix (loaded once) when the question was asked.
+  final Map<String, ({String? userId, String url, String localHash, String serverHash, Uint8List bytes})> _asked = {};
+
   /// Files in the work folders not kept in step (any more): path → what
   /// they were (see [RdKnownCopy]), so they are opened again instead of a
   /// new copy next to them.
@@ -254,6 +259,20 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       // Only an own copy is reused: saves of a copy of another account (switched
       // accounts) are uploaded only when that account is back.
       var checkout = _checkouts.where((c) => c.userId == userId && c.matches(tenantId, songId, file)).firstOrNull;
+      // Replaced in Attendix meanwhile (new address): the own copy of the
+      // same file of the Werk is still that file (no "Partitur (2).sib").
+      final copyName = _copyName(file);
+      checkout ??=
+          _checkouts
+              .where(
+                (c) =>
+                    c.userId == userId &&
+                    c.tenantId == tenantId &&
+                    c.songId == songId &&
+                    copyName != null &&
+                    rdSamePath(_plainCopyName(c.fileName, c.storageName, c.url), copyName),
+              )
+              .firstOrNull;
       // Whether this opening starts a new copy (taken back when the file
       // does not open), and whether its file was written new.
       var created = false;
@@ -316,6 +335,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         );
         if (place == null) return RdSibeliusOpen.notOpened;
         if (place.ask) return RdSibeliusOpen.newerInAttendix;
+        if (place.busy) return RdSibeliusOpen.busy;
         previous = _knownAt(place.path);
         if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
         written = place.bytes != null;
@@ -432,6 +452,10 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         newer: newer,
       );
       if (place != null && place.ask) return RdSibeliusOpen.newerInAttendix;
+      if (place != null && place.busy) return RdSibeliusOpen.busy;
+      // An answer that cannot be carried out (offline): never the old file
+      // in place of the one chosen.
+      if (place == null && newer != null) return RdSibeliusOpen.notOpened;
       if (place == null) {
         // Not loaded (offline?): the newest file of this account opens as it is.
         for (final e in _known.entries.toList().reversed) {
@@ -443,6 +467,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         return RdSibeliusOpen.notOpened;
       }
       if (place.bytes != null && !await _write(place.path, place.bytes!)) return RdSibeliusOpen.noFolder;
+      final previous = _knownAt(place.path);
       _remember(place.path, (
         url: file.url,
         hash: place.hash,
@@ -453,26 +478,30 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         name: name,
       ));
       await _save();
-      return (path: place.path, fresh: place.bytes != null && place.fresh, hash: place.hash);
+      return (path: place.path, fresh: place.bytes != null && place.fresh, hash: place.hash, previous: previous);
     });
     if (prepared is RdSibeliusOpen) return prepared;
     if (prepared is String) return await openFile(Uri.file(prepared)) ? RdSibeliusOpen.opened : RdSibeliusOpen.notOpened;
-    final (:path, :fresh, :hash) = prepared as ({String path, bool fresh, String hash});
+    final (:path, :fresh, :hash, :previous) = prepared as ({String path, bool fresh, String hash, RdKnownCopy? previous});
     if (await openFile(Uri.file(path))) return RdSibeliusOpen.opened;
     // Sibelius missing: a file written new goes again (the caller opens the
-    // file as before).
-    if (fresh) {
-      await _exclusive(() async {
-        try {
-          final copy = File(path);
+    // file as before); one left there before stays as it was known.
+    await _exclusive(() async {
+      try {
+        final copy = File(path);
+        if (fresh) {
           if (await copy.exists() && sha256.convert(await readFile(copy)).toString() == hash) await copy.delete();
           _forget(path);
-          await _save();
-        } catch (e) {
-          debugPrint('[RdSibeliusSync] $path: $e');
+        } else if (previous != null) {
+          _remember(path, previous);
+        } else {
+          _forget(path);
         }
-      });
-    }
+        await _save();
+      } catch (e) {
+        debugPrint('[RdSibeliusSync] $path: $e');
+      }
+    });
     return RdSibeliusOpen.notOpened;
   }
 
@@ -555,6 +584,21 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   }) async {
     final base = '${dir.path}/$name';
     bool inUse(String path) => _checkouts.any((c) => rdSamePath(c.path, path));
+    if (newer != null) {
+      // The answer holds only for the file as it was asked about (not saved
+      // again meanwhile, same account and Attendix file); else asked again.
+      final asked = _asked.remove(base);
+      if (asked != null && asked.userId == userId && asked.url == file.url && !inUse(base)) {
+        if (await _hashOf(base) == asked.localHash) {
+          return switch (newer) {
+            // Their file as it is: for editing, the next save replaces the
+            // version in Attendix (which stays restorable).
+            RdNewerChoice.mine => (path: base, bytes: null, hash: asked.serverHash, fresh: false, ask: false, busy: false),
+            RdNewerChoice.load => (path: base, bytes: asked.bytes, hash: asked.serverHash, fresh: false, ask: false, busy: false),
+          };
+        }
+      }
+    }
     // The place itself first, then numbered copies Attendix wrote before.
     final candidates = <String>[
       if (!inUse(base) && await File(base).exists()) base,
@@ -569,42 +613,52 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     for (final path in candidates) {
       final known = rdKnownCopyOf(_knownAt(path), tenantId, songId);
       if (rdKnownCopyCurrent(known, file.url, userId: userId, forEditing: forEditing)) {
-        return (path: path, bytes: null, hash: known!.hash, fresh: false, ask: false);
+        return (path: path, bytes: null, hash: known!.hash, fresh: false, ask: false, busy: false);
       }
     }
     final bytes = await service.downloadFileBytes(file.url);
     if (bytes == null) return null;
     final serverHash = sha256.convert(bytes).toString();
-    var baseChanged = false;
+    String? askAbout;
     for (final path in candidates) {
       // A file left there by another Werk or before Attendix knew it is
       // only taken with the same content.
       final known = rdKnownCopyOf(_knownAt(path), tenantId, songId);
-      String? localHash;
-      try {
-        localHash = sha256.convert(await readFile(File(path))).toString();
-      } on FileSystemException catch (e) {
-        // Locked (open in Word on Windows): it may hold changes.
-        debugPrint('[RdSibeliusSync] $path not readable: $e');
+      final localHash = await _hashOf(path);
+      // Not readable (open in Word on Windows): it may hold changes and is
+      // neither asked about nor replaced.
+      if (localHash == null && rdSamePath(path, base)) {
+        return (path: base, bytes: null, hash: serverHash, fresh: false, ask: false, busy: true);
       }
       switch (rdExistingCopyChoice(localHash: localHash, serverHash: serverHash, known: known)) {
         case RdExistingCopy.reuse:
-          return (path: path, bytes: null, hash: serverHash, fresh: false, ask: false);
+          return (path: path, bytes: null, hash: serverHash, fresh: false, ask: false, busy: false);
         case RdExistingCopy.overwrite:
-          return (path: path, bytes: bytes, hash: serverHash, fresh: false, ask: false);
+          return (path: path, bytes: bytes, hash: serverHash, fresh: false, ask: false, busy: false);
         case RdExistingCopy.besides:
-          if (rdSamePath(path, base)) baseChanged = true;
+          // Changes of another account here are never offered as "Deine
+          // Datei": its file stays, this one goes next to it.
+          if (rdSamePath(path, base) && (known == null || known.userId == userId)) askAbout = localHash;
       }
     }
-    if (baseChanged) {
-      return switch (newer) {
-        null => (path: base, bytes: null, hash: serverHash, fresh: false, ask: true),
-        // Their file as it is: the next save replaces the version in Attendix.
-        RdNewerChoice.mine => (path: base, bytes: null, hash: serverHash, fresh: false, ask: false),
-        RdNewerChoice.load => (path: base, bytes: bytes, hash: serverHash, fresh: false, ask: false),
-      };
+    if (askAbout != null) {
+      _asked[base] = (userId: userId, url: file.url, localHash: askAbout, serverHash: serverHash, bytes: bytes);
+      return (path: base, bytes: null, hash: serverHash, fresh: false, ask: true, busy: false);
     }
-    return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true, ask: false);
+    return (path: _freePath(dir.path, name), bytes: bytes, hash: serverHash, fresh: true, ask: false, busy: false);
+  }
+
+  /// SHA-256 of the file at [path]; null when it is missing or cannot be
+  /// read (locked).
+  Future<String?> _hashOf(String path) async {
+    try {
+      final file = File(path);
+      if (!await file.exists()) return null;
+      return sha256.convert(await readFile(file)).toString();
+    } on FileSystemException catch (e) {
+      debugPrint('[RdSibeliusSync] $path not readable: $e');
+      return null;
+    }
   }
 
   /// Writes [bytes] to [path]; false when that fails.
@@ -1275,5 +1329,6 @@ Future<void> _bringAppToFront() async {
 /// there is opened as it is), the [hash] of the content of Attendix, whether
 /// the file is [fresh] (written new, not one left there before), and whether
 /// the person is to be [ask]ed first (their file there holds changes and
-/// Attendix has another version, see [RdNewerChoice]).
-typedef _Place = ({String path, Uint8List? bytes, String hash, bool fresh, bool ask});
+/// Attendix has another version, see [RdNewerChoice]), or whether the file
+/// there cannot be read ([busy], e.g. open in Word on Windows).
+typedef _Place = ({String path, Uint8List? bytes, String hash, bool fresh, bool ask, bool busy});

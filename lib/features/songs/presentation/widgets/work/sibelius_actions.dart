@@ -93,22 +93,26 @@ Future<void> _editHere(BuildContext context, WidgetRef ref, SongDetailData data,
   final word = rdIsWordFile(file);
   // "Weiter in Sibelius": the open copy comes to the front without a hint.
   final reopened = rdReadOpenCopy(ref, songId, file) != null;
+  // A second click while this one waits (or asks) does nothing.
+  final key = '$songId|${file.url}';
+  if (!_inFlight.add(key)) return;
   try {
     final service = await ref.read(readySongFileServiceProvider.future);
-    Future<RdSibeliusOpen> open([RdNewerChoice? newer]) => ref
-        .read(rdSibeliusSyncProvider.notifier)
-        .edit(
-          service: service,
-          songId: songId,
-          songName: data.song.name,
-          songNumber: data.song.number,
-          groupName: ref.read(currentTenantProvider)?.name ?? '',
-          mainGroupId: data.mainGroupId,
-          file: file,
-          newer: newer,
-        );
+    final groupName = ref.read(currentTenantProvider)?.name ?? '';
+    final sync = ref.read(rdSibeliusSyncProvider.notifier);
+    Future<RdSibeliusOpen> open([RdNewerChoice? newer]) => sync.edit(
+      service: service,
+      songId: songId,
+      songName: data.song.name,
+      songNumber: data.song.number,
+      groupName: groupName,
+      mainGroupId: data.mainGroupId,
+      file: file,
+      newer: newer,
+    );
     var result = await open();
-    if (result == RdSibeliusOpen.newerInAttendix) {
+    // Saved again while asked: asked again.
+    for (var i = 0; i < 3 && result == RdSibeliusOpen.newerInAttendix; i++) {
       if (!context.mounted) return;
       final newer = await rdAskNewerVersion(context, file.fileName, editing: true);
       if (newer == null || !context.mounted) return;
@@ -125,48 +129,64 @@ Future<void> _editHere(BuildContext context, WidgetRef ref, SongDetailData data,
       case RdSibeliusOpen.noFolder:
         ToastHelper.showError(context, l10n.redesignFilesSibeliusNoFolder);
       case RdSibeliusOpen.notOpened:
-      // Asked again only when the file changed once more meanwhile.
       case RdSibeliusOpen.newerInAttendix:
+      // Open in Word (Windows): nothing was replaced.
+      case RdSibeliusOpen.busy:
         ToastHelper.showError(context, word ? l10n.redesignFilesWordNotOpened : l10n.redesignFilesSibeliusNotOpened);
     }
   } catch (e) {
     if (context.mounted) ToastHelper.showError(context, friendlyErrorMessage(e));
+  } finally {
+    _inFlight.remove(key);
   }
 }
+
+/// Files being opened right now ("songId|url").
+final Set<String> _inFlight = {};
 
 /// Opens the Sibelius score [file] of [song] without the right to edit the
 /// Werk (Mac and Windows app): from its place in Downloads › Attendix Noten,
 /// so every opening opens the same file instead of a new download
 /// ("Partitur (1).sib", "Partitur (2).sib" …). False when it did not open
-/// (no folder, Sibelius missing): the caller opens it as before.
+/// before anything was asked (no folder, Sibelius missing): the caller opens
+/// it as before. After a question, or while the file there cannot be read,
+/// it never falls back to a download (that would be a second file).
 Future<bool> rdViewInSibelius(BuildContext context, WidgetRef ref, Song song, SongFile file) async {
   final songId = song.id;
   if (!rdOpensInSibelius(file) || songId == null) return false;
+  final key = '$songId|${file.url}';
+  if (!_inFlight.add(key)) return true;
   try {
     final service = await ref.read(readySongFileServiceProvider.future);
-    Future<RdSibeliusOpen> open([RdNewerChoice? newer]) => ref
-        .read(rdSibeliusSyncProvider.notifier)
-        .view(
-          service: service,
-          songId: songId,
-          songName: song.name,
-          songNumber: song.number,
-          groupName: ref.read(currentTenantProvider)?.name ?? '',
-          file: file,
-          newer: newer,
-        );
+    final groupName = ref.read(currentTenantProvider)?.name ?? '';
+    final sync = ref.read(rdSibeliusSyncProvider.notifier);
+    Future<RdSibeliusOpen> open([RdNewerChoice? newer]) => sync.view(
+      service: service,
+      songId: songId,
+      songName: song.name,
+      songNumber: song.number,
+      groupName: groupName,
+      file: file,
+      newer: newer,
+    );
     var result = await open();
-    if (result == RdSibeliusOpen.newerInAttendix) {
+    final asked = result == RdSibeliusOpen.newerInAttendix;
+    for (var i = 0; i < 3 && result == RdSibeliusOpen.newerInAttendix; i++) {
       // "Abbrechen": nothing opens (handled).
       if (!context.mounted) return true;
       final newer = await rdAskNewerVersion(context, file.fileName, editing: false);
-      if (newer == null) return true;
+      if (newer == null || !context.mounted) return true;
       result = await open(newer);
     }
-    return result == RdSibeliusOpen.opened;
+    if (result == RdSibeliusOpen.opened) return true;
+    if (!asked && result != RdSibeliusOpen.busy) return false;
+    if (context.mounted) ToastHelper.showError(context, context.l10n.redesignFilesSibeliusNotOpened);
+    return true;
   } catch (e) {
     debugPrint('[Sibelius] view failed: $e');
     return false;
+  } finally {
+    _inFlight.remove(key);
   }
 }
 

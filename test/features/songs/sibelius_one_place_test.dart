@@ -297,12 +297,13 @@ void main() {
         await sync.finish(opened.single);
         File(opened.single).writeAsStringSync('v1 + mine');
         server.files['https://x/partitur-2.sib'] = 'v2';
+        // Asked first (the answer holds for the file as it was asked about).
+        expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.newerInAttendix);
         return sync;
       }
 
       test('nothing is written or opened before the answer', () async {
-        final sync = await changed();
-        expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.newerInAttendix);
+        await changed();
         expect(scores(), [place]);
         expect(content(place), 'v1 + mine');
         expect(opened, hasLength(1));
@@ -395,6 +396,7 @@ void main() {
         await view(sync, 'https://x/partitur-1.sib');
         File('${dir.path}/$place').writeAsStringSync('v1 + mine');
         server.files['https://x/partitur-2.sib'] = 'v2';
+        expect(await view(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.newerInAttendix);
         expect(await view(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.mine), RdSibeliusOpen.opened);
         for (var i = 0; i < 3; i++) {
           expect(await view(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.opened);
@@ -444,12 +446,70 @@ void main() {
       File('${dir.path}/$place').writeAsStringSync('v1 + notes of u2');
 
       sync = await app();
-      // Never taken without asking.
-      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.newerInAttendix);
+      // Not offered as "Deine Datei" and never replaced: only here the
+      // version of Attendix goes next to it.
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.opened);
       expect(content(place), 'v1 + notes of u2');
-      expect(await edit(sync, 'https://x/partitur-1.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
-      expect(content(place), 'v1');
-      expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
+      const next = 'Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib';
+      expect(content(next), 'v1');
+      expect(await sync.hasChangesNotUploaded('${dir.path}/$next'), isFalse);
+    });
+
+    group('the answer to the question', () {
+      Future<RdSibeliusSync> asked() async {
+        final sync = await app();
+        await edit(sync, 'https://x/partitur-1.sib');
+        await sync.finish(opened.single);
+        File(opened.single).writeAsStringSync('v1 + mine');
+        server.files['https://x/partitur-2.sib'] = 'v2';
+        expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.newerInAttendix);
+        return sync;
+      }
+
+      test('saved again while asked: asked again, nothing replaced', () async {
+        final sync = await asked();
+        File('${dir.path}/$place').writeAsStringSync('v1 + mine + more');
+        expect(await edit(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.load), RdSibeliusOpen.newerInAttendix);
+        expect(content(place), 'v1 + mine + more');
+      });
+
+      test('needs no second download (offline meanwhile)', () async {
+        final sync = await asked();
+        server.files.clear();
+        expect(await edit(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.load), RdSibeliusOpen.opened);
+        expect(content(place), 'v2');
+      });
+
+      test('offline without a question before: the old file is not opened in place of the chosen one', () async {
+        final sync = await app();
+        await view(sync, 'https://x/partitur-1.sib');
+        server.files.clear();
+        expect(await view(sync, 'https://x/partitur-2.sib', newer: RdNewerChoice.load), RdSibeliusOpen.notOpened);
+      });
+    });
+
+    test('a file that cannot be read (open in Word) is neither asked about nor replaced', () async {
+      final readFile = RdSibeliusSync.readFile;
+      addTearDown(() => RdSibeliusSync.readFile = readFile);
+      Directory('${dir.path}/Attendix Noten/Orchester/Ouvertüre').createSync(recursive: true);
+      File('${dir.path}/$place').writeAsStringSync('v0 + mine');
+      RdSibeliusSync.readFile =
+          (f) async => f.path.endsWith('Partitur.sib') ? throw FileSystemException('locked', f.path) : f.readAsBytes();
+      final sync = await app();
+      expect(await edit(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.busy);
+      expect(await view(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.busy);
+      expect(content(place), 'v0 + mine');
+      expect(scores(), [place]);
+    });
+
+    test('kept in step and replaced in Attendix meanwhile: the same copy takes the new version', () async {
+      final sync = await app();
+      await edit(sync, 'https://x/partitur-1.sib');
+      // Someone else replaced the file: new address and storage name.
+      server.files['https://x/partitur-2.sib'] = 'v2';
+      expect(await edit(sync, 'https://x/partitur-2.sib'), RdSibeliusOpen.opened);
+      expect(scores(), [place]);
+      expect(content(place), 'v2');
     });
   });
 

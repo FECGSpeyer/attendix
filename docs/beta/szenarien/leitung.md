@@ -571,7 +571,9 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   wurde geändert“): „Meine Datei öffnen“ öffnet sie, wie sie ist, beim
   nächsten Speichern ersetzt sie die Fassung in Attendix (die alte bleibt
   unter „Dateien wiederherstellen“); „Fassung aus Attendix laden“ ersetzt
-  deine Änderungen.
+  deine Änderungen. Nur wenn ein anderes Konto auf diesem Computer die Datei
+  geändert hat, bleibt sie unangetastet und die Fassung aus Attendix liegt
+  daneben.
 - **Gut zu wissen:** Offene Dateien haben in der Liste einen Punkt am
   Symbol. Klappt das Hochladen nicht, steht in der Karte „Noch nicht
   hochgeladen“ mit „Erneut hochladen“ und „Im Ordner zeigen“; Attendix

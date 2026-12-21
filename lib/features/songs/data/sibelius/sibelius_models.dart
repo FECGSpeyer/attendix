@@ -151,7 +151,9 @@ class RdSibeliusState {
 /// Result of [RdSibeliusSync.edit] and [RdSibeliusSync.view].
 /// [newerInAttendix]: the file in the folder holds changes and Attendix has
 /// another version; nothing happened, ask which one ([RdNewerChoice]).
-enum RdSibeliusOpen { opened, noFolder, notOpened, newerInAttendix }
+/// [busy]: the file in the folder cannot be read (open in Word on Windows);
+/// nothing happened.
+enum RdSibeliusOpen { opened, noFolder, notOpened, newerInAttendix, busy }
 
 /// The answer to [RdSibeliusOpen.newerInAttendix]: "Meine Datei öffnen"
 /// ([mine]) or "Fassung aus Attendix laden" ([load], the changes in the file
