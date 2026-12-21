@@ -203,6 +203,20 @@ void main() {
       expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isTrue);
     });
 
+    test('finished with changes not uploaded ("Trotzdem abschließen"): they stay but are never uploaded', () async {
+      final sync = await app();
+      await edit(sync, 'https://x/partitur-1.sib');
+      File(opened.single).writeAsStringSync('v1 + dropped');
+      await sync.finish(opened.single);
+
+      await edit(sync, 'https://x/partitur-1.sib');
+      expect(content(place), 'v1 + dropped');
+      const fresh = 'Attendix Noten/Orchester/Ouvertüre/Partitur (2).sib';
+      expect(content(fresh), 'v1');
+      expect(opened.last, '${dir.path}/$fresh');
+      expect(await sync.hasChangesNotUploaded('${dir.path}/$place'), isFalse);
+    });
+
     test('unchanged here, newer in Attendix: the new version replaces it in place', () async {
       final sync = await app();
       await edit(sync, 'https://x/partitur-1.sib');
@@ -310,6 +324,13 @@ void main() {
         expect(await view(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.opened);
         expect(scores(), [place]);
         expect(content(place), 'v1 + saving');
+      });
+
+      test('Sibelius missing: the file written new goes again', () async {
+        RdSibeliusSync.openFile = (_) async => false;
+        final sync = await app();
+        expect(await view(sync, 'https://x/partitur-1.sib'), RdSibeliusOpen.notOpened);
+        expect(scores(), isEmpty);
       });
 
       test('offline: the file there opens as it is', () async {

@@ -334,6 +334,20 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         // The copy is unchanged and Attendix has a newer one.
         final bytes = await service.downloadFileBytes(file.url);
         if (bytes == null) return RdSibeliusOpen.notOpened;
+        // Saved in Sibelius meanwhile: never overwritten.
+        var savedMeanwhile = true;
+        try {
+          savedMeanwhile = sha256.convert(await readFile(File(checkout.path))).toString() != checkout.hash;
+        } on FileSystemException catch (e) {
+          debugPrint('[RdSibeliusSync] ${checkout.path} not readable: $e');
+        }
+        if (savedMeanwhile) {
+          _replace(checkout = checkout.copyWith(openedAt: now));
+          await _save();
+          _publish();
+          _schedule();
+          return (path: checkout.path, created: false, newFile: false);
+        }
         if (!await _write(checkout.path, bytes)) return RdSibeliusOpen.noFolder;
         final stat = await File(checkout.path).stat();
         checkout = RdSibeliusCheckout(
@@ -413,10 +427,27 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
         edited: false,
       ));
       await _save();
-      return place.path;
+      return (path: place.path, fresh: place.bytes != null && place.fresh, hash: place.hash);
     });
     if (prepared is RdSibeliusOpen) return prepared;
-    return await openFile(Uri.file(prepared as String)) ? RdSibeliusOpen.opened : RdSibeliusOpen.notOpened;
+    if (prepared is String) return await openFile(Uri.file(prepared)) ? RdSibeliusOpen.opened : RdSibeliusOpen.notOpened;
+    final (:path, :fresh, :hash) = prepared as ({String path, bool fresh, String hash});
+    if (await openFile(Uri.file(path))) return RdSibeliusOpen.opened;
+    // Sibelius missing: a file written new goes again (the caller opens the
+    // file as before).
+    if (fresh) {
+      await _exclusive(() async {
+        try {
+          final copy = File(path);
+          if (await copy.exists() && sha256.convert(await readFile(copy)).toString() == hash) await copy.delete();
+          _forget(path);
+          await _save();
+        } catch (e) {
+          debugPrint('[RdSibeliusSync] $path: $e');
+        }
+      });
+    }
+    return RdSibeliusOpen.notOpened;
   }
 
   /// File name of the copy of [file], with the stored extension (the app
@@ -576,6 +607,9 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   void _remember(String path, RdKnownCopy known) {
     _forget(path);
     _known[path] = known;
+    while (_known.length > rdKnownCopiesMax) {
+      _known.remove(_known.keys.first);
+    }
   }
 
   /// Forgets the file at [path] (on Windows in any case).
@@ -597,7 +631,7 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       _missingSince.remove(path);
       try {
         final file = File(path);
-        if (delete && await file.exists() && sha256.convert(await file.readAsBytes()).toString() == checkout.hash) {
+        if (delete && await file.exists() && sha256.convert(await readFile(file)).toString() == checkout.hash) {
           await file.delete();
         } else if (await file.exists()) {
           _release(checkout);
@@ -680,7 +714,8 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
       }
     }
     if (gone.isNotEmpty) {
-      // Idle for two weeks: its file is opened again next time.
+      // Idle for two weeks: its file is opened again next time (a file
+      // that is gone is not remembered).
       for (final c in _checkouts) {
         if (gone.contains(c.path)) _release(c);
       }
@@ -826,8 +861,16 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
     await _load();
     final userId = ref.read(supabaseClientProvider).auth.currentUser?.id;
     await _exclusive(() async {
-      for (final c in _checkouts) {
-        if (c.path == path && c.userId == userId) _release(c);
+      for (final c in List.of(_checkouts)) {
+        if (c.path != path || c.userId != userId) continue;
+        // Finished with changes not uploaded ("Trotzdem abschließen"): they
+        // are never uploaded later; the file stays, a new opening puts the
+        // version of Attendix next to it.
+        if (await _changesNotUploaded(c)) {
+          _forget(c.path);
+        } else {
+          _release(c);
+        }
       }
       _checkouts = [
         for (final c in _checkouts)
@@ -851,6 +894,11 @@ class RdSibeliusSync extends Notifier<RdSibeliusState> {
   Future<bool> hasChangesNotUploaded(String path) async {
     final checkout = _checkouts.where((c) => c.path == path).firstOrNull;
     if (checkout == null) return false;
+    return _changesNotUploaded(checkout);
+  }
+
+  Future<bool> _changesNotUploaded(RdSibeliusCheckout checkout) async {
+    final path = checkout.path;
     if (rdSibeliusUploadPending(checkout) ||
         _uploading.contains(path) ||
         _pending.containsKey(path) ||
