@@ -30,6 +30,8 @@ part 'shared_plan_page_view.dart';
 ///
 /// - `?id=<attendance>&key=<share_key>[&edit=<share_edit_key>]`: plan of a Termin
 /// - `?key=<shared_plans.id>[&edit=<edit_key>]`: ad-hoc plan
+/// - `?cal=<attendance>&sig=<signature>[&pdf=1]`: plan of a Termin from the
+///   link in the calendar subscription, read-only; `pdf=1` opens it as PDF
 /// SOL_FIX10: whether the app is visible for [state] (null = unknown, e.g.
 /// before the first lifecycle event → treated as visible).
 bool isAppVisible(AppLifecycleState? state) =>
@@ -50,11 +52,27 @@ bool isAppVisible(AppLifecycleState? state) =>
         );
 
 class SharedPlanPage extends ConsumerStatefulWidget {
-  const SharedPlanPage({super.key, this.attendanceId, this.shareKey, this.editKey});
+  const SharedPlanPage({
+    super.key,
+    this.attendanceId,
+    this.shareKey,
+    this.editKey,
+    this.calendarId,
+    this.calendarSignature,
+    this.openPdf = false,
+  });
 
   final int? attendanceId;
   final String? shareKey;
   final String? editKey;
+
+  /// Termin of a link from the calendar subscription (`?cal`), checked by
+  /// [calendarSignature] (`?sig`) in the `ical-tenant` function.
+  final int? calendarId;
+  final String? calendarSignature;
+
+  /// `?pdf=1`: open the PDF of all plans right after loading.
+  final bool openPdf;
 
   @override
   ConsumerState<SharedPlanPage> createState() => _SharedPlanPageState();
@@ -157,6 +175,8 @@ class _SharedPlanPageState extends ConsumerState<SharedPlanPage> {
   }
 
   Future<void> _load() async {
+    final calendarId = widget.calendarId;
+    if (calendarId != null) return _loadCalendarPlan(calendarId);
     final key = widget.shareKey;
     if (key == null || key.isEmpty) {
       setState(() {
@@ -186,8 +206,63 @@ class _SharedPlanPageState extends ConsumerState<SharedPlanPage> {
     }
   }
 
-  /// Read-only link loaded and still valid: polling may run.
-  bool get _pollingAllowed => !_loading && !_notFound && !_editMode;
+  /// Read-only link loaded and still valid: polling may run. A calendar link
+  /// has no share key to poll with; it shows the plan as it was opened.
+  bool get _pollingAllowed => !_loading && !_notFound && !_editMode && widget.calendarId == null;
+
+  /// Link from the calendar subscription: read-only, loaded through the
+  /// signed `ical-tenant` endpoint; with `pdf=1` the PDF opens right away.
+  Future<void> _loadCalendarPlan(int id) async {
+    try {
+      final att = await _repo.getCalendarAttendancePlan(id, widget.calendarSignature ?? '');
+      if (att == null || att.plan == null) {
+        _notFound = true;
+      } else {
+        _att = att;
+        _selectInitialPlan(att);
+        _applyAttendancePlan();
+      }
+    } catch (_) {
+      _notFound = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _live = !_notFound && _isLiveNow();
+    });
+    if (!_notFound && widget.openPdf) await _openCalendarPdf();
+  }
+
+  /// All plans of the Termin in one PDF (like the export of a multi-day
+  /// Termin), handed to the browser download / system viewer.
+  Future<void> _openCalendarPdf() async {
+    final att = _att;
+    if (att == null) return;
+    final plans = PlanUtils.allPlans(att);
+    final fallbackTitle = (att.typeInfo?.isNotEmpty ?? false) ? att.typeInfo! : context.l10n.plansRunSheet;
+    final pages = [
+      for (var i = 0; i < plans.length; i++)
+        if (plans[i].fields.isNotEmpty)
+          PlanExportPage(
+            title: (plans[i].title?.trim().isNotEmpty ?? false) ? plans[i].title!.trim() : fallbackTitle,
+            subtitle: '${PlanUtils.longDate(PlanUtils.planDate(att, i, plans) ?? DateTime.tryParse(att.date))}'
+                '${plans.length > 1 ? ' · ${PlanUtils.planLabel(att, i, plans)}' : ''}',
+            time: plans[i].time,
+            end: plans[i].end,
+            fields: plans[i].fields,
+          ),
+    ];
+    if (pages.isEmpty) return;
+    try {
+      await ref.read(planExportServiceProvider).savePdf(
+            pages,
+            fileName: '${pages.first.title}_${PlanUtils.longDate(DateTime.tryParse(att.date))}'.replaceAll('/', '.'),
+          );
+    } catch (e, st) {
+      // The plan stays on screen with its export button.
+      ErrorReporter.report(e, st, where: 'shared_plan_page.calendarPdf');
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Read-only refresh (SOL_FIX8)
@@ -246,14 +321,7 @@ class _SharedPlanPageState extends ConsumerState<SharedPlanPage> {
       return;
     }
     _att = att;
-    final plans = PlanUtils.allPlans(att);
-    if (plans.length > 1) {
-      _labels = [for (var i = 0; i < plans.length; i++) PlanUtils.planLabel(att, i, plans)];
-      _planIndex = PlanUtils.todayPlanIndex(att);
-      final d = PlanUtils.planDate(att, _planIndex, plans);
-      final now = DateTime.now();
-      _todayIndex = d != null && d.year == now.year && d.month == now.month && d.day == now.day ? _planIndex : -1;
-    }
+    _selectInitialPlan(att);
     _applyAttendancePlan();
     final edit = widget.editKey;
     if (edit != null && edit.isNotEmpty && await _repo.verifySharedAttendanceEditKey(id, key, edit)) {
@@ -262,6 +330,17 @@ class _SharedPlanPageState extends ConsumerState<SharedPlanPage> {
     }
     // Unpublished (Gemeinde App): the view link shows nothing until it is published.
     if (!_editMode && !PlanUtils.allPlans(att).any(isPlanPublished)) _notFound = true;
+  }
+
+  /// Chips for a Termin with several plans, starting on today's plan.
+  void _selectInitialPlan(PlanAttendance att) {
+    final plans = PlanUtils.allPlans(att);
+    if (plans.length < 2) return;
+    _labels = [for (var i = 0; i < plans.length; i++) PlanUtils.planLabel(att, i, plans)];
+    _planIndex = PlanUtils.todayPlanIndex(att);
+    final d = PlanUtils.planDate(att, _planIndex, plans);
+    final now = DateTime.now();
+    _todayIndex = d != null && d.year == now.year && d.month == now.month && d.day == now.day ? _planIndex : -1;
   }
 
   void _applyAttendancePlan() {

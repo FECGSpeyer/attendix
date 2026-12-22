@@ -71,6 +71,31 @@ class PublicPlanRepository extends BaseRepository {
     }
   }
 
+  /// Ablaufplan of a Termin from the link in the calendar subscription
+  /// (`/plan?cal=<id>&sig=<sig>`). The link carries no share key: the
+  /// `ical-tenant` function checks the signature it made for the feed and
+  /// returns only the plan columns (published plans, Termin not archived).
+  /// Null when the signature is wrong or the plan is gone.
+  Future<PlanAttendance?> getCalendarAttendancePlan(int id, String signature) async {
+    try {
+      final response = await supabase.functions.invoke(
+        'ical-tenant',
+        method: HttpMethod.get,
+        queryParameters: {'planId': '$id', 'sig': signature},
+      );
+      final data = response.data;
+      if (data is! Map<String, dynamic>) return null;
+      return PlanAttendance.fromJson(stripSecrets(data));
+    } on FunctionException catch (e) {
+      if (e.status == 404) return null;
+      handleError(e, StackTrace.current, 'getCalendarAttendancePlan');
+      rethrow;
+    } catch (e, stack) {
+      handleError(e, stack, 'getCalendarAttendancePlan');
+      rethrow;
+    }
+  }
+
   /// Whether [editKey] is the edit key of the shared Termin [id]/[key].
   ///
   /// The key is compared server side (filter on id + share_key +
