@@ -26,13 +26,57 @@ class GemeindeAppChats {
 
 /// The call was refused or failed; [message] is shown to the user as is.
 class GemeindeAppChatException implements Exception {
-  const GemeindeAppChatException(this.message);
+  const GemeindeAppChatException(this.message, {this.code});
 
   /// Message of the edge function (null: use the generic "failed" text).
   final String? message;
 
+  /// Machine-readable reason, e.g. `no_account`.
+  final String? code;
+
+  /// The Gemeinde App does not know this Attendix account yet: offer
+  /// "Mit der Gemeinde App verbinden".
+  bool get noAccount => code == 'no_account';
+
   @override
   String toString() => message ?? 'GemeindeAppChatException';
+}
+
+/// Answer of the `connect` and `connect_status` actions.
+class GemeindeAppConnection {
+  const GemeindeAppConnection({required this.linked, this.name, this.code, this.url});
+
+  factory GemeindeAppConnection.fromAnswer(dynamic data) {
+    final map = data is Map ? data : const {};
+    String? text(String key) {
+      final value = map[key];
+      return value is String && value.isNotEmpty ? value : null;
+    }
+
+    return GemeindeAppConnection(
+      linked: map['linked'] == true,
+      name: text('name'),
+      code: text('code'),
+      url: text('url'),
+    );
+  }
+
+  final bool linked;
+
+  /// The connected account of the Gemeinde App.
+  final String? name;
+
+  /// Six digits to type into the Gemeinde App (valid for 10 minutes).
+  final String? code;
+
+  /// Link that confirms the connection in the Gemeinde App.
+  final String? url;
+}
+
+/// "482917" → "482 917".
+String formatConnectCode(String? code) {
+  final digits = (code ?? '').replaceAll(RegExp(r'\D'), '');
+  return digits.length == 6 ? '${digits.substring(0, 3)} ${digits.substring(3)}' : digits;
 }
 
 /// Roles that lead a group (same as the Telegram card) and may write into the
@@ -59,20 +103,33 @@ class GemeindeAppChatService {
 
   final SupabaseClient _supabase;
 
-  Future<dynamic> _call(Map<String, dynamic> body) async {
+  /// Calls the edge function; also used for printing.
+  Future<dynamic> call(Map<String, dynamic> body) async {
     try {
       final response = await _supabase.functions.invoke('gemeinde-app-chat', body: body);
       return response.data;
     } on FunctionException catch (e) {
       final details = e.details;
       final message = details is Map ? details['message'] : null;
-      throw GemeindeAppChatException(message is String && message.isNotEmpty ? message : null);
+      final code = details is Map ? details['error'] : null;
+      throw GemeindeAppChatException(
+        message is String && message.isNotEmpty ? message : null,
+        code: code is String ? code : null,
+      );
     }
   }
 
+  /// Starts "Mit der Gemeinde App verbinden": code and link, or linked when
+  /// the account already is.
+  Future<GemeindeAppConnection> connect(int tenantId) async =>
+      GemeindeAppConnection.fromAnswer(await call({'action': 'connect', 'tenantId': tenantId}));
+
+  Future<GemeindeAppConnection> connectStatus(int tenantId) async =>
+      GemeindeAppConnection.fromAnswer(await call({'action': 'connect_status', 'tenantId': tenantId}));
+
   /// The chats of the linked group; `linked` false when it is not linked.
   Future<GemeindeAppChats> chats(int tenantId) async {
-    final data = await _call({'action': 'chats', 'tenantId': tenantId});
+    final data = await call({'action': 'chats', 'tenantId': tenantId});
     final map = data is Map ? data : const {};
     return GemeindeAppChats(
       linked: map['linked'] == true,
@@ -84,14 +141,14 @@ class GemeindeAppChatService {
   }
 
   Future<void> sendCard(int tenantId, String chatId, int attendanceId) async {
-    await _call({'action': 'card', 'tenantId': tenantId, 'chatId': chatId, 'attendanceId': attendanceId});
+    await call({'action': 'card', 'tenantId': tenantId, 'chatId': chatId, 'attendanceId': attendanceId});
   }
 
   /// Sends the run sheet as a plan card (not a file): the Gemeinde App shows
   /// its current state to every chat member. [planUid] is the bridge id
   /// (`att-<attendanceId>-<planIndex>`), see [gemeindeAppPlanUid].
   Future<void> sendPlan(int tenantId, String chatId, String planUid) async {
-    await _call({'action': 'plan', 'tenantId': tenantId, 'chatId': chatId, 'plan': planUid});
+    await call({'action': 'plan', 'tenantId': tenantId, 'chatId': chatId, 'plan': planUid});
   }
 
   /// Uploads the bytes shortly to the storage (like the Telegram flow) and lets
@@ -125,7 +182,7 @@ class GemeindeAppChatService {
   }
 
   Future<void> sendUrl(int tenantId, String chatId, String url, {required String name, String? contentType}) async {
-    await _call({
+    await call({
       'action': 'file',
       'tenantId': tenantId,
       'chatId': chatId,

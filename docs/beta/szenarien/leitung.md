@@ -250,7 +250,9 @@ die Leitung kann.
      wähle unter „In welchen Chat?“ den gewünschten.
 - **Ergebnis:** Die Nachricht erscheint in dem Chat, du bekommst „In die
   Gemeinde App gesendet“. Der Termin muss in der Gemeinde App bereits
-  synchronisiert sein; Absender ist dein Konto (gleiche E-Mail-Adresse).
+  synchronisiert sein; Absender ist dein Konto dort. Findet die Gemeinde App
+  dein Konto nicht, öffnet sich „Mit der Gemeinde App verbinden“: einmal
+  bestätigen, dann geht es weiter.
 
 ## Mitglieder
 

@@ -9411,6 +9411,288 @@ abstract class AppLocalizations {
   /// **'Was möchtest du senden?'**
   String get gemeindeAppChatWhat;
 
+  /// gemeindeAppConnect.action
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get gemeindeAppConnectAction;
+
+  /// gemeindeAppConnect.appName
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinde App'**
+  String get gemeindeAppConnectAppName;
+
+  /// gemeindeAppConnect.codeCopied
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopiert'**
+  String get gemeindeAppConnectCodeCopied;
+
+  /// gemeindeAppConnect.codeHint
+  ///
+  /// In de, this message translates to:
+  /// **'Am PC? Scanne den Code mit dem Handy oder gib in der Gemeinde App unter „Mein Profil › Verknüpfte Konten“ diesen Code ein:'**
+  String get gemeindeAppConnectCodeHint;
+
+  /// gemeindeAppConnect.confirmInApp
+  ///
+  /// In de, this message translates to:
+  /// **'In der Gemeinde App bestätigen'**
+  String get gemeindeAppConnectConfirmInApp;
+
+  /// gemeindeAppConnect.connectedAs
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden als {name}'**
+  String gemeindeAppConnectConnectedAs(Object name);
+
+  /// gemeindeAppConnect.expired
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code ist abgelaufen. Tippe hier für einen neuen.'**
+  String get gemeindeAppConnectExpired;
+
+  /// gemeindeAppConnect.failed
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden mit der Gemeinde App fehlgeschlagen'**
+  String get gemeindeAppConnectFailed;
+
+  /// gemeindeAppConnect.hint
+  ///
+  /// In de, this message translates to:
+  /// **'Damit erkennt dich die Gemeinde App, wenn du etwas in ihre Chats schickst oder auf ihren Druckern druckst.'**
+  String get gemeindeAppConnectHint;
+
+  /// gemeindeAppConnect.notConnected
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht verbunden'**
+  String get gemeindeAppConnectNotConnected;
+
+  /// gemeindeAppConnect.qrLabel
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code zum Verbinden mit der Gemeinde App'**
+  String get gemeindeAppConnectQrLabel;
+
+  /// gemeindeAppConnect.text
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinde einmal dein Konto in der Gemeinde App. Danach erkennt sie dich, wenn du etwas in ihre Chats schickst oder auf ihren Druckern druckst.'**
+  String get gemeindeAppConnectText;
+
+  /// gemeindeAppConnect.title
+  ///
+  /// In de, this message translates to:
+  /// **'Mit der Gemeinde App verbinden'**
+  String get gemeindeAppConnectTitle;
+
+  /// gemeindeAppConnect.valid
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt 10 Minuten.'**
+  String get gemeindeAppConnectValid;
+
+  /// gemeindeAppConnect.waiting
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf die Bestätigung …'**
+  String get gemeindeAppConnectWaiting;
+
+  /// gemeindeAppConnect.yourAccount
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Attendix-Konto:'**
+  String get gemeindeAppConnectYourAccount;
+
+  /// gemeindeAppPrint.action
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Drucker der Gemeinde drucken'**
+  String get gemeindeAppPrintAction;
+
+  /// gemeindeAppPrint.change
+  ///
+  /// In de, this message translates to:
+  /// **'Anderen Drucker wählen'**
+  String get gemeindeAppPrintChange;
+
+  /// gemeindeAppPrint.color
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe'**
+  String get gemeindeAppPrintColor;
+
+  /// gemeindeAppPrint.copies
+  ///
+  /// In de, this message translates to:
+  /// **'Anzahl'**
+  String get gemeindeAppPrintCopies;
+
+  /// gemeindeAppPrint.duplex
+  ///
+  /// In de, this message translates to:
+  /// **'Doppelseitig'**
+  String get gemeindeAppPrintDuplex;
+
+  /// gemeindeAppPrint.failed
+  ///
+  /// In de, this message translates to:
+  /// **'Drucken fehlgeschlagen'**
+  String get gemeindeAppPrintFailed;
+
+  /// gemeindeAppPrint.favoriteHint
+  ///
+  /// In de, this message translates to:
+  /// **'Der Drucker mit Stern ist beim nächsten Mal schon gewählt.'**
+  String get gemeindeAppPrintFavoriteHint;
+
+  /// gemeindeAppPrint.favoriteRemove
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ nicht mehr als Lieblingsdrucker'**
+  String gemeindeAppPrintFavoriteRemove(Object name);
+
+  /// gemeindeAppPrint.favoriteSet
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ als Lieblingsdrucker merken'**
+  String gemeindeAppPrintFavoriteSet(Object name);
+
+  /// gemeindeAppPrint.layout
+  ///
+  /// In de, this message translates to:
+  /// **'Format'**
+  String get gemeindeAppPrintLayout;
+
+  /// gemeindeAppPrint.less
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger'**
+  String get gemeindeAppPrintLess;
+
+  /// gemeindeAppPrint.more
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr'**
+  String get gemeindeAppPrintMore;
+
+  /// gemeindeAppPrint.offline
+  ///
+  /// In de, this message translates to:
+  /// **'Offline'**
+  String get gemeindeAppPrintOffline;
+
+  /// gemeindeAppPrint.offlineHint
+  ///
+  /// In de, this message translates to:
+  /// **'Der Drucker ist gerade nicht erreichbar. Der Auftrag wartet, bis er wieder da ist.'**
+  String get gemeindeAppPrintOfflineHint;
+
+  /// gemeindeAppPrint.onlyOnSite
+  ///
+  /// In de, this message translates to:
+  /// **'Nur vor Ort'**
+  String get gemeindeAppPrintOnlyOnSite;
+
+  /// gemeindeAppPrint.onlyOnSiteHint
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Drucker druckt nur im WLAN des Bethauses.'**
+  String get gemeindeAppPrintOnlyOnSiteHint;
+
+  /// gemeindeAppPrint.otherPrinter
+  ///
+  /// In de, this message translates to:
+  /// **'Anderer Drucker (AirPrint …)'**
+  String get gemeindeAppPrintOtherPrinter;
+
+  /// gemeindeAppPrint.pages
+  ///
+  /// In de, this message translates to:
+  /// **'Seiten'**
+  String get gemeindeAppPrintPages;
+
+  /// gemeindeAppPrint.pagesPlaceholder
+  ///
+  /// In de, this message translates to:
+  /// **'Alle, oder z. B. 1-3, 5'**
+  String get gemeindeAppPrintPagesPlaceholder;
+
+  /// gemeindeAppPrint.printOn
+  ///
+  /// In de, this message translates to:
+  /// **'Drucken auf {name}'**
+  String gemeindeAppPrintPrintOn(Object name);
+
+  /// gemeindeAppPrint.printer
+  ///
+  /// In de, this message translates to:
+  /// **'Drucker'**
+  String get gemeindeAppPrintPrinter;
+
+  /// gemeindeAppPrint.sending
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gesendet …'**
+  String get gemeindeAppPrintSending;
+
+  /// gemeindeAppPrint.sent
+  ///
+  /// In de, this message translates to:
+  /// **'Auftrag an {name} gesendet'**
+  String gemeindeAppPrintSent(Object name);
+
+  /// gemeindeAppPrint.title
+  ///
+  /// In de, this message translates to:
+  /// **'Drucken'**
+  String get gemeindeAppPrintTitle;
+
+  /// gemeindeAppPrint.tooLarge
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß (höchstens 25 MB).'**
+  String get gemeindeAppPrintTooLarge;
+
+  /// gemeindeAppPrint.tray
+  ///
+  /// In de, this message translates to:
+  /// **'Papierfach'**
+  String get gemeindeAppPrintTray;
+
+  /// gemeindeAppPrint.trayBypass
+  ///
+  /// In de, this message translates to:
+  /// **'Stapeleinzug'**
+  String get gemeindeAppPrintTrayBypass;
+
+  /// gemeindeAppPrint.trayDefault
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch'**
+  String get gemeindeAppPrintTrayDefault;
+
+  /// gemeindeAppPrint.trayMain
+  ///
+  /// In de, this message translates to:
+  /// **'Hauptfach'**
+  String get gemeindeAppPrintTrayMain;
+
+  /// gemeindeAppPrint.trayManual
+  ///
+  /// In de, this message translates to:
+  /// **'Handeinzug'**
+  String get gemeindeAppPrintTrayManual;
+
+  /// gemeindeAppPrint.trayN
+  ///
+  /// In de, this message translates to:
+  /// **'Fach {n}'**
+  String gemeindeAppPrintTrayN(Object n);
+
   /// generalSettings.absenceReasons
   ///
   /// In de, this message translates to:

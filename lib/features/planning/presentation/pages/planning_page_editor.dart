@@ -14,6 +14,7 @@ extension _PlanningEditor on _PlanningPageState {
     final hasExports = _fields.isNotEmpty;
     final multi = PlanUtils.allPlans(att).length > 1;
     final loadGen = _loadGen;
+    final canPrint = planChurchPrinters(ref);
     var action = await _rdSheet<String>(
       title: l10n.redesignPlanShare,
       builder:
@@ -35,6 +36,13 @@ extension _PlanningEditor on _PlanningPageState {
                     () => pop('image'),
                     key: const Key('rd-plan-image'),
                   ),
+                  if (canPrint)
+                    RdListRow(
+                      key: const Key('rd-plan-print'),
+                      leading: const RdRowIcon(Icons.print_outlined),
+                      title: l10n.gemeindeAppPrintAction,
+                      onTap: () => pop('print'),
+                    ),
                 ],
                 RdListRow(
                   key: const Key('rd-plan-link'),

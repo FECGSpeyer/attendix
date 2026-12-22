@@ -26,6 +26,7 @@ import '../../../../core/providers/song_providers.dart';
 import '../../../../core/providers/team_org_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/utils/archived_attendance.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart' show gemeindeAppPrintersProvider;
 import '../../../../core/services/plan_export_service.dart';
 import '../../../../core/utils/plan_utils.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -429,6 +430,8 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Asked early: "Teilen" offers printing when there are printers.
+    ref.watch(gemeindeAppPrintersProvider);
     final attendancesAsync = ref.watch(planAttendancesProvider);
     final typesAsync = ref.watch(planAttendanceTypesProvider);
     ref.watch(planSongsProvider);

@@ -6,6 +6,7 @@ import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvi
 import '../../../../core/providers/organisation_providers.dart' show currentOrganisationProvider;
 import '../../../../core/providers/tenant_providers.dart' show currentTenantIdProvider;
 import '../../../../core/services/gemeinde_app_chat_service.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart';
 import '../../../../core/services/plan_export_service.dart';
 import '../../../../shared/widgets/gemeinde_app_send.dart';
 import '../../../../core/utils/live_plan.dart' show livePlanKey;
@@ -200,6 +201,7 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       pdfLabel: context.l10n.planningExportPdf,
       pdf2xLabel: context.l10n.planningExportPdfA5,
       withImage: false,
+      withPrint: true,
     );
   }
 
@@ -249,6 +251,8 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
   Widget _buildBeta(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
+    // Asked early: the share sheet offers printing when there are printers.
+    ref.watch(gemeindeAppPrintersProvider);
     final date = _date;
     final startMin = PlanUtils.parseTimeToMinutes(_plan.time);
     final meta = [

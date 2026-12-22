@@ -9,6 +9,17 @@ import '../downloads_folder.dart' show shareFileName;
 import '../web_window.dart' as web_window;
 import 'native_platform.dart';
 
+/// Printing on the church printers through the Gemeinde App, offered before
+/// the system print dialog (set in `main.dart`, see `GemeindeAppPrinting`).
+abstract interface class ChurchPrinting {
+  /// The signed-in user has at least one printer there.
+  Future<bool> available();
+
+  /// Shows the print window. False: use the system print dialog (no printer
+  /// there, or the user wants another one); true: sent or cancelled.
+  Future<bool> print(Uint8List pdf, String name);
+}
+
 /// NATIVE_MISC: platform-aware file opening / saving / printing.
 ///
 /// Mirrors Ionic `Utils.openFileNative`, `Utils.downloadFileNative` and
@@ -22,6 +33,9 @@ import 'native_platform.dart';
 ///   bytes go through `Printing.sharePdf` (browser download / share sheet).
 class NativeFileService {
   NativeFileService._();
+
+  /// Null: only the system print dialog.
+  static ChurchPrinting? churchPrinting;
 
   /// Test seams (production: real implementations).
   @visibleForTesting
@@ -50,6 +64,7 @@ class NativeFileService {
   /// Restores the production implementations (tests).
   @visibleForTesting
   static void debugReset() {
+    churchPrinting = null;
     downloadAndOpen = impl.downloadAndOpen;
     writeAndOpen = impl.writeAndOpen;
     launchExternal = _launchExternal;
@@ -185,8 +200,9 @@ class NativeFileService {
 
   /// Ionic `PrintService.printBlob`: system print dialog; on native a failing
   /// print falls back to the file viewer (Ionic: "Native print failed,
-  /// opening viewer instead").
+  /// opening viewer instead"). Users with church printers get those first.
   static Future<bool> printPdf(Uint8List bytes, String name) async {
+    if (await churchPrinting?.print(bytes, name) ?? false) return true;
     try {
       return await layoutPdf(bytes, name);
     } catch (e) {

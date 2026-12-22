@@ -9,6 +9,7 @@ import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
 import '../../../../core/providers/branding_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart';
 import '../../../../core/services/pdf_branding.dart';
 import '../../../../core/services/plan_export_service.dart';
 import '../../../../core/services/telegram_service.dart';
@@ -17,13 +18,19 @@ import '../../../../core/utils/share_origin.dart';
 import '../../../../data/models/attendance/attendance.dart' show AttendanceType;
 import '../../../../data/models/plan/plan.dart' show PlanAttendance;
 import '../../../../core/utils/toast_helper.dart';
+import '../../../../shared/widgets/gemeinde_app_print.dart';
 import 'plan_field_dialogs.dart';
 import 'plan_widgets.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/utils/error_message.dart';
 
 /// Export formats of an Ablaufplan.
-enum PlanExportAction { pdf, pdf2x, image, telegram, telegram2x, telegramImage }
+enum PlanExportAction { pdf, pdf2x, image, telegram, telegram2x, telegramImage, print }
+
+/// The user has a church printer in the Gemeinde App. Pages with a plan export
+/// watch [gemeindeAppPrintersProvider], so the answer is there on the tap.
+bool planChurchPrinters(WidgetRef ref) =>
+    ref.read(gemeindeAppPrintersProvider).valueOrNull?.list.isNotEmpty ?? false;
 
 /// Telegram chat id of the signed-in user (null when not linked or not logged in).
 String? planTelegramChatId(WidgetRef ref) {
@@ -51,6 +58,7 @@ Future<void> showPlanExportSheet(
   String? pdfLabel,
   String? pdf2xLabel,
   bool withTelegram = true,
+  bool withPrint = false,
   bool alwaysTelegram = false,
   bool pdf2xSuffix = false,
   List<PlanSheetAction<String>> afterPdfActions = const [],
@@ -78,6 +86,8 @@ Future<void> showPlanExportSheet(
         PlanSheetAction('pdf', pdfLabel ?? l10n.planningFlutterPdfA4, icon: AppIcons.pictureAsPdfOutlined),
         ...afterPdfActions,
         PlanSheetAction('pdf2x', pdf2xLabel ?? l10n.planningFlutterPdf2xA5, icon: AppIcons.contentCopyOutlined),
+        if (withPrint && planChurchPrinters(ref))
+          PlanSheetAction('print', l10n.gemeindeAppPrintAction, icon: AppIcons.printOutlined),
         if (withImage) PlanSheetAction('image', l10n.plansImageA4, icon: AppIcons.imageOutlined),
       ],
       // [alwaysTelegram]: Ionic Termin page lists the Telegram entries even
@@ -166,6 +176,18 @@ Future<void> runPlanExport(
               asImage: asImage,
             );
         if (context.mounted) ToastHelper.showSuccess(context, context.l10n.planningSendingTelegram);
+      case PlanExportAction.print:
+        final printers = (await ref.read(gemeindeAppPrintersProvider.future)).list;
+        if (printers.isEmpty || !context.mounted) return;
+        await showGemeindeAppPrintSheet(
+          context,
+          printers: printers,
+          title: fileName,
+          options: [
+            (label: 'A4', build: () => service.buildPdf(pages, branding: resolved)),
+            (label: '2 × A5', build: () => service.buildPdf(pages, sideBySide: true, branding: resolved)),
+          ],
+        );
     }
   } catch (e) {
     if (context.mounted) ToastHelper.showError(context, context.l10n.planningFlutterExportFailed(friendlyErrorMessage(e)));
@@ -241,6 +263,7 @@ Future<PlanShareChoice?> showPlanShareSheet(
     currentLabel: currentLabel,
     planCount: planCount,
     hasChatId: hasChatId,
+    canPrint: planChurchPrinters(ref),
   );
 }
 

@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/downloads_folder.dart';
+import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/services/pdf_bytes_loader.dart';
 import '../../../../core/services/web_window.dart' as web_window;
 import '../../../../core/theme/app_colors.dart';
@@ -80,10 +81,20 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   int _totalPages = 0;
   bool _isPrinting = false;
 
+  /// The user has a church printer in the Gemeinde App: print is offered on
+  /// every device.
+  bool _churchPrinters = false;
+
   @override
   void initState() {
     super.initState();
     _loadPdf();
+    _checkChurchPrinters();
+  }
+
+  Future<void> _checkChurchPrinters() async {
+    final available = await NativeFileService.churchPrinting?.available() ?? false;
+    if (available && mounted) setState(() => _churchPrinters = true);
   }
 
   @override
@@ -223,8 +234,15 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
     return name.toLowerCase().endsWith('.pdf') ? name : '$name.pdf';
   }
 
-  /// Opens the print dialog. False when the person cancelled it.
+  /// Opens the print dialog (church printers first). False when the person
+  /// cancelled it.
   Future<bool> _sendToPrinter(Uint8List bytes) async {
+    if (await NativeFileService.churchPrinting?.print(bytes, _pdfFileName) ?? false) return true;
+    // Phone and tablet browsers have no print dialog for a file.
+    if (_isWeb && !_canPrintDirectly) {
+      await _openExternally();
+      return true;
+    }
     final override = PdfViewerPage.debugPrintOverride;
     if (_isWeb) {
       final printing = override != null
@@ -237,10 +255,11 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   }
 
   Future<void> _print() async {
-    final bytes = _bytes;
-    if (bytes == null || _isPrinting) return;
+    if (_document == null || _isPrinting) return;
     setState(() => _isPrinting = true);
     try {
+      // Not kept in phone browsers (see _loadPdf).
+      final bytes = _bytes ?? await PdfBytesLoader.load(widget.url);
       if (bytes.isEmpty) throw StateError('PDF bytes are empty');
       // False: cancelled by the person, nothing to report.
       await _sendToPrinter(bytes);
@@ -322,11 +341,11 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
                 onPressed: _bytes == null ? null : () => _share(button),
               ),
             ),
-          if (_canPrintDirectly && _error == null)
+          if ((_canPrintDirectly || _churchPrinters) && _error == null)
             IconButton(
               icon: Icon(AppIcons.printOutlined),
               tooltip: context.l10n.redesignWorkFilePrint,
-              onPressed: _bytes == null || _isPrinting ? null : _print,
+              onPressed: _document == null || _isPrinting ? null : _print,
             ),
           if (_canOpenExternally)
             IconButton(
