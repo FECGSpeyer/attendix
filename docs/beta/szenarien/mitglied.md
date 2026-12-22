@@ -14,7 +14,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Termine ansehen](#termine-ansehen) | M-07 bis M-11 |
 | [Länger abwesend](#länger-abwesend) | M-12 bis M-14 |
 | [Dienste](#dienste) | M-15, M-16 |
-| [Werke und Noten](#werke-und-noten) | M-17 bis M-21, M-35 |
+| [Werke und Noten](#werke-und-noten) | M-17 bis M-21, M-35, M-36 |
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
@@ -320,6 +320,28 @@ Nicht in allgemeinen Gruppen.
   das Werk gleich in der App. „Werke“ oben führt zur geteilten Werkliste.
   Ist das Teilen ausgeschaltet, das Werk gelöscht oder nur für die Gruppe
   sichtbar, steht dort „Ungültiger Freigabe-Link.“ mit „Zur Startseite“.
+
+### M-36 Auf einem Drucker der Gemeinde drucken
+
+- **Wo:** Überall, wo du Noten druckst, in einem geöffneten PDF über
+  „Drucken“ und im Ablaufplan über das Teilen-Symbol.
+- **Voraussetzung:** Deine Organisation ist mit der Gemeinde App verknüpft und
+  dort ist ein Drucker für dich freigegeben. Sonst öffnet sich wie bisher der
+  Druckdialog deines Geräts.
+- **Schritte:**
+  1. Tippe auf „Drucken“, im Ablaufplan auf „Auf Drucker der Gemeinde
+     drucken“.
+  2. Wähle den Drucker. Mit dem Stern merkst du dir deinen Lieblingsdrucker,
+     er ist beim nächsten Mal schon gewählt.
+  3. Stelle bei Bedarf „Anzahl“, „Doppelseitig“, „Farbe“, „Seiten“ und
+     „Papierfach“ ein, beim Ablaufplan auch A4 oder zweimal A5.
+  4. Tippe auf den Knopf mit dem Namen des Druckers.
+- **Ergebnis:** Der Auftrag geht an den Drucker.
+- **Gut zu wissen:** Steht beim Drucker „Nur vor Ort“, druckt er nur im WLAN
+  des Bethauses. „Anderer Drucker (AirPrint …)“ öffnet den Druckdialog deines
+  Geräts. Der Lieblingsdrucker gilt auch in der Gemeinde App. Kennt sie dein
+  Konto nicht, verbindest du es unter Ich › „Benachrichtigungen“ mit
+  „Verbinden“.
 
 ---
 

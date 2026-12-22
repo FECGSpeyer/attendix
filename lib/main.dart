@@ -49,6 +49,8 @@ import 'core/constants/app_constants.dart';
 import 'features/public_links/presentation/pages/open_file_page.dart' show PendingFileLink;
 import 'core/utils/global_toast.dart';
 import 'core/services/native/keyboard_focus_bridge.dart';
+import 'core/services/native/native_file_service.dart';
+import 'shared/widgets/gemeinde_app_print.dart';
 import 'features/songs/presentation/widgets/work/sibelius_actions.dart';
 
 void main() async {
@@ -291,6 +293,9 @@ class _AttendixAppState extends ConsumerState<AttendixApp> {
     final router = ref.watch(routerProvider);
     // Ionic service toasts (GlobalToast) use the router's root context.
     GlobalToast.contextResolver = () => router.routerDelegate.navigatorKey.currentContext;
+    // Church printers of the Gemeinde App before the system print dialog.
+    NativeFileService.churchPrinting = GemeindeAppPrinting(
+        ref, () => router.routerDelegate.navigatorKey.currentContext);
     // PWA_UPDATE: the web app updates at the next start, without a toast.
     final updateAvailable =
         showUpdateHint(ref.watch(appUpdateAvailableProvider));

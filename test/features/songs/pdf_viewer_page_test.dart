@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:attendix/core/theme/app_icons.dart';
+import 'package:attendix/core/services/native/native_file_service.dart';
 import 'package:attendix/features/songs/presentation/widgets/pdf_viewer_page.dart';
 import 'package:attendix/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -52,6 +53,19 @@ class _FakePdfx extends PdfxPlatform {
 
   @override
   Future<PdfDocument> openFile(String filePath, {String? password}) async => _FakeDocument();
+}
+
+class _ChurchPrinters implements ChurchPrinting {
+  final printed = <String>[];
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<bool> print(Uint8List pdf, String name) async {
+    printed.add(name);
+    return true;
+  }
 }
 
 /// Answers every request with [body].
@@ -218,6 +232,22 @@ void main() {
         await openLoaded(tester, platform, web: true);
         expect(find.byTooltip('Drucken'), findsNothing);
         expect(find.byTooltip('Extern öffnen'), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    for (final web in [false, true]) {
+      testWidgets('church printers: print also on the iPhone (web: $web)', (tester) async {
+        final church = _ChurchPrinters();
+        NativeFileService.churchPrinting = church;
+        addTearDown(NativeFileService.debugReset);
+        await openLoaded(tester, TargetPlatform.iOS, web: web);
+        await http.runWithClient(() async {
+          await tester.tap(find.byTooltip('Drucken'));
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+          await settle(tester);
+        }, _PdfClient.new);
+        expect(church.printed, hasLength(1));
         debugDefaultTargetPlatformOverride = null;
       });
     }

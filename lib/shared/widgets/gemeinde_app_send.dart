@@ -7,26 +7,34 @@ import '../../core/utils/toast_helper.dart';
 import '../../l10n/l10n.dart';
 import 'adaptive/adaptive.dart' show AppActionSheetAction, showAppActionSheet;
 import 'adaptive/ion_loading.dart' show showIonLoading;
+import 'gemeinde_app_connect.dart';
 
 /// Lets the user pick the chat ("Alle", "Verantwortliche", …); null when
 /// cancelled, not linked or no chat available (a toast says why). Ionic
-/// `GemeindeAppChatService.pickChat`.
+/// `GemeindeAppChatService.pickChat`. An account the Gemeinde App does not know
+/// is connected first.
 Future<String?> pickGemeindeAppChat(BuildContext context, WidgetRef ref, int tenantId) async {
   final l10n = context.l10n;
   final service = ref.read(gemeindeAppChatServiceProvider);
   GemeindeAppChats? result;
   String? error;
+  var noAccount = false;
   final loading = showIonLoading(context);
   try {
     result = await service.chats(tenantId);
   } on GemeindeAppChatException catch (e) {
     error = e.message ?? l10n.gemeindeAppChatFailed;
+    noAccount = e.noAccount;
   } catch (_) {
     error = l10n.gemeindeAppChatFailed;
   } finally {
     loading.dismiss();
   }
   if (!context.mounted) return null;
+  if (noAccount) {
+    final connected = await showGemeindeAppConnectSheet(context, tenantId);
+    return connected && context.mounted ? pickGemeindeAppChat(context, ref, tenantId) : null;
+  }
   if (error != null) {
     ToastHelper.showError(context, error);
     return null;

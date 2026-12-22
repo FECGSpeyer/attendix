@@ -5918,6 +5918,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gemeindeAppChatWhat => 'What do you want to send?';
 
   @override
+  String get gemeindeAppConnectAction => 'Connect';
+
+  @override
+  String get gemeindeAppConnectAppName => 'Gemeinde App';
+
+  @override
+  String get gemeindeAppConnectCodeCopied => 'Code copied';
+
+  @override
+  String get gemeindeAppConnectCodeHint =>
+      'On a computer? Scan the code with your phone or enter this code in the Gemeinde App under “My profile › Linked accounts”:';
+
+  @override
+  String get gemeindeAppConnectConfirmInApp => 'Confirm in the Gemeinde App';
+
+  @override
+  String gemeindeAppConnectConnectedAs(Object name) {
+    return 'Connected as $name';
+  }
+
+  @override
+  String get gemeindeAppConnectExpired =>
+      'The code has expired. Tap here for a new one.';
+
+  @override
+  String get gemeindeAppConnectFailed =>
+      'Connecting with the Gemeinde App failed';
+
+  @override
+  String get gemeindeAppConnectHint =>
+      'This lets the Gemeinde App recognise you when you send something to its chats or print on its printers.';
+
+  @override
+  String get gemeindeAppConnectNotConnected => 'Not connected';
+
+  @override
+  String get gemeindeAppConnectQrLabel =>
+      'QR code to connect with the Gemeinde App';
+
+  @override
+  String get gemeindeAppConnectText =>
+      'Connect your account in the Gemeinde App once. After that it recognises you when you send something to its chats or print on its printers.';
+
+  @override
+  String get gemeindeAppConnectTitle => 'Connect with the Gemeinde App';
+
+  @override
+  String get gemeindeAppConnectValid => 'Valid for 10 minutes.';
+
+  @override
+  String get gemeindeAppConnectWaiting => 'Waiting for confirmation …';
+
+  @override
+  String get gemeindeAppConnectYourAccount => 'Your Attendix account:';
+
+  @override
+  String get gemeindeAppPrintAction => 'Print on a church printer';
+
+  @override
+  String get gemeindeAppPrintChange => 'Choose another printer';
+
+  @override
+  String get gemeindeAppPrintColor => 'Colour';
+
+  @override
+  String get gemeindeAppPrintCopies => 'Copies';
+
+  @override
+  String get gemeindeAppPrintDuplex => 'Double-sided';
+
+  @override
+  String get gemeindeAppPrintFailed => 'Printing failed';
+
+  @override
+  String get gemeindeAppPrintFavoriteHint =>
+      'The printer with the star is already selected next time.';
+
+  @override
+  String gemeindeAppPrintFavoriteRemove(Object name) {
+    return 'Remove “$name” as favourite printer';
+  }
+
+  @override
+  String gemeindeAppPrintFavoriteSet(Object name) {
+    return 'Remember “$name” as favourite printer';
+  }
+
+  @override
+  String get gemeindeAppPrintLayout => 'Format';
+
+  @override
+  String get gemeindeAppPrintLess => 'Less';
+
+  @override
+  String get gemeindeAppPrintMore => 'More';
+
+  @override
+  String get gemeindeAppPrintOffline => 'Offline';
+
+  @override
+  String get gemeindeAppPrintOfflineHint =>
+      'The printer cannot be reached right now. The job waits until it is back.';
+
+  @override
+  String get gemeindeAppPrintOnlyOnSite => 'On site only';
+
+  @override
+  String get gemeindeAppPrintOnlyOnSiteHint =>
+      'This printer only prints from the church Wi-Fi.';
+
+  @override
+  String get gemeindeAppPrintOtherPrinter => 'Other printer (AirPrint …)';
+
+  @override
+  String get gemeindeAppPrintPages => 'Pages';
+
+  @override
+  String get gemeindeAppPrintPagesPlaceholder => 'All, or e.g. 1-3, 5';
+
+  @override
+  String gemeindeAppPrintPrintOn(Object name) {
+    return 'Print on $name';
+  }
+
+  @override
+  String get gemeindeAppPrintPrinter => 'Printer';
+
+  @override
+  String get gemeindeAppPrintSending => 'Sending …';
+
+  @override
+  String gemeindeAppPrintSent(Object name) {
+    return 'Job sent to $name';
+  }
+
+  @override
+  String get gemeindeAppPrintTitle => 'Print';
+
+  @override
+  String get gemeindeAppPrintTooLarge =>
+      'The file is too large (25 MB at most).';
+
+  @override
+  String get gemeindeAppPrintTray => 'Paper tray';
+
+  @override
+  String get gemeindeAppPrintTrayBypass => 'Bypass tray';
+
+  @override
+  String get gemeindeAppPrintTrayDefault => 'Automatic';
+
+  @override
+  String get gemeindeAppPrintTrayMain => 'Main tray';
+
+  @override
+  String get gemeindeAppPrintTrayManual => 'Manual feed';
+
+  @override
+  String gemeindeAppPrintTrayN(Object n) {
+    return 'Tray $n';
+  }
+
+  @override
   String get generalSettingsAbsenceReasons => 'Absence reasons';
 
   @override

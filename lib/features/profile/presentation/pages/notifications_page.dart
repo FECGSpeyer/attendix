@@ -27,6 +27,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../shared/widgets/adaptive/ion_loading.dart' show showIonLoading;
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/gemeinde_app_connect.dart';
 
 /// REDESIGN: Ich › Benachrichtigungen (canvas "Benachrichtigungen"): the
 /// settings of the old notifications page in three blocks (Wie, Für mich,
@@ -287,6 +288,11 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     );
   }
 
+  Future<void> _connectGemeindeApp() async {
+    final tenantId = ref.read(currentTenantIdProvider);
+    if (tenantId != null) await showGemeindeAppConnectSheet(context, tenantId);
+  }
+
   Future<void> _disconnectTelegram(NotificationConfig config) async {
     final l10n = context.l10n;
     final confirmed = await DialogHelper.showConfirmation(
@@ -348,6 +354,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
         (ref.watch(userOrganisationsProvider).valueOrNull?.isNotEmpty ?? false);
     final liveActivityOrgPlans = ref.watch(liveActivityOrgPlansEnabledProvider);
     final connected = config.isConnected;
+    final gemeindeApp = ref.watch(gemeindeAppConnectionProvider).valueOrNull;
     // Sign-in/out, registrations and problem cases only reach admins and
     // responsible persons (edge functions: role 1 or 5) – of any group.
     final isLead = tenants.any((t) => t.role == Role.admin.value || t.role == Role.responsible.value);
@@ -428,6 +435,25 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
                   (v) => _update(config.copyWith(pushAndTelegram: v)),
                   subtitle: l10n.notifBothChannelsHelper,
                 ),
+            ],
+          ),
+        ],
+        if (gemeindeApp != null) ...[
+          const SizedBox(height: 24),
+          RdGroupLabel(l10n.gemeindeAppConnectAppName),
+          RdGroupedList(
+            children: [
+              RdListRow(
+                key: const Key('rd-notif-gemeinde-app'),
+                title: gemeindeApp.linked
+                    ? l10n.gemeindeAppConnectConnectedAs(gemeindeApp.name ?? '')
+                    : l10n.gemeindeAppConnectNotConnected,
+                subtitle: l10n.gemeindeAppConnectHint,
+                showChevron: false,
+                trailing: gemeindeApp.linked
+                    ? null
+                    : RdTextLink(label: l10n.gemeindeAppConnectAction, onTap: _connectGemeindeApp),
+              ),
             ],
           ),
         ],

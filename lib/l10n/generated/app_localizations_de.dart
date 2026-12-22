@@ -5991,6 +5991,169 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gemeindeAppChatWhat => 'Was möchtest du senden?';
 
   @override
+  String get gemeindeAppConnectAction => 'Verbinden';
+
+  @override
+  String get gemeindeAppConnectAppName => 'Gemeinde App';
+
+  @override
+  String get gemeindeAppConnectCodeCopied => 'Code kopiert';
+
+  @override
+  String get gemeindeAppConnectCodeHint =>
+      'Am PC? Scanne den Code mit dem Handy oder gib in der Gemeinde App unter „Mein Profil › Verknüpfte Konten“ diesen Code ein:';
+
+  @override
+  String get gemeindeAppConnectConfirmInApp => 'In der Gemeinde App bestätigen';
+
+  @override
+  String gemeindeAppConnectConnectedAs(Object name) {
+    return 'Verbunden als $name';
+  }
+
+  @override
+  String get gemeindeAppConnectExpired =>
+      'Der Code ist abgelaufen. Tippe hier für einen neuen.';
+
+  @override
+  String get gemeindeAppConnectFailed =>
+      'Verbinden mit der Gemeinde App fehlgeschlagen';
+
+  @override
+  String get gemeindeAppConnectHint =>
+      'Damit erkennt dich die Gemeinde App, wenn du etwas in ihre Chats schickst oder auf ihren Druckern druckst.';
+
+  @override
+  String get gemeindeAppConnectNotConnected => 'Nicht verbunden';
+
+  @override
+  String get gemeindeAppConnectQrLabel =>
+      'QR-Code zum Verbinden mit der Gemeinde App';
+
+  @override
+  String get gemeindeAppConnectText =>
+      'Verbinde einmal dein Konto in der Gemeinde App. Danach erkennt sie dich, wenn du etwas in ihre Chats schickst oder auf ihren Druckern druckst.';
+
+  @override
+  String get gemeindeAppConnectTitle => 'Mit der Gemeinde App verbinden';
+
+  @override
+  String get gemeindeAppConnectValid => 'Gilt 10 Minuten.';
+
+  @override
+  String get gemeindeAppConnectWaiting => 'Warte auf die Bestätigung …';
+
+  @override
+  String get gemeindeAppConnectYourAccount => 'Dein Attendix-Konto:';
+
+  @override
+  String get gemeindeAppPrintAction => 'Auf Drucker der Gemeinde drucken';
+
+  @override
+  String get gemeindeAppPrintChange => 'Anderen Drucker wählen';
+
+  @override
+  String get gemeindeAppPrintColor => 'Farbe';
+
+  @override
+  String get gemeindeAppPrintCopies => 'Anzahl';
+
+  @override
+  String get gemeindeAppPrintDuplex => 'Doppelseitig';
+
+  @override
+  String get gemeindeAppPrintFailed => 'Drucken fehlgeschlagen';
+
+  @override
+  String get gemeindeAppPrintFavoriteHint =>
+      'Der Drucker mit Stern ist beim nächsten Mal schon gewählt.';
+
+  @override
+  String gemeindeAppPrintFavoriteRemove(Object name) {
+    return '„$name“ nicht mehr als Lieblingsdrucker';
+  }
+
+  @override
+  String gemeindeAppPrintFavoriteSet(Object name) {
+    return '„$name“ als Lieblingsdrucker merken';
+  }
+
+  @override
+  String get gemeindeAppPrintLayout => 'Format';
+
+  @override
+  String get gemeindeAppPrintLess => 'Weniger';
+
+  @override
+  String get gemeindeAppPrintMore => 'Mehr';
+
+  @override
+  String get gemeindeAppPrintOffline => 'Offline';
+
+  @override
+  String get gemeindeAppPrintOfflineHint =>
+      'Der Drucker ist gerade nicht erreichbar. Der Auftrag wartet, bis er wieder da ist.';
+
+  @override
+  String get gemeindeAppPrintOnlyOnSite => 'Nur vor Ort';
+
+  @override
+  String get gemeindeAppPrintOnlyOnSiteHint =>
+      'Dieser Drucker druckt nur im WLAN des Bethauses.';
+
+  @override
+  String get gemeindeAppPrintOtherPrinter => 'Anderer Drucker (AirPrint …)';
+
+  @override
+  String get gemeindeAppPrintPages => 'Seiten';
+
+  @override
+  String get gemeindeAppPrintPagesPlaceholder => 'Alle, oder z. B. 1-3, 5';
+
+  @override
+  String gemeindeAppPrintPrintOn(Object name) {
+    return 'Drucken auf $name';
+  }
+
+  @override
+  String get gemeindeAppPrintPrinter => 'Drucker';
+
+  @override
+  String get gemeindeAppPrintSending => 'Wird gesendet …';
+
+  @override
+  String gemeindeAppPrintSent(Object name) {
+    return 'Auftrag an $name gesendet';
+  }
+
+  @override
+  String get gemeindeAppPrintTitle => 'Drucken';
+
+  @override
+  String get gemeindeAppPrintTooLarge =>
+      'Die Datei ist zu groß (höchstens 25 MB).';
+
+  @override
+  String get gemeindeAppPrintTray => 'Papierfach';
+
+  @override
+  String get gemeindeAppPrintTrayBypass => 'Stapeleinzug';
+
+  @override
+  String get gemeindeAppPrintTrayDefault => 'Automatisch';
+
+  @override
+  String get gemeindeAppPrintTrayMain => 'Hauptfach';
+
+  @override
+  String get gemeindeAppPrintTrayManual => 'Handeinzug';
+
+  @override
+  String gemeindeAppPrintTrayN(Object n) {
+    return 'Fach $n';
+  }
+
+  @override
   String get generalSettingsAbsenceReasons => 'Abwesenheitsgründe';
 
   @override

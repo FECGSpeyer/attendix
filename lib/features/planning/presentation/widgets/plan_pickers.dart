@@ -415,20 +415,36 @@ Future<PlanShareChoice?> showRdPlanShareSheet(
   required String currentLabel,
   required int planCount,
   required bool hasChatId,
+  bool canPrint = false,
 }) {
   return showRdPlanSheet<PlanShareChoice>(
     context,
     title: context.l10n.attendanceShareRunSheet,
-    builder: (ctx, pop) => [_RdShareBody(currentLabel: currentLabel, planCount: planCount, hasChatId: hasChatId, onDone: pop)],
+    builder: (ctx, pop) => [
+      _RdShareBody(
+        currentLabel: currentLabel,
+        planCount: planCount,
+        hasChatId: hasChatId,
+        canPrint: canPrint,
+        onDone: pop,
+      ),
+    ],
   );
 }
 
 class _RdShareBody extends StatefulWidget {
-  const _RdShareBody({required this.currentLabel, required this.planCount, required this.hasChatId, required this.onDone});
+  const _RdShareBody({
+    required this.currentLabel,
+    required this.planCount,
+    required this.hasChatId,
+    required this.canPrint,
+    required this.onDone,
+  });
 
   final String currentLabel;
   final int planCount;
   final bool hasChatId;
+  final bool canPrint;
   final void Function(PlanShareChoice value) onDone;
 
   @override
@@ -461,6 +477,12 @@ class _RdShareBodyState extends State<_RdShareBody> {
             option(Icons.file_copy_outlined, l10n.attendanceExportPdfA5, PlanExportAction.pdf2x),
           ],
         ),
+        if (widget.canPrint) ...[
+          const SizedBox(height: 16),
+          RdGroupedList(
+            children: [option(Icons.print_outlined, l10n.gemeindeAppPrintAction, PlanExportAction.print)],
+          ),
+        ],
         if (widget.hasChatId) ...[
           const SizedBox(height: 16),
           RdGroupLabel(l10n.redesignPlanTelegram),
