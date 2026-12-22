@@ -31,7 +31,8 @@
       "sent": "Auftrag an {name} gesendet",
       "failed": "Drucken fehlgeschlagen",
       "otherPrinter": "Anderer Drucker (AirPrint …)",
-      "tooLarge": "Die Datei ist zu groß (höchstens 25 MB)."
+      "tooLarge": "Die Datei ist zu groß (höchstens 25 MB).",
+      "workList": "Werkliste drucken"
     },
     "gemeindeAppConnect": {
       "title": "Mit der Gemeinde App verbinden",
@@ -84,7 +85,8 @@
       "sent": "Job sent to {name}",
       "failed": "Printing failed",
       "otherPrinter": "Other printer (AirPrint …)",
-      "tooLarge": "The file is too large (25 MB at most)."
+      "tooLarge": "The file is too large (25 MB at most).",
+      "workList": "Print works list"
     },
     "gemeindeAppConnect": {
       "title": "Connect with the Gemeinde App",

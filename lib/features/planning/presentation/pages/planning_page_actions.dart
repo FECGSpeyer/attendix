@@ -377,6 +377,7 @@ extension _PlanningActions on _PlanningPageState {
     var index = _fields.indexWhere((f) => f.id == headId);
     if (index < 0 || _fields[index].registerPlan == null) return;
     var head = _fields[index];
+    final canPrint = planChurchPrinters(ref);
     final how = await _rdSheet<String>(
       title: l10n.redesignPlanRegisterShare,
       subtitle: head.name,
@@ -398,6 +399,14 @@ extension _PlanningActions on _PlanningPageState {
                   () => pop('img'),
                   key: const Key('rd-plan-register-image'),
                 ),
+                if (canPrint)
+                  _rdSheetRow(
+                    Icons.print_outlined,
+                    l10n.gemeindeAppPrintAction,
+                    null,
+                    () => pop('print'),
+                    key: const Key('rd-plan-register-print'),
+                  ),
               ],
             ),
           ],
@@ -430,6 +439,7 @@ extension _PlanningActions on _PlanningPageState {
       attendanceDate: DateTime.tryParse(_att?.date ?? ''),
       timeLabel: start == null ? null : l10n.redesignPlanRegisterTime,
       asImage: how == 'img',
+      print: how == 'print',
     );
   }
 }

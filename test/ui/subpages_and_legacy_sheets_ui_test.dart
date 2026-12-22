@@ -1,3 +1,10 @@
+import 'dart:typed_data';
+
+import 'package:attendix/core/providers/attendance_providers.dart' show playerAttendancePercentagesProvider;
+import 'package:attendix/features/planning/presentation/widgets/register_plan_sheet.dart';
+import 'package:attendix/features/settings/presentation/widgets/manage/data_sheets.dart' show rdGenerateCertificates;
+import 'package:attendix/core/services/gemeinde_app_print_service.dart';
+import 'package:attendix/core/services/native/native_file_service.dart';
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/assistant_providers.dart';
@@ -90,6 +97,19 @@ Finder _pageHeading(String title) => find.descendant(
     description: 'large page heading "$title"',
   ),
 );
+
+class _FakeChurchPrinting implements ChurchPrinting {
+  final printed = <String>[];
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<bool> print(Uint8List pdf, String name) async {
+    printed.add(name);
+    return true;
+  }
+}
 
 class _FakePushService extends Fake implements PushService {
   @override
@@ -399,6 +419,99 @@ void main() {
             overrides: _baseOverrides(),
           );
           expectHorizontallyWithinViewport(tester, find.text('Export'), profile.size);
+        });
+      });
+
+      testWidgets('RdExportPage prints the PDF on the church printers', (tester) async {
+        final church = _FakeChurchPrinting();
+        NativeFileService.churchPrinting = church;
+        addTearDown(NativeFileService.debugReset);
+        await runCapturingFlutterErrors(() async {
+          await pumpUiApp(
+            tester,
+            const RdExportPage(),
+            profile: profile,
+            path: '/settings/export',
+            overrides: [
+              ..._baseOverrides(),
+              hasGemeindeAppPrintersProvider.overrideWithValue(true),
+              playerAttendancePercentagesProvider.overrideWith((ref) async => const {}),
+            ],
+          );
+          final print = find.byKey(const Key('rd-export-print'));
+          await tester.ensureVisible(find.text('Excel'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Excel'));
+          await tester.pumpAndSettle();
+          expect(print, findsNothing, reason: 'Excel cannot be printed');
+          await tester.ensureVisible(find.text('PDF'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('PDF'));
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(print);
+          await tester.pumpAndSettle();
+          expectHorizontallyWithinViewport(tester, print, profile.size);
+          // The PDF fonts stay loaded in the first test's zone: build it once.
+          if (profile != UiViewportProfile.iphone) return;
+          await tester.tap(print);
+          await tester.runAsync(() async {
+            for (var i = 0; i < 50 && church.printed.isEmpty; i++) {
+              await Future<void>.delayed(const Duration(milliseconds: 100));
+              await tester.pump();
+            }
+          });
+          await tester.pump();
+          expect(church.printed.single, endsWith('.pdf'));
+        });
+      });
+
+      testWidgets('Urkunden can be printed on the church printers', (tester) async {
+        await runCapturingFlutterErrors(() async {
+          await pumpUiApp(
+            tester,
+            Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => rdGenerateCertificates(context, ref),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+            profile: profile,
+            path: '/settings/certificates',
+            overrides: [..._baseOverrides(), hasGemeindeAppPrintersProvider.overrideWithValue(true)],
+          );
+          await tester.tap(find.text('open'));
+          await tester.pumpAndSettle();
+          final print = find.byKey(const Key('rd-certificates-print'));
+          await tester.scrollUntilVisible(print, 200, scrollable: find.byType(Scrollable).first);
+          await tester.pumpAndSettle();
+          expectHorizontallyWithinViewport(tester, print, profile.size);
+        });
+      });
+
+      testWidgets('Registerprobenplan can be printed on the church printers', (tester) async {
+        await runCapturingFlutterErrors(() async {
+          await pumpUiApp(
+            tester,
+            Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showRegisterPlanSheet(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+            profile: profile,
+            path: '/planning',
+            overrides: [..._baseOverrides(), hasGemeindeAppPrintersProvider.overrideWithValue(true)],
+          );
+          await tester.tap(find.text('open'));
+          await tester.pumpAndSettle();
+          final print = find.byKey(const Key('rd-register-print'));
+          await tester.scrollUntilVisible(print, 200, scrollable: find.byType(Scrollable).first);
+          await tester.pumpAndSettle();
+          expectHorizontallyWithinViewport(tester, print, profile.size);
         });
       });
 

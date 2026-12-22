@@ -35,6 +35,7 @@ import '../widgets/protocol_editor.dart';
 import '../widgets/task_form_sheet.dart';
 import '../widgets/tasks_tab.dart' show TeamOrgBadge, outcomeColor;
 import '../../../../core/services/error_reporter.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart' show hasGemeindeAppPrintersProvider;
 import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../core/services/native/native_file_service.dart';
 

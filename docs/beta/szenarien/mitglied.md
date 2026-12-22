@@ -324,13 +324,15 @@ Nicht in allgemeinen Gruppen.
 ### M-36 Auf einem Drucker der Gemeinde drucken
 
 - **Wo:** Überall, wo du Noten druckst, in einem geöffneten PDF über
-  „Drucken“ und im Ablaufplan über das Teilen-Symbol.
+  „Drucken“ und im Ablaufplan über das Teilen-Symbol. Dazu, wenn du sie
+  öffnen darfst: Export, Registerprobenplan, Protokoll, Urkunden und in
+  „Werke“ unter ••• „Werkliste drucken“.
 - **Voraussetzung:** Deine Organisation ist mit der Gemeinde App verknüpft und
   dort ist ein Drucker für dich freigegeben. Sonst öffnet sich wie bisher der
   Druckdialog deines Geräts.
 - **Schritte:**
-  1. Tippe auf „Drucken“, im Ablaufplan auf „Auf Drucker der Gemeinde
-     drucken“.
+  1. Tippe auf „Drucken“, im Ablaufplan und bei den Exporten auf „Auf
+     Drucker der Gemeinde drucken“. Beim Export wählst du vorher PDF.
   2. Wähle den Drucker. Mit dem Stern merkst du dir deinen Lieblingsdrucker,
      er ist beim nächsten Mal schon gewählt.
   3. Stelle bei Bedarf „Anzahl“, „Doppelseitig“, „Farbe“, „Seiten“ und

@@ -26,13 +26,16 @@ List<Person> filterCertificatePersons(List<Person> persons, Set<int> groupIds) {
       .toList();
 }
 
+/// Chosen groups; `print` opens the print window instead of saving the PDF.
+typedef CertificateChoice = ({Set<int> groups, bool print});
+
 /// "Urkunden generieren" (Ionic settings.page generateVorkursCertificates):
-/// choose groups, then create one multi-page PDF and share/download it.
+/// choose groups, then create one multi-page PDF and share/download or print it.
 /// [pickGroups] replaces the group dialog (the Beta uses a sheet).
 Future<void> generateVorkursCertificates(
   BuildContext context,
   WidgetRef ref, {
-  Future<Set<int>?> Function(List<Group> groups)? pickGroups,
+  Future<CertificateChoice?> Function(List<Group> groups)? pickGroups,
 }) async {
   // Bound to the group it started in: after a switch nothing is made.
   final container = ProviderScope.containerOf(context, listen: false);
@@ -40,13 +43,18 @@ Future<void> generateVorkursCertificates(
   bool stillCurrent() => tenantId != null && container.read(currentTenantIdProvider) == tenantId;
   final groups = await ref.read(groupsProvider.future);
   if (!context.mounted) return;
-  final selected = pickGroups != null
-      ? await pickGroups(groups)
-      : await showAppDialog<Set<int>>(
-          context: context,
-          builder: (_) => _GroupSelectDialog(groups: groups),
-        );
-  if (selected == null || !context.mounted || !stillCurrent()) return;
+  final CertificateChoice? choice;
+  if (pickGroups != null) {
+    choice = await pickGroups(groups);
+  } else {
+    final picked = await showAppDialog<Set<int>>(
+      context: context,
+      builder: (_) => _GroupSelectDialog(groups: groups),
+    );
+    choice = picked == null ? null : (groups: picked, print: false);
+  }
+  if (choice == null || !context.mounted || !stillCurrent()) return;
+  final selected = choice.groups;
   if (selected.isEmpty) {
     ToastHelper.showWarning(context, context.l10n.settingsSelectOneGroup);
     return;
@@ -68,7 +76,9 @@ Future<void> generateVorkursCertificates(
     );
     final fileName = 'Urkunden_Vorkurs_${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pdf';
     if (!stillCurrent()) return;
-    await NativeFileService.saveBytes(bytes, fileName);
+    choice.print
+        ? await NativeFileService.printPdf(bytes, fileName)
+        : await NativeFileService.saveBytes(bytes, fileName);
   } catch (_) {
     if (context.mounted) ToastHelper.showError(context, context.l10n.settingsCertificatesFailed);
   }

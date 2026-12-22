@@ -117,7 +117,8 @@ extension _ProtocolPagePublish on _ProtocolPageState {
     );
   }
 
-  Future<void> _sharePdf() async {
+  /// [print]: opens the print window instead of sharing the file.
+  Future<void> _sharePdf({bool print = false}) async {
     try {
       await _flushAll();
       final branding = await resolvePdfBranding(ref);
@@ -127,7 +128,9 @@ extension _ProtocolPagePublish on _ProtocolPageState {
           .protocolFileName(_title, d != null ? DateFormat('yyyy-MM-dd').format(d) : '')
           .trim()
           .replaceAll(RegExp(r'[\\/:*?"<>|]+'), '-');
-      await NativeFileService.saveBytes(bytes, '$name.pdf');
+      print
+          ? await NativeFileService.printPdf(bytes, '$name.pdf')
+          : await NativeFileService.saveBytes(bytes, '$name.pdf');
     } catch (_) {
       if (mounted) ToastHelper.showError(context, context.l10n.protocolPdfFailed);
     }

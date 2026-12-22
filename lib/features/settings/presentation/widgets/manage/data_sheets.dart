@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/tenant_providers.dart';
+import '../../../../../core/services/gemeinde_app_print_service.dart';
 import '../../../../../core/theme/design_theme.dart';
 import '../../../../../data/models/instrument/instrument.dart';
 import '../../../../../data/models/person/person.dart';
@@ -26,7 +27,7 @@ Future<void> rdGenerateCertificates(BuildContext context, WidgetRef ref) async {
     context,
     ref,
     pickGroups: (groups) async {
-      final picked = await showRdSettingsSheet<Set<int>>(
+      final picked = await showRdSettingsSheet<CertificateChoice>(
         context,
         (_) => _CertificatesSheet(groups: groups, people: people),
       );
@@ -35,18 +36,20 @@ Future<void> rdGenerateCertificates(BuildContext context, WidgetRef ref) async {
   );
 }
 
-class _CertificatesSheet extends StatefulWidget {
+class _CertificatesSheet extends ConsumerStatefulWidget {
   const _CertificatesSheet({required this.groups, required this.people});
 
   final List<Group> groups;
   final List<Person> people;
 
   @override
-  State<_CertificatesSheet> createState() => _CertificatesSheetState();
+  ConsumerState<_CertificatesSheet> createState() => _CertificatesSheetState();
 }
 
-class _CertificatesSheetState extends State<_CertificatesSheet> {
+class _CertificatesSheetState extends ConsumerState<_CertificatesSheet> {
   late final Set<int> _selected = widget.groups.map((g) => g.id).whereType<int>().toSet();
+
+  void _done({required bool print}) => Navigator.of(context).pop((groups: _selected, print: print));
 
   int _count(Set<int> ids) => filterCertificatePersons(widget.people, ids).length;
 
@@ -85,8 +88,17 @@ class _CertificatesSheetState extends State<_CertificatesSheet> {
           const SizedBox(height: 16),
           RdPrimaryButton(
             label: l10n.rdDataCertificatesCreate(total),
-            onPressed: _selected.isEmpty ? null : () => Navigator.of(context).pop(_selected),
+            onPressed: _selected.isEmpty ? null : () => _done(print: false),
           ),
+          if (ref.watch(hasGemeindeAppPrintersProvider)) ...[
+            const SizedBox(height: 8),
+            RdOutlineButton(
+              key: const Key('rd-certificates-print'),
+              icon: Icons.print_outlined,
+              label: l10n.gemeindeAppPrintAction,
+              onPressed: _selected.isEmpty ? null : () => _done(print: true),
+            ),
+          ],
         ],
       ),
     );

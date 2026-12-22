@@ -52,7 +52,8 @@ mixin ExportLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     });
   }
 
-  Future<void> runExport() async {
+  /// [print]: opens the print window with the PDF instead of saving it.
+  Future<void> runExport({bool print = false}) async {
     if (selectedFields.isEmpty) {
       ToastHelper.showError(context, context.l10n.planningChooseFieldMin);
       return;
@@ -211,6 +212,10 @@ mixin ExportLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       }
 
       if (!stillCurrent()) return;
+      if (print && format == 'pdf') {
+        await NativeFileService.printPdf(bytes, '$baseName.pdf');
+        return;
+      }
       await NativeFileService.saveBytes(
         bytes,
         '$baseName.${format == 'pdf' ? 'pdf' : 'xlsx'}',

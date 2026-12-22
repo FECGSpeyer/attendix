@@ -47,6 +47,15 @@ extension _ProtocolPageView on _ProtocolPageState {
                             onTap: () => context.canPop() ? context.pop() : context.go('/settings/team-organization'),
                           ),
                         ),
+                        if (ready && ref.watch(hasGemeindeAppPrintersProvider)) ...[
+                          RdCircleButton(
+                            key: const Key('rd-protocol-print'),
+                            icon: Icons.print_outlined,
+                            label: l10n.gemeindeAppPrintAction,
+                            onPressed: () => _sharePdf(print: true),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                         if (ready)
                           RdCircleButton(
                             key: const Key('rd-protocol-share'),
