@@ -67,6 +67,10 @@ abstract class LiveActivityHost {
   /// organisation.
   Future<LiveOrgPlans?> loadOrgPlans(DateTime from, DateTime to);
 
+  /// Plans the Gemeinde App already shows as Live Activity for this user:
+  /// those are left out here, or they would appear twice (2026-12-22).
+  Future<LiveSkip> loadGemeindeAppSkip();
+
   /// Checks whether a running native activity not covered by the current
   /// tenant's loaded candidates is still valid (e.g. an active plan in another
   /// tenant of the user) or should be ended as a stale/deleted ghost activity.
@@ -102,3 +106,8 @@ typedef LiveOrgPlans = ({
   List<SharedPlan> sharedPlans,
 });
 
+/// Which plans the Gemeinde App shows instead: ORG plans of the organisation
+/// and/or plans of this ensemble (only for its leaders).
+typedef LiveSkip = ({bool orgPlans, bool groupPlans});
+
+const LiveSkip liveSkipNone = (orgPlans: false, groupPlans: false);

@@ -59,7 +59,7 @@ void main() {
     });
 
     test('every method uses handleError', () {
-      expect('handleError('.allMatches(repo).length, 5);
+      expect('handleError('.allMatches(repo).length, 6);
     });
 
     test('logout deletes only this device\'s tokens of the user (SOL_FIX15)', () {

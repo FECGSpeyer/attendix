@@ -94,6 +94,24 @@ class RiverpodLiveActivityHost implements LiveActivityHost {
     );
   }
 
+  // Cached per tenant: the answer changes rarely (Gemeinde App setting).
+  static final Map<int, ({LiveSkip skip, DateTime at})> _skipCache = {};
+
+  @override
+  Future<LiveSkip> loadGemeindeAppSkip() async {
+    final tenant = tenantId;
+    if (tenant == null) return liveSkipNone;
+    final cached = _skipCache[tenant];
+    if (cached != null && DateTime.now().difference(cached.at) < const Duration(minutes: 5)) {
+      return cached.skip;
+    }
+    final repo = _ref.read(liveActivityRepositoryWithTenantProvider);
+    if (!repo.hasTenantId) return liveSkipNone;
+    final skip = await repo.getGemeindeAppLiveSkip();
+    _skipCache[tenant] = (skip: skip, at: DateTime.now());
+    return skip;
+  }
+
   @override
   Future<void> saveToken({
     required String userId,
