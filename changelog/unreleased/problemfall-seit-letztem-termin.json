@@ -1,1 +1,0 @@
-{"bump": "minor", "changes": ["✨ Problemfall-Regeln: neuer Zeitraum „Seit dem letzten Termin einer Art“ (z. B. seit dem letzten Vortrag), die Zählung beginnt danach von selbst neu", "⚡ Nach dem Speichern der Regeln werden die Problemfälle nur für die eigene Gruppe und damit schneller neu berechnet"]}
