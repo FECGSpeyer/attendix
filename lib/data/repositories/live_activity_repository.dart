@@ -13,7 +13,7 @@ final liveActivityRepositoryProvider = Provider<LiveActivityRepository>((ref) {
 
 /// Columns Ionic's LiveActivityService loads for running plans.
 const String liveActivityAttendanceColumns =
-    'id, date, plan, extra_plans, duration_days, share_plan, type_id, typeInfo';
+    'id, date, plan, extra_plans, duration_days, share_plan, type_id, typeInfo, is_org_plan';
 
 /// Data access for the iOS Live Activity (Ionic `live-activity.service.ts`).
 ///
@@ -25,6 +25,24 @@ const String liveActivityAttendanceColumns =
 ///   ActivityKit push tokens
 class LiveActivityRepository extends BaseRepository with TenantAwareRepository {
   LiveActivityRepository(super.ref);
+
+  /// Which plans of the current tenant the Gemeinde App already shows as Live
+  /// Activity for this user (edge function `live-skip-status`, same rule as
+  /// live-activity-tick). Errors count as "none", so Attendix keeps showing them.
+  Future<({bool orgPlans, bool groupPlans})> getGemeindeAppLiveSkip() async {
+    try {
+      final res = await supabase.functions.invoke(
+        'live-skip-status',
+        body: {'tenantId': currentTenantId},
+      );
+      final data = res.data;
+      if (data is! Map) return (orgPlans: false, groupPlans: false);
+      return (orgPlans: data['orgPlans'] == true, groupPlans: data['groupPlans'] == true);
+    } catch (e, stack) {
+      handleError(e, stack, 'getGemeindeAppLiveSkip');
+      return (orgPlans: false, groupPlans: false);
+    }
+  }
 
   /// Termine of the current tenant with a plan whose date lies in
   /// [[from], [to]] (Ionic `runningPlans` query), excluding archived Termine.

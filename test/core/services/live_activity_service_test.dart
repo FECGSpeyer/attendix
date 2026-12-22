@@ -82,6 +82,10 @@ class FakeHost implements LiveActivityHost {
   final orgRanges = <List<DateTime>>[];
   final openedOrgPlans = <String>[];
 
+  LiveSkip skip = liveSkipNone;
+  @override
+  Future<LiveSkip> loadGemeindeAppSkip() async => skip;
+
   @override
   Future<LiveOrgPlans?> loadOrgPlans(DateTime from, DateTime to) async {
     orgRanges.add([from, to]);
@@ -427,6 +431,32 @@ void main() {
       expect(ends.single.arguments, {'attendanceId': 0, 'planKey': 'org-sp1', 'immediate': true});
       final starts = calls.where((c) => c.method == 'start').toList();
       expect(starts.map((c) => (c.arguments as Map)['attendanceId']), [11]);
+    });
+
+    test('Gemeinde App shows group plans: they are left out and a running one ends', () async {
+      running = [
+        {'id': 'x', 'attendanceId': 11, 'planKey': 'main'},
+      ];
+      final host = FakeHost(attendances: [attendance()])..skip = (orgPlans: true, groupPlans: true);
+      final s = service(host);
+      await s.init();
+      s.stopLoop();
+      expect(methods(), isNot(contains('start')));
+      final ends = calls.where((c) => c.method == 'end').toList();
+      expect(ends.single.arguments, {'attendanceId': 11, 'planKey': 'main', 'immediate': true});
+    });
+
+    test('Gemeinde App shows only ORG plans: own group plan stays, ORG plans are left out', () async {
+      final host = FakeHost(attendances: [attendance(), attendance(id: 12).copyWith(isOrgPlan: true)])
+        ..skip = (orgPlans: true, groupPlans: false)
+        ..orgPlans = (
+          attendances: [orgAttendance(55, tenantName: 'JC')],
+          sharedPlans: [sharedPlan()],
+        );
+      final r = await service(host).runningPlans();
+      expect(r.candidates.map((c) => c.key), ['11:main']);
+      // Their Termine are still known, so running ones get ended
+      expect(r.attendanceIds, containsAll([11, 12, 55, 0]));
     });
 
     test('deleted or un-planned Termin started by this service is ended on next sync', () async {

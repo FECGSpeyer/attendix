@@ -191,10 +191,14 @@ mixin _LiveActivitySyncMixin on _LiveActivityServiceCore {
           await _host.loadVisiblePlayerAttendanceIds(attendanceIds.toList());
     }
 
+    // Shown by the Gemeinde App instead (it reported this user): leave them out,
+    // a running one is ended below because its Termin is still in attendanceIds.
+    final skip = await _host.loadGemeindeAppSkip();
     final result = <LivePlanCandidate>[];
     for (final att in attendances) {
       final id = att.id;
       if (id == null) continue;
+      if (att.isOrgPlan ? skip.orgPlans : skip.groupPlans) continue;
       if (role.isViewer || (!isLeader && !att.sharePlan)) continue;
       if (playerVisibleIds != null && !playerVisibleIds.contains(id)) continue;
       final plans = PlanUtils.allPlans(att);
@@ -216,7 +220,8 @@ mixin _LiveActivitySyncMixin on _LiveActivityServiceCore {
       }
     }
     if (isLeader && _orgPlansEnabled) {
-      await _addOrgPlans(result, attendanceIds, timezone, now);
+      // skip.orgPlans: only their Termine are collected, so running ones end
+      await _addOrgPlans(result, attendanceIds, timezone, now, onlyIds: skip.orgPlans);
     }
     return (candidates: result, attendanceIds: attendanceIds);
   }
@@ -228,8 +233,9 @@ mixin _LiveActivitySyncMixin on _LiveActivityServiceCore {
     List<LivePlanCandidate> result,
     Set<int> attendanceIds,
     String timezone,
-    int now,
-  ) async {
+    int now, {
+    bool onlyIds = false,
+  }) async {
     final today = DateTime.fromMillisecondsSinceEpoch(now);
     final from = DateTime(today.year, today.month, today.day - 1);
     final to = DateTime(today.year, today.month, today.day + 1, 23, 59, 59, 999);
@@ -249,7 +255,7 @@ mixin _LiveActivitySyncMixin on _LiveActivityServiceCore {
       final plan = att.plan;
       if (id == null) continue;
       attendanceIds.add(id);
-      if (plan == null || !isPlanPublished(plan)) continue;
+      if (onlyIds || plan == null || !isPlanPublished(plan)) continue;
       if (result.any((c) => c.attendanceId == id && c.planKey == 'main')) continue;
       final state = withLiveColor(
         liveStateAt(liveSchedule(att, 0, timezone, [plan]), now),
@@ -268,6 +274,7 @@ mixin _LiveActivitySyncMixin on _LiveActivityServiceCore {
     }
 
     attendanceIds.add(0);
+    if (onlyIds) return;
     for (final sp in org.sharedPlans) {
       final date = sp.date ?? '';
       final time = sp.time ?? '';
