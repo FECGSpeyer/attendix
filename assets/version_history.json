@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.191.0",
+      "date": "22.12.2026",
+      "changes": [
+        "✨ Mitgliederliste, Anwesenheitsliste, Werkliste, Registerprobenplan, Protokoll und Urkunden direkt auf den Druckern der Gemeinde drucken"
+      ]
+    },
+    {
       "version": "0.190.1",
       "date": "22.12.2026",
       "changes": [
