@@ -14746,6 +14746,21 @@
   "@rdCriticalPeriodSeason": {
     "description": "rdCritical.periodSeason"
   },
+  "rdCriticalPeriodSince": "seit dem letzten Termin „{types}“",
+  "@rdCriticalPeriodSince": {
+    "description": "rdCritical.periodSince",
+    "placeholders": {
+      "types": {}
+    }
+  },
+  "rdCriticalPeriodSinceAny": "seit dem letzten Termin der gewählten Art",
+  "@rdCriticalPeriodSinceAny": {
+    "description": "rdCritical.periodSinceAny"
+  },
+  "rdCriticalPeriodSinceOption": "Seit dem letzten Termin einer Art …",
+  "@rdCriticalPeriodSinceOption": {
+    "description": "rdCritical.periodSinceOption"
+  },
   "rdCriticalPresentWarning": "Auch „Anwesend“ zählt hier als Problem. Ist das so gewollt?",
   "@rdCriticalPresentWarning": {
     "description": "rdCritical.presentWarning"
@@ -14844,6 +14859,10 @@
   "@rdCriticalSheetPeriod": {
     "description": "rdCritical.sheetPeriod"
   },
+  "rdCriticalSheetSinceTypes": "Seit dem letzten Termin welcher Art?",
+  "@rdCriticalSheetSinceTypes": {
+    "description": "rdCritical.sheetSinceTypes"
+  },
   "rdCriticalSheetThreshold": "Wie oft?",
   "@rdCriticalSheetThreshold": {
     "description": "rdCritical.sheetThreshold"
@@ -14855,6 +14874,14 @@
   "rdCriticalSheetWhat": "Was zählt?",
   "@rdCriticalSheetWhat": {
     "description": "rdCritical.sheetWhat"
+  },
+  "rdCriticalSinceTypesHint": "Gezählt wird ab dem letzten vergangenen Termin dieser Art. Danach beginnt die Zählung von selbst neu.",
+  "@rdCriticalSinceTypesHint": {
+    "description": "rdCritical.sinceTypesHint"
+  },
+  "rdCriticalSinceTypesRequired": "Bitte mindestens eine Termin-Art auswählen.",
+  "@rdCriticalSinceTypesRequired": {
+    "description": "rdCritical.sinceTypesRequired"
   },
   "rdCriticalSolveHint": "Nach dem Speichern zählt {name} wieder von vorn.",
   "@rdCriticalSolveHint": {

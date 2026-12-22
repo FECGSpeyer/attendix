@@ -1,4 +1,6 @@
+import 'package:attendix/data/models/attendance/attendance.dart';
 import 'package:attendix/data/models/tenant/tenant.dart';
+import 'package:attendix/data/repositories/tenant_settings_repository.dart' show criticalRuleToJson;
 import 'package:attendix/features/people/data/critical_logic.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -92,5 +94,61 @@ void main() {
     // A rule gets a second condition: both parts are "nur zusammen".
     final two = rdCriticalReplaceGroup(one, [one.first], [one.first, r('z', CriticalRuleOperator.or)]);
     expect([for (final x in two) '${x.id}${x.operator.name}'], ['aand', 'zand', 'xor', 'bor']);
+  });
+
+  group('"seit dem letzten Termin einer Art" (since_type_ids, Ionic 4.19.54)', () {
+    // Stored with period "insgesamt" so older apps still read the rule.
+    final since = CriticalRule(
+      id: 's',
+      attendanceTypeIds: const ['t1'],
+      statuses: const [4],
+      thresholdType: CriticalRuleThresholdType.count,
+      thresholdValue: 2,
+      periodType: CriticalRulePeriodType.allTime,
+      sinceTypeIds: const ['vortrag'],
+      operator: CriticalRuleOperator.or,
+    );
+
+    test('reads the field and writes it back', () {
+      final json = since.toJson();
+      expect(json['since_type_ids'], ['vortrag']);
+      expect(CriticalRule.fromJson(json), since);
+      // What the settings page saves (Ionic format).
+      final saved = criticalRuleToJson(since);
+      expect(saved['period_type'], 'all');
+      expect(saved['since_type_ids'], ['vortrag']);
+      expect(criticalRuleToJson(rule()).containsKey('since_type_ids'), isFalse);
+      expect(rdCriticalSinceTypeIds(rule()), isNull);
+      expect(rdCriticalSinceTypeIds(since), ['vortrag']);
+    });
+
+    test('counts only after the newest past Termin of the type', () {
+      // Vortrag 7 days ago (another person), one in the future is ignored.
+      final entries = {
+        1: [e(4, 3), e(4, 5), e(4, 10), e(4, 20)],
+        2: [
+          RdCriticalEntry(personId: 2, status: 1, date: now.subtract(const Duration(days: 7)), typeId: 'vortrag'),
+          RdCriticalEntry(personId: 2, status: 1, date: now.add(const Duration(days: 3)), typeId: 'vortrag'),
+        ],
+      };
+      final starts = rdCriticalSinceStarts([since], entries, now: now);
+      expect(starts['s'], now.subtract(const Duration(days: 7)));
+      final r = rdEvaluateCriticalRule(since, entries[1]!, sinceStarts: starts, now: now);
+      expect((r.matching, r.matches), (2, true));
+      // Without any Vortrag yet: since season start (here 15 days ago).
+      final noVortrag = rdEvaluateCriticalRule(
+        since,
+        entries[1]!,
+        seasonStart: now.subtract(const Duration(days: 15)),
+        now: now,
+      );
+      expect(noVortrag.matching, 3);
+    });
+
+    test('names the types in the sentence', () {
+      const types = [AttendanceType(id: 'vortrag', name: 'Vortrag')];
+      expect(rdCriticalPeriodText(since, de, types), 'seit dem letzten Termin „Vortrag“');
+      expect(rdCriticalPeriodText(since, de), 'seit dem letzten Termin der gewählten Art');
+    });
   });
 }

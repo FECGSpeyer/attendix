@@ -11910,6 +11910,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdCriticalPeriodSeason => 'since the season started';
 
   @override
+  String rdCriticalPeriodSince(Object types) {
+    return 'since the last “$types” event';
+  }
+
+  @override
+  String get rdCriticalPeriodSinceAny =>
+      'since the last event of the chosen type';
+
+  @override
+  String get rdCriticalPeriodSinceOption => 'Since the last event of a type …';
+
+  @override
   String get rdCriticalPresentWarning =>
       '“Present” counts as a problem here too. Is that intended?';
 
@@ -11998,6 +12010,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdCriticalSheetPeriod => 'Period';
 
   @override
+  String get rdCriticalSheetSinceTypes => 'Since the last event of which type?';
+
+  @override
   String get rdCriticalSheetThreshold => 'How often?';
 
   @override
@@ -12005,6 +12020,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdCriticalSheetWhat => 'What counts?';
+
+  @override
+  String get rdCriticalSinceTypesHint =>
+      'Counting starts after the most recent past event of this type and restarts on its own after the next one.';
+
+  @override
+  String get rdCriticalSinceTypesRequired =>
+      'Please select at least one event type.';
 
   @override
   String rdCriticalSolveHint(Object name) {

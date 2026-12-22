@@ -156,6 +156,10 @@ _$CriticalRuleImpl _$$CriticalRuleImplFromJson(Map<String, dynamic> json) =>
         json['period_type'],
       ),
       periodDays: (json['period_days'] as num?)?.toInt(),
+      sinceTypeIds:
+          (json['since_type_ids'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList(),
       operator: $enumDecode(_$CriticalRuleOperatorEnumMap, json['operator']),
       enabled: json['enabled'] as bool? ?? true,
     );
@@ -171,6 +175,7 @@ Map<String, dynamic> _$$CriticalRuleImplToJson(
   'threshold_value': instance.thresholdValue,
   'period_type': _$CriticalRulePeriodTypeEnumMap[instance.periodType],
   'period_days': instance.periodDays,
+  'since_type_ids': instance.sinceTypeIds,
   'operator': _$CriticalRuleOperatorEnumMap[instance.operator]!,
   'enabled': instance.enabled,
 };

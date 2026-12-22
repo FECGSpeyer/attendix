@@ -130,6 +130,9 @@ class RdCriticalContext {
   final DateTime? seasonStart;
   final DateTime now;
 
+  /// Newest past Termin of each "seit dem letzten …" rule's types.
+  late final Map<String, DateTime> sinceStarts = rdCriticalSinceStarts(rules, entries, now: now);
+
   DateTime? _lastSolve(Person person) => person.lastSolve == null ? null : DateTime.tryParse(person.lastSolve!);
 
   /// [rule] on its own for [person].
@@ -138,6 +141,7 @@ class RdCriticalContext {
     entries[person.id] ?? const [],
     lastSolve: _lastSolve(person),
     seasonStart: seasonStart,
+    sinceStarts: sinceStarts,
     now: now,
   );
 
@@ -149,6 +153,7 @@ class RdCriticalContext {
       entries[person.id] ?? const [],
       lastSolve: _lastSolve(person),
       seasonStart: seasonStart,
+      sinceStarts: sinceStarts,
       now: now,
     ))
       RdCriticalReason(rule, result),

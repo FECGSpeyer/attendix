@@ -1577,6 +1577,8 @@ mixin _$CriticalRule {
   CriticalRulePeriodType? get periodType => throw _privateConstructorUsedError;
   @JsonKey(name: 'period_days')
   int? get periodDays => throw _privateConstructorUsedError;
+  @JsonKey(name: 'since_type_ids')
+  List<String>? get sinceTypeIds => throw _privateConstructorUsedError;
   CriticalRuleOperator get operator => throw _privateConstructorUsedError;
   bool get enabled => throw _privateConstructorUsedError;
 
@@ -1606,6 +1608,7 @@ abstract class $CriticalRuleCopyWith<$Res> {
     @JsonKey(name: 'threshold_value') num thresholdValue,
     @JsonKey(name: 'period_type') CriticalRulePeriodType? periodType,
     @JsonKey(name: 'period_days') int? periodDays,
+    @JsonKey(name: 'since_type_ids') List<String>? sinceTypeIds,
     CriticalRuleOperator operator,
     bool enabled,
   });
@@ -1634,6 +1637,7 @@ class _$CriticalRuleCopyWithImpl<$Res, $Val extends CriticalRule>
     Object? thresholdValue = null,
     Object? periodType = freezed,
     Object? periodDays = freezed,
+    Object? sinceTypeIds = freezed,
     Object? operator = null,
     Object? enabled = null,
   }) {
@@ -1679,6 +1683,11 @@ class _$CriticalRuleCopyWithImpl<$Res, $Val extends CriticalRule>
                     ? _value.periodDays
                     : periodDays // ignore: cast_nullable_to_non_nullable
                         as int?,
+            sinceTypeIds:
+                freezed == sinceTypeIds
+                    ? _value.sinceTypeIds
+                    : sinceTypeIds // ignore: cast_nullable_to_non_nullable
+                        as List<String>?,
             operator:
                 null == operator
                     ? _value.operator
@@ -1713,6 +1722,7 @@ abstract class _$$CriticalRuleImplCopyWith<$Res>
     @JsonKey(name: 'threshold_value') num thresholdValue,
     @JsonKey(name: 'period_type') CriticalRulePeriodType? periodType,
     @JsonKey(name: 'period_days') int? periodDays,
+    @JsonKey(name: 'since_type_ids') List<String>? sinceTypeIds,
     CriticalRuleOperator operator,
     bool enabled,
   });
@@ -1740,6 +1750,7 @@ class __$$CriticalRuleImplCopyWithImpl<$Res>
     Object? thresholdValue = null,
     Object? periodType = freezed,
     Object? periodDays = freezed,
+    Object? sinceTypeIds = freezed,
     Object? operator = null,
     Object? enabled = null,
   }) {
@@ -1785,6 +1796,11 @@ class __$$CriticalRuleImplCopyWithImpl<$Res>
                 ? _value.periodDays
                 : periodDays // ignore: cast_nullable_to_non_nullable
                     as int?,
+        sinceTypeIds:
+            freezed == sinceTypeIds
+                ? _value.sinceTypeIds
+                : sinceTypeIds // ignore: cast_nullable_to_non_nullable
+                    as List<String>?,
         operator:
             null == operator
                 ? _value.operator
@@ -1813,6 +1829,7 @@ class _$CriticalRuleImpl implements _CriticalRule {
     @JsonKey(name: 'threshold_value') required this.thresholdValue,
     @JsonKey(name: 'period_type') this.periodType,
     @JsonKey(name: 'period_days') this.periodDays,
+    @JsonKey(name: 'since_type_ids') this.sinceTypeIds,
     required this.operator,
     this.enabled = true,
   }) : _attendanceTypeIds = attendanceTypeIds,
@@ -1856,6 +1873,9 @@ class _$CriticalRuleImpl implements _CriticalRule {
   @JsonKey(name: 'period_days')
   final int? periodDays;
   @override
+  @JsonKey(name: 'since_type_ids')
+  final List<String>? sinceTypeIds;
+  @override
   final CriticalRuleOperator operator;
   @override
   @JsonKey()
@@ -1863,7 +1883,7 @@ class _$CriticalRuleImpl implements _CriticalRule {
 
   @override
   String toString() {
-    return 'CriticalRule(id: $id, name: $name, attendanceTypeIds: $attendanceTypeIds, statuses: $statuses, thresholdType: $thresholdType, thresholdValue: $thresholdValue, periodType: $periodType, periodDays: $periodDays, operator: $operator, enabled: $enabled)';
+    return 'CriticalRule(id: $id, name: $name, attendanceTypeIds: $attendanceTypeIds, statuses: $statuses, thresholdType: $thresholdType, thresholdValue: $thresholdValue, periodType: $periodType, periodDays: $periodDays, sinceTypeIds: $sinceTypeIds, operator: $operator, enabled: $enabled)';
   }
 
   @override
@@ -1886,6 +1906,10 @@ class _$CriticalRuleImpl implements _CriticalRule {
                 other.periodType == periodType) &&
             (identical(other.periodDays, periodDays) ||
                 other.periodDays == periodDays) &&
+            const DeepCollectionEquality().equals(
+              other.sinceTypeIds,
+              sinceTypeIds,
+            ) &&
             (identical(other.operator, operator) ||
                 other.operator == operator) &&
             (identical(other.enabled, enabled) || other.enabled == enabled));
@@ -1903,6 +1927,7 @@ class _$CriticalRuleImpl implements _CriticalRule {
     thresholdValue,
     periodType,
     periodDays,
+    const DeepCollectionEquality().hash(sinceTypeIds),
     operator,
     enabled,
   );
@@ -1933,6 +1958,7 @@ abstract class _CriticalRule implements CriticalRule {
     @JsonKey(name: 'threshold_value') required final num thresholdValue,
     @JsonKey(name: 'period_type') final CriticalRulePeriodType? periodType,
     @JsonKey(name: 'period_days') final int? periodDays,
+    @JsonKey(name: 'since_type_ids') final List<String>? sinceTypeIds,
     required final CriticalRuleOperator operator,
     final bool enabled,
   }) = _$CriticalRuleImpl;
@@ -1961,6 +1987,9 @@ abstract class _CriticalRule implements CriticalRule {
   @override
   @JsonKey(name: 'period_days')
   int? get periodDays;
+  @override
+  @JsonKey(name: 'since_type_ids')
+  List<String>? get sinceTypeIds;
   @override
   CriticalRuleOperator get operator;
   @override

@@ -129,6 +129,11 @@ class CriticalRule with _$CriticalRule {
     @JsonKey(name: 'threshold_value') required num thresholdValue,
     @JsonKey(name: 'period_type') CriticalRulePeriodType? periodType,
     @JsonKey(name: 'period_days') int? periodDays,
+    // "Seit dem letzten Termin dieser Art(en)" (e.g. Vortrag): stored with
+    // period_type 'all' so older apps still read the rule; non-empty = the
+    // rule counts after the newest past Termin of one of these types
+    // (Ionic 4.19.54, `evaluate-critical-rules/period.ts`).
+    @JsonKey(name: 'since_type_ids') List<String>? sinceTypeIds,
     required CriticalRuleOperator operator,
     @Default(true) bool enabled,
   }) = _CriticalRule;
@@ -171,7 +176,7 @@ extension CriticalRuleExtension on CriticalRule {
         : '$thresholdValue%';
     final statusNames =
         statuses.map((s) => criticalRuleStatusName(s, l10n)).join(', ');
-    final period = switch (periodType) {
+    final period = (sinceTypeIds?.isNotEmpty ?? false) ? l10n.rdCriticalPeriodSinceAny : switch (periodType) {
       CriticalRulePeriodType.days => l10n.homeDashboardInDays(periodDays ?? 30),
       CriticalRulePeriodType.season => l10n.coreFlutterRuleSinceSeasonStart,
       CriticalRulePeriodType.allTime => l10n.coreFlutterRuleOverall,
