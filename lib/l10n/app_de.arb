@@ -30660,6 +30660,15 @@
   "@tasksAssignedToYou": {
     "description": "tasks.assignedToYou"
   },
+  "tasksAssigneesSelected": "{count, plural, =1{1 Person ausgewählt} other{{count} Personen ausgewählt}}",
+  "@tasksAssigneesSelected": {
+    "description": "tasks.assigneesSelected",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "tasksCreated": "Aufgabe angelegt",
   "@tasksCreated": {
     "description": "tasks.created"

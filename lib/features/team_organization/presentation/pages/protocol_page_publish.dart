@@ -56,7 +56,7 @@ extension _ProtocolPagePublish on _ProtocolPageState {
 
   String _taskLine(TeamTask t) {
     final parts = <String>[];
-    if (t.responsiblePerson.fullName.isNotEmpty) parts.add(t.responsiblePerson.fullName);
+    if (t.assigneeNames.isNotEmpty) parts.add(t.assigneeNames);
     final due = DateTime.tryParse(t.dueDate ?? '');
     if (due != null) parts.add(context.l10n.protocolDueShort(DateFormat(dateFmt(DateFmtKind.dayMonth)).format(due)));
     return parts.join(' · ');
@@ -79,7 +79,7 @@ extension _ProtocolPagePublish on _ProtocolPageState {
     final dueFmt = DateFormat(dateFmt());
     String taskText(TeamTask t) {
       final parts = [t.title];
-      if (t.responsiblePerson.fullName.isNotEmpty) parts.add(t.responsiblePerson.fullName);
+      if (t.assigneeNames.isNotEmpty) parts.add(t.assigneeNames);
       final due = DateTime.tryParse(t.dueDate ?? '');
       if (due != null) parts.add(l10n.protocolDueShort(dueFmt.format(due)));
       if (t.status == 'completed') parts.add(l10n.protocolFlutterDoneLower);
@@ -187,9 +187,8 @@ extension _ProtocolPagePublish on _ProtocolPageState {
       if (!_hasNotes(s.id)) summary.withoutNotes.add(s.name);
     }
     summary.taskOwners = _tasks
-        .map((t) => (t.responsiblePerson?.firstName?.trim().isNotEmpty ?? false)
-            ? t.responsiblePerson!.firstName!.trim()
-            : (t.responsiblePerson?.lastName?.trim() ?? ''))
+        .expand((t) => t.assignedPersons)
+        .map((p) => (p.firstName?.trim().isNotEmpty ?? false) ? p.firstName!.trim() : (p.lastName?.trim() ?? ''))
         .where((n) => n.isNotEmpty)
         .toSet()
         .toList();

@@ -89,7 +89,7 @@ class _TasksTabState extends ConsumerState<TasksTab> {
           final allOpen = tasks.where((t) => t.status != 'completed').length;
           final myOpen = myPersonId == null
               ? 0
-              : tasks.where((t) => t.responsiblePersonId == myPersonId && t.status != 'completed').length;
+              : tasks.where((t) => t.isAssignedTo(myPersonId) && t.status != 'completed').length;
 
           String emptyText() {
             if (!isLeader) return l10n.teamOrgEmptyMineAssigned;
@@ -223,7 +223,7 @@ class TaskListTile extends StatelessWidget {
     final rd = context.rd;
     final parts = <String>[];
     if (showPerson) {
-      final name = task.responsiblePerson.fullName;
+      final name = task.assigneeNames;
       parts.add(name.isNotEmpty ? name : l10n.teamOrgNobodyAssigned);
     }
     final due = formatTaskDue(task, today);

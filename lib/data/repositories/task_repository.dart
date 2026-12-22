@@ -11,7 +11,7 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
 
 /// Select with joined person, topic and attendance (Ionic TASK_SELECT).
 const String taskSelect =
-    '*, responsible_person:player!responsible_person_id(id, firstName, lastName), agenda_item:agenda_items!agenda_item_id(id, title), attendance:attendance!attendance_id(id, date, typeInfo, type_id)';
+    '*, responsible_person:player!responsible_person_id(id, firstName, lastName), assignees:task_assignees(id, firstName, lastName), agenda_item:agenda_items!agenda_item_id(id, title), attendance:attendance!attendance_id(id, date, typeInfo, type_id)';
 
 /// Repository for tasks of the Teamorganisation (table `tasks`).
 ///
@@ -36,7 +36,7 @@ class TaskRepository extends BaseRepository with TenantAwareRepository {
     }
   }
 
-  /// Tasks assigned to the given persons.
+  /// Tasks assigned to at least one of the given persons.
   Future<List<TeamTask>> getTasksForPersons(List<int> personIds) async {
     if (personIds.isEmpty) return [];
     try {
@@ -44,7 +44,7 @@ class TaskRepository extends BaseRepository with TenantAwareRepository {
           .from('tasks')
           .select(taskSelect)
           .eq('tenant_id', currentTenantId)
-          .inFilter('responsible_person_id', personIds)
+          .overlaps('assignee_ids', personIds)
           .order('due_date', ascending: true, nullsFirst: false);
 
       return _parse(response);
@@ -109,7 +109,7 @@ class TaskRepository extends BaseRepository with TenantAwareRepository {
       final data = <String, dynamic>{
         'title': task.title,
         'description': task.description,
-        'responsible_person_id': task.responsiblePersonId,
+        'assignee_ids': task.assignedPersonIds,
         'priority': task.priority,
         'due_date': task.dueDate,
         'status': task.status,
@@ -143,6 +143,7 @@ class TaskRepository extends BaseRepository with TenantAwareRepository {
         ..remove('created_at')
         ..remove('completed_at')
         ..remove('responsible_person')
+        ..remove('assignees')
         ..remove('agenda_item')
         ..remove('attendance');
       data['updated_at'] = DateTime.now().toUtc().toIso8601String();

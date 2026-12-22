@@ -25429,6 +25429,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tasksAssignedToYou => 'Dir zugewiesen';
 
   @override
+  String tasksAssigneesSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen ausgewählt',
+      one: '1 Person ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tasksCreated => 'Aufgabe angelegt';
 
   @override

@@ -23,7 +23,8 @@
         "editTask": "Aufgabe bearbeiten",
         "newTask": "Neue Aufgabe",
         "noDate": "Kein Datum"
-      }
+      },
+      "assigneesSelected": "{count, plural, =1{1 Person ausgewählt} other{{count} Personen ausgewählt}}"
     },
     "agenda": {
       "flutter": {
@@ -67,7 +68,8 @@
         "editTask": "Edit task",
         "newTask": "New task",
         "noDate": "No date"
-      }
+      },
+      "assigneesSelected": "{count, plural, =1{1 person selected} other{{count} people selected}}"
     },
     "agenda": {
       "flutter": {

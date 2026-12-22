@@ -146,6 +146,15 @@ _$TeamTaskImpl _$$TeamTaskImplFromJson(
       json['attendance'] == null
           ? null
           : AttendanceRef.fromJson(json['attendance'] as Map<String, dynamic>),
+  assigneeIds:
+      json['assignee_ids'] == null
+          ? const <int>[]
+          : _toIntList(json['assignee_ids']),
+  assignees:
+      (json['assignees'] as List<dynamic>?)
+          ?.map((e) => PersonRef.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <PersonRef>[],
 );
 
 Map<String, dynamic> _$$TeamTaskImplToJson(_$TeamTaskImpl instance) =>
@@ -167,6 +176,8 @@ Map<String, dynamic> _$$TeamTaskImplToJson(_$TeamTaskImpl instance) =>
       'responsible_person': instance.responsiblePerson,
       'agenda_item': instance.agendaItem,
       'attendance': instance.attendance,
+      'assignee_ids': instance.assigneeIds,
+      'assignees': instance.assignees,
     };
 
 _$ProtocolImpl _$$ProtocolImplFromJson(

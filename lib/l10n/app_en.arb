@@ -6518,6 +6518,7 @@
   "tabsSongs": "Pieces",
   "tasksAssignedTo": "Assigned to {name}",
   "tasksAssignedToYou": "Assigned to you",
+  "tasksAssigneesSelected": "{count, plural, =1{1 person selected} other{{count} people selected}}",
   "tasksCreated": "Task created",
   "tasksDeleteConfirm": "Delete task?",
   "tasksDeleteFailed": "Delete failed",

@@ -533,6 +533,8 @@ const Map<String, Set<String>> kDbColumns = {
   },
   'tasks': {
     'agenda_item_id',
+    // Flutter: several assigned persons (supabase/sql/task_assignees.sql).
+    'assignee_ids',
     'attendance_id',
     'completed_at',
     'created_at',

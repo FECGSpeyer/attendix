@@ -1062,8 +1062,14 @@ Für Gruppen mit Teamorganisation: Besprechungen der Leitung und ihre Aufgaben.
 - **Schritte:**
   1. Die Liste zeigt die Aufgaben mit Fälligkeit.
   2. Tippe auf eine Aufgabe, um sie als erledigt zu markieren.
+  3. Beim Anlegen oder Bearbeiten einer Aufgabe tippst du auf „Verantwortlich“
+     und wählst eine oder mehrere Personen aus. Ein zweiter Tipp nimmt eine
+     Person wieder heraus, „Fertig“ übernimmt die Auswahl.
 - **Ergebnis:** Wer eine Aufgabe hat, sieht sie auf „Heute“ unter „Meine
-  Aufgaben“.
+  Aufgaben“. Bei mehreren Personen sieht jede von ihnen die Aufgabe und
+  bekommt die Benachrichtigung.
+- **Gut zu wissen:** Eine Aufgabe hat für alle zugeordneten Personen
+  denselben Stand. Hakt eine Person sie ab, ist sie für alle erledigt.
 
 ---
 

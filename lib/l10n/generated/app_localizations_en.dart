@@ -25189,6 +25189,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksAssignedToYou => 'Assigned to you';
 
   @override
+  String tasksAssigneesSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people selected',
+      one: '1 person selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tasksCreated => 'Task created';
 
   @override

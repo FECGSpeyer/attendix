@@ -65,6 +65,14 @@ void main() {
         expect(taskSource, contains("'tenant_id': currentTenantId"));
       });
 
+      test('several persons: tasks are written and found via assignee_ids', () {
+        expect(taskSource, contains("'assignee_ids': task.assignedPersonIds"));
+        expect(taskSource, contains(".overlaps('assignee_ids', personIds)"));
+        expect(taskSource, contains('assignees:task_assignees(id, firstName, lastName)'));
+        // The joined names must never be written back.
+        expect(taskSource, contains("..remove('assignees')"));
+      });
+
       test('update and delete filter by id and tenant', () {
         for (final q in queriesOn(taskSource, 'tasks').where((q) => q.contains('.update(') || q.contains('.delete()'))) {
           expect(q, contains(".eq('id', id)"));

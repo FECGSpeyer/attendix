@@ -23,6 +23,11 @@ int? _toInt(dynamic v) {
 
 String? _toStr(dynamic v) => v?.toString();
 
+List<int> _toIntList(dynamic v) {
+  if (v is! List) return const <int>[];
+  return v.map(_toInt).whereType<int>().toList();
+}
+
 /// Joined person (player) reference: `player!responsible_person_id(id, firstName, lastName)`.
 @freezed
 class PersonRef with _$PersonRef {
@@ -151,9 +156,42 @@ class TeamTask with _$TeamTask {
     @JsonKey(name: 'responsible_person') PersonRef? responsiblePerson,
     @JsonKey(name: 'agenda_item') AgendaItemRef? agendaItem,
     AttendanceRef? attendance,
+
+    /// All assigned persons in the chosen order (`assignee_ids`, the first
+    /// one is mirrored into `responsible_person_id` by the database).
+    @JsonKey(name: 'assignee_ids', fromJson: _toIntList) @Default(<int>[]) List<int> assigneeIds,
+
+    /// Joined names of [assigneeIds] (`assignees:task_assignees(...)`).
+    @Default(<PersonRef>[]) List<PersonRef> assignees,
   }) = _TeamTask;
 
   factory TeamTask.fromJson(Map<String, dynamic> json) => _$TeamTaskFromJson(json);
+}
+
+/// Assignment helpers: several persons per task (`assignee_ids`). Rows read
+/// before the column existed only carry `responsible_person_id`.
+extension TeamTaskAssigneesX on TeamTask {
+  /// Ids of all assigned persons, in the chosen order.
+  List<int> get assignedPersonIds {
+    if (assigneeIds.isNotEmpty) return assigneeIds;
+    final id = responsiblePersonId;
+    return id == null ? const <int>[] : <int>[id];
+  }
+
+  /// Names of all assigned persons (as far as they are readable).
+  List<PersonRef> get assignedPersons {
+    if (assignees.isNotEmpty) return assignees;
+    final p = responsiblePerson;
+    return p == null ? const <PersonRef>[] : <PersonRef>[p];
+  }
+
+  bool get hasAssignees => assignedPersonIds.isNotEmpty;
+
+  bool isAssignedTo(int? personId) => personId != null && assignedPersonIds.contains(personId);
+
+  /// "Anna Muster, Ben Beispiel" (empty when nobody is assigned).
+  String get assigneeNames =>
+      assignedPersons.map((p) => p.fullName).where((n) => n.isNotEmpty).join(', ');
 }
 
 /// Protokoll (table `protocols`, max. one per attendance).

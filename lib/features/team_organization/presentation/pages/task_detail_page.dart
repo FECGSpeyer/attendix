@@ -88,7 +88,7 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
     final today = localToday();
     // Tasks of others (visible to who attended their Besprechung) are
     // read-only for members.
-    final canChange = task != null && (isLeader || (me?.id != null && task.responsiblePersonId == me!.id));
+    final canChange = task != null && (isLeader || task.isAssignedTo(me?.id));
 
     return _buildBeta(context, taskAsync, isLeader, canChange, me?.id, types, today);
   }
@@ -117,8 +117,12 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
     }
 
     final overdue = isTaskOverdue(task, today);
-    final name = task.responsiblePerson.fullName;
-    final isMine = myId != null && task.responsiblePersonId == myId;
+    // Several persons possible: the signed-in person shows as "Du".
+    final name = task.assignedPersons
+        .map((p) => p.id != null && p.id == myId ? l10n.rdTeamTaskYou : p.fullName)
+        .where((n) => n.isNotEmpty)
+        .join(', ');
+    final isMine = task.isAssignedTo(myId);
     final description = task.description?.trim() ?? '';
 
     String? attendanceLabel;
@@ -168,7 +172,7 @@ class _TaskDetailPageState extends ConsumerState<TaskDetailPage> {
           children: [
             RdListRow(
               title: l10n.tasksResponsible,
-              value: isMine ? l10n.rdTeamTaskYou : (name.isNotEmpty ? name : l10n.tasksNobody),
+              value: name.isNotEmpty ? name : (isMine ? l10n.rdTeamTaskYou : l10n.tasksNobody),
               showChevron: false,
             ),
             RdListRow(

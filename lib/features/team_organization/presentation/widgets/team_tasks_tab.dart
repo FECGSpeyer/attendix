@@ -79,12 +79,12 @@ class _RdTeamTasksTabState extends ConsumerState<RdTeamTasksTab> {
     final groups = groupTasksByDue(visible, today, includeArchived: _includeArchived);
     final allOpen = tasks.where((t) => t.status != 'completed').length;
     final myOpen =
-        tasks.where((t) => t.responsiblePersonId == myPersonId && t.status != 'completed').length;
+        tasks.where((t) => t.isAssignedTo(myPersonId) && t.status != 'completed').length;
 
     String subtitle(TeamTask task) {
       final parts = <String>[];
       if (team) {
-        final name = task.responsiblePerson.fullName;
+        final name = task.assigneeNames;
         parts.add(name.isNotEmpty ? name : l10n.teamOrgNobodyAssigned);
       }
       final due = formatTaskDue(task, today);
@@ -99,7 +99,7 @@ class _RdTeamTasksTabState extends ConsumerState<RdTeamTasksTab> {
     Widget row(TeamTask task) {
       final done = task.status == 'completed';
       // Members tick off their own tasks only.
-      final mayToggle = isLeader || task.responsiblePersonId == myPersonId;
+      final mayToggle = isLeader || task.isAssignedTo(myPersonId);
       return RdListRow(
         key: ValueKey('rd-team-task-${task.id}'),
         leading: IconButton(
@@ -138,7 +138,7 @@ class _RdTeamTasksTabState extends ConsumerState<RdTeamTasksTab> {
                 final created = await showTaskFormSheet(context);
                 // "Meine" would hide a task given to someone else: show the
                 // filter that holds the new task.
-                if (created != null && mounted && created.responsiblePersonId != myPersonId) {
+                if (created != null && mounted && !created.isAssignedTo(myPersonId)) {
                   setState(() => _team = true);
                 }
               },
