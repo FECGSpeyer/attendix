@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.190.1",
+      "date": "22.12.2026",
+      "changes": [
+        "🐛 Live-Aktivität: Pläne, die die Gemeinde App schon als Live-Anzeige zeigt, erscheinen nicht mehr zusätzlich aus Attendix"
+      ]
+    },
+    {
       "version": "0.190.0",
       "date": "22.12.2026",
       "changes": [
