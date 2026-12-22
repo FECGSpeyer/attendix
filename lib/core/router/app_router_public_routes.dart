@@ -73,6 +73,9 @@ List<RouteBase> _publicAuthRoutes(Ref ref) => [
       attendanceId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
       shareKey: state.uri.queryParameters['key'],
       editKey: state.uri.queryParameters['edit'],
+      calendarId: int.tryParse(state.uri.queryParameters['cal'] ?? ''),
+      calendarSignature: state.uri.queryParameters['sig'],
+      openPdf: state.uri.queryParameters['pdf'] == '1',
     ),
   ),
   GoRoute(

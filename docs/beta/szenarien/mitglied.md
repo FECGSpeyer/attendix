@@ -438,6 +438,10 @@ Nicht in allgemeinen Gruppen.
   3. Füge den Link in deiner Kalender-App als abonnierten Kalender ein.
      „Anleitung öffnen“ erklärt das für gängige Apps.
 - **Ergebnis:** Deine Kalender-App zeigt die Termine und bleibt aktuell.
+- **Gut zu wissen:** Hat ein Termin einen Ablaufplan, steht er in den Details
+  des Kalendereintrags, darunter ein Link zum Ablaufplan als PDF. Tippst du ihn
+  an, öffnet sich der PDF mit allen Tagen des Termins, in der App oder im
+  Browser.
 
 ---
 
