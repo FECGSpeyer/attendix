@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.187.0",
+      "date": "22.12.2026",
+      "changes": [
+        "✨ Aufgaben der Teamorganisation lassen sich mehreren Personen gleichzeitig zuordnen"
+      ]
+    },
+    {
       "version": "0.186.1",
       "date": "21.12.2026",
       "changes": [
