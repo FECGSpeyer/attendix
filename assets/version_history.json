@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.189.0",
+      "date": "22.12.2026",
+      "changes": [
+        "✨ Noten und Ablaufpläne direkt auf den Druckern der Gemeinde drucken (für Organisationen mit der Gemeinde App), mit Lieblingsdrucker",
+        "✨ Attendix-Konto mit der Gemeinde App verbinden, wenn sie dich nicht kennt"
+      ]
+    },
+    {
       "version": "0.188.0",
       "date": "22.12.2026",
       "changes": [
