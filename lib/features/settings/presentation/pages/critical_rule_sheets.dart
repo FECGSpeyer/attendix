@@ -6,7 +6,13 @@ extension _RdCriticalRuleSheets on _RdCriticalRulePageState {
     final l10n = context.l10n;
     final days = _rule.periodType == CriticalRulePeriodType.days ? _rule.periodDays ?? 30 : null;
     final dayOptions = <int>{14, 30, 60, 90, if (days != null) days}.toList()..sort();
-    final current = days != null ? 'd$days' : (_rule.periodType == CriticalRulePeriodType.season ? 'season' : 'all');
+    final since = rdCriticalSinceTypeIds(_rule) != null;
+    final current =
+        since
+            ? 'since'
+            : days != null
+            ? 'd$days'
+            : (_rule.periodType == CriticalRulePeriodType.season ? 'season' : 'all');
     final picked = await showRdChoiceSheet<String>(
       context,
       title: l10n.rdCriticalSheetPeriod,
@@ -14,6 +20,7 @@ extension _RdCriticalRuleSheets on _RdCriticalRulePageState {
       options: [
         for (final d in dayOptions) ('d$d', l10n.rdCriticalPeriodDays(d)),
         ('season', l10n.rdCriticalPeriodSeason),
+        ('since', l10n.rdCriticalPeriodSinceOption),
         ('all', l10n.rdCriticalPeriodAll),
         ('other', l10n.rdCriticalPeriodOther),
       ],
@@ -21,17 +28,54 @@ extension _RdCriticalRuleSheets on _RdCriticalRulePageState {
     if (picked == null || !mounted) return;
     switch (picked) {
       case 'season':
-        _set(_rule.copyWith(periodType: CriticalRulePeriodType.season));
+        _set(_rule.copyWith(periodType: CriticalRulePeriodType.season, sinceTypeIds: null));
       case 'all':
-        _set(_rule.copyWith(periodType: CriticalRulePeriodType.allTime));
+        _set(_rule.copyWith(periodType: CriticalRulePeriodType.allTime, sinceTypeIds: null));
+      case 'since':
+        await _pickSinceTypes();
       case 'other':
         final v = await _typeNumber(l10n.rdCriticalDays, days ?? 30);
         if (v != null && mounted) {
-          _set(_rule.copyWith(periodType: CriticalRulePeriodType.days, periodDays: v.toInt()));
+          _set(_rule.copyWith(periodType: CriticalRulePeriodType.days, periodDays: v.toInt(), sinceTypeIds: null));
         }
       default:
-        _set(_rule.copyWith(periodType: CriticalRulePeriodType.days, periodDays: int.parse(picked.substring(1))));
+        _set(
+          _rule.copyWith(
+            periodType: CriticalRulePeriodType.days,
+            periodDays: int.parse(picked.substring(1)),
+            sinceTypeIds: null,
+          ),
+        );
     }
+  }
+
+  /// "seit dem letzten Termin „Vortrag“": the Termin types after whose
+  /// newest one the rule counts; preselected are the highlighted types.
+  Future<void> _pickSinceTypes() async {
+    final l10n = context.l10n;
+    final types = [
+      for (final t in widget.attendanceTypes)
+        if (t.id != null) t,
+    ];
+    final current =
+        rdCriticalSinceTypeIds(_rule) ??
+        [
+          for (final t in types)
+            if (t.highlight) t.id!,
+        ];
+    final picked = await showRdMultiChoiceSheet(
+      context,
+      title: l10n.rdCriticalSheetSinceTypes,
+      options: [for (final t in types) (key: t.id!, label: t.name, locked: false)],
+      selected: current,
+      hint: l10n.rdCriticalSinceTypesHint,
+    );
+    if (picked == null || !mounted) return;
+    if (picked.isEmpty) {
+      ToastHelper.showError(context, l10n.rdCriticalSinceTypesRequired);
+      return;
+    }
+    _set(_rule.copyWith(periodType: CriticalRulePeriodType.allTime, periodDays: null, sinceTypeIds: picked));
   }
 
   Future<void> _pickThreshold() async {
@@ -155,6 +199,7 @@ class _Preview extends ConsumerWidget {
     final people = rdLoadedValue(players);
     if (data == null || people == null) return note(l10n.rdCriticalPreviewLoading, spinner: true);
 
+    final sinceStarts = rdCriticalSinceStarts(parts, data, now: now);
     final hits = <(Person, List<RdRuleResult>)>[];
     for (final x in people) {
       if (x.id == null || x.paused || x.pending || x.left != null) continue;
@@ -165,6 +210,7 @@ class _Preview extends ConsumerWidget {
             data[x.id] ?? const [],
             lastSolve: x.lastSolve == null ? null : DateTime.tryParse(x.lastSolve!),
             seasonStart: season,
+            sinceStarts: sinceStarts,
             now: now,
           ),
       ];

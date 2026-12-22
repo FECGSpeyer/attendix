@@ -19159,6 +19159,24 @@ abstract class AppLocalizations {
   /// **'seit Saisonbeginn'**
   String get rdCriticalPeriodSeason;
 
+  /// rdCritical.periodSince
+  ///
+  /// In de, this message translates to:
+  /// **'seit dem letzten Termin „{types}“'**
+  String rdCriticalPeriodSince(Object types);
+
+  /// rdCritical.periodSinceAny
+  ///
+  /// In de, this message translates to:
+  /// **'seit dem letzten Termin der gewählten Art'**
+  String get rdCriticalPeriodSinceAny;
+
+  /// rdCritical.periodSinceOption
+  ///
+  /// In de, this message translates to:
+  /// **'Seit dem letzten Termin einer Art …'**
+  String get rdCriticalPeriodSinceOption;
+
   /// rdCritical.presentWarning
   ///
   /// In de, this message translates to:
@@ -19267,6 +19285,12 @@ abstract class AppLocalizations {
   /// **'Zeitraum'**
   String get rdCriticalSheetPeriod;
 
+  /// rdCritical.sheetSinceTypes
+  ///
+  /// In de, this message translates to:
+  /// **'Seit dem letzten Termin welcher Art?'**
+  String get rdCriticalSheetSinceTypes;
+
   /// rdCritical.sheetThreshold
   ///
   /// In de, this message translates to:
@@ -19284,6 +19308,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Was zählt?'**
   String get rdCriticalSheetWhat;
+
+  /// rdCritical.sinceTypesHint
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählt wird ab dem letzten vergangenen Termin dieser Art. Danach beginnt die Zählung von selbst neu.'**
+  String get rdCriticalSinceTypesHint;
+
+  /// rdCritical.sinceTypesRequired
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens eine Termin-Art auswählen.'**
+  String get rdCriticalSinceTypesRequired;
 
   /// rdCritical.solveHint
   ///

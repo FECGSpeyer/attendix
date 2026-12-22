@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/constants/enums.dart';
+import '../../../../../core/providers/attendance_type_providers.dart' show attendanceTypesProvider;
 import '../../../../../core/providers/person_detail_providers.dart' show personProvider;
 import '../../../../../core/providers/player_providers.dart';
 import '../../../../../core/providers/realtime_providers.dart';
@@ -33,23 +34,24 @@ bool rdCanRecordTalk(Role role) => role.isAdmin || role.isResponsible;
 
 /// "4-mal unentschuldigt gefehlt" (red) over "in den letzten 30 Tagen ·
 /// Regel „Fehlt oft“": why the person is a Problemfall.
-class RdCriticalReasonRow extends StatelessWidget {
+class RdCriticalReasonRow extends ConsumerWidget {
   const RdCriticalReasonRow(this.reason, {super.key});
 
   final RdCriticalReason reason;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final rule = reason.rule;
     final name = (rule.name ?? '').trim();
+    final types = ref.watch(attendanceTypesProvider).valueOrNull ?? const [];
     return RdListRow(
       title: rdCriticalHitText(rule, reason.result, l10n),
       titleColor: context.rd.absent,
       subtitle:
           name.isEmpty
-              ? rdCriticalPeriodText(rule, l10n)
-              : l10n.rdCriticalReasonDetail(rdCriticalPeriodText(rule, l10n), name),
+              ? rdCriticalPeriodText(rule, l10n, types)
+              : l10n.rdCriticalReasonDetail(rdCriticalPeriodText(rule, l10n, types), name),
       showChevron: false,
     );
   }
@@ -86,6 +88,7 @@ class RdCriticalTalkCard extends ConsumerWidget {
     final reason = rdCriticalContextOf(ref)?.reasonOf(person);
     final rule = reason?.rule;
     final name = (rule?.name ?? '').trim();
+    final types = ref.watch(attendanceTypesProvider).valueOrNull ?? const [];
     return RdCard(
       key: const Key('rd-person-critical'),
       color: p.absentSoft,
@@ -110,8 +113,8 @@ class RdCriticalTalkCard extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               name.isEmpty
-                  ? rdCriticalPeriodText(rule, l10n)
-                  : l10n.rdCriticalReasonDetail(rdCriticalPeriodText(rule, l10n), name),
+                  ? rdCriticalPeriodText(rule, l10n, types)
+                  : l10n.rdCriticalReasonDetail(rdCriticalPeriodText(rule, l10n, types), name),
               style: RdType.meta(p, size: 14),
             ),
           ],

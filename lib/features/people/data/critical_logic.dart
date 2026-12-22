@@ -163,9 +163,29 @@ String rdCriticalThresholdText(CriticalRule rule, AppLocalizations l10n) =>
         ? l10n.rdCriticalThresholdCount(rule.thresholdValue.toInt())
         : l10n.rdCriticalThresholdCountText(rdCriticalNum(rule.thresholdValue));
 
-/// "in den letzten 30 Tagen", "seit Saisonbeginn", "insgesamt". Legacy
-/// rules without period type count their days, otherwise all time (server).
-String rdCriticalPeriodText(CriticalRule rule, AppLocalizations l10n) {
+/// The Termin types a "seit dem letzten …" rule counts from (e.g. Vortrag),
+/// or null for a rule with a normal period. Such rules are stored with
+/// period type "insgesamt" plus `since_type_ids` (Ionic 4.19.54).
+List<String>? rdCriticalSinceTypeIds(CriticalRule rule) {
+  final ids = [
+    for (final id in rule.sinceTypeIds ?? const <String>[])
+      if (id.isNotEmpty) id,
+  ];
+  return ids.isEmpty ? null : ids;
+}
+
+/// "in den letzten 30 Tagen", "seit Saisonbeginn", "insgesamt", "seit dem
+/// letzten Termin „Vortrag“" (names from [types]). Legacy rules without
+/// period type count their days, otherwise all time (server).
+String rdCriticalPeriodText(CriticalRule rule, AppLocalizations l10n, [List<AttendanceType> types = const []]) {
+  final since = rdCriticalSinceTypeIds(rule);
+  if (since != null) {
+    final names = [
+      for (final t in types)
+        if (since.contains(t.id)) t.name,
+    ];
+    return names.isEmpty ? l10n.rdCriticalPeriodSinceAny : l10n.rdCriticalPeriodSince(names.join(l10n.rdCriticalOr));
+  }
   final days = rule.periodDays;
   return switch (rule.periodType) {
     CriticalRulePeriodType.days => l10n.rdCriticalPeriodDays(days ?? 30),
@@ -194,7 +214,7 @@ String rdCriticalSummary(CriticalRule rule, List<AttendanceType> types, AppLocal
     l10n.rdCriticalSummary(
       rdCriticalThresholdText(rule, l10n),
       rdCriticalWhatText(rule.statuses, l10n),
-      rdCriticalPeriodText(rule, l10n),
+      rdCriticalPeriodText(rule, l10n, types),
     ),
   );
   final typeNames = rdCriticalTypesText(rule, types);
@@ -230,33 +250,73 @@ class RdRuleResult {
   double get percent => total == 0 ? 0 : matching * 100 / total;
 }
 
+/// Newest past Termin of each "seit dem letzten …" rule's types among
+/// [entries] (all people), by rule id; rules without one are left out
+/// (server `loadSinceStarts`, which looks at all Termine of the group).
+Map<String, DateTime> rdCriticalSinceStarts(
+  Iterable<CriticalRule> rules,
+  Map<int, List<RdCriticalEntry>> entries, {
+  required DateTime now,
+}) {
+  final result = <String, DateTime>{};
+  for (final rule in rules) {
+    final types = rdCriticalSinceTypeIds(rule);
+    if (types == null) continue;
+    DateTime? last;
+    for (final list in entries.values) {
+      for (final e in list) {
+        if (e.date.isAfter(now) || !types.contains(e.typeId)) continue;
+        if (last == null || e.date.isAfter(last)) last = e.date;
+      }
+    }
+    if (last != null) result[rule.id] = last;
+  }
+  return result;
+}
+
 /// Start of what the rule counts: the period start, or the last
-/// "Gespräch geführt" when later (server `evaluateSingleRule`).
+/// "Gespräch geführt" when later (server `evaluateSingleRule`). For a
+/// "seit dem letzten …" rule the period starts at [sinceStart] (newest past
+/// Termin of its types), without one at the season start, else all time.
 DateTime? rdCriticalPeriodStart(
   CriticalRule rule, {
   DateTime? lastSolve,
   DateTime? seasonStart,
+  DateTime? sinceStart,
   required DateTime now,
 }) {
-  DateTime? start = switch (rule.periodType) {
-    CriticalRulePeriodType.days => now.subtract(Duration(days: rule.periodDays ?? 30)),
-    CriticalRulePeriodType.season => seasonStart,
-    CriticalRulePeriodType.allTime => null,
-    null => rule.periodDays != null && rule.periodDays! > 0 ? now.subtract(Duration(days: rule.periodDays!)) : null,
-  };
+  DateTime? start =
+      rdCriticalSinceTypeIds(rule) != null
+          ? sinceStart ?? seasonStart
+          : switch (rule.periodType) {
+            CriticalRulePeriodType.days => now.subtract(Duration(days: rule.periodDays ?? 30)),
+            CriticalRulePeriodType.season => seasonStart,
+            CriticalRulePeriodType.allTime => null,
+            null =>
+              rule.periodDays != null && rule.periodDays! > 0 ? now.subtract(Duration(days: rule.periodDays!)) : null,
+          };
   if (lastSolve != null && (start == null || lastSolve.isAfter(start))) start = lastSolve;
   return start;
 }
 
 /// Port of the server's `evaluateSingleRule` for the [entries] of one person.
+///
+/// [sinceStarts]: see [rdCriticalSinceStarts].
 RdRuleResult rdEvaluateCriticalRule(
   CriticalRule rule,
   Iterable<RdCriticalEntry> entries, {
   DateTime? lastSolve,
   DateTime? seasonStart,
+  Map<String, DateTime> sinceStarts = const {},
   required DateTime now,
 }) {
-  final start = rdCriticalPeriodStart(rule, lastSolve: lastSolve, seasonStart: seasonStart, now: now);
+  final start = rdCriticalPeriodStart(
+    rule,
+    lastSolve: lastSolve,
+    seasonStart: seasonStart,
+    sinceStart: sinceStarts[rule.id],
+    now: now,
+  );
   var total = 0;
   var matching = 0;
   DateTime? last;
@@ -286,11 +346,18 @@ List<(CriticalRule, RdRuleResult)> rdCriticalHits(
   Iterable<RdCriticalEntry> entries, {
   DateTime? lastSolve,
   DateTime? seasonStart,
+  Map<String, DateTime> sinceStarts = const {},
   required DateTime now,
 }) {
   final list = entries.toList();
-  RdRuleResult eval(CriticalRule r) =>
-      rdEvaluateCriticalRule(r, list, lastSolve: lastSolve, seasonStart: seasonStart, now: now);
+  RdRuleResult eval(CriticalRule r) => rdEvaluateCriticalRule(
+    r,
+    list,
+    lastSolve: lastSolve,
+    seasonStart: seasonStart,
+    sinceStarts: sinceStarts,
+    now: now,
+  );
   final orHits =
       [
         for (final r in rules)
@@ -352,6 +419,15 @@ DateTime rdCriticalLoadStart(Iterable<CriticalRule> rules, {DateTime? seasonStar
   var start = day.subtract(const Duration(days: 366));
   final allTime = DateTime(2000);
   for (final r in rules) {
+    // "seit dem letzten …": the last year (above) and the season start; a
+    // Vortrag longer ago than that is not looked for.
+    if (rdCriticalSinceTypeIds(r) != null) {
+      if (seasonStart != null) {
+        final s = DateTime(seasonStart.year, seasonStart.month, seasonStart.day).subtract(const Duration(days: 1));
+        if (s.isBefore(start)) start = s;
+      }
+      continue;
+    }
     final DateTime s = switch (r.periodType) {
       CriticalRulePeriodType.days => day.subtract(Duration(days: (r.periodDays ?? 30) + 1)),
       CriticalRulePeriodType.season =>

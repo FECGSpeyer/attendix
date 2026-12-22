@@ -833,6 +833,9 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
   3. Die Vorschau zeigt, auf wen die Regel gerade zutrifft.
 - **Ergebnis:** Wer nach einer Regel auffällt, erscheint unter „Heute“ und in
   „Mitglieder“ als Problemfall.
+- **Gut zu wissen:** Mit dem Zeitraum „Seit dem letzten Termin einer Art …“
+  zählt die Regel zum Beispiel nur seit dem letzten Vortrag. Nach jedem neuen
+  Termin dieser Art beginnt die Zählung von selbst neu.
 
 ### L-50 Terminarten einrichten
 

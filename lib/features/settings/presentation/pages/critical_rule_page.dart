@@ -127,6 +127,7 @@ class _RdCriticalRulePageState extends ConsumerState<RdCriticalRulePage> {
           attendanceTypeIds: first.attendanceTypeIds,
           periodType: first.periodType,
           periodDays: first.periodDays,
+          sinceTypeIds: first.sinceTypeIds,
         ),
       ];
       _at = 0;
@@ -311,7 +312,7 @@ class _RdCriticalRulePageState extends ConsumerState<RdCriticalRulePage> {
     };
     return [
       TextSpan(text: i == 0 ? '${l10n.rdCriticalSentenceLead} ' : '${l10n.rdCriticalAnd} '),
-      _token(rdCriticalPeriodText(r, l10n), at(_pickPeriod)),
+      _token(rdCriticalPeriodText(r, l10n, widget.attendanceTypes), at(_pickPeriod)),
       const TextSpan(text: ' '),
       _token(rdCriticalThresholdText(r, l10n), at(_pickThreshold)),
       const TextSpan(text: ' '),

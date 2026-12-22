@@ -12037,6 +12037,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdCriticalPeriodSeason => 'seit Saisonbeginn';
 
   @override
+  String rdCriticalPeriodSince(Object types) {
+    return 'seit dem letzten Termin „$types“';
+  }
+
+  @override
+  String get rdCriticalPeriodSinceAny =>
+      'seit dem letzten Termin der gewählten Art';
+
+  @override
+  String get rdCriticalPeriodSinceOption =>
+      'Seit dem letzten Termin einer Art …';
+
+  @override
   String get rdCriticalPresentWarning =>
       'Auch „Anwesend“ zählt hier als Problem. Ist das so gewollt?';
 
@@ -12125,6 +12138,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdCriticalSheetPeriod => 'Zeitraum';
 
   @override
+  String get rdCriticalSheetSinceTypes =>
+      'Seit dem letzten Termin welcher Art?';
+
+  @override
   String get rdCriticalSheetThreshold => 'Wie oft?';
 
   @override
@@ -12132,6 +12149,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdCriticalSheetWhat => 'Was zählt?';
+
+  @override
+  String get rdCriticalSinceTypesHint =>
+      'Gezählt wird ab dem letzten vergangenen Termin dieser Art. Danach beginnt die Zählung von selbst neu.';
+
+  @override
+  String get rdCriticalSinceTypesRequired =>
+      'Bitte mindestens eine Termin-Art auswählen.';
 
   @override
   String rdCriticalSolveHint(Object name) {

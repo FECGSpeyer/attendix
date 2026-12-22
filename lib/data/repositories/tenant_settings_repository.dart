@@ -52,10 +52,11 @@ class TenantSettingsRepository extends BaseRepository with TenantAwareRepository
     }
   }
 
-  /// Ionic re-evaluates the Problemfall rules after saving them.
+  /// Ionic re-evaluates the Problemfall rules after saving them, only for
+  /// the current group (the server checks the caller leads it).
   Future<void> evaluateCriticalRules() async {
     try {
-      await supabase.functions.invoke('evaluate-critical-rules');
+      await supabase.functions.invoke('evaluate-critical-rules', body: {'tenantId': currentTenantId});
     } catch (_) {
       // Best effort like the old page: the nightly run catches up.
     }
@@ -75,6 +76,8 @@ Map<String, dynamic> criticalRuleToJson(CriticalRule r) {
     'threshold_value': r.thresholdValue,
     'period_type': period == CriticalRulePeriodType.allTime ? 'all' : period.name,
     if (r.periodDays != null) 'period_days': r.periodDays,
+    // "seit dem letzten …" (period_type 'all' + types, Ionic 4.19.54).
+    if (r.sinceTypeIds?.isNotEmpty ?? false) 'since_type_ids': r.sinceTypeIds,
     'operator': r.operator == CriticalRuleOperator.and ? 'AND' : 'OR',
   };
 }
