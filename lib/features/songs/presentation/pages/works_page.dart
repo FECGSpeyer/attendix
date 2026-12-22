@@ -14,6 +14,7 @@ import '../../../../core/providers/song_filter_providers.dart';
 import '../../../../core/providers/song_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart' show hasGemeindeAppPrintersProvider;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/error_message.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -97,6 +98,8 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
     final p = context.rd;
     final l10n = context.l10n;
     ref.watch(songsRealtimeProvider);
+    // Asked early: "•••" offers printing when there are printers.
+    ref.watch(hasGemeindeAppPrintersProvider);
     // Every copy of the list shows the shared search text (e.g. back from
     // the split view after searching there).
     ref.listen(rdWorksQueryProvider, (_, next) {

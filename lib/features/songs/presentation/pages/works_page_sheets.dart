@@ -44,6 +44,8 @@ extension _RdWorksPageSheets on _RdWorksPageState {
           AppActionSheetAction(value: 'share', icon: Icons.ios_share, label: l10n.generalSettingsShareSongs),
         // A list of the Werke, not their Noten.
         AppActionSheetAction(value: 'pdf', icon: Icons.description_outlined, label: l10n.rdWmListPdf),
+        if (ref.read(hasGemeindeAppPrintersProvider))
+          AppActionSheetAction(value: 'print', icon: Icons.print_outlined, label: l10n.gemeindeAppPrintWorkList),
       ],
     );
     if (!mounted || action == null) return;
@@ -72,6 +74,8 @@ extension _RdWorksPageSheets on _RdWorksPageState {
         );
       case 'pdf':
         await _exportPdf(data, shown);
+      case 'print':
+        await _exportPdf(data, shown, print: true);
     }
   }
 
@@ -145,7 +149,7 @@ extension _RdWorksPageSheets on _RdWorksPageState {
     }
   }
 
-  Future<void> _exportPdf(SongsListData data, List<Song> shown) async {
+  Future<void> _exportPdf(SongsListData data, List<Song> shown, {bool print = false}) async {
     final tenant = ref.read(currentTenantProvider);
     final view = ref.read(songViewOptionsProvider(data.tenantId));
     try {
@@ -160,6 +164,7 @@ extension _RdWorksPageSheets on _RdWorksPageState {
             showLastSung: true,
             isOrchestra: data.isOrchestra,
             additionalFields: data.additionalFields,
+            print: print,
           );
     } catch (e) {
       if (mounted) ToastHelper.showError(context, context.l10n.songsFlutterPdfCreateFailed(friendlyErrorMessage(e)));

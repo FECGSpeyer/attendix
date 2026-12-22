@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/providers/profile_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../export_fields.dart';
@@ -144,6 +145,19 @@ class _RdExportPageState extends ConsumerState<RdExportPage> with ExportLogic {
         const SizedBox(height: 8),
         RdListNote(l10n.rdDataFile(_fileName())),
         if (contentType == 'attendance' && exportType == 'pdf') RdListNote(l10n.exportFlutterPdfLimitHint),
+        if (exportType == 'pdf' && ref.watch(hasGemeindeAppPrintersProvider)) ...[
+          const SizedBox(height: 16),
+          RdGroupedList(
+            children: [
+              RdListRow(
+                key: const Key('rd-export-print'),
+                leading: const RdRowIcon(Icons.print_outlined),
+                title: l10n.gemeindeAppPrintAction,
+                onTap: isExporting ? null : () => runExport(print: true),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

@@ -217,3 +217,9 @@ final gemeindeAppPrintersProvider = FutureProvider<GemeindeAppPrinters>((ref) as
       await ref.watch(gemeindeAppPrintServiceProvider).printers(tenantId).timeout(const Duration(seconds: 5));
   return GemeindeAppPrinters(printers);
 });
+
+/// Shows the print entries next to the PDF exports: only for people with a
+/// church printer, everyone else keeps the plain export.
+final hasGemeindeAppPrintersProvider = Provider<bool>(
+  (ref) => ref.watch(gemeindeAppPrintersProvider).valueOrNull?.list.isNotEmpty ?? false,
+);

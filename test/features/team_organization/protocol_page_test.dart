@@ -1,6 +1,7 @@
 import 'package:attendix/core/providers/team_org_providers.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
+import 'package:attendix/core/services/gemeinde_app_print_service.dart';
 import 'package:attendix/data/models/team_org/team_org.dart';
 import 'package:attendix/data/repositories/agenda_item_repository.dart';
 import 'package:attendix/data/repositories/protocol_repository.dart';
@@ -78,7 +79,7 @@ class _AgendaRepo extends AgendaItemRepository {
   Future<List<AgendaItem>> getAgendaItems() async => _topics;
 }
 
-Future<void> _open(WidgetTester tester, Size size) async {
+Future<void> _open(WidgetTester tester, Size size, {bool churchPrinters = false}) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -86,6 +87,7 @@ Future<void> _open(WidgetTester tester, Size size) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       isTeamLeaderProvider.overrideWithValue(true),
+      hasGemeindeAppPrintersProvider.overrideWithValue(churchPrinters),
       agendaItemsProvider.overrideWith((ref) async => _topics),
       protocolTypesProvider.overrideWith((ref) async => const [ProtocolType(id: 'lt', name: 'Besprechung')]),
       protocolRepositoryWithTenantProvider.overrideWith(_ProtocolRepo.new),
@@ -149,5 +151,15 @@ void main() {
     await tester.tap(find.byKey(const Key('rd-protocol-tasks')));
     await tester.pumpAndSettle();
     expect(find.text('TOP 1'), findsOneWidget);
+  });
+
+  testWidgets('print next to share only with a church printer', (tester) async {
+    await _open(tester, const Size(320, 700));
+    expect(find.byKey(const Key('rd-protocol-print')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await _open(tester, const Size(320, 700), churchPrinters: true);
+    expect(find.byKey(const Key('rd-protocol-print')), findsOneWidget);
+    expect(find.byKey(const Key('rd-protocol-share')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

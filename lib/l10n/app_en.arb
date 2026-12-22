@@ -1595,6 +1595,7 @@
   "gemeindeAppPrintTrayMain": "Main tray",
   "gemeindeAppPrintTrayManual": "Manual feed",
   "gemeindeAppPrintTrayN": "Tray {n}",
+  "gemeindeAppPrintWorkList": "Print works list",
   "generalSettingsAbsenceReasons": "Absence reasons",
   "generalSettingsAddReason": "Add reason",
   "generalSettingsAddRule": "Add rule",

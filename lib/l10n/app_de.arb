@@ -7498,6 +7498,10 @@
       "n": {}
     }
   },
+  "gemeindeAppPrintWorkList": "Werkliste drucken",
+  "@gemeindeAppPrintWorkList": {
+    "description": "gemeindeAppPrint.workList"
+  },
   "generalSettingsAbsenceReasons": "Abwesenheitsgründe",
   "@generalSettingsAbsenceReasons": {
     "description": "generalSettings.absenceReasons"

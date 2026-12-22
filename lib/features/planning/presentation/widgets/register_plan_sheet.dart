@@ -13,6 +13,7 @@ import '../../../../core/providers/conductor_providers.dart';
 import '../../../../core/providers/group_providers.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/services/pdf_branding.dart';
+import '../../../../core/services/gemeinde_app_print_service.dart' show hasGemeindeAppPrintersProvider;
 import '../../../../core/services/register_plan_service.dart';
 import '../../../../core/services/telegram_service.dart';
 import '../../../../core/utils/toast_helper.dart';
@@ -371,6 +372,15 @@ class _RegisterPlanSheetState extends ConsumerState<RegisterPlanSheet> {
                   loading: _busy,
                   onPressed: _disabled ? null : () => _createPlan(),
                 ),
+                if (ref.watch(hasGemeindeAppPrintersProvider)) ...[
+                  const SizedBox(height: 8),
+                  RdOutlineButton(
+                    key: const Key('rd-register-print'),
+                    icon: Icons.print_outlined,
+                    label: l10n.gemeindeAppPrintAction,
+                    onPressed: _disabled ? null : () => _createPlan(print: true),
+                  ),
+                ],
                 if (chatId != null) ...[
                   const SizedBox(height: 8),
                   RdOutlineButton(
@@ -399,7 +409,7 @@ class _RegisterPlanSheetState extends ConsumerState<RegisterPlanSheet> {
   }
 
   /// Ionic `createPlan(timeString, modal, perTelegram, asImage)`.
-  Future<void> _createPlan({bool perTelegram = false, bool asImage = false}) async {
+  Future<void> _createPlan({bool perTelegram = false, bool asImage = false, bool print = false}) async {
     final groups = _groupValues;
     await _saveGroups(groups);
 
@@ -417,6 +427,7 @@ class _RegisterPlanSheetState extends ConsumerState<RegisterPlanSheet> {
       attendanceDate: widget.attendanceDate,
       perTelegram: perTelegram,
       asImage: asImage,
+      print: print,
     );
     if (mounted) setState(() => _busy = false);
     if (ok && mounted) Navigator.pop(context);
@@ -424,7 +435,7 @@ class _RegisterPlanSheetState extends ConsumerState<RegisterPlanSheet> {
 }
 
 /// Saves [plan] as PDF or, with [asImage], as a picture of its first page;
-/// [perTelegram] sends it instead.
+/// [perTelegram] sends it, [print] opens the print window instead.
 /// [timeLabel]: the first column's header ("Minuten" by default). False
 /// when it failed (a toast says why) or Telegram is not linked.
 Future<bool> exportRegisterPlan(
@@ -435,6 +446,7 @@ Future<bool> exportRegisterPlan(
   String? timeLabel,
   bool perTelegram = false,
   bool asImage = false,
+  bool print = false,
 }) async {
   final l10n = context.l10n;
   final tenant = ref.read(currentTenantProvider);
@@ -473,6 +485,8 @@ Future<bool> exportRegisterPlan(
       } catch (_) {
         if (context.mounted) ToastHelper.showError(context, l10n.svcSendMessageFailed);
       }
+    } else if (print) {
+      await NativeFileService.printPdf(pdf, '$shortName Registerprobenplan $date.pdf');
     } else if (asImage) {
       Uint8List? png;
       await for (final page in Printing.raster(pdf, pages: const [0], dpi: 150)) {

@@ -9693,6 +9693,12 @@ abstract class AppLocalizations {
   /// **'Fach {n}'**
   String gemeindeAppPrintTrayN(Object n);
 
+  /// gemeindeAppPrint.workList
+  ///
+  /// In de, this message translates to:
+  /// **'Werkliste drucken'**
+  String get gemeindeAppPrintWorkList;
+
   /// generalSettings.absenceReasons
   ///
   /// In de, this message translates to:

@@ -6081,6 +6081,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gemeindeAppPrintWorkList => 'Print works list';
+
+  @override
   String get generalSettingsAbsenceReasons => 'Absence reasons';
 
   @override

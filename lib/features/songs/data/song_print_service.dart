@@ -154,7 +154,8 @@ class SongPrintService {
     }
   }
 
-  /// Werkverzeichnis als PDF (Ionic `exportSongsPdf`).
+  /// Werkverzeichnis als PDF (Ionic `exportSongsPdf`); [print] opens the
+  /// print window instead of saving it.
   Future<void> exportSongsCatalogPdf({
     required List<Song> songs,
     required String tenantShortName,
@@ -163,6 +164,7 @@ class SongPrintService {
     required bool isOrchestra,
     required List<SongAdditionalField> additionalFields,
     PdfBranding? branding,
+    bool print = false,
   }) async {
     final l10n = l10nWithoutContext;
     final date = DateFormat(dateFmt()).format(DateTime.now());
@@ -223,6 +225,8 @@ class SongPrintService {
     final bytes = await doc.save();
     final fileName =
         '${tenantShortName}_Werkverzeichnis_${date.replaceAll('.', '-')}.pdf';
-    await NativeFileService.saveBytes(bytes, fileName);
+    print
+        ? await NativeFileService.printPdf(bytes, fileName)
+        : await NativeFileService.saveBytes(bytes, fileName);
   }
 }
