@@ -2,7 +2,7 @@ part of 'app_router.dart';
 
 /// Redesign shell routes (Heute, Termine, Mitglieder, Werke, Ich, Verwalten).
 List<RouteBase> _redesignShellRoutes(Ref ref) => [
-  // REDESIGN: "Heute", "Termine", "Mitglieder", "Werke", "Ich" and "Ich › Darstellung" (Beta)
+  // REDESIGN: "Heute", "Termine", "Mitglieder", "Werke", "Mehr" and "Ich › Darstellung" (Beta)
   GoRoute(
     path: RedesignRoutes.today,
     name: 'redesignToday',

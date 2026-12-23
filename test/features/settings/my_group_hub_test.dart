@@ -700,7 +700,7 @@ void main() {
       expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.manage);
       expect(router.canPop(), isTrue);
 
-      await tester.tap(find.text('Ich'));
+      await tester.tap(find.text('Mehr'));
       await _settle(tester);
       expect(router.routerDelegate.currentConfiguration.uri.path, RedesignRoutes.me);
       expect(find.byType(RdMePage), findsOneWidget);

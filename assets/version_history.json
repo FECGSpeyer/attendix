@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.199.1",
+      "date": "23.12.2026",
+      "changes": [
+        "💄 Termine: Der Button „Abwesenheit“ oben rechts heißt jetzt klar so und wird auf schmalen Handys oder mit großer Schrift zum Symbol, statt abgeschnitten zu wirken",
+        "🤖 Chat-Assistent ist ab sofort aus, bis ein Admin ihn für die Gruppe einschaltet; nur Admins schalten ihn ein oder aus, und in anderen Gruppen nutzt er nur Daten, wo er auch an ist",
+        "📊 Termine: Kommende Termine zeigen wieder ihre Prozentzahl (wie in der alten App)"
+      ]
+    },
+    {
+      "version": "0.199.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Heute: Karte „Aktuelle Werke“ wie im alten Dashboard, in „Heute anpassen“ ein- und ausschaltbar"
+      ]
+    },
+    {
       "version": "0.198.0",
       "date": "23.12.2026",
       "changes": [

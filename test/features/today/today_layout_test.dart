@@ -15,6 +15,7 @@ import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/core/utils/dashboard_utils.dart';
+import 'package:attendix/data/models/dashboard/dashboard_models.dart' show DashboardSongEntry;
 import 'package:attendix/features/attendance/data/providers/events_providers.dart';
 import 'package:attendix/features/today/data/providers/today_layout_providers.dart';
 import 'package:attendix/features/today/data/providers/today_providers.dart';
@@ -73,7 +74,7 @@ void main() {
       final lead = availableTodayCards(all, role: Role.responsible, teamOrgEnabled: true).map((c) => c.id);
       expect(lead, TodayCardIds.all);
       final helper = availableTodayCards(all, role: Role.helper, teamOrgEnabled: false).map((c) => c.id);
-      expect(helper, [TodayCardIds.nextEvent, TodayCardIds.nextPlan, TodayCardIds.nextWorks]);
+      expect(helper, [TodayCardIds.nextEvent, TodayCardIds.nextPlan, TodayCardIds.nextWorks, TodayCardIds.currentSongs]);
     });
 
     test('reorder moves among the available parts, the rest stays at the end', () {
@@ -168,6 +169,7 @@ void main() {
         const TodayCard(TodayCardIds.nextEvent),
         const TodayCard(TodayCardIds.attention, visible: false),
         const TodayCard(TodayCardIds.memberChanges, visible: false),
+        const TodayCard(TodayCardIds.currentSongs),
       ]);
       await tester.pumpWidget(_app(layout));
       await _settle(tester);
@@ -177,6 +179,8 @@ void main() {
       expect(find.text('Gesamtprobe'), findsOneWidget);
       expect(find.text('Braucht deine Aufmerksamkeit'), findsNothing);
       expect(find.text('Neu dabei und ausgetreten'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Aktuelle Werke'), 200);
+      expect(find.text('Halleluja'), findsOneWidget);
       expect(tester.getTopLeft(find.text('Abwesenheiten')).dy,
           lessThan(tester.getTopLeft(find.text('Gesamtprobe')).dy));
 
@@ -270,6 +274,9 @@ Widget _app(_FakeLayout layout) {
               reason: 'Urlaub',
               isPause: false,
             ),
+          ]),
+      todayCurrentSongsProvider.overrideWith((ref) async => [
+            DashboardSongEntry(songId: 5, name: 'Halleluja', number: 12, dateLabel: '', date: _day(1), typeLabel: 'Gesamtprobe'),
           ]),
       todayMemberChangesProvider.overrideWith(
         (ref) async => [MemberChange(person: jonas, date: DateTime.now(), joined: true)],

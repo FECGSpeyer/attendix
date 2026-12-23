@@ -7,7 +7,7 @@ und stellt die Gruppe ein. Alles hier gilt für Verantwortliche und für
 Administratoren. Was nur Administratoren dürfen, steht unter
 [nur Administrator](admin.md).
 
-**Reiter:** Heute, Termine, Mitglieder, Werke, Ich. Unter „Ich“ steht die
+**Reiter:** Heute, Termine, Mitglieder, Werke, Mehr. Unter „Mehr“ steht die
 „Verwaltung“. In allgemeinen Gruppen fehlt „Werke“.
 
 Die Leitung kann außerdem alles, was beim [Helfer](helfer.md) steht (H-01 bis
@@ -92,19 +92,20 @@ Leitung nicht.
   1. Tippe unten auf „Heute anpassen“.
   2. Schalte ein, was du sehen willst: „Meine Aufgaben“, „Nächster Termin“,
      „Braucht deine Aufmerksamkeit“, „Ablauf des nächsten Termins“, „Werke
-     des nächsten Termins“, „Geburtstage“, „Abwesenheiten“ und „Neu dabei und
-     ausgetreten“. Die beiden letzten sind anfangs aus.
+     des nächsten Termins“, „Aktuelle Werke“, „Geburtstage“, „Abwesenheiten“
+     und „Neu dabei und ausgetreten“. Die beiden letzten sind anfangs aus.
   3. Zieh die Zeilen am Griff in die Reihenfolge, die dir passt.
   4. Mit „Zurücksetzen“ kommt die ursprüngliche Auswahl zurück.
 - **Ergebnis:** „Heute“ zeigt nur, was du eingeschaltet hast, in deiner
   Reihenfolge. Jede Änderung ist sofort gespeichert und gilt für dich in
   dieser Gruppe auf allen Geräten.
-- **Gut zu wissen:** „Abwesenheiten“ zeigt Abwesenheiten der letzten 4
+- **Gut zu wissen:** „Aktuelle Werke“ zeigt alle Werke, die ab heute für
+  einen Termin geplant sind, ein Tipp öffnet das Werk. „Abwesenheiten“ zeigt Abwesenheiten der letzten 4
   Wochen und alle Pausierten, „Neu dabei und ausgetreten“ die Ein- und
   Austritte der letzten 60 Tage. Ein Tipp öffnet die Person. Am Computer
   bleiben die zwei Spalten, ausgeblendete Teile fehlen dort auch, die
   beiden alten Karten stehen links unten. Helfer und Beobachter können
-  Termin, Ablauf, Werke und Aufgaben anpassen.
+  Termin, Ablauf, Werke, aktuelle Werke und Aufgaben anpassen.
 
 ---
 
@@ -233,7 +234,7 @@ die Leitung kann.
 
 ### L-13 Einen freien oder externen Ablaufplan erstellen
 
-- **Wo:** Reiter „Termine“ › „Ablaufpläne“ › ＋ (oder Ich › Verwaltung › „Ablaufplan ohne Termin“)
+- **Wo:** Reiter „Termine“ › „Ablaufpläne“ › ＋ (oder Mehr › Verwaltung › „Ablaufplan ohne Termin“)
 - **Schritte:**
   1. Lege den Plan an und füge die Punkte hinzu – auch für Gottesdienste außerhalb der eigenen Gruppe oder Organisation.
   2. Teile ihn per Link oder schalte ihn bei Bedarf für deine Organisation frei.
@@ -712,7 +713,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-40 Eine Mitteilung an die Gruppe schreiben
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“ › Plus (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Mitteilungen“ › Plus (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle bei „An wen?“ alle aktiven Mitglieder oder einzelne Instrumente.
   2. Trag „Betreff“ und „Text“ ein.
@@ -726,7 +727,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-41 Sehen, wer eine Mitteilung gelesen hat
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“ (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Mitteilungen“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Unter „Gesendet“ steht bei jeder Mitteilung „… von … gelesen“.
   2. Tippe auf eine Mitteilung für die Einzelheiten.
@@ -735,7 +736,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-42 Automatische Nachrichten nach einem Termin einrichten
 
-- **Wo:** Ich › Verwaltung › „Mitteilungen“ › „Automatische Nachrichten“ (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Mitteilungen“ › „Automatische Nachrichten“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Tippe auf „Neue Regel“ oder starte mit einer Vorlage.
   2. Lege fest, wann geschickt wird, wie oft, für welche Termine und nach
@@ -753,7 +754,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-43 Die Anwesenheit der Gruppe auswerten
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Auswertung“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle oben im „Zeitraum“-Menü: „Saison“, „3 Monate“, „12 Monate“ oder „Eigener …“.
   2. „Filter“ grenzt auf Terminarten und Instrumente ein.
@@ -764,7 +765,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-44 Festlegen, was zur Anwesenheitsquote zählt
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Was zur Anwesenheitsquote zählt“ (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Auswertung“ › ••• › „Was zur Anwesenheitsquote zählt“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Setze den „Saisonbeginn“.
   2. Entscheide, ob Arbeit und Schicht als anwesend zählen.
@@ -775,7 +776,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ### L-45 Mitgliederliste oder Anwesenheit als Datei exportieren
 
-- **Wo:** Ich › Verwaltung › „Auswertung“ › ••• › „Export“ (am Computer in der Seitenleiste unter „Leitung“)
+- **Wo:** Mehr › Verwaltung › „Auswertung“ › ••• › „Export“ (am Computer in der Seitenleiste unter „Leitung“)
 - **Schritte:**
   1. Wähle bei „Was“ die „Mitgliederliste“ oder die „Anwesenheit“.
   2. Lege unter „Spalten“ fest, welche Spalten in welcher Reihenfolge
@@ -790,7 +791,7 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 
 ## Gruppe einrichten
 
-Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellung.
+Alles unter „Mehr“ › „Verwaltung“. Die Suche oben findet jede Einstellung.
 
 ### L-46 Instrumente, Stimmen oder Untergruppen pflegen
 
@@ -965,7 +966,7 @@ Alles unter „Ich“ › „Verwaltung“. Die Suche oben findet jede Einstellu
 
 ### L-58 Eine Einstellung über die Suche finden
 
-- **Wo:** Ich › Verwaltung
+- **Wo:** Mehr › Verwaltung
 - **Schritte:**
   1. Tippe oben in die Suche und gib ein Stichwort ein.
   2. Tippe auf den Treffer. Liegt er nicht in der Verwaltung, sagt die Zeile,
@@ -1028,7 +1029,7 @@ Felder sind Sache der Administratoren: siehe [A-04 bis A-07](admin.md).
 
 ### L-67 Live Activities für Org-Pläne anderer Gruppen steuern
 
-- **Wo:** Ich › „Benachrichtigungen“ › „Laufender Ablaufplan“ › „ORG-Pläne anderer Gruppen“
+- **Wo:** Mehr › „Benachrichtigungen“ › „Laufender Ablaufplan“ › „ORG-Pläne anderer Gruppen“
 - **Voraussetzung:** App aus dem App Store / Play Store und Leitungsrolle in
   einer Gruppe mit Organisation.
 - **Schritte:**
@@ -1078,12 +1079,12 @@ Für Gruppen mit Teamorganisation: Besprechungen der Leitung und ihre Aufgaben.
      du zuvor die „Art“ wechseln.
   3. Tippe auf „Anlegen“.
 - **Ergebnis:** Die neue Besprechung öffnet sich mit einer leeren
-  „Tagesordnung“ und steht unter „Ich“ › „Team“ › „Besprechungen“.
+  „Tagesordnung“ und steht unter „Mehr“ › „Team“ › „Besprechungen“.
 - **Gut zu wissen:** Der Personenkreis gilt für alle Besprechungen dieser Art.
 
 ### L-62 Die Tagesordnung füllen und die Besprechung führen
 
-- **Wo:** Ich › „Team“ › „Besprechungen“ › eine Besprechung
+- **Wo:** Mehr › „Team“ › „Besprechungen“ › eine Besprechung
 - **Schritte:**
   1. Tippe auf „Thema hinzufügen“: neu oder aus den offenen Themen.
   2. Unter „Vorschläge“ entscheidest du über Themen aus dem Team:
@@ -1094,7 +1095,7 @@ Für Gruppen mit Teamorganisation: Besprechungen der Leitung und ihre Aufgaben.
 
 ### L-63 Aufgaben im Blick behalten
 
-- **Wo:** Ich › „Team“ › „Aufgaben“
+- **Wo:** Mehr › „Team“ › „Aufgaben“
 - **Schritte:**
   1. Die Liste zeigt die Aufgaben mit Fälligkeit.
   2. Tippe auf eine Aufgabe, um sie als erledigt zu markieren.

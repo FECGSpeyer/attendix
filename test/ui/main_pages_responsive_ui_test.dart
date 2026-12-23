@@ -276,7 +276,7 @@ void main() {
             shell: _shell,
             overrides: _leaderOverrides(),
           );
-          final heading = _pageHeading('Ich');
+          final heading = _pageHeading('Mehr');
           expectWithinViewport(tester, heading, profile.size);
         });
       });

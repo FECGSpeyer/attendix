@@ -18166,7 +18166,7 @@ abstract class AppLocalizations {
   /// practice.modeShowHint
   ///
   /// In de, this message translates to:
-  /// **'Immer im Tab „Ich“, in allen deinen Gruppen.'**
+  /// **'Immer im Tab „Mehr“, in allen deinen Gruppen.'**
   String get practiceModeShowHint;
 
   /// practice.section
@@ -19336,7 +19336,7 @@ abstract class AppLocalizations {
   /// rdAdmin.homeMe
   ///
   /// In de, this message translates to:
-  /// **'Unter Ich'**
+  /// **'Unter „Mehr“'**
   String get rdAdminHomeMe;
 
   /// rdAdmin.homeMembers
@@ -21868,7 +21868,7 @@ abstract class AppLocalizations {
   /// rdSettings.perm.pauseHint
   ///
   /// In de, this message translates to:
-  /// **'Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.'**
+  /// **'Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.'**
   String get rdSettingsPermPauseHint;
 
   /// rdSettings.region
@@ -23382,6 +23382,12 @@ abstract class AppLocalizations {
   /// **'Geburtstage'**
   String get rdTodayLayoutBirthdays;
 
+  /// rdTodayLayout.currentSongs
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuelle Werke'**
+  String get rdTodayLayoutCurrentSongs;
+
   /// rdTodayLayout.customize
   ///
   /// In de, this message translates to:
@@ -23466,6 +23472,12 @@ abstract class AppLocalizations {
   /// **'Keine Abwesenheiten in den letzten 4 Wochen.'**
   String get rdTodayLayoutNoAbsences;
 
+  /// rdTodayLayout.noCurrentSongs
+  ///
+  /// In de, this message translates to:
+  /// **'Für die nächsten Termine sind noch keine Werke geplant.'**
+  String get rdTodayLayoutNoCurrentSongs;
+
   /// rdTodayLayout.noMemberChanges
   ///
   /// In de, this message translates to:
@@ -23477,6 +23489,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pausiert'**
   String get rdTodayLayoutPaused;
+
+  /// rdTodayLayout.planned
+  ///
+  /// In de, this message translates to:
+  /// **'geplant'**
+  String get rdTodayLayoutPlanned;
 
   /// rdTodayLayout.reset
   ///
@@ -26281,7 +26299,7 @@ abstract class AppLocalizations {
   /// redesign.events.absent
   ///
   /// In de, this message translates to:
-  /// **'Abwesend …'**
+  /// **'Abwesenheit'**
   String get redesignEventsAbsent;
 
   /// redesign.events.createFirst
@@ -32155,7 +32173,7 @@ abstract class AppLocalizations {
   /// redesign.tab.me
   ///
   /// In de, this message translates to:
-  /// **'Ich'**
+  /// **'Mehr'**
   String get redesignTabMe;
 
   /// redesign.tab.members

@@ -11209,7 +11209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceModeShowHint =>
-      'Always in the “Me” tab, in all your groups.';
+      'Always in the “More” tab, in all your groups.';
 
   @override
   String get practiceSection => 'Practice';
@@ -11954,7 +11954,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAdminHomeEvent => 'In the event under “Program”';
 
   @override
-  String get rdAdminHomeMe => 'Under Me';
+  String get rdAdminHomeMe => 'Under More';
 
   @override
   String get rdAdminHomeMembers => 'In the Members tab';
@@ -13669,7 +13669,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdSettingsPermPauseHint =>
-      'Pause and come back under “Me”. Applies to everyone with an own profile, helpers too.';
+      'Pause and come back under “More”. Applies to everyone with an own profile, helpers too.';
 
   @override
   String get rdSettingsRegion => 'State';
@@ -14670,6 +14670,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTodayLayoutBirthdays => 'Birthdays';
 
   @override
+  String get rdTodayLayoutCurrentSongs => 'Current pieces';
+
+  @override
   String get rdTodayLayoutCustomize => 'Customize Today';
 
   @override
@@ -14714,11 +14717,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTodayLayoutNoAbsences => 'No absences in the last 4 weeks.';
 
   @override
+  String get rdTodayLayoutNoCurrentSongs =>
+      'No pieces planned for the coming events yet.';
+
+  @override
   String get rdTodayLayoutNoMemberChanges =>
       'Nobody joined or left in the last 60 days.';
 
   @override
   String get rdTodayLayoutPaused => 'Paused';
+
+  @override
+  String get rdTodayLayoutPlanned => 'planned';
 
   @override
   String get rdTodayLayoutReset => 'Reset';
@@ -16826,7 +16836,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignEventYesterday => 'yesterday';
 
   @override
-  String get redesignEventsAbsent => 'Away …';
+  String get redesignEventsAbsent => 'Absence';
 
   @override
   String get redesignEventsCreateFirst => 'Create first event';
@@ -20909,7 +20919,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignTabEvents => 'Events';
 
   @override
-  String get redesignTabMe => 'Me';
+  String get redesignTabMe => 'More';
 
   @override
   String get redesignTabMembers => 'Members';

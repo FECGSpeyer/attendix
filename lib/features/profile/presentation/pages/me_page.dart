@@ -50,7 +50,7 @@ import '../../../practice/data/practice_settings.dart' show practiceSettingsProv
 import '../../../practice/presentation/widgets/practice_section.dart';
 import 'appearance_page.dart' show rdModeName, rdWorldName;
 
-/// REDESIGN: tab "Ich" (canvas E1): own profile, things for me, the app,
+/// REDESIGN: tab "Mehr" (canvas E1): own profile, things for me, the app,
 /// help and the account. Verwaltung leads to the old settings sorted into
 /// six areas (rd_manage_page.dart).
 
@@ -471,7 +471,7 @@ class _ProfileCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name.isEmpty ? context.l10n.redesignTabMe : name,
+                name.isEmpty ? context.l10n.redesignEventsYou : name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: RdType.cardTitle(p),

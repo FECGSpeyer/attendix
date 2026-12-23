@@ -82,7 +82,7 @@ class RdManagePage extends ConsumerStatefulWidget {
 
   /// Wide screens: the Verwaltung was pushed from elsewhere (a picker, the
   /// Mitglieder •••, a person): the back link pops back there instead of
-  /// leaving everything for "Ich" (an open form below would be lost).
+  /// leaving everything for "Mehr" (an open form below would be lost).
   final bool pushed;
 
   @override
@@ -180,13 +180,13 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
         if (widget.pushed)
           RdBackLink(label: l10n.commonBack, onTap: () => context.pop())
         else if (MediaQuery.sizeOf(context).width >= rdSidebarBreakpoint)
-          // The sidebar leads here itself ("Verwaltung") and to "Ich".
+          // The sidebar leads here itself ("Verwaltung") and to "Mehr".
           const SizedBox(height: 44)
         else
           RdBackLink(
             label: rdBackLabel(context, fallback: l10n.redesignTabMe),
             // In the split, a section route sits on top of /verwaltung:
-            // popping would land on the Verwaltung again instead of "Ich".
+            // popping would land on the Verwaltung again instead of "Mehr".
             onTap: () => split == null && context.canPop() ? context.pop() : context.go(RedesignRoutes.me),
           ),
         const SizedBox(height: 4),

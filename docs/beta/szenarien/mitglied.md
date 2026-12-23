@@ -5,7 +5,7 @@
 Ein Mitglied sagt für Termine zu oder ab, sieht die eigenen Termine und Noten
 und pflegt die eigenen Daten. Alles hier gilt auch für Stimmführer und Helfer.
 
-**Reiter:** Heute, Termine, Werke, Ich. Dazu „Mitglieder“, wenn die Gruppe es
+**Reiter:** Heute, Termine, Werke, Mehr. Dazu „Mitglieder“, wenn die Gruppe es
 erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 | Bereich | Szenarien |
@@ -153,11 +153,11 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 ### M-11 Vergangene Termine und meine Quote ansehen
 
-- **Wo:** Termine und Ich
+- **Wo:** Termine und Mehr
 - **Schritte:**
   1. Öffne „Termine“ und tippe auf „Vergangen“. Der Knopf zeigt deine Quote,
      zum Beispiel „Vergangen · 87 % da“.
-  2. Unter „Ich“ steht dieselbe Zahl groß mit einem Balken und „Deine
+  2. Unter „Mehr“ steht dieselbe Zahl groß mit einem Balken und „Deine
      Anwesenheit diese Saison“.
 - **Ergebnis:** Du siehst je Termin, ob du da warst, und deine Quote der
   laufenden Saison. Verspätungen stehen daneben.
@@ -168,7 +168,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 ### M-12 Mich für einen Zeitraum abmelden
 
-- **Wo:** Ich › „Abwesenheit eintragen“, oder Termine › „Abwesend …“
+- **Wo:** Mehr › „Abwesenheit eintragen“, oder Termine › „Abwesenheit“
 - **Voraussetzung:** Die Leitung hat „Abwesenheit selbst eintragen“ erlaubt.
 - **Schritte:**
   1. Tippe im Kalender auf den ersten und dann auf den letzten Tag.
@@ -181,13 +181,13 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 ### M-13 Mich pausieren und wieder zurückkommen
 
-- **Wo:** Ich › „Pausieren“
+- **Wo:** Mehr › „Pausieren“
 - **Voraussetzung:** Die Leitung hat „Sich selbst pausieren“ erlaubt.
 - **Schritte:**
   1. Tippe auf „Pausieren“.
   2. Gib einen Grund ein. Ein Enddatum ist freiwillig.
   3. Bestätige.
-  4. Zum Zurückkommen tippst du unter „Ich“ auf „Pausierung beenden“.
+  4. Zum Zurückkommen tippst du unter „Mehr“ auf „Pausierung beenden“.
 - **Ergebnis:** Solange du pausierst, stehst du in keinem neuen Termin. Mit
   Enddatum bist du danach von selbst wieder dabei.
 
@@ -343,7 +343,7 @@ Nicht in allgemeinen Gruppen.
 - **Gut zu wissen:** Steht beim Drucker „Nur vor Ort“, druckt er nur im WLAN
   des Bethauses. „Anderer Drucker (AirPrint …)“ öffnet den Druckdialog deines
   Geräts. Der Lieblingsdrucker gilt auch in der Gemeinde App. Kennt sie dein
-  Konto nicht, verbindest du es unter Ich › „Benachrichtigungen“ mit
+  Konto nicht, verbindest du es unter Mehr › „Benachrichtigungen“ mit
   „Verbinden“.
 
 ---
@@ -362,7 +362,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-23 Zwischen meinen Gruppen wechseln
 
-- **Wo:** Heute (Name der Gruppe oben) oder Ich › „Meine Gruppen“
+- **Wo:** Heute (Name der Gruppe oben) oder Mehr › „Meine Gruppen“
 - **Voraussetzung:** Dein Konto gehört zu mehreren Gruppen.
 - **Schritte:**
   1. Tippe auf den Namen der Gruppe.
@@ -375,7 +375,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-24 Einer weiteren Gruppe beitreten
 
-- **Wo:** Ich › „Meine Gruppen“ › „Einer Gruppe beitreten“
+- **Wo:** Mehr › „Meine Gruppen“ › „Einer Gruppe beitreten“
 - **Voraussetzung:** Du hast einen Einladungslink oder QR-Code der Gruppe.
 - **Schritte:**
   1. Füge den Link ein oder scanne den QR-Code.
@@ -389,7 +389,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-25 Meine Stammdaten und mein Passbild ändern
 
-- **Wo:** Ich › Karte mit deinem Namen
+- **Wo:** Mehr › Karte mit deinem Namen
 - **Schritte:**
   1. Tippe auf die Karte mit deinem Namen. „Meine Stammdaten“ öffnet sich.
   2. Ändere Passbild, Vorname, Nachname, Handynummer, Geburtsdatum oder die
@@ -401,7 +401,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-26 Benachrichtigungen einstellen
 
-- **Wo:** Ich › „Benachrichtigungen“
+- **Wo:** Mehr › „Benachrichtigungen“
 - **Schritte:**
   1. Unter „Wie“ wählst du „Push“ und auf Wunsch „Telegram“. Für Telegram
      tippst du auf „Verbinden“, dann auf „Telegram öffnen“ und in Telegram auf
@@ -434,7 +434,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-28 Die Termine in meinem Kalender anzeigen
 
-- **Wo:** Ich › „Kalender abonnieren“
+- **Wo:** Mehr › „Kalender abonnieren“
 - **Schritte:**
   1. Auf Wunsch: „Abgesagte Termine ausblenden“.
   2. Tippe auf „Link kopieren“.
@@ -452,7 +452,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-29 Farben und hell oder dunkel wählen
 
-- **Wo:** Ich › „Darstellung“
+- **Wo:** Mehr › „Darstellung“
 - **Schritte:**
   1. Wähle eine „Farbwelt“: Petrol, Konzertsaal, Nachtblau, Klar oder Bühne.
   2. Wähle „Automatisch“, „Hell“ oder „Dunkel“.
@@ -464,25 +464,25 @@ Nicht in allgemeinen Gruppen.
 
 ### M-30 Die Sprache wechseln
 
-- **Wo:** Ich › „Sprache“
+- **Wo:** Mehr › „Sprache“
 - **Schritte:**
   1. Tippe auf „Sprache“ und wähle eine.
 - **Ergebnis:** Die App zeigt alle Texte in der gewählten Sprache.
 
 ### M-32 Hilfe finden
 
-- **Wo:** Ich › „Hilfe“
+- **Wo:** Mehr › „Hilfe“
 - **Schritte:**
   1. Suche nach einer Frage oder einem Stichwort, oder öffne ein Thema.
   2. Unter „Nachschlagen“ erklärt das „Glossar“ die Begriffe der App.
 - **Ergebnis:** Du findest den passenden Artikel. Begriffe aus dem Glossar
   lassen sich im Text antippen.
-- **Gut zu wissen:** Unter „Ich“ gibt es außerdem „Feedback geben“ und „Neu in
+- **Gut zu wissen:** Unter „Mehr“ gibt es außerdem „Feedback geben“ und „Neu in
   dieser Version“.
 
 ### M-33 Mein Passwort ändern oder mich ausloggen
 
-- **Wo:** Ich › „Konto“
+- **Wo:** Mehr › „Konto“
 - **Schritte:**
   1. Tippe auf „Passwort ändern“ und folge dem Dialog.
   2. Oder tippe auf „Ausloggen“.
@@ -490,7 +490,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-34 Mein Konto löschen
 
-- **Wo:** Ich › ganz unten „Konto löschen“
+- **Wo:** Mehr › ganz unten „Konto löschen“
 - **Schritte:**
   1. Tippe auf „Konto löschen“.
   2. Lies, was gelöscht wird, und bestätige.
@@ -504,7 +504,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-37 Mit dem Metronom üben
 
-- **Wo:** Ich › „Üben“ › „Metronom“, am Computer auch in der Seitenleiste
+- **Wo:** Mehr › „Üben“ › „Metronom“, am Computer auch in der Seitenleiste
 - **Voraussetzung:** Du spielst in einer deiner Gruppen ein Instrument oder
   hast „Üben“ selbst eingeschaltet (M-38).
 - **Schritte:**
@@ -520,7 +520,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-38 „Üben“ ein- oder ausblenden
 
-- **Wo:** Ich › „Metronom & Stimmgerät“
+- **Wo:** Mehr › „Metronom & Stimmgerät“
 - **Schritte:**
   1. Wähle „Automatisch“, „Anzeigen“ oder „Ausblenden“.
 - **Ergebnis:** Bei „Automatisch“ erscheint „Üben“, sobald du in einer deiner
@@ -530,7 +530,7 @@ Nicht in allgemeinen Gruppen.
 
 ### M-39 Mit dem Stimmgerät stimmen
 
-- **Wo:** Ich › „Üben“ › „Stimmgerät“, am Computer auch in der Seitenleiste
+- **Wo:** Mehr › „Üben“ › „Stimmgerät“, am Computer auch in der Seitenleiste
 - **Voraussetzung:** wie bei M-37. Die App fragt beim ersten Mal nach dem
   Mikrofon.
 - **Schritte:**

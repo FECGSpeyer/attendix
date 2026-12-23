@@ -14,7 +14,7 @@ Szenario ein Stichwort beschrieben ist.
 
 ## Alle Einträge der Verwaltung
 
-„Ich“ › „Mein Orchester“ (im Chor „Mein Chor“, sonst „Meine Gruppe“) oder auf
+„Mehr“ › „Mein Orchester“ (im Chor „Mein Chor“, sonst „Meine Gruppe“) oder auf
 dem Handy direkt über das Regler-Symbol oben rechts auf „Heute“. Nur für die
 Leitung. Die Suche oben auf der Seite findet jeden Eintrag, auch die
 umgezogenen.
@@ -93,7 +93,7 @@ findet sie und nennt den Ort.
 | „Mehrere auswählen“ | Reiter „Mitglieder“ › Person gedrückt halten | L-26 |
 | „Gespielte Werke“ | Reiter „Werke“ › ••• | L-38, H-14 |
 | „Werk-Kategorien“ | Reiter „Werke“ › ••• | L-36 |
-| „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Ich“ | H-15 |
+| „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Mehr“ | H-15 |
 | „Werke öffentlich teilen“ | Reiter „Werke“ › ••• | L-37 |
 | „Ablaufpläne“ | Reiter „Termine“ › „Ablaufpläne“ (freie Pläne & Org-Pläne), im Termin unter „Programm“ und auf „Heute“ | H-12, L-06, L-13, L-66 |
 | „Export“ | in der „Auswertung“ › ••• | L-45 |
@@ -102,14 +102,14 @@ findet sie und nennt den Ort.
 | „Planvorlagen & Felder“ | in „Organisation“ | |
 | „Org-Pläne“ | Reiter „Termine“ › „Ablaufpläne“, auf „Heute“ und in „Organisation“ | L-66 |
 | „Admins“, „Eltern“, „Beobachter“ | in „Rollen und Rechte“ | A-01, L-54, L-55 |
-| „Kalender abonnieren“ | unter „Ich“ | M-28 |
-| „Team“ | unter „Ich“, wenn die Teamorganisation an ist | L-61 bis L-63 |
+| „Kalender abonnieren“ | unter „Mehr“ | M-28 |
+| „Team“ | unter „Mehr“, wenn die Teamorganisation an ist | L-61 bis L-63 |
 
 ---
 
 ## Was eine Terminart festlegt
 
-„Ich“ › „Verwaltung“ › „Terminarten“ › eine Art. Änderungen gelten für neue
+„Mehr“ › „Verwaltung“ › „Terminarten“ › eine Art. Änderungen gelten für neue
 Termine. Wo sie auch bestehende Termine betreffen, sagt die Seite es dazu.
 
 | Einstellung | Bedeutung |

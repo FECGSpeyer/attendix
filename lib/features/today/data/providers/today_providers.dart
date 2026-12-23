@@ -244,7 +244,7 @@ final rdAttendanceTypeProvider =
 
 /// The own attendance rate of the season in the current group, counted
 /// exactly like on the person page ([computePersonAttendanceStats]) and in
-/// the Mitglieder list, so "Ich" shows the number the leads see. Null
+/// the Mitglieder list, so "Mehr" shows the number the leads see. Null
 /// without an own person or before the first Termin that counts.
 final rdOwnSeasonRateProvider = FutureProvider.autoDispose<int?>((ref) async {
   ref.watch(attendanceRefetchCounter);

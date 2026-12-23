@@ -48,7 +48,7 @@ void main() {
   patrolTest('M-33 Mich ausloggen', ($) async {
     await startApp($);
     await signInAs($, 'mitglied');
-    await tapOn($, 'Ich');
+    await tapOn($, 'Mehr');
     await tapOn($, 'Ausloggen');
     await waitForPage($, LoginPage);
   });

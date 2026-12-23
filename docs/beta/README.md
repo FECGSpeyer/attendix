@@ -49,7 +49,7 @@ Regeln für die Liste:
 - Eine Aufgabe, ein Szenario. Jede denkbare Kombination steht hier bewusst
   nicht. Sonderfälle gehören in Tests.
 - Texte aus der App stehen in „Anführungszeichen“ und genau so wie in der App.
-  Wege durch die App stehen mit `›`, zum Beispiel „Ich“ › „Darstellung“.
+  Wege durch die App stehen mit `›`, zum Beispiel „Mehr“ › „Darstellung“.
 - Die Nummer eines Szenarios bleibt für immer. Fällt eine Aufgabe weg, bleibt
   die Nummer frei. Neue Aufgaben bekommen die nächste freie Nummer.
 - Höhere Rollen wiederholen nicht, was niedrigere schon können. Ein Helfer kann

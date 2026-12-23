@@ -50,8 +50,8 @@ List<RdDestination> rdDestinationsFor(
   const me = RdDestination(
     tab: RdTab.me,
     route: RedesignRoutes.me,
-    icon: Icons.person_outline,
-    selectedIcon: Icons.person,
+    icon: Icons.more_horiz,
+    selectedIcon: Icons.more_horiz,
   );
   if (role.isApplicant) return const [today, me];
 
@@ -119,8 +119,8 @@ RdTab rdTabForLocation(String location) {
   return RdTab.me;
 }
 
-/// Pages of "Ich" that are not part of the Verwaltung (desktop sidebar:
-/// "Ich" stays selected there, not "Verwaltung").
+/// Pages of "Mehr" that are not part of the Verwaltung (desktop sidebar:
+/// "Mehr" stays selected there, not "Verwaltung").
 const _mePages = [
   '/settings/notifications',
   '/settings/assistant',

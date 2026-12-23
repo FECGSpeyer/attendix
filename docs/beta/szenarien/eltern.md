@@ -5,7 +5,7 @@
 Ein Elternteil hat kein eigenes Mitglied in der Gruppe. Es antwortet für seine
 Kinder und sieht deren Termine und Anwesenheit.
 
-**Reiter:** Heute, Termine, Ich. „Mitglieder“ und „Werke“ gibt es für Eltern
+**Reiter:** Heute, Termine, Mehr. „Mitglieder“ und „Werke“ gibt es für Eltern
 nicht.
 
 | Bereich | Szenarien |

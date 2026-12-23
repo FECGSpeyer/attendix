@@ -6,6 +6,8 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/dashboard_utils.dart';
 import '../../../../core/utils/toast_helper.dart' show ToastHelper;
+import '../../../../core/theme/app_palette.dart' show RdPalette;
+import '../../../../data/models/dashboard/dashboard_models.dart' show DashboardSongEntry;
 import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
@@ -23,6 +25,7 @@ String rdTodayCardLabel(AppLocalizations l10n, String id) => switch (id) {
       TodayCardIds.birthdays => l10n.rdTodayLayoutBirthdays,
       TodayCardIds.nextPlan => l10n.rdTodayLayoutNextPlan,
       TodayCardIds.nextWorks => l10n.rdTodayLayoutNextWorks,
+      TodayCardIds.currentSongs => l10n.rdTodayLayoutCurrentSongs,
       TodayCardIds.absences => l10n.rdTodayLayoutAbsences,
       TodayCardIds.memberChanges => l10n.rdTodayLayoutMemberChanges,
       _ => id,
@@ -302,5 +305,72 @@ class RdTodayMemberChangesSection extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// "Aktuelle Werke" (old dashboard card): every Werk planned from today on,
+/// soonest Termin first, with its Termin.
+class RdTodayCurrentSongsSection extends ConsumerWidget {
+  const RdTodayCurrentSongsSection({super.key, this.top = 24, this.max = 8});
+
+  final double top;
+  final int max;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return _Section(
+      key: const Key('rd-today-current-songs'),
+      title: l10n.rdTodayLayoutCurrentSongs,
+      range: l10n.rdTodayLayoutPlanned,
+      top: top,
+      child: _sectionState<DashboardSongEntry>(
+        context,
+        ref.watch(todayCurrentSongsProvider),
+        l10n.rdTodayLayoutNoCurrentSongs,
+        (entries) => RdGroupedList(
+          children: [
+            for (final e in entries.take(max))
+              RdListRow(
+                key: Key('rd-today-song-${e.songId}'),
+                leading: _number(p, e),
+                title: e.name,
+                subtitle: _when(e),
+                onTap: () => context.push(RedesignRoutes.work(e.songId)),
+              ),
+            if (entries.length > max)
+              RdListRow(
+                title: l10n.redesignTodayMoreCount(entries.length - max),
+                titleColor: p.link,
+                onTap: () => context.go(RedesignRoutes.works),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "P12" in a soft tile, a note icon for a Werk without number.
+  static Widget _number(RdPalette p, DashboardSongEntry e) {
+    final number = e.number == null ? '' : '${e.prefix ?? ''}${e.number}';
+    if (number.isEmpty) return RdRowIcon(Icons.music_note_outlined, color: p.softText, background: p.soft);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(10)),
+      child: Text(number, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.softText)),
+    );
+  }
+
+  /// "Gesamtprobe · in 2 Tagen · Anna Berg".
+  static String _when(DashboardSongEntry e) {
+    final date = DashboardUtils.parse(e.date);
+    return [
+      if (e.typeLabel != null && e.typeLabel!.isNotEmpty) e.typeLabel!,
+      date != null ? DashboardUtils.relativeDays(date) : e.dateLabel,
+      if (e.conductorName != null && e.conductorName!.isNotEmpty) e.conductorName!,
+    ].join(' · ');
   }
 }

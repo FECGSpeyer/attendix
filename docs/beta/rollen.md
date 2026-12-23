@@ -30,7 +30,7 @@ Monats- und Jahrespläne. Siehe [Organisationsverantwortliche](szenarien/organis
 
 ## Welche Reiter sieht wer?
 
-| Rolle | Heute | Termine | Mitglieder | Werke | Ich | Verwaltung |
+| Rolle | Heute | Termine | Mitglieder | Werke | Mehr | Verwaltung |
 |-------|:-----:|:-------:|:----------:|:-----:|:---:|:----------:|
 | Administrator | ja | alle der Gruppe | volle Liste | ja | ja | ja |
 | Verantwortlicher | ja | alle der Gruppe | volle Liste | ja | ja | ja, Admins nur ansehen |
@@ -72,11 +72,11 @@ Dazu gilt:
 | Admins verwalten | nur Administrator |
 | Benachrichtigungen einstellen, Kalender abonnieren | alle außer Bewerbern |
 | „Team“ (Besprechungen und Aufgaben) | Leitung immer. Andere, wenn die Teamorganisation an ist und sie zum Team gehören oder Aufgaben haben. |
-| Chat-Assistent | alle außer Bewerbern, wenn die Gruppe ihn eingeschaltet hat |
+| Chat-Assistent | alle außer Bewerbern, wenn ein Admin ihn für die Gruppe eingeschaltet hat (zuerst aus) |
 
 ## Schalter der Gruppe
 
-Unter „Ich“ › „Mein Orchester“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
+Unter „Mehr“ › „Mein Orchester“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
 mit der Zahl ihrer Personen: „Leitung“ (Admin, Verantwortliche), „Mitglieder
 und Helfer“ (Helfer, Stimmführer, Mitglied) und „Weitere Zugänge“ (Eltern,
 Beobachter).
@@ -119,7 +119,7 @@ Stimmführer ist ein Zusatz zu Mitglied oder Helfer.
 |----------|---------|
 | „Alle Termine zeigen“ | Mitglieder sehen auch Termine, zu denen sie nicht eingeladen sind. |
 | „Mitglieder-Tab für alle“ | Auch Mitglieder, Helfer und Stimmführer sehen die einfache Mitgliederliste. |
-| „Sich selbst pausieren“ | Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer. |
+| „Sich selbst pausieren“ | Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer. |
 | „Abwesenheit selbst eintragen“ | Sich für einen Zeitraum abmelden, zum Beispiel für den Urlaub. |
 
 Die ersten beiden stehen auf der Seite unter „Sieht“, die anderen unter
@@ -131,7 +131,7 @@ Unten auf der Liste der Rollen, nicht bei einer einzelnen Rolle:
 
 | Schalter | Wirkung |
 |----------|---------|
-| „Chat-Assistent (Beta)“ | Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden. |
+| „Chat-Assistent (Beta)“ | Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden. Zuerst aus; solange er aus ist, sieht ihn niemand. Nur Administratoren ändern diesen Schalter. In mehreren Gruppen zählt die geöffnete, andere Gruppen nutzt der Chat nur, wenn er dort auch an ist. |
 | „Dateiablage für alle lesbar“ | Sonst lesen nur Leitung und Helfer. Hochladen darf immer nur die Leitung. Nur Administratoren ändern diesen Schalter. |
 
 ## Warum sehe ich etwas nicht?
@@ -140,7 +140,7 @@ Die häufigsten Gründe:
 
 1. **Die Rolle erlaubt es nicht.** Siehe die Tabellen oben.
 2. **Ein Schalter der Gruppe ist aus.** Zum Beispiel fehlt „Abwesenheit
-   eintragen“ unter „Ich“, solange die Leitung es nicht erlaubt.
+   eintragen“ unter „Mehr“, solange die Leitung es nicht erlaubt.
 3. **Die Gruppe nutzt die Funktion nicht.** Zum Beispiel gibt es ohne
    Dienstplan keine „Offenen Dienste“ und ohne Teamorganisation kein „Team“.
 4. **Du bist in dieser Gruppe nicht als Mitglied eingetragen.** Dann gibt es

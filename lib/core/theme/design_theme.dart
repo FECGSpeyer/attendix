@@ -55,7 +55,7 @@ class RdType {
         fontFamilyFallback: p.serifHeadings ? rdSerifFallback : null,
       );
 
-  /// "Heute", "Ich" (34).
+  /// "Heute", "Mehr" (34).
   static TextStyle largeTitle(RdPalette p) => _head(p, 34, spacing: -0.5);
 
   /// Sub page title ("Darstellung", 30).

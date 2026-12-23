@@ -21,7 +21,7 @@ import '../../../../core/providers/self_service_providers.dart';
 import '../../../../core/providers/signout_providers.dart';
 import '../../../../core/providers/team_org_providers.dart' show myTasksProvider;
 import '../../data/providers/today_providers.dart' show rdSignoutDataProvider;
-import '../../data/providers/today_layout_providers.dart' show todayAbsencesProvider, visibleTodayCardsProvider;
+import '../../data/providers/today_layout_providers.dart' show todayAbsencesProvider, todayCurrentSongsProvider, visibleTodayCardsProvider;
 import '../../data/today_layout.dart' show TodayCardIds;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
@@ -63,6 +63,7 @@ class RdTodayPage extends ConsumerWidget {
       ref.invalidate(criticalPlayersProvider);
       ref.invalidate(dashboardPersonsProvider);
       ref.invalidate(todayAbsencesProvider);
+      ref.invalidate(todayCurrentSongsProvider);
       ref.invalidate(orgPlansProvider);
       ref.invalidate(mySharedPlansProvider);
       // Desktop: holidays, Werke and the Werke of the next Termin.
