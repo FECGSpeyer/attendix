@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.195.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Stimmgerät und Metronom direkt öffnen: über das App-Symbol (lange drücken), als Widget, auf dem iPhone auch im Sperrbildschirm und Kontrollzentrum (ab iOS 18), auf Android als Schnelleinstellungs-Kachel"
+      ]
+    },
+    {
       "version": "0.194.0",
       "date": "23.12.2026",
       "changes": [
