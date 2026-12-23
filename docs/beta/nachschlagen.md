@@ -186,6 +186,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Später kommen | M-03 |
 | Sprache | M-30 |
 | Stimmführer | S-01 bis S-03 |
+| Stimmgerät | M-39, M-38 |
 | Tastatur | H-09 |
 | Termin anlegen | H-10, L-04 |
 | Termin löschen | L-12 |

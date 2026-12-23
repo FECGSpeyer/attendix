@@ -14008,6 +14008,206 @@
   "@practiceTuner": {
     "description": "practice.tuner"
   },
+  "practiceTunerA4": "Kammerton a′",
+  "@practiceTunerA4": {
+    "description": "practice.tunerA4"
+  },
+  "practiceTunerA4Hint": "Gilt für Stimmgerät und Referenzton, nur auf diesem Gerät.",
+  "@practiceTunerA4Hint": {
+    "description": "practice.tunerA4Hint"
+  },
+  "practiceTunerAutoString": "Automatisch",
+  "@practiceTunerAutoString": {
+    "description": "practice.tunerAutoString"
+  },
+  "practiceTunerBandBb": "Blasorchester-B",
+  "@practiceTunerBandBb": {
+    "description": "practice.tunerBandBb"
+  },
+  "practiceTunerCents": "{cents} Cent",
+  "@practiceTunerCents": {
+    "description": "practice.tunerCents",
+    "placeholders": {
+      "cents": {}
+    }
+  },
+  "practiceTunerChromatic": "Chromatisch",
+  "@practiceTunerChromatic": {
+    "description": "practice.tunerChromatic"
+  },
+  "practiceTunerChromaticHint": "Erkennt jeden Ton, auch für Gesang und Klavier",
+  "@practiceTunerChromaticHint": {
+    "description": "practice.tunerChromaticHint"
+  },
+  "practiceTunerGauge": "Stimmanzeige",
+  "@practiceTunerGauge": {
+    "description": "practice.tunerGauge"
+  },
+  "practiceTunerGroupOther": "Alle anderen",
+  "@practiceTunerGroupOther": {
+    "description": "practice.tunerGroupOther"
+  },
+  "practiceTunerGroupPlucked": "Zupfinstrumente",
+  "@practiceTunerGroupPlucked": {
+    "description": "practice.tunerGroupPlucked"
+  },
+  "practiceTunerGroupStrings": "Streicher",
+  "@practiceTunerGroupStrings": {
+    "description": "practice.tunerGroupStrings"
+  },
+  "practiceTunerGroupWind": "Blasinstrumente",
+  "@practiceTunerGroupWind": {
+    "description": "practice.tunerGroupWind"
+  },
+  "practiceTunerHz": "{hz} Hz",
+  "@practiceTunerHz": {
+    "description": "practice.tunerHz",
+    "placeholders": {
+      "hz": {}
+    }
+  },
+  "practiceTunerInKey": "in {key}",
+  "@practiceTunerInKey": {
+    "description": "practice.tunerInKey",
+    "placeholders": {
+      "key": {}
+    }
+  },
+  "practiceTunerInTune": "Gestimmt",
+  "@practiceTunerInTune": {
+    "description": "practice.tunerInTune"
+  },
+  "practiceTunerInstrument": "Instrument",
+  "@practiceTunerInstrument": {
+    "description": "practice.tunerInstrument"
+  },
+  "practiceTunerLast": "{instrument} · a′ = {hz} Hz",
+  "@practiceTunerLast": {
+    "description": "practice.tunerLast",
+    "placeholders": {
+      "instrument": {},
+      "hz": {}
+    }
+  },
+  "practiceTunerListen": "Spiel einen Ton",
+  "@practiceTunerListen": {
+    "description": "practice.tunerListen"
+  },
+  "practiceTunerLoosen": "Saite etwas lockern",
+  "@practiceTunerLoosen": {
+    "description": "practice.tunerLoosen"
+  },
+  "practiceTunerMicDenied": "Das Stimmgerät braucht das Mikrofon. Erlaube es in den Einstellungen deines Geräts.",
+  "@practiceTunerMicDenied": {
+    "description": "practice.tunerMicDenied"
+  },
+  "practiceTunerMicUnavailable": "Auf diesem Gerät ist kein Mikrofon verfügbar.",
+  "@practiceTunerMicUnavailable": {
+    "description": "practice.tunerMicUnavailable"
+  },
+  "practiceTunerMine": "Dein Instrument",
+  "@practiceTunerMine": {
+    "description": "practice.tunerMine"
+  },
+  "practiceTunerOrchestraA": "Orchester-A",
+  "@practiceTunerOrchestraA": {
+    "description": "practice.tunerOrchestraA"
+  },
+  "practiceTunerPlayNote": "Ton {note} spielen",
+  "@practiceTunerPlayNote": {
+    "description": "practice.tunerPlayNote",
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "practiceTunerPrivacy": "Der Ton wird nur auf dem Gerät ausgewertet, nichts wird aufgenommen.",
+  "@practiceTunerPrivacy": {
+    "description": "practice.tunerPrivacy"
+  },
+  "practiceTunerPullOut": "Etwas herausziehen",
+  "@practiceTunerPullOut": {
+    "description": "practice.tunerPullOut"
+  },
+  "practiceTunerPushIn": "Etwas hineinschieben",
+  "@practiceTunerPushIn": {
+    "description": "practice.tunerPushIn"
+  },
+  "practiceTunerRetry": "Erneut versuchen",
+  "@practiceTunerRetry": {
+    "description": "practice.tunerRetry"
+  },
+  "practiceTunerSounding": "Klingend",
+  "@practiceTunerSounding": {
+    "description": "practice.tunerSounding"
+  },
+  "practiceTunerSoundsAs": "klingt {note}",
+  "@practiceTunerSoundsAs": {
+    "description": "practice.tunerSoundsAs",
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "practiceTunerStandardTuning": "Standard",
+  "@practiceTunerStandardTuning": {
+    "description": "practice.tunerStandardTuning"
+  },
+  "practiceTunerStopTone": "Ton aus",
+  "@practiceTunerStopTone": {
+    "description": "practice.tunerStopTone"
+  },
+  "practiceTunerStringTuned": "gestimmt",
+  "@practiceTunerStringTuned": {
+    "description": "practice.tunerStringTuned"
+  },
+  "practiceTunerTighten": "Saite etwas fester spannen",
+  "@practiceTunerTighten": {
+    "description": "practice.tunerTighten"
+  },
+  "practiceTunerToneNote": "Ton {note}",
+  "@practiceTunerToneNote": {
+    "description": "practice.tunerToneNote",
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "practiceTunerTooHigh": "Zu hoch",
+  "@practiceTunerTooHigh": {
+    "description": "practice.tunerTooHigh"
+  },
+  "practiceTunerTooLow": "Zu tief",
+  "@practiceTunerTooLow": {
+    "description": "practice.tunerTooLow"
+  },
+  "practiceTunerTuneString": "Saite {note} stimmen",
+  "@practiceTunerTuneString": {
+    "description": "practice.tunerTuneString",
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "practiceTunerTuning": "Stimmung",
+  "@practiceTunerTuning": {
+    "description": "practice.tunerTuning"
+  },
+  "practiceTunerWritten": "Notiert",
+  "@practiceTunerWritten": {
+    "description": "practice.tunerWritten"
+  },
+  "practiceTunerWrittenAs": "notiert {note}",
+  "@practiceTunerWrittenAs": {
+    "description": "practice.tunerWrittenAs",
+    "placeholders": {
+      "note": {}
+    }
+  },
+  "practiceTunerYouPlay": "Du spielst {written} · klingt {sounding}",
+  "@practiceTunerYouPlay": {
+    "description": "practice.tunerYouPlay",
+    "placeholders": {
+      "written": {},
+      "sounding": {}
+    }
+  },
   "protocolAdd": "Hinzufügen",
   "@protocolAdd": {
     "description": "protocol.add"

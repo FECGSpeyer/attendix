@@ -54,6 +54,7 @@ void main() {
     expect(at('/messages/5', manage: false), isNull);
     expect(at('/ich/verwaltung/auswertung', manage: false), isNull);
     expect(at('/ich/metronom', manage: false, team: false), RdSideExtra.metronome);
+    expect(at('/ich/stimmgeraet', manage: false, team: false), RdSideExtra.tuner);
     expect(at('/termine/3'), isNull);
     expect(at('/ich'), isNull);
   });

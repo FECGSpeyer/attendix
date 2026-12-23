@@ -13,22 +13,22 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../data/metronome_engine.dart';
-import '../../data/metronome_player.dart';
+import '../../data/practice_audio_player.dart';
 import '../../data/practice_settings.dart';
 
 /// Name of a click sound.
 String metronomeSoundName(AppLocalizations l10n, MetronomeSound sound) => switch (sound) {
-      MetronomeSound.click => l10n.practiceSoundClick,
-      MetronomeSound.wood => l10n.practiceSoundWood,
-      MetronomeSound.beep => l10n.practiceSoundBeep,
-    };
+  MetronomeSound.click => l10n.practiceSoundClick,
+  MetronomeSound.wood => l10n.practiceSoundWood,
+  MetronomeSound.beep => l10n.practiceSoundBeep,
+};
 
 String _subdivisionName(AppLocalizations l10n, MetronomeSubdivision s) => switch (s) {
-      MetronomeSubdivision.quarter => l10n.practiceSubQuarter,
-      MetronomeSubdivision.eighth => l10n.practiceSubEighth,
-      MetronomeSubdivision.triplet => l10n.practiceSubTriplet,
-      MetronomeSubdivision.sixteenth => l10n.practiceSubSixteenth,
-    };
+  MetronomeSubdivision.quarter => l10n.practiceSubQuarter,
+  MetronomeSubdivision.eighth => l10n.practiceSubEighth,
+  MetronomeSubdivision.triplet => l10n.practiceSubTriplet,
+  MetronomeSubdivision.sixteenth => l10n.practiceSubSixteenth,
+};
 
 /// Ich › Üben › Metronom: tempo, time signature, subdivision, sound; the
 /// last setting is kept on this device.
@@ -40,7 +40,7 @@ class MetronomePage extends ConsumerStatefulWidget {
 }
 
 class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTickerProviderStateMixin {
-  late final MetronomePlayer _player;
+  late final PracticeAudioPlayer _player;
   late final Ticker _ticker = createTicker(_onTick);
   final _tap = TapTempo();
   MetronomeLoop? _loop;
@@ -56,7 +56,7 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
   @override
   void initState() {
     super.initState();
-    _player = MetronomePlayer(ref.read(audioPlayerFactoryProvider));
+    _player = PracticeAudioPlayer(ref.read(audioPlayerFactoryProvider), fileName: 'metronome');
   }
 
   @override
@@ -74,13 +74,8 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
     if (beat != _beat) setState(() => _beat = beat);
   }
 
-  MetronomeLoop _buildLoop(PracticeSettings s) => buildMetronomeLoop(
-        bpm: s.bpm,
-        meter: s.meter,
-        subdivision: s.subdivision,
-        accent: s.accent,
-        sound: s.sound,
-      );
+  MetronomeLoop _buildLoop(PracticeSettings s) =>
+      buildMetronomeLoop(bpm: s.bpm, meter: s.meter, subdivision: s.subdivision, accent: s.accent, sound: s.sound);
 
   Future<void> _start() async {
     final l10n = context.l10n;
@@ -91,7 +86,7 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
         _loop = loop;
         _beat = -1;
       });
-      await _player.play(loop);
+      await _player.playLoop(loop.wav);
       if (!_ticker.isActive) _ticker.start();
     } catch (_) {
       if (!mounted) return;
@@ -145,24 +140,25 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
       useRootNavigator: true,
       showDragHandle: true,
       backgroundColor: context.rd.bg,
-      builder: (sheet) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: RdGroupedList(
-            children: [
-              for (final sound in MetronomeSound.values)
-                RdListRow(
-                  title: metronomeSoundName(l10n, sound),
-                  selected: sound == current,
-                  showChevron: false,
-                  trailing: sound == current ? Icon(Icons.check, color: sheet.rd.primary) : null,
-                  onTap: () => Navigator.of(sheet).pop(sound),
-                ),
-            ],
+      builder:
+          (sheet) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: RdGroupedList(
+                children: [
+                  for (final sound in MetronomeSound.values)
+                    RdListRow(
+                      title: metronomeSoundName(l10n, sound),
+                      selected: sound == current,
+                      showChevron: false,
+                      trailing: sound == current ? Icon(Icons.check, color: sheet.rd.primary) : null,
+                      onTap: () => Navigator.of(sheet).pop(sound),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
     );
     if (picked != null && picked != current) _change(_settings.copyWith(sound: picked));
   }
@@ -181,10 +177,7 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
           onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.me),
         ),
         const SizedBox(height: 4),
-        Semantics(
-          header: true,
-          child: Text(l10n.practiceMetronome, style: RdType.largeTitle(p)),
-        ),
+        Semantics(header: true, child: Text(l10n.practiceMetronome, style: RdType.largeTitle(p))),
         const SizedBox(height: 18),
         RdCard(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
@@ -283,11 +276,7 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
               value: metronomeSoundName(l10n, s.sound),
               onTap: _pickSound,
             ),
-            RdSwitchRow(
-              title: l10n.practiceAccent,
-              value: s.accent,
-              onChanged: (v) => _change(s.copyWith(accent: v)),
-            ),
+            RdSwitchRow(title: l10n.practiceAccent, value: s.accent, onChanged: (v) => _change(s.copyWith(accent: v))),
           ],
         ),
         const SizedBox(height: 24),

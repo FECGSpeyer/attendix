@@ -278,6 +278,11 @@ List<RouteBase> _redesignShellRoutes(Ref ref) => [
         builder: (context, state) => const MetronomePage(),
       ),
       GoRoute(
+        path: 'stimmgeraet',
+        name: 'tuner',
+        builder: (context, state) => const TunerPage(),
+      ),
+      GoRoute(
         path: 'benachrichtigungen',
         builder: (context, state) => const RdNotificationsPage(),
       ),

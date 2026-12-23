@@ -105,6 +105,7 @@ import '../../features/people/presentation/pages/person_edit_page.dart';
 import '../../features/people/presentation/pages/person_history_page.dart';
 import '../../features/profile/presentation/pages/appearance_page.dart';
 import '../../features/practice/presentation/pages/metronome_page.dart';
+import '../../features/practice/presentation/pages/tuner_page.dart';
 import '../../features/messages/presentation/pages/message_compose_page.dart';
 import '../../features/profile/presentation/pages/notifications_page.dart';
 import '../../features/statistics/presentation/pages/stats_page.dart';

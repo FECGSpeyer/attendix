@@ -19,7 +19,7 @@ import 'app_shell.dart';
 
 /// Entries of the desktop sidebar beside the tabs: the most used pages of
 /// the Verwaltung for leads, Team and Hilfe from "Ich".
-enum RdSideExtra { stats, messages, orgPlans, manage, team, metronome, help }
+enum RdSideExtra { stats, messages, orgPlans, manage, team, metronome, tuner, help }
 
 const _helpRoute = '/settings/help';
 /// Team pages: the team organisation and its tasks, topics and protocols.
@@ -52,6 +52,7 @@ RdSideExtra? rdSideExtraFor(String location, {required bool manage, required boo
   }
   if (under(_helpRoute)) return RdSideExtra.help;
   if (under(RedesignRoutes.metronome)) return RdSideExtra.metronome;
+  if (under(RedesignRoutes.tuner)) return RdSideExtra.tuner;
   return null;
 }
 
@@ -177,7 +178,7 @@ class RdSidebar extends ConsumerWidget {
                       rdTeamRoute,
                     ),
                   // Üben: only for people who play an instrument (or chose it).
-                  if (ref.watch(practiceToolsVisibleProvider))
+                  if (ref.watch(practiceToolsVisibleProvider)) ...[
                     item(
                       RdSideExtra.metronome,
                       Icons.timer_outlined,
@@ -185,6 +186,14 @@ class RdSidebar extends ConsumerWidget {
                       l10n.practiceMetronome,
                       RedesignRoutes.metronome,
                     ),
+                    item(
+                      RdSideExtra.tuner,
+                      Icons.graphic_eq_outlined,
+                      Icons.graphic_eq,
+                      l10n.practiceTuner,
+                      RedesignRoutes.tuner,
+                    ),
+                  ],
                   item(RdSideExtra.help, Icons.help_outline, Icons.help, l10n.settingsHelp, _helpRoute),
                 ],
               ),

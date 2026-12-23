@@ -18277,6 +18277,258 @@ abstract class AppLocalizations {
   /// **'Stimmgerät'**
   String get practiceTuner;
 
+  /// practice.tunerA4
+  ///
+  /// In de, this message translates to:
+  /// **'Kammerton a′'**
+  String get practiceTunerA4;
+
+  /// practice.tunerA4Hint
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt für Stimmgerät und Referenzton, nur auf diesem Gerät.'**
+  String get practiceTunerA4Hint;
+
+  /// practice.tunerAutoString
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch'**
+  String get practiceTunerAutoString;
+
+  /// practice.tunerBandBb
+  ///
+  /// In de, this message translates to:
+  /// **'Blasorchester-B'**
+  String get practiceTunerBandBb;
+
+  /// practice.tunerCents
+  ///
+  /// In de, this message translates to:
+  /// **'{cents} Cent'**
+  String practiceTunerCents(Object cents);
+
+  /// practice.tunerChromatic
+  ///
+  /// In de, this message translates to:
+  /// **'Chromatisch'**
+  String get practiceTunerChromatic;
+
+  /// practice.tunerChromaticHint
+  ///
+  /// In de, this message translates to:
+  /// **'Erkennt jeden Ton, auch für Gesang und Klavier'**
+  String get practiceTunerChromaticHint;
+
+  /// practice.tunerGauge
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmanzeige'**
+  String get practiceTunerGauge;
+
+  /// practice.tunerGroupOther
+  ///
+  /// In de, this message translates to:
+  /// **'Alle anderen'**
+  String get practiceTunerGroupOther;
+
+  /// practice.tunerGroupPlucked
+  ///
+  /// In de, this message translates to:
+  /// **'Zupfinstrumente'**
+  String get practiceTunerGroupPlucked;
+
+  /// practice.tunerGroupStrings
+  ///
+  /// In de, this message translates to:
+  /// **'Streicher'**
+  String get practiceTunerGroupStrings;
+
+  /// practice.tunerGroupWind
+  ///
+  /// In de, this message translates to:
+  /// **'Blasinstrumente'**
+  String get practiceTunerGroupWind;
+
+  /// practice.tunerHz
+  ///
+  /// In de, this message translates to:
+  /// **'{hz} Hz'**
+  String practiceTunerHz(Object hz);
+
+  /// practice.tunerInKey
+  ///
+  /// In de, this message translates to:
+  /// **'in {key}'**
+  String practiceTunerInKey(Object key);
+
+  /// practice.tunerInTune
+  ///
+  /// In de, this message translates to:
+  /// **'Gestimmt'**
+  String get practiceTunerInTune;
+
+  /// practice.tunerInstrument
+  ///
+  /// In de, this message translates to:
+  /// **'Instrument'**
+  String get practiceTunerInstrument;
+
+  /// practice.tunerLast
+  ///
+  /// In de, this message translates to:
+  /// **'{instrument} · a′ = {hz} Hz'**
+  String practiceTunerLast(Object instrument, Object hz);
+
+  /// practice.tunerListen
+  ///
+  /// In de, this message translates to:
+  /// **'Spiel einen Ton'**
+  String get practiceTunerListen;
+
+  /// practice.tunerLoosen
+  ///
+  /// In de, this message translates to:
+  /// **'Saite etwas lockern'**
+  String get practiceTunerLoosen;
+
+  /// practice.tunerMicDenied
+  ///
+  /// In de, this message translates to:
+  /// **'Das Stimmgerät braucht das Mikrofon. Erlaube es in den Einstellungen deines Geräts.'**
+  String get practiceTunerMicDenied;
+
+  /// practice.tunerMicUnavailable
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Gerät ist kein Mikrofon verfügbar.'**
+  String get practiceTunerMicUnavailable;
+
+  /// practice.tunerMine
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Instrument'**
+  String get practiceTunerMine;
+
+  /// practice.tunerOrchestraA
+  ///
+  /// In de, this message translates to:
+  /// **'Orchester-A'**
+  String get practiceTunerOrchestraA;
+
+  /// practice.tunerPlayNote
+  ///
+  /// In de, this message translates to:
+  /// **'Ton {note} spielen'**
+  String practiceTunerPlayNote(Object note);
+
+  /// practice.tunerPrivacy
+  ///
+  /// In de, this message translates to:
+  /// **'Der Ton wird nur auf dem Gerät ausgewertet, nichts wird aufgenommen.'**
+  String get practiceTunerPrivacy;
+
+  /// practice.tunerPullOut
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas herausziehen'**
+  String get practiceTunerPullOut;
+
+  /// practice.tunerPushIn
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas hineinschieben'**
+  String get practiceTunerPushIn;
+
+  /// practice.tunerRetry
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get practiceTunerRetry;
+
+  /// practice.tunerSounding
+  ///
+  /// In de, this message translates to:
+  /// **'Klingend'**
+  String get practiceTunerSounding;
+
+  /// practice.tunerSoundsAs
+  ///
+  /// In de, this message translates to:
+  /// **'klingt {note}'**
+  String practiceTunerSoundsAs(Object note);
+
+  /// practice.tunerStandardTuning
+  ///
+  /// In de, this message translates to:
+  /// **'Standard'**
+  String get practiceTunerStandardTuning;
+
+  /// practice.tunerStopTone
+  ///
+  /// In de, this message translates to:
+  /// **'Ton aus'**
+  String get practiceTunerStopTone;
+
+  /// practice.tunerStringTuned
+  ///
+  /// In de, this message translates to:
+  /// **'gestimmt'**
+  String get practiceTunerStringTuned;
+
+  /// practice.tunerTighten
+  ///
+  /// In de, this message translates to:
+  /// **'Saite etwas fester spannen'**
+  String get practiceTunerTighten;
+
+  /// practice.tunerToneNote
+  ///
+  /// In de, this message translates to:
+  /// **'Ton {note}'**
+  String practiceTunerToneNote(Object note);
+
+  /// practice.tunerTooHigh
+  ///
+  /// In de, this message translates to:
+  /// **'Zu hoch'**
+  String get practiceTunerTooHigh;
+
+  /// practice.tunerTooLow
+  ///
+  /// In de, this message translates to:
+  /// **'Zu tief'**
+  String get practiceTunerTooLow;
+
+  /// practice.tunerTuneString
+  ///
+  /// In de, this message translates to:
+  /// **'Saite {note} stimmen'**
+  String practiceTunerTuneString(Object note);
+
+  /// practice.tunerTuning
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmung'**
+  String get practiceTunerTuning;
+
+  /// practice.tunerWritten
+  ///
+  /// In de, this message translates to:
+  /// **'Notiert'**
+  String get practiceTunerWritten;
+
+  /// practice.tunerWrittenAs
+  ///
+  /// In de, this message translates to:
+  /// **'notiert {note}'**
+  String practiceTunerWrittenAs(Object note);
+
+  /// practice.tunerYouPlay
+  ///
+  /// In de, this message translates to:
+  /// **'Du spielst {written} · klingt {sounding}'**
+  String practiceTunerYouPlay(Object written, Object sounding);
+
   /// protocol.add
   ///
   /// In de, this message translates to:

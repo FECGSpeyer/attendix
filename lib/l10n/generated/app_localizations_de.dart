@@ -11382,6 +11382,157 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceTuner => 'Stimmgerät';
 
   @override
+  String get practiceTunerA4 => 'Kammerton a′';
+
+  @override
+  String get practiceTunerA4Hint =>
+      'Gilt für Stimmgerät und Referenzton, nur auf diesem Gerät.';
+
+  @override
+  String get practiceTunerAutoString => 'Automatisch';
+
+  @override
+  String get practiceTunerBandBb => 'Blasorchester-B';
+
+  @override
+  String practiceTunerCents(Object cents) {
+    return '$cents Cent';
+  }
+
+  @override
+  String get practiceTunerChromatic => 'Chromatisch';
+
+  @override
+  String get practiceTunerChromaticHint =>
+      'Erkennt jeden Ton, auch für Gesang und Klavier';
+
+  @override
+  String get practiceTunerGauge => 'Stimmanzeige';
+
+  @override
+  String get practiceTunerGroupOther => 'Alle anderen';
+
+  @override
+  String get practiceTunerGroupPlucked => 'Zupfinstrumente';
+
+  @override
+  String get practiceTunerGroupStrings => 'Streicher';
+
+  @override
+  String get practiceTunerGroupWind => 'Blasinstrumente';
+
+  @override
+  String practiceTunerHz(Object hz) {
+    return '$hz Hz';
+  }
+
+  @override
+  String practiceTunerInKey(Object key) {
+    return 'in $key';
+  }
+
+  @override
+  String get practiceTunerInTune => 'Gestimmt';
+
+  @override
+  String get practiceTunerInstrument => 'Instrument';
+
+  @override
+  String practiceTunerLast(Object instrument, Object hz) {
+    return '$instrument · a′ = $hz Hz';
+  }
+
+  @override
+  String get practiceTunerListen => 'Spiel einen Ton';
+
+  @override
+  String get practiceTunerLoosen => 'Saite etwas lockern';
+
+  @override
+  String get practiceTunerMicDenied =>
+      'Das Stimmgerät braucht das Mikrofon. Erlaube es in den Einstellungen deines Geräts.';
+
+  @override
+  String get practiceTunerMicUnavailable =>
+      'Auf diesem Gerät ist kein Mikrofon verfügbar.';
+
+  @override
+  String get practiceTunerMine => 'Dein Instrument';
+
+  @override
+  String get practiceTunerOrchestraA => 'Orchester-A';
+
+  @override
+  String practiceTunerPlayNote(Object note) {
+    return 'Ton $note spielen';
+  }
+
+  @override
+  String get practiceTunerPrivacy =>
+      'Der Ton wird nur auf dem Gerät ausgewertet, nichts wird aufgenommen.';
+
+  @override
+  String get practiceTunerPullOut => 'Etwas herausziehen';
+
+  @override
+  String get practiceTunerPushIn => 'Etwas hineinschieben';
+
+  @override
+  String get practiceTunerRetry => 'Erneut versuchen';
+
+  @override
+  String get practiceTunerSounding => 'Klingend';
+
+  @override
+  String practiceTunerSoundsAs(Object note) {
+    return 'klingt $note';
+  }
+
+  @override
+  String get practiceTunerStandardTuning => 'Standard';
+
+  @override
+  String get practiceTunerStopTone => 'Ton aus';
+
+  @override
+  String get practiceTunerStringTuned => 'gestimmt';
+
+  @override
+  String get practiceTunerTighten => 'Saite etwas fester spannen';
+
+  @override
+  String practiceTunerToneNote(Object note) {
+    return 'Ton $note';
+  }
+
+  @override
+  String get practiceTunerTooHigh => 'Zu hoch';
+
+  @override
+  String get practiceTunerTooLow => 'Zu tief';
+
+  @override
+  String practiceTunerTuneString(Object note) {
+    return 'Saite $note stimmen';
+  }
+
+  @override
+  String get practiceTunerTuning => 'Stimmung';
+
+  @override
+  String get practiceTunerWritten => 'Notiert';
+
+  @override
+  String practiceTunerWrittenAs(Object note) {
+    return 'notiert $note';
+  }
+
+  @override
+  String practiceTunerYouPlay(Object written, Object sounding) {
+    return 'Du spielst $written · klingt $sounding';
+  }
+
+  @override
   String get protocolAdd => 'Hinzufügen';
 
   @override
