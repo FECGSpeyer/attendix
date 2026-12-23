@@ -926,7 +926,7 @@ void main() {
     expect(_semantics('Deine Antwort: Zugesagt'), findsOneWidget);
     expect(_semantics('Deine Antwort: Offen'), findsOneWidget);
     // Helfer are members: they can report an absence here too.
-    expect(find.text('Abwesend …'), findsOneWidget);
+    expect(find.text('Abwesenheit'), findsOneWidget);
 
     await tester.tap(_semantics('Deine Antwort: Offen'));
     await _settle(tester);
@@ -986,13 +986,23 @@ void main() {
     expect(find.text('Du'), findsNothing);
   });
 
+  testWidgets('Spieler: "Abwesenheit" shrinks to an icon button on a narrow phone', (tester) async {
+    _size(tester, const Size(320, 640));
+    await tester.pumpWidget(_app(Role.player));
+    await _settle(tester);
+
+    expect(find.text('Abwesenheit'), findsNothing);
+    expect(find.bySemanticsLabel('Abwesenheit eintragen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Spieler: answer open Termine right in the list', (tester) async {
     _size(tester, const Size(393, 852));
     await tester.pumpWidget(_app(Role.player));
     await _settle(tester);
 
     expect(find.text('Vergangen · 92 % da'), findsOneWidget);
-    expect(find.text('Abwesend …'), findsOneWidget);
+    expect(find.text('Abwesenheit'), findsOneWidget);
     expect(find.text('1 Termin wartet auf deine Antwort'), findsOneWidget);
     expect(find.text('Probe 11'), findsOneWidget);
     expect(find.text('Bin dabei'), findsOneWidget);

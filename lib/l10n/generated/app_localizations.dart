@@ -26305,7 +26305,7 @@ abstract class AppLocalizations {
   /// redesign.events.absent
   ///
   /// In de, this message translates to:
-  /// **'Abwesend …'**
+  /// **'Abwesenheit'**
   String get redesignEventsAbsent;
 
   /// redesign.events.createFirst

@@ -20538,7 +20538,7 @@
   "@redesignEventYesterday": {
     "description": "redesign.event.yesterday"
   },
-  "redesignEventsAbsent": "Abwesend …",
+  "redesignEventsAbsent": "Abwesenheit",
   "@redesignEventsAbsent": {
     "description": "redesign.events.absent"
   },

@@ -19,56 +19,84 @@ extension _RdEventsFilters on _RdEventsPageState {
   }) {
     final p = context.rd;
     final l10n = context.l10n;
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(l10n.redesignTabEvents, style: RdType.largeTitle(p)),
-          ),
-        ),
-        if (canReportAbsence) ...[
-          RdPillButton(
-            icon: Icons.event_busy_outlined,
-            label: l10n.redesignEventsAbsent,
-            onPressed: () => showRdAbsenceSheet(
-              context,
-              ref,
-              player!,
-              canSelfPause: ref.read(canSelfPauseProvider),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final absencePill = _absenceFitsAsPill(
+          context,
+          constraints.maxWidth,
+          songs: songs.isNotEmpty,
+          inSplit: inSplit,
+        );
+        return Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l10n.redesignTabEvents, style: RdType.largeTitle(p)),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-        ],
-        if (songs.isNotEmpty) ...[
-          RdCircleButton(
-            icon: Icons.music_note_outlined,
-            label: l10n.selfServiceShowCurrentSongs,
-            onPressed: () => showCurrentSongsSheet(context, songs),
-          ),
-          const SizedBox(width: 8),
-        ],
-        RdCircleButton(
-          icon: _searching ? Icons.close : Icons.search,
-          label: _searching ? l10n.redesignEventsSearchClose : l10n.redesignEventsSearch,
-          onPressed: () => _update(() {
-            _searching = !_searching;
-            if (!_searching) {
-              _search.clear();
-              _query = '';
-            }
-          }),
-        ),
-        if (inSplit && _orgSegmentActive()) ...[
-          const SizedBox(width: 8),
-          const RdOrgPlanAddButton(compact: true),
-        ] else if (canCreate && inSplit) ...[
-          const SizedBox(width: 8),
-          const RdEventCreateMenu(compact: true),
-        ],
-      ],
+            if (canReportAbsence) ...[
+              if (absencePill)
+                RdPillButton(
+                  icon: Icons.event_busy_outlined,
+                  label: l10n.redesignEventsAbsent,
+                  semanticLabel: l10n.redesignMeAbsence,
+                  onPressed: () => _openAbsenceSheet(player!),
+                )
+              else
+                RdCircleButton(
+                  icon: Icons.event_busy_outlined,
+                  label: l10n.redesignMeAbsence,
+                  onPressed: () => _openAbsenceSheet(player!),
+                ),
+              const SizedBox(width: 8),
+            ],
+            if (songs.isNotEmpty) ...[
+              RdCircleButton(
+                icon: Icons.music_note_outlined,
+                label: l10n.selfServiceShowCurrentSongs,
+                onPressed: () => showCurrentSongsSheet(context, songs),
+              ),
+              const SizedBox(width: 8),
+            ],
+            RdCircleButton(
+              icon: _searching ? Icons.close : Icons.search,
+              label: _searching ? l10n.redesignEventsSearchClose : l10n.redesignEventsSearch,
+              onPressed: () => _update(() {
+                _searching = !_searching;
+                if (!_searching) {
+                  _search.clear();
+                  _query = '';
+                }
+              }),
+            ),
+            if (inSplit && _orgSegmentActive()) ...[
+              const SizedBox(width: 8),
+              const RdOrgPlanAddButton(compact: true),
+            ] else if (canCreate && inSplit) ...[
+              const SizedBox(width: 8),
+              const RdEventCreateMenu(compact: true),
+            ],
+          ],
+        );
+      },
     );
   }
+
+  /// Whether "Abwesenheit" fits as a labelled pill next to the title. On
+  /// narrow phones, with large text or with extra header buttons it becomes
+  /// an icon button, so neither the title nor the label gets cut off.
+  bool _absenceFitsAsPill(BuildContext context, double width, {required bool songs, required bool inSplit}) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    // Title (~150) + pill (~140) + search (52) at text scale 1.
+    var needed = 342.0 * scale;
+    if (songs) needed += 52;
+    if (inSplit) needed += 52;
+    return width >= needed;
+  }
+
+  void _openAbsenceSheet(Person player) =>
+      showRdAbsenceSheet(context, ref, player, canSelfPause: ref.read(canSelfPauseProvider));
 
   Widget _buildSearchField(BuildContext context) {
     final p = context.rd;
