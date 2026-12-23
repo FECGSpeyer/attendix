@@ -19251,6 +19251,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redesignMembersShowFields => 'Show in list';
+
+  @override
+  String get redesignMembersShowFieldsHint =>
+      'Selected extra fields appear in every row below the name.';
+
+  @override
   String get redesignMembersSplitBy => 'Group by';
 
   @override

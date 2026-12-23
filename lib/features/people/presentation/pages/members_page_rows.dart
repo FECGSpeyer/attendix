@@ -160,7 +160,13 @@ class _MemberRow extends StatelessWidget {
     this.einteilung,
     this.sortHint,
     this.reason,
+    this.fieldTexts = const [],
   });
+
+  /// Extra fields chosen under "In der Liste anzeigen": pills below the
+  /// name, or own lines for fields shown "Unter dem Namen". Never in the
+  /// name's line, so long names keep their room.
+  final List<RdMemberFieldText> fieldTexts;
 
   /// Why the person is a Problemfall ("4-mal unentschuldigt gefehlt").
   final String? reason;
@@ -325,6 +331,27 @@ class _MemberRow extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: RdType.meta(p, size: 13),
+                                ),
+                              ),
+                            for (final f in fieldTexts.where((f) => f.underneath))
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  f.text,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: RdType.meta(p, size: 13),
+                                ),
+                              ),
+                            if (fieldTexts.any((f) => !f.underneath))
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    for (final f in fieldTexts.where((f) => !f.underneath)) RdPill(f.text),
+                                  ],
                                 ),
                               ),
                             if (reason != null)

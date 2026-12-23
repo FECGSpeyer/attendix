@@ -33,6 +33,7 @@ import '../../data/providers/members_view_providers.dart';
 import '../../data/critical_logic.dart';
 import '../../data/members_list_filter.dart';
 import '../../data/members_logic.dart';
+import '../../data/members_shown_fields.dart';
 import '../../data/providers/members_providers.dart' show membersEinteilungOptionsProvider;
 import '../../people_list_utils.dart' show withExtraFieldDefaults;
 import '../../rate_filter_labels.dart' show rateFilterChip;
@@ -194,9 +195,14 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
     final tenant = ref.watch(currentTenantProvider);
     final vos = tenant?.shortName == 'VoS';
     final general = tenant?.type == 'general';
-    final fields = ref.watch(personListExtraFieldsProvider).where(rdMembersFilterableField).toList();
-    final hasChurch = fields.any((f) => f.type == 'bfecg_church');
+    // Extra fields for the rows ("In der Liste anzeigen") and, of those,
+    // the ones to filter by (no free text).
+    final listFields = ref.watch(personListExtraFieldsProvider).where(rdMembersShowableField).toList();
+    final fields = listFields.where(rdMembersFilterableField).toList();
+    final shownFieldIds = ref.watch(rdMembersShownFieldsProvider);
+    final hasChurch = listFields.any((f) => f.type == 'bfecg_church');
     final churches = hasChurch ? ref.watch(churchesProvider).valueOrNull ?? const [] : const <Church>[];
+    final churchNames = {for (final c in churches) if (c.id != null) c.id!: c.name};
     final linkedTenants = ref.watch(allLinkedTenantsProvider).valueOrNull ?? const [];
     // "Auch Mitglied in": while loading nobody, on an error a hint (the
     // chip must never stand over an unfiltered list).
@@ -209,11 +215,11 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
     // Always prepared when the group has such fields, so the count of the
     // sheet matches the list from the first chip on.
     List<Person> prepared(List<Person> list) {
-      if (fields.isEmpty) return list;
+      if (listFields.isEmpty) return list;
       final shared = ref.watch(sharedPersonFieldValuesProvider).valueOrNull ?? const {};
       return withExtraFieldDefaults(
         mergeSharedPersonFieldValues(list, shared),
-        fields,
+        listFields,
         churchIds: [for (final c in churches) if (c.id != null) c.id!],
       );
     }
@@ -313,6 +319,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
           countFor: _countFor,
           groups: [for (final g in groups) if (usedGroups.contains(g.id)) g],
           fields: fields,
+          shownFields: listFields,
           churches: churches,
           linkedTenants: linkedTenants,
           vos: vos,
@@ -555,6 +562,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
               person: person,
               showGroup: s.isRegister,
               sortHint: _sortHint(person, listFilter.sort),
+              fieldTexts: rdMemberFieldTexts(person, listFields, shownFieldIds, churchNames: churchNames),
               percent: filter == RdMembersFilter.pending || person.id == null ? null : percentages[person.id],
               lastCounted: lastCounted,
               seasonRate: rateFilter.isDefault,
