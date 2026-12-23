@@ -20401,6 +20401,35 @@
       }
     }
   },
+  "redesignEventWriteOpen": "Offene anschreiben ({count})",
+  "@redesignEventWriteOpen": {
+    "description": "redesign.event.writeOpen",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "redesignEventWriteOpenBody": "Hallo,\n\nfür {termin} am {datum} haben wir keine Rückmeldung von euch.\n\nWart ihr da, antwortet kurz mit „Ich war doch da“. Wenn nicht, tragt bitte über „Grund nachtragen“ ein, warum. Bitte gebt nächstes Mal vorher Bescheid.\nEuer Team von {instanz}",
+  "@redesignEventWriteOpenBody": {
+    "description": "redesign.event.writeOpenBody",
+    "placeholders": {
+      "termin": {},
+      "datum": {},
+      "instanz": {}
+    }
+  },
+  "redesignEventWriteOpenRecipients": "{count, plural, one {{count} Person ohne Rückmeldung} other {{count} Personen ohne Rückmeldung}} dieses Termins",
+  "@redesignEventWriteOpenRecipients": {
+    "description": "redesign.event.writeOpenRecipients",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "redesignEventWriteOpenTitle": "Wir haben nichts von euch gehört",
+  "@redesignEventWriteOpenTitle": {
+    "description": "redesign.event.writeOpenTitle"
+  },
   "redesignEventYesterday": "gestern",
   "@redesignEventYesterday": {
     "description": "redesign.event.yesterday"

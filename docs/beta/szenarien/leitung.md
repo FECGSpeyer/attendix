@@ -178,13 +178,14 @@ die Leitung kann.
 - **Ergebnis:** Die Person steht nicht mehr im Termin und zählt dort nicht.
 - **Gut zu wissen:** Das lässt sich nicht rückgängig machen.
 
-### L-10 Unentschuldigte nach dem Termin anschreiben
+### L-10 Unentschuldigte oder Offene nach dem Termin anschreiben
 
 - **Wo:** Termine › ein vergangener Termin › „Überblick“ › „Abschluss“
-- **Voraussetzung:** Der Termin hat begonnen und jemand fehlt unentschuldigt.
+- **Voraussetzung:** Der Termin hat begonnen und jemand fehlt unentschuldigt
+  oder hat sich nicht zurückgemeldet (Status Offen).
 - **Schritte:**
-  1. Tippe unter „Abschluss“ auf „Unentschuldigte anschreiben (3)“. Die Zahl
-     nennt, wie viele es sind.
+  1. Tippe unter „Abschluss“ auf „Unentschuldigte anschreiben (3)“ oder auf
+     „Offene anschreiben (2)“. Die Zahl nennt, wie viele es sind.
   2. Prüfe die Nachricht und sende sie.
 - **Ergebnis:** Die Personen bekommen eine Nachricht und können einen Grund
   nachtragen oder „Ich war doch da“ antworten (siehe M-10). Die Antworten
