@@ -7,6 +7,7 @@ import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/notification_settings_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/services/telegram_service.dart';
+import 'package:attendix/data/models/tenant/tenant.dart';
 import 'package:attendix/features/profile/presentation/pages/notifications_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,8 @@ class _RecordingTelegram extends TelegramService {
   @override
   Future<void> updateNotificationConfig(NotificationConfig config) async => saved.add(config);
 }
+
+List<Tenant>? tenantsOverride;
 
 void main() {
   group('NotificationConfig per group', () {
@@ -94,7 +97,7 @@ void main() {
         size: const Size(390, 2400),
         overrides: [
           telegramServiceProvider.overrideWith((ref) => fake = _RecordingTelegram(ref.watch(supabaseClientProvider), row)),
-          userTenantsProvider.overrideWith((ref) async => tenants),
+          userTenantsProvider.overrideWith((ref) async => tenantsOverride ?? tenants),
           currentTenantIdProvider.overrideWithValue(1),
           tenantHasDutyTypesProvider.overrideWith((ref) async => false),
           tenantHasDutyTypesByIdProvider.overrideWith((ref, id) async => false),
@@ -141,6 +144,31 @@ void main() {
       await settle(tester);
       expect(find.text('Aus Kammerchor bekommst du keine Benachrichtigungen.'), findsOneWidget);
       expect(find.text('FÜR MICH'), findsNothing);
+    });
+
+    testWidgets('enabled_tenants null counts as every group; muting one keeps the others', (tester) async {
+      final fake = await pumpPage(tester, {...base, 'enabled_tenants': null, 'tenant_settings': <String, dynamic>{}});
+      expect(find.text('FÜR MICH'), findsOneWidget);
+      await tester.tap(find.text('Benachrichtigungen aus dieser Gruppe'));
+      await settle(tester);
+      expect(fake.saved.single.enabledTenants, [2]);
+    });
+
+    testWidgets('one group: the general switch changes and a leftover group value goes', (tester) async {
+      tenantsOverride = [tenants.first];
+      addTearDown(() => tenantsOverride = null);
+      final fake = await pumpPage(tester, {
+        ...base,
+        'tenant_settings': {
+          '1': {'birthdays': false},
+        },
+      });
+      expect(find.byKey(const Key('rd-notif-group-picker')), findsNothing);
+      await tester.tap(find.text('Geburtstage'));
+      await settle(tester);
+      final saved = fake.saved.single;
+      expect(saved.birthdays, isTrue);
+      expect(saved.tenantSettings, isEmpty);
     });
 
     testWidgets('without the column the page keeps the old group list', (tester) async {

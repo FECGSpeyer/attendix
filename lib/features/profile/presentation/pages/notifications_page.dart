@@ -337,13 +337,16 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
       Semantics(header: true, child: Text(l10n.notifTitle, style: RdType.largeTitle(p))),
       const SizedBox(height: 18),
     ];
-    if (_loading || config == null) {
+    // The groups decide the layout (switches per group), so they load first.
+    final tenantsAsync = ref.watch(userTenantsProvider);
+    final waiting = _loading || (tenantsAsync.isLoading && !tenantsAsync.hasValue);
+    if (waiting || config == null) {
       return RdPage(children: [
         ...header,
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 48),
           child: Center(
-            child: _loading
+            child: waiting
                 ? CircularProgressIndicator(color: p.primary)
                 : Text(l10n.notifFlutterConfigNotFound, style: RdType.body(p)),
           ),
@@ -351,7 +354,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
       ]);
     }
 
-    final tenants = ref.watch(userTenantsProvider).valueOrNull ?? const <Tenant>[];
+    final tenants = tenantsAsync.valueOrNull ?? const <Tenant>[];
     final hasDutyTypes = ref.watch(tenantHasDutyTypesProvider).valueOrNull ?? false;
     final liveActivity = ref.read(liveActivityServiceProvider).hasNativePlugin;
     final hasOrg = ref.watch(currentOrganisationProvider).valueOrNull != null ||
@@ -400,7 +403,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     final groupHasDuties = perGroup
         ? ref.watch(tenantHasDutyTypesByIdProvider(selected!.id!)).valueOrNull ?? false
         : hasDutyTypes;
-    final groupOn = !perGroup || config.isTenantEnabled(selected!.id!);
+    final groupOn = !perGroup || config.isTenantOn(selected!.id!);
 
     final more = <Widget>[
       topicRow(l10n.notifTasks, l10n.redesignNotifTasksHint, NotificationTopic.tasks),
@@ -555,7 +558,7 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
                 key: const Key('rd-notif-group-enabled'),
                 title: l10n.redesignNotifGroupEnabled,
                 value: groupOn,
-                onChanged: (_) => _update(config.toggleTenant(selected!.id!)),
+                onChanged: (_) => _update(config.toggleTenantIn(selected!.id!, [for (final t in groupTenants) t.id!])),
               ),
             ],
           ),

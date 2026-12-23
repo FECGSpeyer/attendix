@@ -282,6 +282,15 @@ class NotificationConfig {
     return copyWith(enabledTenants: current);
   }
 
+  /// Per-group view of [isTenantEnabled]: the servers send from every group
+  /// while `enabled_tenants` is null (rows nobody has saved groups on yet).
+  bool isTenantOn(int tenantId) => enabledTenants == null || enabledTenants!.contains(tenantId);
+
+  /// Mutes or unmutes [tenantId]; a null list first becomes all [groupIds],
+  /// so muting one group keeps the others on.
+  NotificationConfig toggleTenantIn(int tenantId, List<int> groupIds) =>
+      (enabledTenants == null ? copyWith(enabledTenants: List<int>.of(groupIds)) : this).toggleTenant(tenantId);
+
   bool get isConnected => telegramChatId != null && telegramChatId!.isNotEmpty;
 }
 
@@ -343,11 +352,16 @@ class TelegramService {
         telegramChatId: '',
       );
 
-      await _supabase.from('notifications').insert({
-        ...newConfig.toJson(),
-        'created_at': newConfig.createdAt!.toUtc().toIso8601String(),
-      });
-      return newConfig;
+      final inserted = await _supabase
+          .from('notifications')
+          .insert({
+            ...newConfig.toJson(),
+            'created_at': newConfig.createdAt!.toUtc().toIso8601String(),
+          })
+          .select()
+          .maybeSingle();
+      // The stored row also says whether tenant_settings exists.
+      return inserted != null ? NotificationConfig.fromJson(inserted) : newConfig;
     }
 
     return NotificationConfig.fromJson(response);
