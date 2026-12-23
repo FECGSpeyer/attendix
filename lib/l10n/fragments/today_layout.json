@@ -1,0 +1,56 @@
+{
+  "de": {
+    "rdTodayLayout": {
+      "customize": "Heute anpassen",
+      "hint": "Schalte ein, was du auf „Heute“ sehen willst, und zieh die Zeilen in deine Reihenfolge. Das gilt für dich in dieser Gruppe auf allen Geräten.",
+      "hintDesktop": "Schalte ein, was du auf „Heute“ sehen willst. Am Computer bleibt die Aufteilung in zwei Spalten, die Reihenfolge gilt auf dem Handy. Das gilt für dich in dieser Gruppe auf allen Geräten.",
+      "reset": "Zurücksetzen",
+      "move": "Verschieben",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden.",
+      "allHidden": "Auf „Heute“ ist alles ausgeblendet.",
+      "nextEvent": "Nächster Termin",
+      "attention": "Braucht deine Aufmerksamkeit",
+      "myTasks": "Meine Aufgaben",
+      "birthdays": "Geburtstage",
+      "nextPlan": "Ablauf des nächsten Termins",
+      "nextWorks": "Werke des nächsten Termins",
+      "absences": "Abwesenheiten",
+      "memberChanges": "Neu dabei und ausgetreten",
+      "last4Weeks": "letzte 4 Wochen",
+      "last60Days": "letzte 60 Tage",
+      "noAbsences": "Keine Abwesenheiten in den letzten 4 Wochen.",
+      "noMemberChanges": "Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.",
+      "paused": "Pausiert",
+      "absent": "Abwesend",
+      "joined": "Neu",
+      "left": "Ausgetreten"
+    }
+  },
+  "en": {
+    "rdTodayLayout": {
+      "customize": "Customize Today",
+      "hint": "Switch on what you want to see on “Today” and drag the rows into your order. This applies to you in this group on all devices.",
+      "hintDesktop": "Switch on what you want to see on “Today”. On a computer the two columns stay, the order applies on the phone. This applies to you in this group on all devices.",
+      "reset": "Reset",
+      "move": "Move",
+      "saveFailed": "The change could not be saved.",
+      "allHidden": "Everything on “Today” is hidden.",
+      "nextEvent": "Next event",
+      "attention": "Needs your attention",
+      "myTasks": "My tasks",
+      "birthdays": "Birthdays",
+      "nextPlan": "Schedule of the next event",
+      "nextWorks": "Pieces of the next event",
+      "absences": "Absences",
+      "memberChanges": "Joined and left",
+      "last4Weeks": "last 4 weeks",
+      "last60Days": "last 60 days",
+      "noAbsences": "No absences in the last 4 weeks.",
+      "noMemberChanges": "Nobody joined or left in the last 60 days.",
+      "paused": "Paused",
+      "absent": "Absent",
+      "joined": "New",
+      "left": "Left"
+    }
+  }
+}

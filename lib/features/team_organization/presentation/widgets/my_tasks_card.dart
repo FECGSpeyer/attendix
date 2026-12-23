@@ -14,10 +14,13 @@ import '../../team_org_utils.dart';
 /// Used on Heute (leadership and members). Renders nothing when Teamorganisation
 /// is off or nothing is open.
 class MyTasksCard extends ConsumerStatefulWidget {
-  const MyTasksCard({super.key, this.limit = 5});
+  const MyTasksCard({super.key, this.limit = 5, this.padding = const EdgeInsets.only(bottom: 18)});
 
   /// Maximum number of tasks listed in the card.
   final int limit;
+
+  /// Space around the section (only when it shows something).
+  final EdgeInsets padding;
 
   @override
   ConsumerState<MyTasksCard> createState() => _MyTasksCardState();
@@ -84,7 +87,7 @@ class _MyTasksCardState extends ConsumerState<MyTasksCard> {
     final p = context.rd;
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: widget.padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

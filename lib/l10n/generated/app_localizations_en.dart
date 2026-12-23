@@ -14651,6 +14651,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTextYourAnswer => 'Your answer';
 
   @override
+  String get rdTodayLayoutAbsences => 'Absences';
+
+  @override
+  String get rdTodayLayoutAbsent => 'Absent';
+
+  @override
+  String get rdTodayLayoutAllHidden => 'Everything on “Today” is hidden.';
+
+  @override
+  String get rdTodayLayoutAttention => 'Needs your attention';
+
+  @override
+  String get rdTodayLayoutBirthdays => 'Birthdays';
+
+  @override
+  String get rdTodayLayoutCustomize => 'Customize Today';
+
+  @override
+  String get rdTodayLayoutHint =>
+      'Switch on what you want to see on “Today” and drag the rows into your order. This applies to you in this group on all devices.';
+
+  @override
+  String get rdTodayLayoutHintDesktop =>
+      'Switch on what you want to see on “Today”. On a computer the two columns stay, the order applies on the phone. This applies to you in this group on all devices.';
+
+  @override
+  String get rdTodayLayoutJoined => 'New';
+
+  @override
+  String get rdTodayLayoutLast4Weeks => 'last 4 weeks';
+
+  @override
+  String get rdTodayLayoutLast60Days => 'last 60 days';
+
+  @override
+  String get rdTodayLayoutLeft => 'Left';
+
+  @override
+  String get rdTodayLayoutMemberChanges => 'Joined and left';
+
+  @override
+  String get rdTodayLayoutMove => 'Move';
+
+  @override
+  String get rdTodayLayoutMyTasks => 'My tasks';
+
+  @override
+  String get rdTodayLayoutNextEvent => 'Next event';
+
+  @override
+  String get rdTodayLayoutNextPlan => 'Schedule of the next event';
+
+  @override
+  String get rdTodayLayoutNextWorks => 'Pieces of the next event';
+
+  @override
+  String get rdTodayLayoutNoAbsences => 'No absences in the last 4 weeks.';
+
+  @override
+  String get rdTodayLayoutNoMemberChanges =>
+      'Nobody joined or left in the last 60 days.';
+
+  @override
+  String get rdTodayLayoutPaused => 'Paused';
+
+  @override
+  String get rdTodayLayoutReset => 'Reset';
+
+  @override
+  String get rdTodayLayoutSaveFailed => 'The change could not be saved.';
+
+  @override
   String get rdTypeAdd => 'Add';
 
   @override
