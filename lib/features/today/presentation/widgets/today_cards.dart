@@ -12,7 +12,7 @@ import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../shared/widgets/components/desktop.dart' show rdTodayColumns;
-import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show RdListNote, RdSheetHead;
+import '../../../settings/presentation/widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../data/providers/today_layout_providers.dart';
 import '../../data/today_layout.dart';
 import 'today_common.dart';
@@ -24,7 +24,6 @@ String rdTodayCardLabel(AppLocalizations l10n, String id) => switch (id) {
       TodayCardIds.myTasks => l10n.rdTodayLayoutMyTasks,
       TodayCardIds.birthdays => l10n.rdTodayLayoutBirthdays,
       TodayCardIds.nextPlan => l10n.rdTodayLayoutNextPlan,
-      TodayCardIds.nextWorks => l10n.rdTodayLayoutNextWorks,
       TodayCardIds.currentSongs => l10n.rdTodayLayoutCurrentSongs,
       TodayCardIds.absences => l10n.rdTodayLayoutAbsences,
       TodayCardIds.memberChanges => l10n.rdTodayLayoutMemberChanges,
@@ -101,10 +100,29 @@ class _CustomizeSheet extends ConsumerWidget {
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        RdSheetHead(
-          title: l10n.rdTodayLayoutCustomize,
-          cancel: false,
-          onDone: () => Navigator.of(context).pop(),
+        // Title on the left, "Fertig" on the right: the centred head of
+        // RdSheetHead cut "Heute anpassen" off on a phone (it reserves
+        // room for "Abbrechen", which this sheet has not).
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 0, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.rdTodayLayoutCustomize, style: RdType.section(p)),
+                ),
+              ),
+              TextButton(
+                key: const Key('rd-today-customize-done'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  l10n.redesignCommonDone,
+                  style: TextStyle(color: p.link, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
         ),
         RdCard(
           padding: EdgeInsets.zero,
@@ -178,10 +196,10 @@ class _CustomizeSheet extends ConsumerWidget {
 
 /// Section of an old dashboard card: title, grey range on the right, rows.
 class _Section extends StatelessWidget {
-  const _Section({super.key, required this.title, required this.range, required this.top, required this.child});
+  const _Section({super.key, required this.title, this.range, required this.top, required this.child});
 
   final String title;
-  final String range;
+  final String? range;
   final double top;
   final Widget child;
 
@@ -323,7 +341,6 @@ class RdTodayCurrentSongsSection extends ConsumerWidget {
     return _Section(
       key: const Key('rd-today-current-songs'),
       title: l10n.rdTodayLayoutCurrentSongs,
-      range: l10n.rdTodayLayoutPlanned,
       top: top,
       child: _sectionState<DashboardSongEntry>(
         context,

@@ -63,6 +63,15 @@ void main() {
       expect(merged.firstWhere((c) => c.id == TodayCardIds.attention).visible, isTrue);
     });
 
+    test('the dropped part "Werke des nächsten Termins" is ignored when stored', () {
+      final merged = mergeTodayCards([
+        {'id': 'next-works', 'visible': true},
+        {'id': 'current-songs', 'visible': false},
+      ]);
+      expect(merged.map((c) => c.id), isNot(contains('next-works')));
+      expect(merged.first, const TodayCard(TodayCardIds.currentSongs, visible: false));
+    });
+
     test('nothing or garbage stored: defaults', () {
       expect(mergeTodayCards(null), defaultTodayCards());
       expect(mergeTodayCards('x'), defaultTodayCards());
@@ -74,17 +83,17 @@ void main() {
       final lead = availableTodayCards(all, role: Role.responsible, teamOrgEnabled: true).map((c) => c.id);
       expect(lead, TodayCardIds.all);
       final helper = availableTodayCards(all, role: Role.helper, teamOrgEnabled: false).map((c) => c.id);
-      expect(helper, [TodayCardIds.nextEvent, TodayCardIds.nextPlan, TodayCardIds.nextWorks, TodayCardIds.currentSongs]);
+      expect(helper, [TodayCardIds.nextEvent, TodayCardIds.nextPlan, TodayCardIds.currentSongs]);
     });
 
     test('reorder moves among the available parts, the rest stays at the end', () {
       final all = defaultTodayCards();
       final helper = availableTodayCards(all, role: Role.helper, teamOrgEnabled: false);
-      // Werke to the top (onReorderItem: index after removal).
+      // Aktuelle Werke to the top (onReorderItem: index after removal).
       final moved = reorderTodayCards(all, helper, 2, 0);
-      expect(moved.take(3).map((c) => c.id), [TodayCardIds.nextWorks, TodayCardIds.nextEvent, TodayCardIds.nextPlan]);
+      expect(moved.take(3).map((c) => c.id), [TodayCardIds.currentSongs, TodayCardIds.nextEvent, TodayCardIds.nextPlan]);
       expect(moved.length, all.length);
-      expect(moved.skip(3).map((c) => c.id), isNot(contains(TodayCardIds.nextWorks)));
+      expect(moved.skip(3).map((c) => c.id), isNot(contains(TodayCardIds.currentSongs)));
       expect(reorderTodayCards(all, helper, 9, 0), same(all));
     });
   });

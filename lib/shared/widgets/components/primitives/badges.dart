@@ -133,31 +133,41 @@ class RdSectionHeader extends StatelessWidget {
     final p = context.rd;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: RdType.section(p),
-                maxLines: singleLine ? 1 : null,
-                overflow: singleLine ? TextOverflow.ellipsis : null,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: RdType.section(p),
+                  maxLines: singleLine ? 1 : null,
+                  overflow: singleLine ? TextOverflow.ellipsis : null,
+                ),
               ),
             ),
-          ),
-          if (trailing != null)
-            Flexible(
-              child: Text(
-                trailing!,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: RdType.meta(p, size: 13),
+            // At the right edge, at most 45 % wide: a Flexible next to the
+            // Expanded title took half the row and left the text in its
+            // middle ("1 offen", "letzte 4 Wochen").
+            if (trailing != null) ...[
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth.isFinite ? constraints.maxWidth * 0.45 : 200,
+                ),
+                child: Text(
+                  trailing!,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: RdType.meta(p, size: 13),
+                ),
               ),
-            ),
-          if (action != null) action!,
-        ],
+            ],
+            if (action != null) action!,
+          ],
+        ),
       ),
     );
   }

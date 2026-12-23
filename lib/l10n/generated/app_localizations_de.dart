@@ -14871,9 +14871,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdTodayLayoutNextPlan => 'Ablauf des nächsten Termins';
 
   @override
-  String get rdTodayLayoutNextWorks => 'Werke des nächsten Termins';
-
-  @override
   String get rdTodayLayoutNoAbsences =>
       'Keine Abwesenheiten in den letzten 4 Wochen.';
 
@@ -14887,9 +14884,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rdTodayLayoutPaused => 'Pausiert';
-
-  @override
-  String get rdTodayLayoutPlanned => 'geplant';
 
   @override
   String get rdTodayLayoutReset => 'Zurücksetzen';
