@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.193.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Metronom zum Üben: Tempo, Takt, Unterteilung, Tippen und Klang, zu finden unter Ich › Üben für alle, die ein Instrument spielen"
+      ]
+    },
+    {
       "version": "0.192.0",
       "date": "23.12.2026",
       "changes": [
