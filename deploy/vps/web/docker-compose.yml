@@ -2,9 +2,11 @@
 # build/web is rsynced to ./www by the "Deploy VPS" step in
 # .github/workflows/deploy-cloudflare.yml.
 #
-# Adjust TRAEFIK_NETWORK, the entrypoint and the certresolver name to the
-# existing Traefik setup. Host: WEB_HOST (default attendix.de; test.attendix.de
-# until the switch).
+# Traefik settings come from the environment (.env next to this file):
+# TRAEFIK_NETWORK (default proxy), TRAEFIK_CERTRESOLVER (default le),
+# TRAEFIK_ENTRYPOINT (default websecure); defaults match the Traefik on the
+# Attendix VPS. Host: WEB_HOST (default attendix.de; test.attendix.de until
+# the switch).
 services:
   attendix-web:
     image: nginx:1.27-alpine
@@ -19,10 +21,10 @@ services:
       - traefik
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
       - traefik.http.routers.attendix-web.rule=Host(`${WEB_HOST:-attendix.de}`) || Host(`www.${WEB_HOST:-attendix.de}`)
-      - traefik.http.routers.attendix-web.entrypoints=websecure
-      - traefik.http.routers.attendix-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.attendix-web.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.attendix-web.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}
       - traefik.http.services.attendix-web.loadbalancer.server.port=80
 
   attendix-link-preview:
@@ -37,4 +39,4 @@ services:
 networks:
   traefik:
     external: true
-    name: ${TRAEFIK_NETWORK:-traefik}
+    name: ${TRAEFIK_NETWORK:-proxy}
