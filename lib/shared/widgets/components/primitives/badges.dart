@@ -117,7 +117,15 @@ class RdEyebrow extends StatelessWidget {
 
 /// Section heading with an optional action on the right ("Alle").
 class RdSectionHeader extends StatelessWidget {
-  const RdSectionHeader(this.title, {super.key, this.action, this.trailing, this.singleLine = false});
+  const RdSectionHeader(
+    this.title, {
+    super.key,
+    this.action,
+    this.trailing,
+    this.singleLine = false,
+    this.collapsed,
+    this.onToggle,
+  });
 
   final String title;
   final Widget? action;
@@ -128,9 +136,47 @@ class RdSectionHeader extends StatelessWidget {
   /// Truncates instead of wrapping when [action] width changes dynamically.
   final bool singleLine;
 
+  /// With [onToggle] the title folds the section below: a chevron after it
+  /// points down while open and right while folded ([collapsed]).
+  final bool? collapsed;
+  final VoidCallback? onToggle;
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
+    final text = Text(
+      title,
+      style: RdType.section(p),
+      maxLines: singleLine ? 1 : null,
+      overflow: singleLine ? TextOverflow.ellipsis : null,
+    );
+    final folded = collapsed ?? false;
+    final heading = onToggle == null
+        ? Semantics(header: true, child: text)
+        : Semantics(
+            header: true,
+            button: true,
+            expanded: !folded,
+            child: InkWell(
+              key: const Key('rd-section-header-toggle'),
+              onTap: onToggle,
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Flexible(child: text),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: folded ? -0.25 : 0,
+                      duration: const Duration(milliseconds: 160),
+                      child: Icon(Icons.expand_more_rounded, size: 22, color: p.text2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: LayoutBuilder(
@@ -138,15 +184,9 @@ class RdSectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: RdType.section(p),
-                  maxLines: singleLine ? 1 : null,
-                  overflow: singleLine ? TextOverflow.ellipsis : null,
-                ),
-              ),
+              child: onToggle == null
+                  ? heading
+                  : Align(alignment: Alignment.centerLeft, child: heading),
             ),
             // At the right edge, at most 45 % wide: a Flexible next to the
             // Expanded title took half the row and left the text in its

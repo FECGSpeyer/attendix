@@ -25,6 +25,7 @@ import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/data/models/song/song_filter.dart';
 import 'package:attendix/data/repositories/song_repository.dart' show SongTenantSettings;
 import 'package:attendix/features/songs/data/providers/shared_library.dart';
+import 'package:attendix/features/songs/data/providers/work_files_collapsed.dart';
 import 'package:attendix/core/logic/dates.dart';
 import 'package:attendix/core/logic/words.dart';
 import 'package:attendix/features/songs/data/works_logic.dart';
@@ -1044,6 +1045,46 @@ void main() {
       expect(find.text('floete.pdf'), findsOneWidget);
       expect(find.text('Alle Stimmen'), findsNothing);
       expect(find.text('Hinzufügen'), findsOneWidget);
+    });
+
+    testWidgets('Noten & Dateien folds by its heading, stays folded for the next Werk', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_workApp(Role.admin, song: _ouverture, instrument: 13));
+      await _settle(tester);
+      expect(find.text('floete.pdf'), findsOneWidget);
+
+      await tester.tap(find.text('Noten & Dateien · 4'));
+      await _settle(tester);
+      expect(find.text('floete.pdf'), findsNothing);
+      // The count and "Hinzufügen" stay; the score card on top too.
+      expect(find.text('Noten & Dateien · 4'), findsOneWidget);
+      expect(find.text('Hinzufügen'), findsOneWidget);
+      expect(find.text('FÜR DIE LEITUNG'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(rdWorkFilesCollapsedPrefsKey), isTrue);
+
+      // A new page (another Werk) reads the stored choice.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_workApp(Role.admin, song: _ouverture, instrument: 13));
+      await _settle(tester);
+      expect(find.text('floete.pdf'), findsNothing);
+
+      await tester.tap(find.text('Noten & Dateien · 4'));
+      await _settle(tester);
+      expect(find.text('floete.pdf'), findsOneWidget);
+      expect(prefs.getBool(rdWorkFilesCollapsedPrefsKey), isFalse);
+    });
+
+    testWidgets('members fold Noten & Dateien too', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_workApp(Role.player, song: _ouverture));
+      await _settle(tester);
+      expect(find.text('Alle Stimmen'), findsOneWidget);
+      await tester.tap(find.text('Noten & Dateien · 4'));
+      await _settle(tester);
+      expect(find.text('Alle Stimmen'), findsNothing);
+      // Deine Stimme on top stays.
+      expect(find.text('DEINE STIMME'), findsOneWidget);
     });
 
     testWidgets('conductor without a score: all parts on top', (tester) async {
