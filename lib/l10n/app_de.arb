@@ -23455,6 +23455,10 @@
   "@redesignMessagesIntro": {
     "description": "redesign.messages.intro"
   },
+  "redesignNotifAllGroups": "Für alle Gruppen",
+  "@redesignNotifAllGroups": {
+    "description": "redesign.notif.allGroups"
+  },
   "redesignNotifBirthdaysHint": "Morgens um 8 Uhr",
   "@redesignNotifBirthdaysHint": {
     "description": "redesign.notif.birthdaysHint"
@@ -23494,6 +23498,24 @@
   "redesignNotifForMe": "Für mich",
   "@redesignNotifForMe": {
     "description": "redesign.notif.forMe"
+  },
+  "redesignNotifGroupEnabled": "Benachrichtigungen aus dieser Gruppe",
+  "@redesignNotifGroupEnabled": {
+    "description": "redesign.notif.groupEnabled"
+  },
+  "redesignNotifGroupOff": "Aus {group} bekommst du keine Benachrichtigungen.",
+  "@redesignNotifGroupOff": {
+    "description": "redesign.notif.groupOff",
+    "placeholders": {
+      "group": {}
+    }
+  },
+  "redesignNotifGroupScope": "Die Schalter unten gelten nur für {group}.",
+  "@redesignNotifGroupScope": {
+    "description": "redesign.notif.groupScope",
+    "placeholders": {
+      "group": {}
+    }
   },
   "redesignNotifGroups": "Gruppen",
   "@redesignNotifGroups": {
@@ -23550,6 +23572,10 @@
   "redesignNotifRemindersHint": "Vor deinen Terminen",
   "@redesignNotifRemindersHint": {
     "description": "redesign.notif.remindersHint"
+  },
+  "redesignNotifSettingsFor": "Einstellungen für",
+  "@redesignNotifSettingsFor": {
+    "description": "redesign.notif.settingsFor"
   },
   "redesignNotifSignins": "Zusagen",
   "@redesignNotifSignins": {

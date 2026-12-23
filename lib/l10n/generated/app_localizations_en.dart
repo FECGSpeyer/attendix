@@ -19430,6 +19430,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything sent to the group, with read status.';
 
   @override
+  String get redesignNotifAllGroups => 'For all groups';
+
+  @override
   String get redesignNotifBirthdaysHint => 'In the morning at 8';
 
   @override
@@ -19463,6 +19466,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignNotifForMe => 'For me';
+
+  @override
+  String get redesignNotifGroupEnabled => 'Notifications from this group';
+
+  @override
+  String redesignNotifGroupOff(Object group) {
+    return 'You get no notifications from $group.';
+  }
+
+  @override
+  String redesignNotifGroupScope(Object group) {
+    return 'The switches below only apply to $group.';
+  }
 
   @override
   String get redesignNotifGroups => 'Groups';
@@ -19507,6 +19523,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignNotifRemindersHint => 'Before your events';
+
+  @override
+  String get redesignNotifSettingsFor => 'Settings for';
 
   @override
   String get redesignNotifSignins => 'Sign-ins';

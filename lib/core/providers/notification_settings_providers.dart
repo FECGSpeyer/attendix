@@ -45,3 +45,15 @@ final tenantHasDutyTypesProvider = FutureProvider<bool>((ref) async {
     return false;
   }
 });
+
+/// Whether group [tenantId] (one of the user's groups) has duty types: the
+/// notifications page shows "Dienste" per group only where it applies.
+final tenantHasDutyTypesByIdProvider = FutureProvider.family<bool, int>((ref, tenantId) async {
+  final repo = ref.watch(notificationSettingsRepositoryForTenantProvider(tenantId));
+  if (!repo.hasTenantId) return false;
+  try {
+    return await repo.hasDutyTypes();
+  } catch (_) {
+    return false;
+  }
+});

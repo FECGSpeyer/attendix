@@ -51,6 +51,10 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
   /// "Weitere" in "Für mich" is open.
   bool _showMore = false;
 
+  /// The group whose switches are shown (several groups); null = the
+  /// current group.
+  int? _groupId;
+
   /// A link for Telegram is being created (no second request meanwhile).
   bool _creatingTelegramLink = false;
 
@@ -364,12 +368,47 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
     Widget row(String title, String? hint, bool value, NotificationConfig Function(bool) update) =>
         _switch(title, value, (v) => _update(update(v)), subtitle: hint);
 
+    final groupTenants = [for (final t in tenants) if (t.id != null) t];
+    final currentTenantId = ref.watch(currentTenantIdProvider);
+    // Own switches per group once the database has the column and the
+    // account is in more than one group.
+    final perGroup = config.supportsTenantSettings && groupTenants.length > 1;
+    final Tenant? selected = groupTenants.isEmpty
+        ? null
+        : groupTenants.firstWhere((t) => t.id == _groupId,
+            orElse: () => groupTenants.firstWhere((t) => t.id == currentTenantId, orElse: () => groupTenants.first));
+    String groupName(Tenant t) => t.longName.isNotEmpty ? t.longName : t.shortName;
+
+    // One group (or an old database): the general switches; a value the
+    // group still has from earlier (when the account had more groups) is
+    // removed, so the switch shown is the one that applies.
+    final singleId = !perGroup && groupTenants.length == 1 ? groupTenants.first.id : null;
+    bool topic(String t) => perGroup
+        ? config.topicFor(t, selected!.id!)
+        : singleId != null
+            ? config.topicFor(t, singleId)
+            : config.generalTopic(t);
+    NotificationConfig setTopic(String t, bool v) => perGroup
+        ? config.setTopicFor(t, selected!.id!, v)
+        : config.setGeneralTopic(t, v).clearTopicFor(t, singleId);
+    Widget topicRow(String title, String hint, String t) =>
+        _switch(title, topic(t), (v) => _update(setTopic(t, v)), subtitle: hint);
+
+    final groupIsLead = perGroup
+        ? selected!.role == Role.admin.value || selected.role == Role.responsible.value
+        : isLead;
+    final groupHasDuties = perGroup
+        ? ref.watch(tenantHasDutyTypesByIdProvider(selected!.id!)).valueOrNull ?? false
+        : hasDutyTypes;
+    final groupOn = !perGroup || config.isTenantEnabled(selected!.id!);
+
     final more = <Widget>[
-      row(l10n.notifTasks, l10n.redesignNotifTasksHint, config.tasks, set((v) => config.copyWith(tasks: v))),
-      if (isLead)
-        row(l10n.notifChecklist, l10n.redesignNotifChecklistHint, config.checklist,
-            set((v) => config.copyWith(checklist: v))),
-      row(l10n.notifAppUpdates, l10n.redesignNotifUpdatesHint, config.updates, set((v) => config.copyWith(updates: v))),
+      topicRow(l10n.notifTasks, l10n.redesignNotifTasksHint, NotificationTopic.tasks),
+      if (groupIsLead) topicRow(l10n.notifChecklist, l10n.redesignNotifChecklistHint, NotificationTopic.checklist),
+      // App-Updates are not tied to a group: in "Für alle Gruppen" then.
+      if (!perGroup)
+        row(l10n.notifAppUpdates, l10n.redesignNotifUpdatesHint, config.updates,
+            set((v) => config.copyWith(updates: v))),
     ];
 
     return RdPage(
@@ -480,20 +519,66 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
             ],
           ),
         ],
-        if (config.enabled) ...[
+        if (config.enabled && perGroup) ...[
+          const SizedBox(height: 24),
+          RdGroupLabel(l10n.redesignNotifAllGroups),
+          RdGroupedList(
+            children: [
+              row(l10n.notifAppUpdates, l10n.redesignNotifUpdatesHint, config.updates,
+                  set((v) => config.copyWith(updates: v))),
+            ],
+          ),
+          const SizedBox(height: 24),
+          RdGroupLabel(l10n.redesignNotifSettingsFor),
+          RdChipScroller(
+            key: const Key('rd-notif-group-picker'),
+            children: [
+              for (final t in groupTenants)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: RdChoiceChip(
+                    key: Key('rd-notif-group-${t.id}'),
+                    label: groupName(t),
+                    selected: t.id == selected!.id,
+                    onTap: () => setState(() {
+                      _groupId = t.id;
+                      _showMore = false;
+                    }),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          RdGroupedList(
+            children: [
+              RdSwitchRow(
+                key: const Key('rd-notif-group-enabled'),
+                title: l10n.redesignNotifGroupEnabled,
+                value: groupOn,
+                onChanged: (_) => _update(config.toggleTenant(selected!.id!)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              groupOn
+                  ? l10n.redesignNotifGroupScope(groupName(selected!))
+                  : l10n.redesignNotifGroupOff(groupName(selected)),
+              style: RdType.meta(p, size: 13),
+            ),
+          ),
+        ],
+        if (config.enabled && groupOn) ...[
           const SizedBox(height: 24),
           RdGroupLabel(l10n.redesignNotifForMe),
           RdGroupedList(
             children: [
-              row(l10n.notifEventReminders, l10n.redesignNotifRemindersHint, config.reminders,
-                  set((v) => config.copyWith(reminders: v))),
-              row(l10n.notifAnnouncements, l10n.redesignNotifMessagesHint, config.messages,
-                  set((v) => config.copyWith(messages: v))),
-              if (hasDutyTypes)
-                row(l10n.notifDuties, l10n.redesignNotifDutiesHint, config.duties != false,
-                    set((v) => config.copyWith(duties: v))),
-              row(l10n.notifBirthdays, l10n.redesignNotifBirthdaysHint, config.birthdays,
-                  set((v) => config.copyWith(birthdays: v))),
+              topicRow(l10n.notifEventReminders, l10n.redesignNotifRemindersHint, NotificationTopic.reminders),
+              topicRow(l10n.notifAnnouncements, l10n.redesignNotifMessagesHint, NotificationTopic.messages),
+              if (groupHasDuties) topicRow(l10n.notifDuties, l10n.redesignNotifDutiesHint, NotificationTopic.duties),
+              topicRow(l10n.notifBirthdays, l10n.redesignNotifBirthdaysHint, NotificationTopic.birthdays),
               if (_showMore)
                 ...more
               else
@@ -505,42 +590,39 @@ class _RdNotificationsPageState extends ConsumerState<RdNotificationsPage> with 
                 ),
             ],
           ),
-          if (isLead) ...[
+          if (groupIsLead) ...[
             const SizedBox(height: 24),
             RdGroupLabel(l10n.redesignNotifLead),
             RdGroupedList(
               children: [
-                row(l10n.redesignNotifSignouts, l10n.redesignNotifSignoutsHint, config.signouts,
-                    set((v) => config.copyWith(signouts: v))),
-                row(l10n.redesignNotifSignins, l10n.redesignNotifSigninsHint, config.signins,
-                    set((v) => config.copyWith(signins: v))),
-                row(l10n.redesignNotifRegistrations, l10n.redesignNotifRegistrationsHint, config.registrations,
-                    set((v) => config.copyWith(registrations: v))),
-                row(l10n.redesignNotifCriticals, l10n.redesignNotifCriticalsHint, config.criticals,
-                    set((v) => config.copyWith(criticals: v))),
+                topicRow(l10n.redesignNotifSignouts, l10n.redesignNotifSignoutsHint, NotificationTopic.signouts),
+                topicRow(l10n.redesignNotifSignins, l10n.redesignNotifSigninsHint, NotificationTopic.signins),
+                topicRow(l10n.redesignNotifRegistrations, l10n.redesignNotifRegistrationsHint,
+                    NotificationTopic.registrations),
+                topicRow(l10n.redesignNotifCriticals, l10n.redesignNotifCriticalsHint, NotificationTopic.criticals),
               ],
             ),
           ],
-          if (tenants.length > 1) ...[
-            const SizedBox(height: 24),
-            RdGroupLabel(l10n.redesignNotifGroups),
-            RdGroupedList(
-              children: [
-                for (final tenant in tenants)
-                  if (tenant.id != null)
-                    _switch(
-                      tenant.longName.isNotEmpty ? tenant.longName : tenant.shortName,
-                      config.isTenantEnabled(tenant.id!),
-                      (_) => _update(config.toggleTenant(tenant.id!)),
-                    ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(l10n.redesignNotifGroupsHint, style: RdType.meta(p, size: 13)),
-            ),
-          ],
+        ],
+        // Old database (no switches per group yet): mute whole groups only.
+        if (config.enabled && !perGroup && groupTenants.length > 1) ...[
+          const SizedBox(height: 24),
+          RdGroupLabel(l10n.redesignNotifGroups),
+          RdGroupedList(
+            children: [
+              for (final tenant in groupTenants)
+                _switch(
+                  groupName(tenant),
+                  config.isTenantEnabled(tenant.id!),
+                  (_) => _update(config.toggleTenant(tenant.id!)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(l10n.redesignNotifGroupsHint, style: RdType.meta(p, size: 13)),
+          ),
         ],
       ],
     );
