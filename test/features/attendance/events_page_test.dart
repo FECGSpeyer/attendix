@@ -219,6 +219,7 @@ Widget _app(
             typeInfo: 'Gesamtprobe',
             startTime: '23:30',
             endTime: '23:50',
+            percentage: 71,
           ),
           TestFactories.createAttendance(
             id: 22,
@@ -685,6 +686,9 @@ void main() {
     expect(find.text('Herbstprobe'), findsOneWidget);
     expect(find.text('Vorbei'), findsNothing);
     expect(_answers(RegExp('^24 zugesagt')), findsOneWidget);
+    // The percentage of an upcoming Termin, as in the old app.
+    expect(find.text('71 %'), findsOneWidget);
+    expect(find.byKey(const Key('rd-event-percent')), findsOneWidget);
     expect(find.byTooltip('Neuer Termin'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

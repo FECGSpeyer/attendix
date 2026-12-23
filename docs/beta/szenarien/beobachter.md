@@ -28,7 +28,9 @@ Ein Beobachter hat keine eigene Zusage und keine „Verwaltung“.
 - **Schritte:**
   1. Öffne „Termine“. Unter „Kommend“ steht jeder Termin mit den Zahlen der
      Rückmeldungen. Solange sie laden, steht an ihrer Stelle ein grauer
-     Balken; die Karten bleiben dabei gleich hoch.
+     Balken; die Karten bleiben dabei gleich hoch. Rechts neben der Uhrzeit
+     zeigt eine farbige Zahl, wie viel Prozent bisher zugesagt haben (grün ab
+     75 %, orange ab 50 %, sonst rot).
   2. Tippe auf „Vergangen“. Dort steht je Termin, wie viel Prozent anwesend
      waren, und im Knopf der Durchschnitt.
   3. Mit der Lupe suchst du nach Titel oder Ort.
