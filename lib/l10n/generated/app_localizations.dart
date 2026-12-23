@@ -1605,7 +1605,7 @@ abstract class AppLocalizations {
   /// assistant.settings.toggleHint
   ///
   /// In de, this message translates to:
-  /// **'Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden, die Leitung auch Status und Abwesenheiten anderer setzen. Jede Änderung braucht eine Bestätigung. Nur die getippte Nachricht geht an den KI-Dienst.'**
+  /// **'Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden, die Leitung auch Status und Abwesenheiten anderer setzen. Jede Änderung braucht eine Bestätigung. Nur die getippte Nachricht geht an den KI-Dienst. Nur Admins schalten ihn ein oder aus.'**
   String get assistantSettingsToggleHint;
 
   /// assistant.song.lastSung

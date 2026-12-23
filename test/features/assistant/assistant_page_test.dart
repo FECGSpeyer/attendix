@@ -76,10 +76,13 @@ void main() {
       expect(find.text('Frag den Assistenten'), findsOneWidget);
     });
 
-    testWidgets('admins see the hint to switch it on', (tester) async {
-      await tester.pumpWidget(_app(const AssistantEntryCard(), enabled: false));
+    testWidgets('off by default: hidden for admins and Verantwortliche too', (tester) async {
+      for (final role in [Role.admin, Role.responsible]) {
+        await tester.pumpWidget(_app(const AssistantEntryCard(), enabled: false, role: role));
+        expect(find.text('Frag den Assistenten'), findsNothing, reason: role.name);
+      }
+      await tester.pumpWidget(_app(const AssistantEntryCard(), enabled: true));
       expect(find.text('Frag den Assistenten'), findsOneWidget);
-      expect(find.textContaining('noch aus'), findsOneWidget);
     });
   });
 

@@ -320,6 +320,25 @@ void main() {
     expect(RegExp(r'ownAcrossTenants: true').allMatches(apply).length, 2);
     expect(apply, contains('acrossTenants: true'));
   });
+
+  test('other groups only count when the assistant is switched on there', () {
+    final executor = readDartLibrary('lib/features/assistant/data/assistant_executor.dart');
+    final own = _method(executor, 'Future<List<CrossTenantPersonAttendance>> _ownUpcomingAcrossTenants(');
+    expect(own, contains('await _assistantTenantIds()'));
+    expect(own, contains('a.tenantId == _tenantId || (!onlyTenant && switchedOn.contains(a.tenantId))'));
+    final ids = _method(executor, 'Future<Set<int>> _assistantTenantIds(');
+    expect(ids, contains('t.aiAssistantEnabled'));
+    // Cannot load the groups: only the bound group, never all of them.
+    expect(ids, contains('return const {};'));
+  });
+
+  test('off by default, only admins switch it', () {
+    expect(sql, contains('ai_assistant_enabled boolean not null default false'));
+    final settings = readDartLibrary('lib/features/settings/presentation/pages/general_settings_page.dart');
+    final block = settings.substring(settings.indexOf('case RdTenantSettings.assistant:'));
+    final row = block.substring(0, block.indexOf('case RdTenantSettings.reasons:'));
+    expect(row, contains('ref.watch(currentRoleProvider).isAdmin'));
+  });
 }
 
 /// Body of the method starting with [signature] (up to the next member).

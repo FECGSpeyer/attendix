@@ -72,7 +72,7 @@ Dazu gilt:
 | Admins verwalten | nur Administrator |
 | Benachrichtigungen einstellen, Kalender abonnieren | alle außer Bewerbern |
 | „Team“ (Besprechungen und Aufgaben) | Leitung immer. Andere, wenn die Teamorganisation an ist und sie zum Team gehören oder Aufgaben haben. |
-| Chat-Assistent | alle außer Bewerbern, wenn die Gruppe ihn eingeschaltet hat |
+| Chat-Assistent | alle außer Bewerbern, wenn ein Admin ihn für die Gruppe eingeschaltet hat (zuerst aus) |
 
 ## Schalter der Gruppe
 
@@ -131,7 +131,7 @@ Unten auf der Liste der Rollen, nicht bei einer einzelnen Rolle:
 
 | Schalter | Wirkung |
 |----------|---------|
-| „Chat-Assistent (Beta)“ | Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden. |
+| „Chat-Assistent (Beta)“ | Alle in der Gruppe können per Chat Fragen stellen und sich an- oder abmelden. Zuerst aus; solange er aus ist, sieht ihn niemand. Nur Administratoren ändern diesen Schalter. In mehreren Gruppen zählt die geöffnete, andere Gruppen nutzt der Chat nur, wenn er dort auch an ist. |
 | „Dateiablage für alle lesbar“ | Sonst lesen nur Leitung und Helfer. Hochladen darf immer nur die Leitung. Nur Administratoren ändern diesen Schalter. |
 
 ## Warum sehe ich etwas nicht?
