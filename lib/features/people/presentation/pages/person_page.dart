@@ -29,6 +29,7 @@ import '../../../../data/models/person/person.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import 'person_edit_page.dart' show rdRoleLabel;
+import 'person_history_page.dart' show rdPersonHistoryEntryRow;
 import '../../../../core/providers/duty_providers.dart' show hasDutyTypesProvider;
 import '../../../../data/models/player_absence/player_absence.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart' show AppActionSheetAction, showAppActionSheet;
@@ -55,7 +56,7 @@ part 'person_page_sections.dart';
 
 /// Person detail page: the person and everything done with them. Problemfall
 /// ("Gespräch eintragen"), contact links, attendance (with the other groups),
-/// Abwesenheiten and the details; "Bearbeiten" changes the data, "•••" holds
+/// Abwesenheiten, Historie and the details; "Bearbeiten" changes the data, "•••" holds
 /// Pausieren, In andere Gruppe übertragen and Austritt eintragen. Supports
 /// active, pending, and archived states.
 class RdPersonPage extends ConsumerWidget {
@@ -192,12 +193,15 @@ class RdPersonPage extends ConsumerWidget {
         ],
         // The full data to read only for the leads (they would see it in
         // Bearbeiten); others keep the usual info rows.
-        if (left && (role.isAdmin || role.isResponsible))
-          _LeftDetails(person: person)
-        else if (left)
-          _InfoList(person: person)
-        else ...[
+        if (left && (role.isAdmin || role.isResponsible)) ...[
+          _PersonHistorySection(personId: personId),
+          _LeftDetails(person: person),
+        ] else if (left) ...[
+          _PersonHistorySection(personId: personId),
+          _InfoList(person: person),
+        ] else ...[
           if (!person.pending && ref.watch(canManagePlannedAbsencesProvider)) _AbsencesSection(person: person),
+          if (!person.pending) _PersonHistorySection(personId: personId),
           _InfoList(person: person),
         ],
       ],

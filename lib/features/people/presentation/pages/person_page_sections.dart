@@ -153,3 +153,72 @@ class _StatusTile extends StatelessWidget {
     );
   }
 }
+
+/// "Historie": what happened with the person (paused, note changed, talked
+/// to, archived, moved, …), newest first, without the Termine (they are in
+/// "Alle Termine ansehen"). The first few show, "Alle … Einträge zeigen"
+/// opens the rest. Same entries and rights as the Verlauf; removing an
+/// entry stays there.
+class _PersonHistorySection extends ConsumerStatefulWidget {
+  const _PersonHistorySection({required this.personId});
+
+  final int personId;
+
+  /// Entries shown before "Alle … Einträge zeigen".
+  static const collapsedCount = 5;
+
+  @override
+  ConsumerState<_PersonHistorySection> createState() => _PersonHistorySectionState();
+}
+
+class _PersonHistorySectionState extends ConsumerState<_PersonHistorySection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    final history = ref.watch(personHistoryProvider(widget.personId)).valueOrNull;
+    if (history == null) return const SizedBox.shrink();
+    final entries = rdPersonOwnHistory(history);
+    final limit = _PersonHistorySection.collapsedCount;
+    final shown = _expanded || entries.length <= limit ? entries : entries.take(limit).toList();
+    return Padding(
+      key: const Key('rd-person-history'),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RdGroupLabel(l10n.personHistory),
+          if (entries.isEmpty)
+            RdCard(
+              padding: const EdgeInsets.all(14),
+              child: Text(l10n.redesignHistoryEmpty, style: RdType.meta(p, size: 15)),
+            )
+          else
+            RdGroupedList(
+              children: [
+                for (final item in shown) rdPersonHistoryEntryRow(context, item),
+                if (entries.length > limit)
+                  RdListRow(
+                    key: const Key('rd-person-history-toggle'),
+                    title: _expanded ? l10n.rdPersonHistoryShowLess : l10n.rdPersonHistoryShowAll(entries.length),
+                    titleColor: p.link,
+                    leading: Icon(_expanded ? Icons.expand_less : Icons.expand_more, color: p.link),
+                    showChevron: false,
+                    onTap: () => setState(() => _expanded = !_expanded),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The person's own history entries of `personHistoryProvider` (newest
+/// first), without the Termine.
+List<Map<String, dynamic>> rdPersonOwnHistory(List<Map<String, dynamic>> history) => [
+  for (final item in history)
+    if (item['type'] is int && item['type'] != PlayerHistoryType.attendance.value) item,
+];

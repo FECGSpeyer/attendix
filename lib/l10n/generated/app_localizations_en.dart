@@ -13275,6 +13275,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdPersonEditPersonal => 'Personal';
 
   @override
+  String rdPersonHistoryShowAll(Object count) {
+    return 'Show all $count entries';
+  }
+
+  @override
+  String get rdPersonHistoryShowLess => 'Show less';
+
+  @override
   String get rdPersonLeave => 'Record leaving';
 
   @override

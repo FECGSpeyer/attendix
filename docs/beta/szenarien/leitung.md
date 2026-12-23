@@ -327,7 +327,7 @@ die Leitung kann.
   2. Oben erreichst du sie direkt: „Anrufen“, WhatsApp, Telegram oder
      „E-Mail“, je nachdem, was hinterlegt ist.
 - **Ergebnis:** Die Seite zeigt „Anwesenheit“ mit Prozent und den letzten
-  Terminen, „Abwesenheiten“, Geburtstag, „Dabei seit“, „Spielt auf dem Instrument seit“, ausgefüllte
+  Terminen, „Abwesenheiten“, die „Historie“, Geburtstag, „Dabei seit“, „Spielt auf dem Instrument seit“, ausgefüllte
   Zusatzfelder, den „Account“ mit Rolle und deine Notiz. Ist die Person auch in
   anderen deiner Gruppen, steht unter der Anwesenheit „Andere Gruppen“ mit der
   Quote je Gruppe.
@@ -340,6 +340,11 @@ die Leitung kann.
   hängt jede ältere Saison mit ihrer eigenen Quote an. Tippe auf eine
   Saison, um ihre Termine zu sehen. Ganz unten steht „Dabei seit …“ mit der
   Quote über die ganze Zeit.
+  Die „Historie“ zeigt, was mit der Person passiert ist: Pausen, geänderte
+  Notizen, Gespräche, Instrumentwechsel, Austritt oder Übertragung, das
+  Neueste oben. Erst stehen die letzten fünf Einträge, „Alle … Einträge
+  zeigen“ klappt den Rest auf. Tippe auf eine geänderte Notiz, um die alte
+  zu lesen. Einen Eintrag löschst du im „Verlauf“ über ⋯.
 
 ### L-20 Die Daten einer Person ändern
 
