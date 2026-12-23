@@ -119,7 +119,9 @@ struct PracticeToolView: View {
     }
 }
 
-struct PracticeToolWidget: Widget {
+/// Shared configuration for one tool. Not a `Widget` itself: WidgetKit
+/// requires a parameterless `init()`, which a stored `tool` would prevent.
+struct PracticeToolConfiguration {
     let tool: PracticeTool
 
     var body: some WidgetConfiguration {
@@ -136,11 +138,11 @@ struct PracticeToolWidget: Widget {
 }
 
 struct PracticeTunerWidget: Widget {
-    var body: some WidgetConfiguration { PracticeToolWidget(tool: .tuner).body }
+    var body: some WidgetConfiguration { PracticeToolConfiguration(tool: .tuner).body }
 }
 
 struct PracticeMetronomeWidget: Widget {
-    var body: some WidgetConfiguration { PracticeToolWidget(tool: .metronome).body }
+    var body: some WidgetConfiguration { PracticeToolConfiguration(tool: .metronome).body }
 }
 
 // MARK: - Both tools side by side (home screen, medium)
