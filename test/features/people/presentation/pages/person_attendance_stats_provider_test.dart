@@ -126,7 +126,7 @@ void main() {
     // inner-joined attendance.
     expect(providers, contains('repo.getPersonAttendanceStatsRows(personId)'));
     final repo = readDartLibrary('lib/data/repositories/player_repository.dart');
-    final body = repo.substring(repo.indexOf('getPersonAttendanceStatsRows(int personId)'));
+    final body = repo.substring(repo.indexOf('getPersonAttendanceStatsRows(int personId'));
     expect(body.substring(0, body.indexOf('catch (e')), contains(".eq('attendance.tenantId', currentTenantId)"));
   });
 }

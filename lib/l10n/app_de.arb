@@ -17928,6 +17928,40 @@
   "@rdTextLoggingOut": {
     "description": "rdText.loggingOut"
   },
+  "rdTextMeAttendanceGroupCount": "{count, plural, one {{attended} von 1 Termin} other {{attended} von {count} Terminen}}",
+  "@rdTextMeAttendanceGroupCount": {
+    "description": "rdText.meAttendanceGroupCount",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "attended": {}
+    }
+  },
+  "rdTextMeAttendanceGroupNone": "Noch keine Termine, die zählen",
+  "@rdTextMeAttendanceGroupNone": {
+    "description": "rdText.meAttendanceGroupNone"
+  },
+  "rdTextMeAttendanceOtherGroupsAlone": "Deine Anwesenheit in anderen Gruppen",
+  "@rdTextMeAttendanceOtherGroupsAlone": {
+    "description": "rdText.meAttendanceOtherGroupsAlone"
+  },
+  "rdTextMeAttendanceOtherGroupsEmpty": "In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.",
+  "@rdTextMeAttendanceOtherGroupsEmpty": {
+    "description": "rdText.meAttendanceOtherGroupsEmpty"
+  },
+  "rdTextMeAttendanceOtherGroupsFailed": "Die anderen Gruppen konnten nicht geladen werden.",
+  "@rdTextMeAttendanceOtherGroupsFailed": {
+    "description": "rdText.meAttendanceOtherGroupsFailed"
+  },
+  "rdTextMeAttendanceOtherGroupsHide": "Andere Gruppen ausblenden",
+  "@rdTextMeAttendanceOtherGroupsHide": {
+    "description": "rdText.meAttendanceOtherGroupsHide"
+  },
+  "rdTextMeAttendanceOtherGroupsShow": "Andere Gruppen anzeigen",
+  "@rdTextMeAttendanceOtherGroupsShow": {
+    "description": "rdText.meAttendanceOtherGroupsShow"
+  },
   "rdTextMeAttendanceSeason": "Deine Anwesenheit diese Saison",
   "@rdTextMeAttendanceSeason": {
     "description": "rdText.meAttendanceSeason"

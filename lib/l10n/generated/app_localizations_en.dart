@@ -14540,6 +14540,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTextLoggingOut => 'Signing you out …';
 
   @override
+  String rdTextMeAttendanceGroupCount(num count, Object attended) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$attended of $count events',
+      one: '$attended of 1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rdTextMeAttendanceGroupNone => 'No events that count yet';
+
+  @override
+  String get rdTextMeAttendanceOtherGroupsAlone =>
+      'Your attendance in other groups';
+
+  @override
+  String get rdTextMeAttendanceOtherGroupsEmpty =>
+      'You are not listed as a member in your other groups.';
+
+  @override
+  String get rdTextMeAttendanceOtherGroupsFailed =>
+      'Your other groups could not be loaded.';
+
+  @override
+  String get rdTextMeAttendanceOtherGroupsHide => 'Hide other groups';
+
+  @override
+  String get rdTextMeAttendanceOtherGroupsShow => 'Show other groups';
+
+  @override
   String get rdTextMeAttendanceSeason => 'Your attendance this season';
 
   @override

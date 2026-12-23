@@ -5,9 +5,10 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/providers/attendance_providers.dart';
 import '../../../../core/providers/attendance_type_providers.dart';
+import '../../../../core/config/supabase_config.dart' show currentAuthUserIdProvider;
 import '../../../../core/providers/player_providers.dart' show playerRepositoryWithTenantProvider;
 import '../../../../core/providers/profile_providers.dart' show ownProfileProvider;
-import '../../../../core/providers/tenant_providers.dart' show currentTenantProvider;
+import '../../../../core/providers/tenant_providers.dart' show currentTenantProvider, userTenantsProvider;
 import '../../../../core/providers/realtime_providers.dart';
 import '../../../../core/providers/role_permission_providers.dart';
 import '../../../../core/providers/signout_providers.dart';
@@ -15,6 +16,7 @@ import '../../../../core/utils/event_list_utils.dart';
 import '../../../../data/models/attendance/attendance.dart';
 import '../../../../data/models/person/person.dart';
 import '../../../../data/models/tenant/tenant.dart';
+import '../../../../data/repositories/player_repository.dart' show playerRepositoryForTenantProvider;
 import '../../../../data/repositories/sign_in_out_repository.dart'
     show CrossTenantPersonAttendance;
 import '../../../../l10n/l10n.dart';
@@ -261,4 +263,66 @@ final rdOwnSeasonRateProvider = FutureProvider.autoDispose<int?>((ref) async {
     shiftExcusedAsPresent: tenant.shiftExcusedAsPresent,
   );
   return (stats['counted'] ?? 0) == 0 ? null : stats['percentage'];
+});
+
+/// The own season rate in one of the user's other groups ("Mehr",
+/// "Andere Gruppen anzeigen"). [percent] is null while nothing counts yet.
+class OwnGroupRate {
+  const OwnGroupRate({required this.tenant, required this.attended, required this.counted});
+
+  final Tenant tenant;
+  final int attended;
+  final int counted;
+
+  int? get percent => counted == 0 ? null : (attended / counted * 100).round();
+}
+
+/// Whether [tenant] is another group where the user is a member (player or
+/// helper, like the own rate in the current group) – the groups
+/// [rdOwnOtherGroupRatesProvider] lists.
+bool isOwnRateGroup(Tenant tenant, int? currentTenantId) =>
+    tenant.id != null &&
+    tenant.id != currentTenantId &&
+    Role.fromValue(tenant.role ?? 99).canSeeSelfServiceTab &&
+    tenant.role != Role.applicant.value;
+
+/// The own rate in every OTHER group where the user is a member, counted
+/// like [rdOwnSeasonRateProvider] but with that group's season start,
+/// settings and role, in the order of "Meine Gruppen". Only groups with an
+/// own active person; each query is bound to that group's tenantId. A group
+/// that fails to load is left out; when every group fails, the error is
+/// thrown so the page says so instead of "not a member".
+final rdOwnOtherGroupRatesProvider = FutureProvider.autoDispose<List<OwnGroupRate>>((ref) async {
+  ref.watch(attendanceRefetchCounter);
+  final userId = ref.watch(currentAuthUserIdProvider);
+  final currentId = ref.watch(currentTenantProvider)?.id;
+  if (userId == null) return const [];
+  final tenants = await ref.watch(userTenantsProvider.future);
+  final others = [for (final t in tenants) if (isOwnRateGroup(t, currentId)) t];
+  final now = DateTime.now();
+  Object? lastError;
+  var failed = 0;
+  final rates = await Future.wait(others.map((tenant) async {
+    try {
+      final repo = ref.read(playerRepositoryForTenantProvider(tenant.id));
+      final person = await repo.getPlayerByAppId(userId);
+      final id = person?.id;
+      // Pending or archived: no member rate there.
+      if (id == null || person!.pending || (person.left?.isNotEmpty ?? false)) return null;
+      final rows = await repo.getPersonAttendanceStatsRows(id, viewerRole: Role.fromValue(tenant.role ?? 99));
+      final stats = computePersonAttendanceStats(
+        rows,
+        now: now,
+        windowStart: personAttendanceWindowStart(seasonStart: tenant.seasonStart),
+        shiftExcusedAsPresent: tenant.shiftExcusedAsPresent,
+      );
+      return OwnGroupRate(tenant: tenant, attended: stats['attended'] ?? 0, counted: stats['counted'] ?? 0);
+    } catch (e) {
+      failed++;
+      lastError = e;
+      return null;
+    }
+  }));
+  if (others.isNotEmpty && failed == others.length) throw lastError!;
+  return [for (final r in rates) if (r != null) r];
 });

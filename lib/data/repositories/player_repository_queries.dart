@@ -250,7 +250,11 @@ mixin _PlayerQueriesMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin, 
   /// person_attendances of [personId] with the fields the attendance
   /// statistics need. Tenant filter via the inner-joined attendance
   /// (person_attendances has no tenantId column).
-  Future<List<Map<String, dynamic>>> getPersonAttendanceStatsRows(int personId) async {
+  ///
+  /// [viewerRole] is the user's role in this repository's tenant when that
+  /// is not the current group ("Mehr" lists the own rate of every group);
+  /// it decides whether archived Termine count.
+  Future<List<Map<String, dynamic>>> getPersonAttendanceStatsRows(int personId, {Role? viewerRole}) async {
     try {
       final response = await fetchAllPages<Map<String, dynamic>>((from, to) async => await supabase
           .from('person_attendances')
@@ -262,7 +266,7 @@ mixin _PlayerQueriesMixin on _PlayerRepositoryCore, _PlayerAttendanceSyncMixin, 
           .order('id', ascending: true)
           .range(from, to));
       // Ionic 4.17.24 getPersonAttendances: archived only for admins/responsible.
-      final showArchived = canSeeArchivedAttendances(currentUserRole);
+      final showArchived = canSeeArchivedAttendances(viewerRole ?? currentUserRole);
       return response
           .where((row) =>
               showArchived || !isArchivedRow(row['attendance'] as Map<String, dynamic>?))
