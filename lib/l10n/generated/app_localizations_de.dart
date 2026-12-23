@@ -11275,6 +11275,113 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plansTitle => 'Titel';
 
   @override
+  String get practiceAccent => 'Erste Zählzeit betonen';
+
+  @override
+  String practiceBeatOf(Object beat, Object count) {
+    return 'Schlag $beat von $count';
+  }
+
+  @override
+  String get practiceBpm => 'BPM';
+
+  @override
+  String get practiceFaster => 'Schneller';
+
+  @override
+  String get practiceMeter => 'Takt';
+
+  @override
+  String get practiceMetronome => 'Metronom';
+
+  @override
+  String practiceMetronomeLast(Object bpm, Object meter) {
+    return 'Zuletzt $bpm BPM · $meter';
+  }
+
+  @override
+  String get practiceModeAuto => 'Automatisch';
+
+  @override
+  String get practiceModeAutoHintNot =>
+      'Erscheint, sobald du in einer deiner Gruppen ein Instrument spielst.';
+
+  @override
+  String get practiceModeAutoHintPlays =>
+      'Wird angezeigt, weil du in einer deiner Gruppen ein Instrument spielst.';
+
+  @override
+  String get practiceModeHide => 'Ausblenden';
+
+  @override
+  String get practiceModeHideHint =>
+      'Nie anzeigen, auch wenn du ein Instrument spielst.';
+
+  @override
+  String get practiceModeShow => 'Anzeigen';
+
+  @override
+  String get practiceModeShowHint =>
+      'Immer im Tab „Ich“, in allen deinen Gruppen.';
+
+  @override
+  String get practiceSection => 'Üben';
+
+  @override
+  String get practiceSetting => 'Metronom & Stimmgerät';
+
+  @override
+  String get practiceSlower => 'Langsamer';
+
+  @override
+  String get practiceSound => 'Klang';
+
+  @override
+  String get practiceSoundBeep => 'Piepton';
+
+  @override
+  String get practiceSoundClick => 'Klick';
+
+  @override
+  String get practiceSoundWood => 'Holzblock';
+
+  @override
+  String get practiceStart => 'Start';
+
+  @override
+  String get practiceStartError => 'Das Metronom konnte nicht starten.';
+
+  @override
+  String get practiceStop => 'Stopp';
+
+  @override
+  String get practiceSubEighth => 'Achtel';
+
+  @override
+  String get practiceSubQuarter => 'Viertel';
+
+  @override
+  String get practiceSubSixteenth => '16tel';
+
+  @override
+  String get practiceSubTriplet => 'Triole';
+
+  @override
+  String get practiceSubdivision => 'Unterteilung';
+
+  @override
+  String get practiceTap => 'Tippen';
+
+  @override
+  String get practiceTapHint => 'Mehrmals im Tempo tippen';
+
+  @override
+  String get practiceTempo => 'Tempo';
+
+  @override
+  String get practiceTuner => 'Stimmgerät';
+
+  @override
   String get protocolAdd => 'Hinzufügen';
 
   @override

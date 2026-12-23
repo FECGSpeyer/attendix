@@ -46,6 +46,8 @@ import '../../../../shared/widgets/components/group_switch.dart';
 import '../../../../shared/widgets/components/logo.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../songs/presentation/widgets/work/work_files.dart' show rdWorkFilesMinWidth, showRdWorkFilesShortcuts;
+import '../../../practice/data/practice_settings.dart' show practiceSettingsProvider;
+import '../../../practice/presentation/widgets/practice_section.dart';
 import 'appearance_page.dart' show rdModeName, rdWorldName;
 
 /// REDESIGN: tab "Ich" (canvas E1): own profile, things for me, the app,
@@ -106,6 +108,8 @@ class RdMePage extends ConsumerWidget {
         const _ProfileCard(),
         // Chat-Assistent: coloured card right under the profile.
         const AssistantEntryCard(margin: EdgeInsets.only(top: 16)),
+        // Metronom (and later Stimmgerät) for people who play an instrument.
+        const PracticeSection(),
         if (hasGroupSection) ...[
           const SizedBox(height: 20),
           RdGroupLabel(myGroupTitle),
@@ -201,6 +205,12 @@ class RdMePage extends ConsumerWidget {
               title: l10n.redesignAppearanceTitle,
               value: appearance,
               onTap: () => context.push(RedesignRoutes.appearance),
+            ),
+            RdListRow(
+              leading: const RdRowIcon(Icons.timer_outlined),
+              title: l10n.practiceSetting,
+              value: practiceModeName(l10n, ref.watch(practiceSettingsProvider.select((s) => s.mode))),
+              onTap: () => showPracticeModeSheet(context, ref),
             ),
             if (enabledLanguages.length > 1)
               RdListRow(
