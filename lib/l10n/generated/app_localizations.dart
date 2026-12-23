@@ -18160,7 +18160,7 @@ abstract class AppLocalizations {
   /// practice.modeShowHint
   ///
   /// In de, this message translates to:
-  /// **'Immer im Tab „Ich“, in allen deinen Gruppen.'**
+  /// **'Immer im Tab „Mehr“, in allen deinen Gruppen.'**
   String get practiceModeShowHint;
 
   /// practice.section
@@ -19330,7 +19330,7 @@ abstract class AppLocalizations {
   /// rdAdmin.homeMe
   ///
   /// In de, this message translates to:
-  /// **'Unter Ich'**
+  /// **'Unter „Mehr“'**
   String get rdAdminHomeMe;
 
   /// rdAdmin.homeMembers
@@ -21862,7 +21862,7 @@ abstract class AppLocalizations {
   /// rdSettings.perm.pauseHint
   ///
   /// In de, this message translates to:
-  /// **'Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.'**
+  /// **'Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.'**
   String get rdSettingsPermPauseHint;
 
   /// rdSettings.region
@@ -31983,7 +31983,7 @@ abstract class AppLocalizations {
   /// redesign.tab.me
   ///
   /// In de, this message translates to:
-  /// **'Ich'**
+  /// **'Mehr'**
   String get redesignTabMe;
 
   /// redesign.tab.members

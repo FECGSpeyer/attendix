@@ -19,7 +19,7 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
 
 ### A-01 Einen weiteren Administrator hinzufügen
 
-- **Wo:** Ich › Verwaltung › „Rollen und Rechte“ › „Admin“
+- **Wo:** Mehr › Verwaltung › „Rollen und Rechte“ › „Admin“
 - **Schritte:**
   1. Tippe auf „Admin hinzufügen“.
   2. Gib die „E-Mail-Adresse“ der Person ein und tippe auf „Hinzufügen“.
@@ -31,7 +31,7 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
 
 ### A-02 Einen Administrator entfernen
 
-- **Wo:** Ich › Verwaltung › „Rollen und Rechte“ › „Admin“
+- **Wo:** Mehr › Verwaltung › „Rollen und Rechte“ › „Admin“
 - **Schritte:**
   1. Tippe auf den Eintrag und dann auf „Admin entfernen“.
   2. Bestätige.
@@ -46,7 +46,7 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
 
 ### A-03 Die Dateiablage für alle lesbar machen
 
-- **Wo:** Ich › Verwaltung › „Rollen und Rechte“ › „Für alle in der Gruppe“
+- **Wo:** Mehr › Verwaltung › „Rollen und Rechte“ › „Für alle in der Gruppe“
 - **Schritte:**
   1. Schalte „Dateiablage für alle lesbar“ ein.
 - **Ergebnis:** Alle Mitglieder sehen die Dateiablage (siehe H-15). Sonst
@@ -65,7 +65,7 @@ Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 ### A-04 Eine Organisation erstellen oder die Gruppe mit einer verknüpfen
 
-- **Wo:** Ich › Verwaltung › Gruppen-Karte ganz oben › Zeile „Organisation“ (am Computer auf der Übersicht rechts)
+- **Wo:** Mehr › Verwaltung › Gruppen-Karte ganz oben › Zeile „Organisation“ (am Computer auf der Übersicht rechts)
 - **Voraussetzung:** Die Gruppe gehört noch zu keiner Organisation. Die Seite
   zeigt dann „Keine Organisation“.
 - **Schritte:**
@@ -134,7 +134,7 @@ Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 ### A-10 Die Gruppe löschen
 
-- **Wo:** Ich › „Meine Gruppen“
+- **Wo:** Mehr › „Meine Gruppen“
 - **Schritte:**
   1. Tippe bei der Gruppe auf die drei Punkte und dann auf „Gruppe löschen“.
   2. Gib zur Bestätigung den Namen der Gruppe ein.

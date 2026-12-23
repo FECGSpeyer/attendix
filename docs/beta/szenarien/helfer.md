@@ -243,4 +243,4 @@ sieht.
   2. Öffne einen Ordner und tippe auf eine Datei.
 - **Ergebnis:** Die Datei öffnet sich.
 - **Gut zu wissen:** Hochladen und ordnen kann nur die Leitung. In allgemeinen
-  Gruppen ohne Reiter „Werke“ steht die Dateiablage unter „Ich“ › „Dateien“.
+  Gruppen ohne Reiter „Werke“ steht die Dateiablage unter „Mehr“ › „Dateien“.

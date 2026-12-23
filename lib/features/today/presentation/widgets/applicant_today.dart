@@ -10,7 +10,7 @@ import 'join/join_sheet.dart';
 import '../../../../shared/widgets/components/components.dart';
 
 /// REDESIGN: "Heute" of Bewerber (canvas R4): the application is being
-/// checked; no tabs besides "Ich".
+/// checked; no tabs besides "Mehr".
 class RdApplicantToday extends ConsumerWidget {
   const RdApplicantToday({super.key});
 
@@ -71,7 +71,7 @@ class RdApplicantToday extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         // Only the status asks for attention: joining another group is a
-        // link, "Ausloggen" sits in the tab "Ich".
+        // link, "Ausloggen" sits in the tab "Mehr".
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: RdTextLink(

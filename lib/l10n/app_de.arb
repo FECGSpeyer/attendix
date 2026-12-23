@@ -13928,7 +13928,7 @@
   "@practiceModeShow": {
     "description": "practice.modeShow"
   },
-  "practiceModeShowHint": "Immer im Tab „Ich“, in allen deinen Gruppen.",
+  "practiceModeShowHint": "Immer im Tab „Mehr“, in allen deinen Gruppen.",
   "@practiceModeShowHint": {
     "description": "practice.modeShowHint"
   },
@@ -14856,7 +14856,7 @@
   "@rdAdminHomeEvent": {
     "description": "rdAdmin.homeEvent"
   },
-  "rdAdminHomeMe": "Unter Ich",
+  "rdAdminHomeMe": "Unter „Mehr“",
   "@rdAdminHomeMe": {
     "description": "rdAdmin.homeMe"
   },
@@ -16863,7 +16863,7 @@
   "@rdSettingsPermPause": {
     "description": "rdSettings.perm.pause"
   },
-  "rdSettingsPermPauseHint": "Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.",
+  "rdSettingsPermPauseHint": "Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.",
   "@rdSettingsPermPauseHint": {
     "description": "rdSettings.perm.pauseHint"
   },
@@ -25164,7 +25164,7 @@
   "@redesignTabEvents": {
     "description": "redesign.tab.events"
   },
-  "redesignTabMe": "Ich",
+  "redesignTabMe": "Mehr",
   "@redesignTabMe": {
     "description": "redesign.tab.me"
   },

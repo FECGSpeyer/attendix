@@ -11205,7 +11205,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceModeShowHint =>
-      'Always in the “Me” tab, in all your groups.';
+      'Always in the “More” tab, in all your groups.';
 
   @override
   String get practiceSection => 'Practice';
@@ -11950,7 +11950,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAdminHomeEvent => 'In the event under “Program”';
 
   @override
-  String get rdAdminHomeMe => 'Under Me';
+  String get rdAdminHomeMe => 'Under More';
 
   @override
   String get rdAdminHomeMembers => 'In the Members tab';
@@ -13665,7 +13665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdSettingsPermPauseHint =>
-      'Pause and come back under “Me”. Applies to everyone with an own profile, helpers too.';
+      'Pause and come back under “More”. Applies to everyone with an own profile, helpers too.';
 
   @override
   String get rdSettingsRegion => 'State';
@@ -20806,7 +20806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignTabEvents => 'Events';
 
   @override
-  String get redesignTabMe => 'Me';
+  String get redesignTabMe => 'More';
 
   @override
   String get redesignTabMembers => 'Members';

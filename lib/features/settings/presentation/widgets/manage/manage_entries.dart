@@ -83,7 +83,7 @@ final rdManageAccessProvider = Provider.autoDispose<RdManageAccess>((ref) {
   );
 });
 
-/// Whether "Ich" offers "Team" (the team organisation is on): team
+/// Whether "Mehr" offers "Team" (the team organisation is on): team
 /// leaders, the team circle and everyone with own tasks, like the old
 /// settings entries Teamorganisation, Meine Aufgaben, Themen, Protokolle.
 final rdShowTeamProvider = Provider.autoDispose<bool>((ref) {

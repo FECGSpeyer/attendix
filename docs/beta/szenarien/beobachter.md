@@ -5,7 +5,7 @@
 Ein Beobachter sieht den Stand der Gruppe, ändert aber nichts. Die Rolle passt
 zum Beispiel für einen Vorstand, der mitlesen möchte.
 
-**Reiter:** Heute, Termine, Mitglieder, Werke, Ich. In allgemeinen Gruppen
+**Reiter:** Heute, Termine, Mitglieder, Werke, Mehr. In allgemeinen Gruppen
 fehlt „Werke“.
 
 Ein Beobachter hat keine eigene Zusage und keine „Verwaltung“.
@@ -58,7 +58,7 @@ Ein Beobachter hat keine eigene Zusage und keine „Verwaltung“.
 
 ### B-05 Meine eigenen Einstellungen ändern
 
-- **Wo:** Ich
+- **Wo:** Mehr
 - **Schritte:**
   1. Benachrichtigungen, Darstellung, Sprache, Hilfe und Konto funktionieren
      wie beim Mitglied (M-26, M-29 bis M-34).

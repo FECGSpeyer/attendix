@@ -90,7 +90,7 @@ Freigabe warten.
   2. Hast du dich in der Gruppe geirrt, tippe auf „Andere Gruppe beitreten“.
 - **Ergebnis:** Sobald die Leitung dich aufnimmt, bekommst du eine
   Benachrichtigung und siehst die Reiter eines Mitglieds.
-- **Gut zu wissen:** Solange du wartest, gibt es nur „Heute“ und „Ich“. Die
+- **Gut zu wissen:** Solange du wartest, gibt es nur „Heute“ und „Mehr“. Die
   Leitung sieht deine Anmeldung unter „Mitglieder“ › „Wartet“
   ([L-17](leitung.md#l-17-eine-anmeldung-prüfen-und-freigeben)).
 
@@ -100,7 +100,7 @@ Freigabe warten.
 
 ### N-08 Eine eigene Gruppe gründen
 
-- **Wo:** „Eigene Gruppe gründen“ auf der Startseite ohne Gruppe, oder „Ich“ ›
+- **Wo:** „Eigene Gruppe gründen“ auf der Startseite ohne Gruppe, oder „Mehr“ ›
   „Meine Gruppen“ › „Neue Gruppe gründen“
 - **Schritte:**
   1. Wähle Orchester, Chor oder „Andere Gruppe“ und tippe auf „Weiter“.
