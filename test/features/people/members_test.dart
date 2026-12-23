@@ -187,7 +187,14 @@ Widget _membersApp(
   );
 }
 
-Widget _personApp(Role role, MockPlayerRepository repo, {Person? person, int id = 1, bool split = false}) {
+Widget _personApp(
+  Role role,
+  MockPlayerRepository repo, {
+  Person? person,
+  int id = 1,
+  bool split = false,
+  List<Map<String, dynamic>> ownHistory = const [],
+}) {
   final router = GoRouter(
     initialLocation: '/mitglieder/$id',
     routes: [
@@ -229,6 +236,7 @@ Widget _personApp(Role role, MockPlayerRepository repo, {Person? person, int id 
             {'date': _day(-1), 'status': AttendanceStatus.present.value, 'meetingName': 'Probe'},
             {'date': _day(-8), 'status': AttendanceStatus.excused.value, 'meetingName': 'Probe'},
             {'date': _day(-15), 'status': AttendanceStatus.late.value, 'meetingName': 'Probe'},
+            ...ownHistory,
           ]),
       playerAbsencesByPersonIdProvider(id).overrideWith((ref) async => const <PlayerAbsence>[]),
       realtimePlayersProvider.overrideWith((ref) => Stream.value(const <Person>[])),
@@ -842,6 +850,33 @@ void main() {
       expect(find.textContaining('heute'), findsWidgets);
       expect(find.text('Dabei seit'), findsOneWidget);
       expect(find.text('Notiz'), findsOneWidget);
+    });
+
+    testWidgets('Historie shows the own entries without Termine, the rest behind a toggle', (tester) async {
+      final own = [
+        for (var i = 1; i <= 7; i++) {'date': _day(-i * 10), 'type': PlayerHistoryType.paused.value, 'text': 'Grund $i'},
+      ];
+      await tester.pumpWidget(_personApp(Role.admin, _repo(), person: anna, ownHistory: own));
+      await _settle(tester);
+      await tester.ensureVisible(find.byKey(const Key('rd-person-history')));
+      expect(find.text('HISTORIE'), findsOneWidget);
+      // Newest first, five at first; the Termine stay in the Verlauf.
+      expect(find.text('Pausiert: Grund 1'), findsOneWidget);
+      expect(find.text('Pausiert: Grund 5'), findsOneWidget);
+      expect(find.text('Pausiert: Grund 6'), findsNothing);
+      expect(find.text('Probe'), findsNothing);
+      await _tapVisible(tester, find.text('Alle 7 Einträge zeigen'));
+      await _settle(tester);
+      expect(find.text('Pausiert: Grund 7'), findsOneWidget);
+      expect(find.text('Weniger zeigen'), findsOneWidget);
+    });
+
+    testWidgets('Historie without own entries says so', (tester) async {
+      await tester.pumpWidget(_personApp(Role.admin, _repo(), person: anna));
+      await _settle(tester);
+      await tester.ensureVisible(find.byKey(const Key('rd-person-history')));
+      expect(find.text('HISTORIE'), findsOneWidget);
+      expect(find.text('Noch keine Einträge.'), findsOneWidget);
     });
 
     testWidgets('admin: ••• holds Pausieren and Austritt, Bearbeiten opens the edit page', (tester) async {

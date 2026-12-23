@@ -21247,6 +21247,18 @@ abstract class AppLocalizations {
   /// **'Persönlich'**
   String get rdPersonEditPersonal;
 
+  /// rdPerson.historyShowAll
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {count} Einträge zeigen'**
+  String rdPersonHistoryShowAll(Object count);
+
+  /// rdPerson.historyShowLess
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger zeigen'**
+  String get rdPersonHistoryShowLess;
+
   /// rdPerson.leave
   ///
   /// In de, this message translates to:

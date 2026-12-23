@@ -25,7 +25,9 @@
       "deleteConfirm": "Endgültig löschen",
       "deleteInsteadLeave": "Stattdessen Austritt eintragen",
       "deleted": "Die Person wurde gelöscht.",
-      "account": "Account"
+      "account": "Account",
+      "historyShowAll": "Alle {count} Einträge zeigen",
+      "historyShowLess": "Weniger zeigen"
     }
   },
   "en": {
@@ -54,7 +56,9 @@
       "deleteConfirm": "Delete for good",
       "deleteInsteadLeave": "Record leaving instead",
       "deleted": "The person was deleted.",
-      "account": "Account"
+      "account": "Account",
+      "historyShowAll": "Show all {count} entries",
+      "historyShowLess": "Show less"
     }
   }
 }

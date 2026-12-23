@@ -3518,6 +3518,8 @@
   "rdPersonEditInGroup": "In the group",
   "rdPersonEditNotesLabel": "Note · leads only",
   "rdPersonEditPersonal": "Personal",
+  "rdPersonHistoryShowAll": "Show all {count} entries",
+  "rdPersonHistoryShowLess": "Show less",
   "rdPersonLeave": "Record leaving",
   "rdPersonLeaveHint": "Leaves the group, stays in the archive",
   "rdPersonLeaveSheetHint": "The person disappears from the list and upcoming events and can no longer sign in here. History and attendance stay. You can restore them any time under Members › ••• › Archive.",

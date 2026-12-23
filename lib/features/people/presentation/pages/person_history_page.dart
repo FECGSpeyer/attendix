@@ -65,6 +65,33 @@ RdPill rdHistoryStatusPill(AppLocalizations l10n, int status) {
   };
 }
 
+/// Row of a person's own history entry (paused, note changed, archived,
+/// talked to, …): date tile, title and text; a changed note opens the old
+/// note. Used by the Verlauf and the "Historie" of the person page.
+Widget rdPersonHistoryEntryRow(BuildContext context, Map<String, dynamic> item, {Widget? trailing}) {
+  final date = historyDateOf(item);
+  final type = item['type'] as int?;
+  final text = item['text']?.toString() ?? '';
+  final month = date == null ? '' : DateFormat.yMMM(currentIntlLocale()).format(date);
+  final heading = date == null ? '' : historyEntryTitle(type, date);
+  final body = historyEntryBody(type, text);
+  final title = heading.isNotEmpty ? heading : (body.isNotEmpty ? body : month);
+  return RdListRow(
+    leading: RdDateTile(
+      weekday: date == null ? '' : DateFormat.E(currentIntlLocale()).format(date).replaceAll('.', ''),
+      day: date == null ? '–' : '${date.day}',
+    ),
+    title: title,
+    subtitle: heading.isNotEmpty ? body : (body.isNotEmpty ? month : null),
+    showChevron: false,
+    trailing: trailing,
+    // Ionic onHisItemClicked: the old note of a NOTES entry.
+    onTap: type == PlayerHistoryType.notes.value && date != null
+        ? () => showOldHistoryNote(context, date, text)
+        : null,
+  );
+}
+
 int _intOf(Object? v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
 
 class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
@@ -480,9 +507,7 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
     final p = context.rd;
     // Ionic date pipe: local time (history entries are stored as UTC ISO).
     final date = historyDateOf(item);
-    final type = item['type'] as int?;
-    final text = item['text']?.toString() ?? '';
-    final isAttendance = type == PlayerHistoryType.attendance.value;
+    final isAttendance = item['type'] == PlayerHistoryType.attendance.value;
 
     if (isAttendance) {
       final title = item['meetingName']?.toString() ?? '';
@@ -496,24 +521,15 @@ class _RdPersonHistoryPageState extends ConsumerState<RdPersonHistoryPage> {
       );
     }
 
-    final heading = date == null ? '' : historyEntryTitle(type, date);
-    final body = historyEntryBody(type, text);
-    final title = heading.isNotEmpty ? heading : (body.isNotEmpty ? body : _month(date));
-    return RdListRow(
-      leading: _dateTile(date),
-      title: title,
-      subtitle: heading.isNotEmpty ? body : (body.isNotEmpty ? _month(date) : null),
-      showChevron: false,
+    return rdPersonHistoryEntryRow(
+      context,
+      item,
       trailing: canEdit
           ? IconButton(
               tooltip: l10n.redesignHistoryMore,
               icon: Icon(Icons.more_horiz, color: p.text2),
               onPressed: () => _delete(item),
             )
-          : null,
-      // Ionic onHisItemClicked: the old note of a NOTES entry.
-      onTap: type == PlayerHistoryType.notes.value && date != null
-          ? () => showOldHistoryNote(context, date, text)
           : null,
     );
   }

@@ -16418,6 +16418,17 @@
   "@rdPersonEditPersonal": {
     "description": "rdPerson.editPersonal"
   },
+  "rdPersonHistoryShowAll": "Alle {count} Einträge zeigen",
+  "@rdPersonHistoryShowAll": {
+    "description": "rdPerson.historyShowAll",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "rdPersonHistoryShowLess": "Weniger zeigen",
+  "@rdPersonHistoryShowLess": {
+    "description": "rdPerson.historyShowLess"
+  },
   "rdPersonLeave": "Austritt eintragen",
   "@rdPersonLeave": {
     "description": "rdPerson.leave"
