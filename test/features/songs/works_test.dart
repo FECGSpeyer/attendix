@@ -827,6 +827,26 @@ void main() {
       expect(find.text('page new'), findsOneWidget);
     });
 
+    testWidgets('the + is there while loading and does not scale in afterwards', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_worksApp(Role.admin));
+      // First frame: the Werke are still loading.
+      expect(find.text('Wird geladen …'), findsOneWidget);
+      final fab = find.byKey(const Key('rd-works-fab'));
+      expect(fab, findsOneWidget);
+      expect(tester.widget<FloatingActionButton>(fab).onPressed, isNull);
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('Wird geladen …'), findsNothing);
+      expect(tester.widget<FloatingActionButton>(fab).onPressed, isNotNull);
+      // No entrance animation of the Scaffold: every scale above it is full.
+      final scales = tester.widgetList<ScaleTransition>(find.ancestor(of: fab, matching: find.byType(ScaleTransition)));
+      for (final scale in scales) {
+        expect(scale.scale.value, 1.0);
+      }
+    });
+
     testWidgets('the search is shared by every copy of the list (split view, back)', (tester) async {
       tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1;
