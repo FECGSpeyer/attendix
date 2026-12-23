@@ -29755,7 +29755,7 @@ abstract class AppLocalizations {
   /// redesign.members.showFieldsHint
   ///
   /// In de, this message translates to:
-  /// **'Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen.'**
+  /// **'Gewählte Angaben stehen in jeder Zeile unter dem Namen.'**
   String get redesignMembersShowFieldsHint;
 
   /// redesign.members.splitBy

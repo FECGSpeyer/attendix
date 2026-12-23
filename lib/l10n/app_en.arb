@@ -4934,7 +4934,7 @@
   "redesignMembersSearchLabel": "Search members",
   "redesignMembersSection": "{title} · {count}",
   "redesignMembersShowFields": "Show in list",
-  "redesignMembersShowFieldsHint": "Selected extra fields appear in every row below the name.",
+  "redesignMembersShowFieldsHint": "Selected details appear in every row below the name.",
   "redesignMembersSplitBy": "Group by",
   "redesignMembersStats": "Statistics",
   "redesignMembersTotal": "{count, plural, one {1 person} other {{count} people}}",

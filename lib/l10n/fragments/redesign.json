@@ -603,7 +603,7 @@
         "filterShow": "{count, plural, =0 {Niemand passt} one {1 Person anzeigen} other {{count} Personen anzeigen}}",
         "byGroupChip": "Nach {kind, select, orchestra{Instrument} choir{Stimme} other{Untergruppe}}",
         "showFields": "In der Liste anzeigen",
-        "showFieldsHint": "Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen."
+        "showFieldsHint": "Gewählte Angaben stehen in jeder Zeile unter dem Namen."
       },
       "person": {
         "edit": "Bearbeiten",
@@ -2475,7 +2475,7 @@
         "filterShow": "{count, plural, =0 {Nobody matches} one {Show 1 person} other {Show {count} people}}",
         "byGroupChip": "By {kind, select, orchestra{instrument} choir{voice} other{subgroup}}",
         "showFields": "Show in list",
-        "showFieldsHint": "Selected extra fields appear in every row below the name."
+        "showFieldsHint": "Selected details appear in every row below the name."
       },
       "person": {
         "edit": "Edit",

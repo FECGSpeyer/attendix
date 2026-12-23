@@ -19549,7 +19549,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignMembersShowFieldsHint =>
-      'Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen.';
+      'Gewählte Angaben stehen in jeder Zeile unter dem Namen.';
 
   @override
   String get redesignMembersSplitBy => 'Gliedern nach';
