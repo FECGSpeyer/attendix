@@ -14688,6 +14688,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdTextMeAttendanceGroupNone => 'Noch keine Termine, die zählen';
 
   @override
+  String get rdTextMeAttendanceOtherGroupsAlone =>
+      'Deine Anwesenheit in anderen Gruppen';
+
+  @override
   String get rdTextMeAttendanceOtherGroupsEmpty =>
       'In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.';
 

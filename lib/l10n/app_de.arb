@@ -17942,6 +17942,10 @@
   "@rdTextMeAttendanceGroupNone": {
     "description": "rdText.meAttendanceGroupNone"
   },
+  "rdTextMeAttendanceOtherGroupsAlone": "Deine Anwesenheit in anderen Gruppen",
+  "@rdTextMeAttendanceOtherGroupsAlone": {
+    "description": "rdText.meAttendanceOtherGroupsAlone"
+  },
   "rdTextMeAttendanceOtherGroupsEmpty": "In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.",
   "@rdTextMeAttendanceOtherGroupsEmpty": {
     "description": "rdText.meAttendanceOtherGroupsEmpty"

@@ -14554,6 +14554,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdTextMeAttendanceGroupNone => 'No events that count yet';
 
   @override
+  String get rdTextMeAttendanceOtherGroupsAlone =>
+      'Your attendance in other groups';
+
+  @override
   String get rdTextMeAttendanceOtherGroupsEmpty =>
       'You are not listed as a member in your other groups.';
 

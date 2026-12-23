@@ -37,7 +37,7 @@ import '../../../self_service/presentation/widgets/self_service_absences.dart';
 import '../../../settings/presentation/widgets/calendar_subscription_dialog.dart';
 import '../../../assistant/presentation/widgets/assistant_entry_card.dart';
 import '../../../today/data/providers/today_providers.dart'
-    show OwnGroupRate, rdOwnOtherGroupRatesProvider, rdOwnSeasonRateProvider, rdSignoutDataProvider;
+    show OwnGroupRate, isOwnRateGroup, rdOwnOtherGroupRatesProvider, rdOwnSeasonRateProvider, rdSignoutDataProvider;
 import '../../../settings/data/manage_logic.dart';
 import '../../../../core/logic/words.dart';
 import '../../../../shared/widgets/components/actions.dart';
@@ -425,8 +425,10 @@ class _ProfileCard extends ConsumerWidget {
     // separate count of "Meine Termine".
     final rate = role.canSeeSelfServiceTab ? ref.watch(rdOwnSeasonRateProvider).valueOrNull : null;
     final showAttendance = person != null && rate != null;
-    // More than one group: the other groups' rates, folded by default.
-    final hasOtherGroups = (ref.watch(userTenantsProvider).valueOrNull?.length ?? 0) > 1;
+    // Member in other groups: their rates, folded by default; also when the
+    // current group shows no rate (Leitung here, member elsewhere).
+    final hasOtherGroups = (ref.watch(userTenantsProvider).valueOrNull ?? const [])
+        .any((t) => isOwnRateGroup(t, tenant?.id));
     // ACCOUNT_SWITCH: name, role and group for the account switcher (no-op
     // when unchanged or when the account is not saved).
     // Only a loaded profile of THIS account (the old account's profile can
@@ -493,15 +495,18 @@ class _ProfileCard extends ConsumerWidget {
 
     return RdCard(
       onTap: person == null ? null : () => showMasterDataSheet(context),
-      child: !showAttendance
+      child: !showAttendance && !hasOtherGroups
           ? header
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 header,
-                const SizedBox(height: 16),
-                _OwnAttendance(percent: rate, lateCount: signout?.lateCount ?? 0),
-                if (hasOtherGroups) const _OtherGroupsAttendance(),
+                if (showAttendance) ...[
+                  const SizedBox(height: 16),
+                  _OwnAttendance(percent: rate, lateCount: signout?.lateCount ?? 0),
+                ] else
+                  const SizedBox(height: 8),
+                if (hasOtherGroups) _OtherGroupsAttendance(alone: !showAttendance),
               ],
             ),
     );

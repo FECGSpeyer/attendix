@@ -166,7 +166,9 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
   laufenden Saison. Verspätungen stehen daneben.
 - **Gut zu wissen:** Jede Gruppe zählt ab ihrem eigenen Saisonbeginn und nur
   die Termine, die dort in die Quote eingehen. Die anderen Gruppen sind
-  zuerst eingeklappt.
+  zuerst eingeklappt. Es stehen nur Gruppen da, in denen du Mitglied bist.
+  Leitest du die aktuelle Gruppe, heißt der Link „Deine Anwesenheit in
+  anderen Gruppen“.
 
 ---
 

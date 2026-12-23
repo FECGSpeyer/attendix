@@ -281,8 +281,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      final other = TestFactories.createTenant(id: 8, shortName: 'JO', longName: 'Jugendorchester', type: 'orchestra');
-      final empty = TestFactories.createTenant(id: 9, shortName: 'GC', longName: 'Gemeindechor', type: 'choir');
+      final other = TestFactories.createTenant(id: 8, shortName: 'JO', longName: 'Jugendorchester', type: 'orchestra')
+          .copyWith(role: Role.player.value);
+      final empty = TestFactories.createTenant(id: 9, shortName: 'GC', longName: 'Gemeindechor', type: 'choir')
+          .copyWith(role: Role.helper.value);
       var loads = 0;
       await tester.pumpWidget(
         _app(
@@ -323,6 +325,68 @@ void main() {
       await tester.tap(find.byKey(const Key('me-other-groups-toggle')));
       await _settle(tester);
       expect(find.text('Jugendorchester'), findsNothing);
+    });
+
+    testWidgets('RdMePage offers the other groups also without an own rate here, not for Leitung groups', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final member = TestFactories.createTenant(id: 8, shortName: 'JO', longName: 'Jugendorchester').copyWith(
+        role: Role.player.value,
+      );
+      final lead = TestFactories.createTenant(id: 9, shortName: 'GC', longName: 'Gemeindechor').copyWith(
+        role: Role.admin.value,
+      );
+      Future<void> pump(List<Tenant> others) async {
+        // Fresh ProviderScope per case (an updated override keeps the old value).
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _app(
+            page: const RdMePage(),
+            path: '/ich',
+            overrides: [
+              ..._baseOverrides(role: Role.admin, tenantType: 'orchestra', otherTenants: others),
+              rdOwnOtherGroupRatesProvider.overrideWith((ref) async => const []),
+            ],
+          ),
+        );
+        await _settle(tester);
+      }
+
+      // Admin here (no own rate), member in another group: toggle shows.
+      await pump([member, lead]);
+      expect(find.text('Deine Anwesenheit in anderen Gruppen'), findsOneWidget);
+      // Only Leitung groups elsewhere: nothing new.
+      await pump([lead]);
+      expect(find.text('Deine Anwesenheit in anderen Gruppen'), findsNothing);
+      expect(find.text('Andere Gruppen anzeigen'), findsNothing);
+    });
+
+    testWidgets('RdMePage says when the other groups failed to load', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final member = TestFactories.createTenant(id: 8, shortName: 'JO', longName: 'Jugendorchester').copyWith(
+        role: Role.player.value,
+      );
+      await tester.pumpWidget(
+        _app(
+          page: const RdMePage(),
+          path: '/ich',
+          overrides: [
+            ..._baseOverrides(role: Role.player, tenantType: 'orchestra', otherTenants: [member]),
+            rdOwnOtherGroupRatesProvider.overrideWith((ref) async => throw Exception('offline')),
+          ],
+        ),
+      );
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('me-other-groups-toggle')));
+      await _settle(tester);
+      expect(find.text('Die anderen Gruppen konnten nicht geladen werden.'), findsOneWidget);
     });
 
     testWidgets('group hero card opens Name und Kürzel and Organisation and omits duplicate section on phone', (

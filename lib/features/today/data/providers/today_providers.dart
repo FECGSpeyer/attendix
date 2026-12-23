@@ -277,25 +277,38 @@ class OwnGroupRate {
   int? get percent => counted == 0 ? null : (attended / counted * 100).round();
 }
 
-/// The own rate in every OTHER group of the user, counted like
-/// [rdOwnSeasonRateProvider] but with that group's season start and
-/// settings, in the order of "Meine Gruppen". Only groups with an own
-/// person; each query is bound to that group's tenantId. A group that fails
-/// to load is left out rather than failing the whole list.
+/// Whether [tenant] is another group where the user is a member (player or
+/// helper, like the own rate in the current group) – the groups
+/// [rdOwnOtherGroupRatesProvider] lists.
+bool isOwnRateGroup(Tenant tenant, int? currentTenantId) =>
+    tenant.id != null &&
+    tenant.id != currentTenantId &&
+    Role.fromValue(tenant.role ?? 99).canSeeSelfServiceTab &&
+    tenant.role != Role.applicant.value;
+
+/// The own rate in every OTHER group where the user is a member, counted
+/// like [rdOwnSeasonRateProvider] but with that group's season start,
+/// settings and role, in the order of "Meine Gruppen". Only groups with an
+/// own active person; each query is bound to that group's tenantId. A group
+/// that fails to load is left out; when every group fails, the error is
+/// thrown so the page says so instead of "not a member".
 final rdOwnOtherGroupRatesProvider = FutureProvider.autoDispose<List<OwnGroupRate>>((ref) async {
   ref.watch(attendanceRefetchCounter);
   final userId = ref.watch(currentAuthUserIdProvider);
   final currentId = ref.watch(currentTenantProvider)?.id;
   if (userId == null) return const [];
   final tenants = await ref.watch(userTenantsProvider.future);
-  final others = [for (final t in tenants) if (t.id != null && t.id != currentId) t];
+  final others = [for (final t in tenants) if (isOwnRateGroup(t, currentId)) t];
   final now = DateTime.now();
+  Object? lastError;
+  var failed = 0;
   final rates = await Future.wait(others.map((tenant) async {
     try {
       final repo = ref.read(playerRepositoryForTenantProvider(tenant.id));
       final person = await repo.getPlayerByAppId(userId);
       final id = person?.id;
-      if (id == null) return null;
+      // Pending or archived: no member rate there.
+      if (id == null || person!.pending || (person.left?.isNotEmpty ?? false)) return null;
       final rows = await repo.getPersonAttendanceStatsRows(id, viewerRole: Role.fromValue(tenant.role ?? 99));
       final stats = computePersonAttendanceStats(
         rows,
@@ -304,9 +317,12 @@ final rdOwnOtherGroupRatesProvider = FutureProvider.autoDispose<List<OwnGroupRat
         shiftExcusedAsPresent: tenant.shiftExcusedAsPresent,
       );
       return OwnGroupRate(tenant: tenant, attended: stats['attended'] ?? 0, counted: stats['counted'] ?? 0);
-    } catch (_) {
+    } catch (e) {
+      failed++;
+      lastError = e;
       return null;
     }
   }));
+  if (others.isNotEmpty && failed == others.length) throw lastError!;
   return [for (final r in rates) if (r != null) r];
 });

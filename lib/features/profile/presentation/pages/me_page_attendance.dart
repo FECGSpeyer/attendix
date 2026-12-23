@@ -6,9 +6,12 @@ Color _rateColor(RdPalette p, int percent) => percent >= 75 ? p.present : (perce
 
 /// "Andere Gruppen anzeigen" below the own rate: the own rate in each other
 /// group of the user. Folded by default (only loaded once opened), so a
-/// member with one group sees nothing new.
+/// member with one group sees nothing new. [alone]: no own rate above (Leitung
+/// here, member elsewhere), so the folded link says what it is about.
 class _OtherGroupsAttendance extends ConsumerStatefulWidget {
-  const _OtherGroupsAttendance();
+  const _OtherGroupsAttendance({this.alone = false});
+
+  final bool alone;
 
   @override
   ConsumerState<_OtherGroupsAttendance> createState() => _OtherGroupsAttendanceState();
@@ -21,7 +24,9 @@ class _OtherGroupsAttendanceState extends ConsumerState<_OtherGroupsAttendance> 
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
-    final label = _open ? l10n.rdTextMeAttendanceOtherGroupsHide : l10n.rdTextMeAttendanceOtherGroupsShow;
+    final label = _open
+        ? l10n.rdTextMeAttendanceOtherGroupsHide
+        : (widget.alone ? l10n.rdTextMeAttendanceOtherGroupsAlone : l10n.rdTextMeAttendanceOtherGroupsShow);
     final toggle = Semantics(
       button: true,
       expanded: _open,

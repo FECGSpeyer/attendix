@@ -42,7 +42,8 @@
       "meAttendanceGroupCount": "{count, plural, one {{attended} von 1 Termin} other {{attended} von {count} Terminen}}",
       "meAttendanceGroupNone": "Noch keine Termine, die zählen",
       "meAttendanceOtherGroupsEmpty": "In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.",
-      "meAttendanceOtherGroupsFailed": "Die anderen Gruppen konnten nicht geladen werden."
+      "meAttendanceOtherGroupsFailed": "Die anderen Gruppen konnten nicht geladen werden.",
+      "meAttendanceOtherGroupsAlone": "Deine Anwesenheit in anderen Gruppen"
     }
   },
   "en": {
@@ -88,7 +89,8 @@
       "meAttendanceGroupCount": "{count, plural, one {{attended} of 1 event} other {{attended} of {count} events}}",
       "meAttendanceGroupNone": "No events that count yet",
       "meAttendanceOtherGroupsEmpty": "You are not listed as a member in your other groups.",
-      "meAttendanceOtherGroupsFailed": "Your other groups could not be loaded."
+      "meAttendanceOtherGroupsFailed": "Your other groups could not be loaded.",
+      "meAttendanceOtherGroupsAlone": "Your attendance in other groups"
     }
   }
 }

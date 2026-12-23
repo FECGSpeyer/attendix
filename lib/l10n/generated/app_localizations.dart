@@ -23214,6 +23214,12 @@ abstract class AppLocalizations {
   /// **'Noch keine Termine, die zählen'**
   String get rdTextMeAttendanceGroupNone;
 
+  /// rdText.meAttendanceOtherGroupsAlone
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Anwesenheit in anderen Gruppen'**
+  String get rdTextMeAttendanceOtherGroupsAlone;
+
   /// rdText.meAttendanceOtherGroupsEmpty
   ///
   /// In de, this message translates to:

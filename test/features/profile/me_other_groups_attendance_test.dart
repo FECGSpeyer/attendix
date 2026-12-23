@@ -1,3 +1,4 @@
+import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/features/today/data/providers/today_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,10 +14,23 @@ void main() {
       expect(OwnGroupRate(tenant: tenant, attended: 0, counted: 0).percent, isNull);
     });
 
+    test('only other groups where the user is player or helper', () {
+      final t = TestFactories.createTenant(id: 3);
+      bool listed(int? r) => isOwnRateGroup(t.copyWith(role: r), 7);
+      expect(listed(Role.player.value), isTrue);
+      expect(listed(Role.helper.value), isTrue);
+      expect(listed(Role.admin.value), isFalse);
+      expect(listed(Role.applicant.value), isFalse);
+      expect(listed(Role.parent.value), isFalse);
+      expect(isOwnRateGroup(t.copyWith(role: Role.player.value), 3), isFalse);
+    });
+
     test('each group is read with a repository bound to that group', () {
       final source = readDartLibrary('lib/features/today/data/providers/today_providers.dart');
       final body = source.substring(source.indexOf('final rdOwnOtherGroupRatesProvider'));
-      expect(body, contains('t.id != currentId'));
+      expect(body, contains('isOwnRateGroup(t, currentId)'));
+      expect(body, contains('person!.pending'));
+      expect(body, contains('failed == others.length) throw lastError!'));
       expect(body, contains('playerRepositoryForTenantProvider(tenant.id)'));
       expect(body, contains('repo.getPlayerByAppId(userId)'));
       // The group's own season start, settings and role (archived Termine).
@@ -37,7 +51,8 @@ void main() {
     test('the other groups are folded by default and only shown with more than one group', () {
       final page = readDartLibrary('lib/features/profile/presentation/pages/me_page.dart');
       expect(page, contains('bool _open = false;'));
-      expect(page, contains('if (hasOtherGroups) const _OtherGroupsAttendance()'));
+      expect(page, contains('if (hasOtherGroups) _OtherGroupsAttendance(alone: !showAttendance)'));
+      expect(page, contains('!showAttendance && !hasOtherGroups'));
       // Loaded only once opened.
       final state = page.substring(page.indexOf('class _OtherGroupsAttendanceState'));
       expect(state.indexOf('if (!_open)'), lessThan(state.indexOf('ref.watch(rdOwnOtherGroupRatesProvider)')));
