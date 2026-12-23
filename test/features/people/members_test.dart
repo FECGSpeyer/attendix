@@ -459,7 +459,8 @@ void main() {
       expect(find.text('VIOLINE · 2'), findsOneWidget);
       expect(find.text('Ø 65 %'), findsOneWidget);
       expect(find.text('FLÖTE · 1'), findsOneWidget);
-      expect(find.text('Stimmführung'), findsOneWidget);
+      expect(find.text('SF'), findsOneWidget);
+      expect(find.byTooltip('Stimmführung'), findsOneWidget);
       expect(find.text('Geburtstag heute'), findsOneWidget);
       expect(find.textContaining('abwesend bis'), findsOneWidget);
       expect(find.text('40 %'), findsOneWidget);

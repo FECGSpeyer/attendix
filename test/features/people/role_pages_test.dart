@@ -106,7 +106,8 @@ void main() {
       expect(find.text('FLÖTE · 2'), findsOneWidget);
       expect(find.text('OBOE · 1'), findsOneWidget);
       expect(find.text('Anna Berg'), findsOneWidget);
-      expect(find.text('Stimmführung'), findsOneWidget);
+      expect(find.text('SF'), findsOneWidget);
+      expect(find.byTooltip('Stimmführung'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
       // Read-only: rows do not open anything.
       expect(find.byIcon(Icons.chevron_right), findsNothing);

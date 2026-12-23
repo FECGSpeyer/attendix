@@ -19192,6 +19192,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignMembersLeader => 'Section leader';
 
   @override
+  String get redesignMembersLeaderShort => 'SL';
+
+  @override
   String get redesignMembersLow => 'below 50 %';
 
   @override

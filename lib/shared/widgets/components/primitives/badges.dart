@@ -361,18 +361,35 @@ class RdOrgPill extends StatelessWidget {
 }
 
 /// Small "Stimmführung" tag next to a name (Mitglieder, Meine Stimme).
+///
+/// [short] shows the abbreviation ("SF") so long names keep their room in
+/// dense lists; the full word stays available as tooltip and screen-reader
+/// label.
 class RdLeaderTag extends StatelessWidget {
-  const RdLeaderTag({super.key});
+  const RdLeaderTag({super.key, this.short = false});
+
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    return Container(
+    final l10n = context.l10n;
+    final tag = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(6)),
       child: Text(
-        context.l10n.redesignMembersLeader,
+        short ? l10n.redesignMembersLeaderShort : l10n.redesignMembersLeader,
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: p.softText),
+      ),
+    );
+    if (!short) return tag;
+    return Tooltip(
+      message: l10n.redesignMembersLeader,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: l10n.redesignMembersLeader,
+        excludeSemantics: true,
+        child: tag,
       ),
     );
   }
