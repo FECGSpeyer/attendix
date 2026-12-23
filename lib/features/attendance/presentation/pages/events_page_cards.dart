@@ -60,10 +60,44 @@ class _LeaderEventCard extends StatelessWidget {
     );
     final today = !past && _isToday(attendance.date, days);
     final day = info.start == null || past ? '' : _dayWord(l10n, info.start!);
-    final meta = [
-      [day, info.timeRange].where((s) => s.isNotEmpty).join(' '),
-      info.place,
-    ].where((s) => s.isNotEmpty).join(' · ');
+    final when = [day, info.timeRange].where((s) => s.isNotEmpty).join(' ');
+    // An Auftritt type (e.g. Vortrag) is always named, even when the title
+    // is just the type name; other types only when the title differs.
+    final typeName = type != null && type!.name.isNotEmpty && (type!.highlight || type!.name != info.title)
+        ? type!.name
+        : null;
+    final orgLabel = attendance.isOrgPlan
+        ? (orgName != null && orgName!.isNotEmpty ? orgName! : l10n.rdOrgBadge)
+        : null;
+    final metaStyle = RdType.meta(p, size: 13);
+    final metaParts = <InlineSpan>[
+      if (when.isNotEmpty) TextSpan(text: when),
+      if (info.place.isNotEmpty) TextSpan(text: info.place),
+      if (typeName != null)
+        TextSpan(
+          text: typeName,
+          style: type!.highlight ? TextStyle(color: p.excused, fontWeight: FontWeight.w600) : null,
+        ),
+      if (orgLabel != null) ...[
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 3),
+            child: Icon(Icons.hub_outlined, size: 13, color: p.text2),
+          ),
+        ),
+        TextSpan(text: orgLabel),
+      ],
+    ];
+    final metaSpans = <InlineSpan>[];
+    for (final part in metaParts) {
+      // The org icon belongs to its name: no separator between them.
+      final afterIcon = metaSpans.isNotEmpty && metaSpans.last is WidgetSpan;
+      if (metaSpans.isNotEmpty && !afterIcon) {
+        metaSpans.add(const TextSpan(text: '  ·  '));
+      }
+      metaSpans.add(part);
+    }
     final c = counts;
     final percentage = attendance.percentage;
     // Upcoming: the share that zugesagt so far. Independent of the answers
@@ -83,8 +117,11 @@ class _LeaderEventCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Calm card: title and percentage, one muted line of details,
+                // one line of answers. No pills; colour only for the share.
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
                     Expanded(
                       child: Text(
@@ -92,56 +129,35 @@ class _LeaderEventCard extends StatelessWidget {
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: p.text),
                       ),
                     ),
-                    // An Auftritt type (e.g. Vortrag) always shows its pill, even when the
-                    // title is just the type name; other types only when the title differs.
-                    if (type != null && type!.name.isNotEmpty && (type!.highlight || type!.name != info.title)) ...[
-                      const SizedBox(width: 8),
-                      // A long type name ellipsizes instead of overflowing the card.
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 140),
-                        child: RdPill(type!.name, tone: type!.highlight ? RdTone.excused : RdTone.primary),
+                    // Ionic: the percentage on every upcoming Termin (share of
+                    // zugesagt so far), same colour steps as before.
+                    if (upcomingPercent != null) ...[
+                      const SizedBox(width: 10),
+                      Semantics(
+                        label: l10n.redesignEventsPercentPresent(upcomingPercent),
+                        excludeSemantics: true,
+                        child: Text(
+                          l10n.redesignMembersPercent(upcomingPercent),
+                          key: const Key('rd-event-percent'),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: _percentColor(context, upcomingPercent),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
                     ],
                   ],
                 ),
-                if (meta.isNotEmpty || attendance.isOrgPlan || upcomingPercent != null) ...[
-                  const SizedBox(height: 2),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (meta.isNotEmpty) Text(meta, style: RdType.meta(p, size: 13)),
-                            if (attendance.isOrgPlan)
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 160),
-                                child: RdOrgPill(
-                                  orgName != null && orgName!.isNotEmpty ? orgName! : l10n.rdOrgBadge,
-                                  compact: true,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      // Ionic: the percentage pill on every upcoming Termin
-                      // (share of zugesagt so far), same colours as before.
-                      if (upcomingPercent != null) ...[
-                        const SizedBox(width: 8),
-                        Semantics(
-                          label: l10n.redesignEventsPercentPresent(upcomingPercent),
-                          excludeSemantics: true,
-                          child: RdPill(
-                            l10n.redesignMembersPercent(upcomingPercent),
-                            key: const Key('rd-event-percent'),
-                            tone: _percentTone(upcomingPercent),
-                          ),
-                        ),
-                      ],
-                    ],
+                if (metaSpans.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text.rich(
+                    TextSpan(children: metaSpans),
+                    key: const Key('rd-event-meta'),
+                    style: metaStyle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
                 if (!past) ...[
@@ -153,7 +169,17 @@ class _LeaderEventCard extends StatelessWidget {
                   if (c != null && c.total > 0)
                     RdStatusCounters(
                       inline: true,
-                      counters: rdAnswerCounters(context, c),
+                      // One colour for all numbers: the words say the status.
+                      counters: [
+                        for (final counter in rdAnswerCounters(context, c))
+                          RdCounter(
+                            counter.value,
+                            counter.label,
+                            p.text,
+                            shortLabel: counter.shortLabel,
+                            always: counter.always,
+                          ),
+                      ],
                       semanticLabel: _countsLine(l10n, c),
                     )
                   else
@@ -188,8 +214,10 @@ class _LeaderEventCard extends StatelessWidget {
     );
   }
 
-  static RdTone _percentTone(int percent) =>
-      percent >= 75 ? RdTone.present : (percent >= 50 ? RdTone.late : RdTone.absent);
+  static Color _percentColor(BuildContext context, int percent) {
+    final p = context.rd;
+    return percent >= 75 ? p.present : (percent >= 50 ? p.late : p.absent);
+  }
 
   static String _countsLine(AppLocalizations l10n, RdStatusCounts c) => [
     l10n.redesignTodayCountYes(c.present),

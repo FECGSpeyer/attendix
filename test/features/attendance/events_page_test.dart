@@ -787,7 +787,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Dirigent: every Vortrag shows its type pill, a plain Probe none', (tester) async {
+  testWidgets('Dirigent: every Vortrag names its type in the details line, a plain Probe not', (tester) async {
     _size(tester, const Size(393, 852));
     await tester.pumpWidget(_app(
       Role.admin,
@@ -802,8 +802,17 @@ void main() {
     ));
     await _settle(tester);
 
-    expect(find.widgetWithText(RdPill, 'Vortrag'), findsOneWidget, reason: 'title is just "Vortrag"');
-    expect(find.widgetWithText(RdPill, 'Probe'), findsNothing);
+    String meta(String title) => tester
+        .widget<Text>(find.descendant(
+          of: find.ancestor(of: find.text(title), matching: find.byType(RdCard)).first,
+          matching: find.byKey(const Key('rd-event-meta')),
+        ))
+        .textSpan!
+        .toPlainText();
+    expect(meta('Vortrag'), contains('Vortrag'), reason: 'title is just "Vortrag"');
+    expect(meta('Probe'), isNot(contains('Probe')));
+    // Calm cards: no pills for the type.
+    expect(find.byType(RdPill), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
