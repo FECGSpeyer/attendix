@@ -18,6 +18,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
+| [Üben](#üben) | M-37, M-38 |
 
 ---
 
@@ -494,3 +495,33 @@ Nicht in allgemeinen Gruppen.
 - **Ergebnis:** Dein Konto und deine Mitgliedschaften in allen deinen Gruppen
   sind gelöscht.
 - **Gut zu wissen:** Das lässt sich nicht rückgängig machen.
+
+---
+
+## Üben
+
+### M-37 Mit dem Metronom üben
+
+- **Wo:** Ich › „Üben“ › „Metronom“, am Computer auch in der Seitenleiste
+- **Voraussetzung:** Du spielst in einer deiner Gruppen ein Instrument oder
+  hast „Üben“ selbst eingeschaltet (M-38).
+- **Schritte:**
+  1. Stelle das Tempo mit Minus und Plus oder dem Regler ein, oder tippe mehrmals
+     im Tempo auf „Tippen“.
+  2. Wähle bei Bedarf „Takt“, „Unterteilung“ und „Klang“.
+  3. Tippe auf „Start“.
+- **Ergebnis:** Das Metronom schlägt, die Punkte zeigen den Schlag im Takt.
+  „Stopp“ hält es an.
+- **Gut zu wissen:** Änderungen gelten sofort, auch während es läuft. Die
+  letzte Einstellung bleibt auf dem Gerät gespeichert. „Erste Zählzeit
+  betonen“ hebt die Eins hervor. Das Metronom braucht kein Internet.
+
+### M-38 „Üben“ ein- oder ausblenden
+
+- **Wo:** Ich › „Metronom & Stimmgerät“
+- **Schritte:**
+  1. Wähle „Automatisch“, „Anzeigen“ oder „Ausblenden“.
+- **Ergebnis:** Bei „Automatisch“ erscheint „Üben“, sobald du in einer deiner
+  Gruppen ein Instrument spielst, auch wenn gerade ein Chor geöffnet ist.
+  „Anzeigen“ zeigt es immer, „Ausblenden“ nie.
+- **Gut zu wissen:** Die Einstellung gilt nur auf diesem Gerät.

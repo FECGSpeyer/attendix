@@ -10,6 +10,7 @@ import '../../core/theme/design_theme.dart';
 import '../../l10n/l10n.dart';
 import '../../features/settings/data/manage_logic.dart';
 import '../../features/settings/presentation/widgets/manage/manage_entries.dart';
+import '../../features/practice/data/practice_visibility.dart' show practiceToolsVisibleProvider;
 import '../widgets/components/desktop.dart';
 import '../widgets/components/group_switch.dart';
 import '../widgets/components/components.dart';
@@ -18,7 +19,7 @@ import 'app_shell.dart';
 
 /// Entries of the desktop sidebar beside the tabs: the most used pages of
 /// the Verwaltung for leads, Team and Hilfe from "Ich".
-enum RdSideExtra { stats, messages, orgPlans, manage, team, help }
+enum RdSideExtra { stats, messages, orgPlans, manage, team, metronome, help }
 
 const _helpRoute = '/settings/help';
 /// Team pages: the team organisation and its tasks, topics and protocols.
@@ -50,6 +51,7 @@ RdSideExtra? rdSideExtraFor(String location, {required bool manage, required boo
     return RdSideExtra.manage;
   }
   if (under(_helpRoute)) return RdSideExtra.help;
+  if (under(RedesignRoutes.metronome)) return RdSideExtra.metronome;
   return null;
 }
 
@@ -173,6 +175,15 @@ class RdSidebar extends ConsumerWidget {
                       Icons.supervised_user_circle,
                       l10n.rdAdminTeam,
                       rdTeamRoute,
+                    ),
+                  // Üben: only for people who play an instrument (or chose it).
+                  if (ref.watch(practiceToolsVisibleProvider))
+                    item(
+                      RdSideExtra.metronome,
+                      Icons.timer_outlined,
+                      Icons.timer,
+                      l10n.practiceMetronome,
+                      RedesignRoutes.metronome,
                     ),
                   item(RdSideExtra.help, Icons.help_outline, Icons.help, l10n.settingsHelp, _helpRoute),
                 ],

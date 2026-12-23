@@ -18079,6 +18079,204 @@ abstract class AppLocalizations {
   /// **'Titel'**
   String get plansTitle;
 
+  /// practice.accent
+  ///
+  /// In de, this message translates to:
+  /// **'Erste Zählzeit betonen'**
+  String get practiceAccent;
+
+  /// practice.beatOf
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag {beat} von {count}'**
+  String practiceBeatOf(Object beat, Object count);
+
+  /// practice.bpm
+  ///
+  /// In de, this message translates to:
+  /// **'BPM'**
+  String get practiceBpm;
+
+  /// practice.faster
+  ///
+  /// In de, this message translates to:
+  /// **'Schneller'**
+  String get practiceFaster;
+
+  /// practice.meter
+  ///
+  /// In de, this message translates to:
+  /// **'Takt'**
+  String get practiceMeter;
+
+  /// practice.metronome
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom'**
+  String get practiceMetronome;
+
+  /// practice.metronomeLast
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt {bpm} BPM · {meter}'**
+  String practiceMetronomeLast(Object bpm, Object meter);
+
+  /// practice.modeAuto
+  ///
+  /// In de, this message translates to:
+  /// **'Automatisch'**
+  String get practiceModeAuto;
+
+  /// practice.modeAutoHintNot
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint, sobald du in einer deiner Gruppen ein Instrument spielst.'**
+  String get practiceModeAutoHintNot;
+
+  /// practice.modeAutoHintPlays
+  ///
+  /// In de, this message translates to:
+  /// **'Wird angezeigt, weil du in einer deiner Gruppen ein Instrument spielst.'**
+  String get practiceModeAutoHintPlays;
+
+  /// practice.modeHide
+  ///
+  /// In de, this message translates to:
+  /// **'Ausblenden'**
+  String get practiceModeHide;
+
+  /// practice.modeHideHint
+  ///
+  /// In de, this message translates to:
+  /// **'Nie anzeigen, auch wenn du ein Instrument spielst.'**
+  String get practiceModeHideHint;
+
+  /// practice.modeShow
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeigen'**
+  String get practiceModeShow;
+
+  /// practice.modeShowHint
+  ///
+  /// In de, this message translates to:
+  /// **'Immer im Tab „Ich“, in allen deinen Gruppen.'**
+  String get practiceModeShowHint;
+
+  /// practice.section
+  ///
+  /// In de, this message translates to:
+  /// **'Üben'**
+  String get practiceSection;
+
+  /// practice.setting
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom & Stimmgerät'**
+  String get practiceSetting;
+
+  /// practice.slower
+  ///
+  /// In de, this message translates to:
+  /// **'Langsamer'**
+  String get practiceSlower;
+
+  /// practice.sound
+  ///
+  /// In de, this message translates to:
+  /// **'Klang'**
+  String get practiceSound;
+
+  /// practice.soundBeep
+  ///
+  /// In de, this message translates to:
+  /// **'Piepton'**
+  String get practiceSoundBeep;
+
+  /// practice.soundClick
+  ///
+  /// In de, this message translates to:
+  /// **'Klick'**
+  String get practiceSoundClick;
+
+  /// practice.soundWood
+  ///
+  /// In de, this message translates to:
+  /// **'Holzblock'**
+  String get practiceSoundWood;
+
+  /// practice.start
+  ///
+  /// In de, this message translates to:
+  /// **'Start'**
+  String get practiceStart;
+
+  /// practice.startError
+  ///
+  /// In de, this message translates to:
+  /// **'Das Metronom konnte nicht starten.'**
+  String get practiceStartError;
+
+  /// practice.stop
+  ///
+  /// In de, this message translates to:
+  /// **'Stopp'**
+  String get practiceStop;
+
+  /// practice.subEighth
+  ///
+  /// In de, this message translates to:
+  /// **'Achtel'**
+  String get practiceSubEighth;
+
+  /// practice.subQuarter
+  ///
+  /// In de, this message translates to:
+  /// **'Viertel'**
+  String get practiceSubQuarter;
+
+  /// practice.subSixteenth
+  ///
+  /// In de, this message translates to:
+  /// **'16tel'**
+  String get practiceSubSixteenth;
+
+  /// practice.subTriplet
+  ///
+  /// In de, this message translates to:
+  /// **'Triole'**
+  String get practiceSubTriplet;
+
+  /// practice.subdivision
+  ///
+  /// In de, this message translates to:
+  /// **'Unterteilung'**
+  String get practiceSubdivision;
+
+  /// practice.tap
+  ///
+  /// In de, this message translates to:
+  /// **'Tippen'**
+  String get practiceTap;
+
+  /// practice.tapHint
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrmals im Tempo tippen'**
+  String get practiceTapHint;
+
+  /// practice.tempo
+  ///
+  /// In de, this message translates to:
+  /// **'Tempo'**
+  String get practiceTempo;
+
+  /// practice.tuner
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmgerät'**
+  String get practiceTuner;
+
   /// protocol.add
   ///
   /// In de, this message translates to:

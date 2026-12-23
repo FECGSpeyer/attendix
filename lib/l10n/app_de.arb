@@ -13868,6 +13868,146 @@
   "@plansTitle": {
     "description": "plans.title"
   },
+  "practiceAccent": "Erste Zählzeit betonen",
+  "@practiceAccent": {
+    "description": "practice.accent"
+  },
+  "practiceBeatOf": "Schlag {beat} von {count}",
+  "@practiceBeatOf": {
+    "description": "practice.beatOf",
+    "placeholders": {
+      "beat": {},
+      "count": {}
+    }
+  },
+  "practiceBpm": "BPM",
+  "@practiceBpm": {
+    "description": "practice.bpm"
+  },
+  "practiceFaster": "Schneller",
+  "@practiceFaster": {
+    "description": "practice.faster"
+  },
+  "practiceMeter": "Takt",
+  "@practiceMeter": {
+    "description": "practice.meter"
+  },
+  "practiceMetronome": "Metronom",
+  "@practiceMetronome": {
+    "description": "practice.metronome"
+  },
+  "practiceMetronomeLast": "Zuletzt {bpm} BPM · {meter}",
+  "@practiceMetronomeLast": {
+    "description": "practice.metronomeLast",
+    "placeholders": {
+      "bpm": {},
+      "meter": {}
+    }
+  },
+  "practiceModeAuto": "Automatisch",
+  "@practiceModeAuto": {
+    "description": "practice.modeAuto"
+  },
+  "practiceModeAutoHintNot": "Erscheint, sobald du in einer deiner Gruppen ein Instrument spielst.",
+  "@practiceModeAutoHintNot": {
+    "description": "practice.modeAutoHintNot"
+  },
+  "practiceModeAutoHintPlays": "Wird angezeigt, weil du in einer deiner Gruppen ein Instrument spielst.",
+  "@practiceModeAutoHintPlays": {
+    "description": "practice.modeAutoHintPlays"
+  },
+  "practiceModeHide": "Ausblenden",
+  "@practiceModeHide": {
+    "description": "practice.modeHide"
+  },
+  "practiceModeHideHint": "Nie anzeigen, auch wenn du ein Instrument spielst.",
+  "@practiceModeHideHint": {
+    "description": "practice.modeHideHint"
+  },
+  "practiceModeShow": "Anzeigen",
+  "@practiceModeShow": {
+    "description": "practice.modeShow"
+  },
+  "practiceModeShowHint": "Immer im Tab „Ich“, in allen deinen Gruppen.",
+  "@practiceModeShowHint": {
+    "description": "practice.modeShowHint"
+  },
+  "practiceSection": "Üben",
+  "@practiceSection": {
+    "description": "practice.section"
+  },
+  "practiceSetting": "Metronom & Stimmgerät",
+  "@practiceSetting": {
+    "description": "practice.setting"
+  },
+  "practiceSlower": "Langsamer",
+  "@practiceSlower": {
+    "description": "practice.slower"
+  },
+  "practiceSound": "Klang",
+  "@practiceSound": {
+    "description": "practice.sound"
+  },
+  "practiceSoundBeep": "Piepton",
+  "@practiceSoundBeep": {
+    "description": "practice.soundBeep"
+  },
+  "practiceSoundClick": "Klick",
+  "@practiceSoundClick": {
+    "description": "practice.soundClick"
+  },
+  "practiceSoundWood": "Holzblock",
+  "@practiceSoundWood": {
+    "description": "practice.soundWood"
+  },
+  "practiceStart": "Start",
+  "@practiceStart": {
+    "description": "practice.start"
+  },
+  "practiceStartError": "Das Metronom konnte nicht starten.",
+  "@practiceStartError": {
+    "description": "practice.startError"
+  },
+  "practiceStop": "Stopp",
+  "@practiceStop": {
+    "description": "practice.stop"
+  },
+  "practiceSubEighth": "Achtel",
+  "@practiceSubEighth": {
+    "description": "practice.subEighth"
+  },
+  "practiceSubQuarter": "Viertel",
+  "@practiceSubQuarter": {
+    "description": "practice.subQuarter"
+  },
+  "practiceSubSixteenth": "16tel",
+  "@practiceSubSixteenth": {
+    "description": "practice.subSixteenth"
+  },
+  "practiceSubTriplet": "Triole",
+  "@practiceSubTriplet": {
+    "description": "practice.subTriplet"
+  },
+  "practiceSubdivision": "Unterteilung",
+  "@practiceSubdivision": {
+    "description": "practice.subdivision"
+  },
+  "practiceTap": "Tippen",
+  "@practiceTap": {
+    "description": "practice.tap"
+  },
+  "practiceTapHint": "Mehrmals im Tempo tippen",
+  "@practiceTapHint": {
+    "description": "practice.tapHint"
+  },
+  "practiceTempo": "Tempo",
+  "@practiceTempo": {
+    "description": "practice.tempo"
+  },
+  "practiceTuner": "Stimmgerät",
+  "@practiceTuner": {
+    "description": "practice.tuner"
+  },
   "protocolAdd": "Hinzufügen",
   "@protocolAdd": {
     "description": "protocol.add"

@@ -19,6 +19,7 @@ import 'package:attendix/features/attendance/presentation/pages/event_page.dart'
 import 'package:attendix/features/attendance/presentation/pages/events_page.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
 import 'package:attendix/features/profile/presentation/pages/me_page.dart';
+import 'package:attendix/features/practice/presentation/pages/metronome_page.dart';
 import 'package:attendix/features/people/presentation/pages/members_page.dart';
 import 'package:attendix/features/today/presentation/pages/today_page.dart';
 import 'package:attendix/features/songs/presentation/pages/works_page.dart';
@@ -143,6 +144,11 @@ void main() {
   testWidgets('Ich', (tester) async {
     await pumpGolden(tester, const RdMePage(), look: _look, path: '/ich', shell: _shell, overrides: _leader());
     await expectGolden(tester, _look, 'ich');
+  });
+
+  testWidgets('Metronom', (tester) async {
+    await pumpGolden(tester, const MetronomePage(), look: _look, path: '/ich/metronom', shell: _shell, overrides: _leader());
+    await expectGolden(tester, _look, 'metronom');
   });
 
   testWidgets('Verwaltung', (tester) async {

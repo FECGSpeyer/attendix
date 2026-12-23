@@ -11158,6 +11158,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansTitle => 'Title';
 
   @override
+  String get practiceAccent => 'Accent the first beat';
+
+  @override
+  String practiceBeatOf(Object beat, Object count) {
+    return 'Beat $beat of $count';
+  }
+
+  @override
+  String get practiceBpm => 'BPM';
+
+  @override
+  String get practiceFaster => 'Faster';
+
+  @override
+  String get practiceMeter => 'Time signature';
+
+  @override
+  String get practiceMetronome => 'Metronome';
+
+  @override
+  String practiceMetronomeLast(Object bpm, Object meter) {
+    return 'Last $bpm BPM · $meter';
+  }
+
+  @override
+  String get practiceModeAuto => 'Automatic';
+
+  @override
+  String get practiceModeAutoHintNot =>
+      'Appears as soon as you play an instrument in one of your groups.';
+
+  @override
+  String get practiceModeAutoHintPlays =>
+      'Shown because you play an instrument in one of your groups.';
+
+  @override
+  String get practiceModeHide => 'Hide';
+
+  @override
+  String get practiceModeHideHint =>
+      'Never show, even if you play an instrument.';
+
+  @override
+  String get practiceModeShow => 'Show';
+
+  @override
+  String get practiceModeShowHint =>
+      'Always in the “Me” tab, in all your groups.';
+
+  @override
+  String get practiceSection => 'Practice';
+
+  @override
+  String get practiceSetting => 'Metronome & tuner';
+
+  @override
+  String get practiceSlower => 'Slower';
+
+  @override
+  String get practiceSound => 'Sound';
+
+  @override
+  String get practiceSoundBeep => 'Beep';
+
+  @override
+  String get practiceSoundClick => 'Click';
+
+  @override
+  String get practiceSoundWood => 'Wood block';
+
+  @override
+  String get practiceStart => 'Start';
+
+  @override
+  String get practiceStartError => 'The metronome could not start.';
+
+  @override
+  String get practiceStop => 'Stop';
+
+  @override
+  String get practiceSubEighth => 'Eighths';
+
+  @override
+  String get practiceSubQuarter => 'Quarters';
+
+  @override
+  String get practiceSubSixteenth => '16ths';
+
+  @override
+  String get practiceSubTriplet => 'Triplets';
+
+  @override
+  String get practiceSubdivision => 'Subdivision';
+
+  @override
+  String get practiceTap => 'Tap';
+
+  @override
+  String get practiceTapHint => 'Tap several times in tempo';
+
+  @override
+  String get practiceTempo => 'Tempo';
+
+  @override
+  String get practiceTuner => 'Tuner';
+
+  @override
   String get protocolAdd => 'Add';
 
   @override

@@ -273,6 +273,11 @@ List<RouteBase> _redesignShellRoutes(Ref ref) => [
         builder: (context, state) => const RdAppearancePage(),
       ),
       GoRoute(
+        path: 'metronom',
+        name: 'metronome',
+        builder: (context, state) => const MetronomePage(),
+      ),
+      GoRoute(
         path: 'benachrichtigungen',
         builder: (context, state) => const RdNotificationsPage(),
       ),

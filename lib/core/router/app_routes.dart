@@ -87,6 +87,9 @@ class RedesignRoutes {
   /// Ich › Darstellung (Farbwelt, hell/dunkel).
   static const String appearance = '/ich/darstellung';
 
+  /// Ich › Üben › Metronom.
+  static const String metronome = '/ich/metronom';
+
   /// Ich › Verwaltung (Dirigent and Verantwortliche: one page, five
   /// sections).
   static const String manage = '/ich/verwaltung';
