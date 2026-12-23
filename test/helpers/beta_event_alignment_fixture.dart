@@ -18,7 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const betaShortEventTitle = 'Probe';
-const betaLongEventTitle = 'Vortrag mit EV Gruppe in SP';
+const betaLongEventTitle = 'Vortrag mit EV Gruppe in Speyer und Umgebung';
 
 /// Real Beta page; only network-backed inputs are replaced. Relative dates
 /// keep the regression current; screenshots pass a fixed reference day.
@@ -56,6 +56,7 @@ Widget betaEventAlignmentFixture({
             date: date(11),
             typeId: 'vortrag',
             typeInfo: betaLongEventTitle,
+            percentage: 85,
             startTime: '08:30',
             endTime: '12:00',
           ),
