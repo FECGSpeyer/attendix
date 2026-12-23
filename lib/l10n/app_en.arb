@@ -4887,6 +4887,7 @@
   "redesignMembersFilterRemove": "Remove filter \"{name}\"",
   "redesignMembersFilterShow": "{count, plural, =0 {Nobody matches} one {Show 1 person} other {Show {count} people}}",
   "redesignMembersLeader": "Section leader",
+  "redesignMembersLeaderShort": "SL",
   "redesignMembersLow": "below 50 %",
   "redesignMembersNew": "new",
   "redesignMembersNoMatch": "Nobody matches the search.",

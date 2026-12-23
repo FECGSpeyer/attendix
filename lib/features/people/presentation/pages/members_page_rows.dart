@@ -309,7 +309,7 @@ class _MemberRow extends StatelessWidget {
                                     const FittedBox(
                                       fit: BoxFit.scaleDown,
                                       alignment: AlignmentDirectional.centerStart,
-                                      child: RdLeaderTag(),
+                                      child: RdLeaderTag(short: true),
                                     ),
                                 ],
                               )
@@ -319,7 +319,7 @@ class _MemberRow extends StatelessWidget {
                                   Flexible(child: nameText),
                                   if (person.isLeader) ...[
                                     const SizedBox(width: 6),
-                                    const RdLeaderTag(),
+                                    const RdLeaderTag(short: true),
                                   ],
                                 ],
                               ),

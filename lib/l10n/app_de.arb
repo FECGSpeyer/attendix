@@ -23184,6 +23184,10 @@
   "@redesignMembersLeader": {
     "description": "redesign.members.leader"
   },
+  "redesignMembersLeaderShort": "SF",
+  "@redesignMembersLeaderShort": {
+    "description": "redesign.members.leaderShort"
+  },
   "redesignMembersLow": "unter 50 %",
   "@redesignMembersLow": {
     "description": "redesign.members.low"

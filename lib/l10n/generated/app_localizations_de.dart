@@ -19356,6 +19356,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignMembersLeader => 'Stimmführung';
 
   @override
+  String get redesignMembersLeaderShort => 'SF';
+
+  @override
   String get redesignMembersLow => 'unter 50 %';
 
   @override

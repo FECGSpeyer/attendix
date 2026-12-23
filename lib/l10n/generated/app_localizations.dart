@@ -29466,6 +29466,12 @@ abstract class AppLocalizations {
   /// **'Stimmführung'**
   String get redesignMembersLeader;
 
+  /// redesign.members.leaderShort
+  ///
+  /// In de, this message translates to:
+  /// **'SF'**
+  String get redesignMembersLeaderShort;
+
   /// redesign.members.low
   ///
   /// In de, this message translates to:
