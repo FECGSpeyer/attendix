@@ -14794,6 +14794,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdTodayLayoutBirthdays => 'Geburtstage';
 
   @override
+  String get rdTodayLayoutCurrentSongs => 'Aktuelle Werke';
+
+  @override
   String get rdTodayLayoutCustomize => 'Heute anpassen';
 
   @override
@@ -14839,11 +14842,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Abwesenheiten in den letzten 4 Wochen.';
 
   @override
+  String get rdTodayLayoutNoCurrentSongs =>
+      'Für die nächsten Termine sind noch keine Werke geplant.';
+
+  @override
   String get rdTodayLayoutNoMemberChanges =>
       'Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.';
 
   @override
   String get rdTodayLayoutPaused => 'Pausiert';
+
+  @override
+  String get rdTodayLayoutPlanned => 'geplant';
 
   @override
   String get rdTodayLayoutReset => 'Zurücksetzen';
