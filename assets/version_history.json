@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.199.3",
+      "date": "23.12.2026",
+      "changes": [
+        "🎨 Farbwelt und App-Symbol getrennt: Die Farbwelt ändert nur noch die App, das Symbol auf dem Home-Bildschirm wählst du unter Darstellung › „App-Symbol“ selbst. Dadurch erscheint der iOS-Hinweis zum Symbolwechsel nicht mehr bei jedem Farbwechsel."
+      ]
+    },
+    {
       "version": "0.199.2",
       "date": "23.12.2026",
       "changes": [

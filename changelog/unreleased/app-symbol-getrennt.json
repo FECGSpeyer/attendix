@@ -1,1 +1,0 @@
-{"bump": "patch", "changes": ["🎨 Farbwelt und App-Symbol getrennt: Die Farbwelt ändert nur noch die App, das Symbol auf dem Home-Bildschirm wählst du unter Darstellung › „App-Symbol“ selbst. Dadurch erscheint der iOS-Hinweis zum Symbolwechsel nicht mehr bei jedem Farbwechsel."]}
