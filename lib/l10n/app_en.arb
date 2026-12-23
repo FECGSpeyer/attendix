@@ -4356,7 +4356,7 @@
   "redesignEventWriteOpenRecipients": "{count, plural, one {{count} person without a response} other {{count} people without a response}} of this event",
   "redesignEventWriteOpenTitle": "We haven't heard from you",
   "redesignEventYesterday": "yesterday",
-  "redesignEventsAbsent": "Away …",
+  "redesignEventsAbsent": "Absence",
   "redesignEventsCreateFirst": "Create first event",
   "redesignEventsEmpty": "No events yet. Create the first rehearsal.",
   "redesignEventsLastWeek": "Last 7 days",

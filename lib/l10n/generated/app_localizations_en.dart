@@ -16829,7 +16829,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignEventYesterday => 'yesterday';
 
   @override
-  String get redesignEventsAbsent => 'Away …';
+  String get redesignEventsAbsent => 'Absence';
 
   @override
   String get redesignEventsCreateFirst => 'Create first event';
