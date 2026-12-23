@@ -25,9 +25,6 @@ abstract class TodayCardIds {
   /// The Ablauf of the next Termin.
   static const String nextPlan = 'next-plan';
 
-  /// The Werke of the next Termin.
-  static const String nextWorks = 'next-works';
-
   /// Werke planned from today on (old dashboard card "Aktuelle Werke").
   static const String currentSongs = 'current-songs';
 
@@ -38,13 +35,13 @@ abstract class TodayCardIds {
   static const String memberChanges = 'member-changes';
 
   /// Default order (the "Heute" before it could be changed, plus the
-  /// Ablauf and Werke the computer already showed).
+  /// Ablauf the computer already showed). The Werke of the next Termin are
+  /// no part of their own: "Aktuelle Werke" lists them (Matthias, 23.12.).
   static const List<String> all = [
     myTasks,
     nextEvent,
     attention,
     nextPlan,
-    nextWorks,
     currentSongs,
     birthdays,
     absences,

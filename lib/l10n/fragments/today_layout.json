@@ -13,7 +13,6 @@
       "myTasks": "Meine Aufgaben",
       "birthdays": "Geburtstage",
       "nextPlan": "Ablauf des nächsten Termins",
-      "nextWorks": "Werke des nächsten Termins",
       "absences": "Abwesenheiten",
       "memberChanges": "Neu dabei und ausgetreten",
       "last4Weeks": "letzte 4 Wochen",
@@ -25,7 +24,6 @@
       "joined": "Neu",
       "left": "Ausgetreten",
       "currentSongs": "Aktuelle Werke",
-      "planned": "geplant",
       "noCurrentSongs": "Für die nächsten Termine sind noch keine Werke geplant."
     }
   },
@@ -43,7 +41,6 @@
       "myTasks": "My tasks",
       "birthdays": "Birthdays",
       "nextPlan": "Schedule of the next event",
-      "nextWorks": "Pieces of the next event",
       "absences": "Absences",
       "memberChanges": "Joined and left",
       "last4Weeks": "last 4 weeks",
@@ -55,7 +52,6 @@
       "joined": "New",
       "left": "Left",
       "currentSongs": "Current pieces",
-      "planned": "planned",
       "noCurrentSongs": "No pieces planned for the coming events yet."
     }
   }

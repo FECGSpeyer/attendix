@@ -23502,12 +23502,6 @@ abstract class AppLocalizations {
   /// **'Ablauf des nächsten Termins'**
   String get rdTodayLayoutNextPlan;
 
-  /// rdTodayLayout.nextWorks
-  ///
-  /// In de, this message translates to:
-  /// **'Werke des nächsten Termins'**
-  String get rdTodayLayoutNextWorks;
-
   /// rdTodayLayout.noAbsences
   ///
   /// In de, this message translates to:
@@ -23531,12 +23525,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pausiert'**
   String get rdTodayLayoutPaused;
-
-  /// rdTodayLayout.planned
-  ///
-  /// In de, this message translates to:
-  /// **'geplant'**
-  String get rdTodayLayoutPlanned;
 
   /// rdTodayLayout.reset
   ///

@@ -169,7 +169,6 @@ class RdLeaderToday extends ConsumerWidget {
           TodayCardIds.attention => isLead ? _AttentionSection(next: next, padding: EdgeInsets.only(top: top)) : null,
           TodayCardIds.myTasks => MyTasksCard(padding: EdgeInsets.only(top: top)),
           TodayCardIds.nextPlan => next == null ? null : _NextPlanSection(attendance: next, top: top),
-          TodayCardIds.nextWorks => next == null ? null : _NextWorksSection(attendance: next, top: top),
           TodayCardIds.birthdays => switch (isLead ? _birthdayLine(context, ref) : null) {
               final line? => Padding(
                   padding: EdgeInsets.only(top: top),

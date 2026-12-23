@@ -57,7 +57,9 @@ class _LeadDesktop extends ConsumerWidget {
         ],
         if (next != null) ...[
           if (shows(TodayCardIds.nextPlan)) _NextPlanSection(attendance: next, top: nextEvent ? 20 : 0),
-          if (shows(TodayCardIds.nextWorks)) _NextWorksSection(attendance: next, top: nextEvent ? 20 : 0),
+          // The Werke belong to the next Termin's column (as before "Heute
+          // anpassen"); "Aktuelle Werke" is the part to switch.
+          if (nextEvent) _NextWorksSection(attendance: next),
         ],
       ],
     );
@@ -680,12 +682,9 @@ class _NextPlanSection extends ConsumerWidget {
 
 /// The Werke of the next Termin (its own, else those of the next Auftritt).
 class _NextWorksSection extends ConsumerWidget {
-  const _NextWorksSection({required this.attendance, this.top = 20});
+  const _NextWorksSection({required this.attendance});
 
   final Attendance attendance;
-
-  /// Space above the section (only when it shows something).
-  final double top;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -704,7 +703,7 @@ class _NextWorksSection extends ConsumerWidget {
       sourceLabel = [if (source.name.isNotEmpty) source.name, if (d != null) '${d.day}.${d.month}.'].join(' · ');
     }
     return Padding(
-      padding: EdgeInsets.only(top: top),
+      padding: const EdgeInsets.only(top: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
