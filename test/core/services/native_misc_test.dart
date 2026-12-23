@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
@@ -243,6 +244,60 @@ void main() {
           [MediaControl.skipToPrevious, MediaControl.pause, MediaControl.skipToNext]);
       bridge.setPlaybackState(MediaSessionPlayback.none);
       expect(bridge.buildPlaybackState().processingState, AudioProcessingState.idle);
+    });
+
+    test('no branding logo: the cover falls back to the Attendix icon', () async {
+      late AttendixAudioHandler handler;
+      final icon = Uri.file('/tmp/attendix_now_playing.png');
+      final bridge = NativeMediaSessionBridge(
+        init: (b) async => handler = AttendixAudioHandler(b),
+        fallbackArt: () async => icon,
+      );
+      bridge.setMetadata('Song', 'Attendix');
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(handler.mediaItem.value?.artUri, icon);
+
+      bridge.setPositionState(const Duration(minutes: 4), Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(handler.mediaItem.value?.artUri, icon);
+      expect(handler.mediaItem.value?.duration, const Duration(minutes: 4));
+    });
+
+    test('branding logo stays the cover, the icon is not loaded', () async {
+      late AttendixAudioHandler handler;
+      var iconLoads = 0;
+      final bridge = NativeMediaSessionBridge(
+        init: (b) async => handler = AttendixAudioHandler(b),
+        fallbackArt: () async {
+          iconLoads++;
+          return Uri.file('/tmp/icon.png');
+        },
+      );
+      bridge.setMetadata('Song', 'Attendix', coverUrl: 'https://example.com/logo.png');
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(handler.mediaItem.value?.artUri, Uri.parse('https://example.com/logo.png'));
+      expect(iconLoads, 0);
+    });
+
+    test('icon arriving after the next track does not overwrite its logo', () async {
+      late AttendixAudioHandler handler;
+      final iconReady = Completer<Uri?>();
+      final bridge = NativeMediaSessionBridge(
+        init: (b) async => handler = AttendixAudioHandler(b),
+        fallbackArt: () => iconReady.future,
+      );
+      bridge.setMetadata('A', 'Attendix');
+      bridge.setMetadata('B', 'Attendix', coverUrl: 'https://example.com/logo.png');
+      iconReady.complete(Uri.file('/tmp/icon.png'));
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(handler.mediaItem.value?.title, 'B');
+      expect(handler.mediaItem.value?.artUri, Uri.parse('https://example.com/logo.png'));
     });
 
     test('native init failure keeps the bridge a silent no-op', () async {
