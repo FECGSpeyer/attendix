@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.194.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Stimmgerät unter Ich › Üben: Saiten einzeln stimmen mit Instrument-Zeichnung (Streicher, Gitarre, Zupfinstrumente), Blasinstrumente mit Orchester-A/Blasorchester-B und notiertem Ton, chromatisch für alle anderen, Kammerton einstellbar"
+      ]
+    },
+    {
       "version": "0.193.0",
       "date": "23.12.2026",
       "changes": [
