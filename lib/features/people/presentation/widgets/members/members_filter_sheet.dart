@@ -76,6 +76,7 @@ Future<void> showRdMembersFilterSheet(
   required ValueListenable<RdMembersCount?> countFor,
   required List<Group> groups,
   required List<ExtraField> fields,
+  List<ExtraField> shownFields = const [],
   required List<Church> churches,
   required List<Tenant> linkedTenants,
   required bool vos,
@@ -101,6 +102,7 @@ Future<void> showRdMembersFilterSheet(
                 countFor: countFor,
                 groups: groups,
                 fields: fields,
+                shownFields: shownFields,
                 churches: churches,
                 linkedTenants: linkedTenants,
                 vos: vos,
@@ -118,6 +120,7 @@ class _FilterSheet extends ConsumerStatefulWidget {
     required this.countFor,
     required this.groups,
     required this.fields,
+    required this.shownFields,
     required this.churches,
     required this.linkedTenants,
     required this.vos,
@@ -130,6 +133,9 @@ class _FilterSheet extends ConsumerStatefulWidget {
   final ValueListenable<RdMembersCount?> countFor;
   final List<Group> groups;
   final List<ExtraField> fields;
+
+  /// Extra fields that can be shown in the rows ("In der Liste anzeigen").
+  final List<ExtraField> shownFields;
   final List<Church> churches;
   final List<Tenant> linkedTenants;
   final bool vos;
@@ -177,6 +183,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     final filter = ref.watch(rdMembersListFilterProvider);
     final critical = widget.withCritical && ref.watch(rdMembersCriticalOnlyProvider);
     final byCategory = ref.watch(rdMembersByCategoryProvider);
+    final shown = ref.watch(rdMembersShownFieldsProvider);
     // "Auch Mitglied in" still loading or failed: no number until it is
     // there (it would count everybody).
     final otherAsync =
@@ -215,6 +222,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 ref.read(attendanceRateFilterProvider.notifier).state = const AttendanceRateFilter();
                 ref.read(rdMembersByCategoryProvider.notifier).set(true);
                 ref.read(rdMembersCriticalOnlyProvider.notifier).state = false;
+                ref.read(rdMembersShownFieldsProvider.notifier).clear();
                 for (final c in _numbers.values) {
                   c.clear();
                 }
@@ -274,6 +282,27 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             ),
           ],
         ),
+        if (widget.shownFields.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          RdGroupLabel(l10n.redesignMembersShowFields),
+          Wrap(
+            key: const Key('rd-members-shown-fields'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final f in widget.shownFields)
+                RdChoiceChip(
+                  label: f.name,
+                  selected: shown.contains(f.id),
+                  onTap: () => ref.read(rdMembersShownFieldsProvider.notifier).toggle(f.id),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(l10n.redesignMembersShowFieldsHint, style: RdType.meta(p, size: 13)),
+          ),
+        ],
         const SizedBox(height: 20),
         const RdRateFilterSection(),
         const SizedBox(height: 20),

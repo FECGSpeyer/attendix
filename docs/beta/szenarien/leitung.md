@@ -267,7 +267,11 @@ die Leitung kann.
 - **Ergebnis:** Die Liste zeigt je Person die Anwesenheit in Prozent und
   Hinweise wie „Geburtstag morgen“, „pausiert bis …“ oder „neu“.
 - **Gut zu wissen:** Unter „Anwesenheit zählen“ legst du fest, auf welchen
-  Zeitraum und welche Terminart sich die Prozente beziehen.
+  Zeitraum und welche Terminart sich die Prozente beziehen. Unter „In der
+  Liste anzeigen“ blendest du eigene Felder der Gruppe in jeder Zeile ein
+  oder wieder aus, als kleinen Chip oder als Zeile unter dem Namen, je nach
+  Einstellung des Felds. Die Auswahl merkt sich die App je Gruppe auf diesem
+  Gerät.
 
 ### L-15 Eine Person von Hand anlegen
 

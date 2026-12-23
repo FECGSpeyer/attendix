@@ -87,6 +87,65 @@ class RdMembersByCategoryNotifier extends Notifier<bool> {
   }
 }
 
+/// REDESIGN: "In der Liste anzeigen" of the Mitglieder tab: ids of the
+/// extra fields shown in every row (old list: eye menu `viewOpts`).
+/// Remembered per group on this device like the old list; nothing shown
+/// until chosen.
+final rdMembersShownFieldsProvider = NotifierProvider<RdMembersShownFieldsNotifier, Set<String>>(
+  RdMembersShownFieldsNotifier.new,
+);
+
+class RdMembersShownFieldsNotifier extends Notifier<Set<String>> {
+  int? _tenantId;
+  bool _chosen = false;
+
+  static String _key(int tenantId) => 'rdMembersShownFields_$tenantId';
+
+  @override
+  Set<String> build() {
+    _tenantId = ref.watch(currentTenantIdProvider);
+    _chosen = false;
+    _load(_tenantId);
+    return const {};
+  }
+
+  Future<void> _load(int? tenantId) async {
+    if (tenantId == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.getStringList(_key(tenantId));
+      // A choice made meanwhile, or another group, wins.
+      if (value != null && !_chosen && tenantId == _tenantId) state = value.toSet();
+    } catch (_) {
+      // Not stored: nothing shown.
+    }
+  }
+
+  /// Shows the field [id] in the rows, or hides it when shown.
+  Future<void> toggle(String id) =>
+      _store(state.contains(id) ? ({...state}..remove(id)) : {...state, id});
+
+  /// Hides every field ("Zurücksetzen").
+  Future<void> clear() => _store(const {});
+
+  Future<void> _store(Set<String> next) async {
+    _chosen = true;
+    state = next;
+    final tenantId = _tenantId;
+    if (tenantId == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (next.isEmpty) {
+        await prefs.remove(_key(tenantId));
+      } else {
+        await prefs.setStringList(_key(tenantId), next.toList());
+      }
+    } catch (_) {
+      // Only for this session then.
+    }
+  }
+}
+
 /// Accounts that are also members of the linked tenant [tenantId] (filter
 /// "Auch Mitglied in").
 final rdOtherInstanceUserIdsProvider = FutureProvider.autoDispose.family<Set<String>, int>((ref, tenantId) async {

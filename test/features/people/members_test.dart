@@ -11,6 +11,8 @@ import 'package:attendix/core/providers/player_providers.dart';
 import 'package:attendix/core/providers/realtime_providers.dart';
 import 'package:attendix/core/providers/appearance_providers.dart';
 import 'package:attendix/core/providers/tenant_providers.dart';
+import 'package:attendix/core/providers/profile_providers.dart'
+    show personListExtraFieldsProvider, sharedPersonFieldValuesProvider;
 import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
@@ -132,6 +134,7 @@ Widget _membersApp(
   bool criticalOnly = false,
   List<Tenant> linkedTenants = const [],
   void Function(Object? extra)? onHandoverPush,
+  List<ExtraField>? extraFields,
 }) {
   final router = GoRouter(
     initialLocation: '/mitglieder',
@@ -168,6 +171,10 @@ Widget _membersApp(
     overrides: [
       ..._common(role, repo),
       rdMembersCriticalOnlyProvider.overrideWith((ref) => criticalOnly),
+      if (extraFields != null) ...[
+        personListExtraFieldsProvider.overrideWithValue(extraFields),
+        sharedPersonFieldValuesProvider.overrideWith((ref) async => const {}),
+      ],
       linkedTenantsProvider.overrideWith((ref) async => linkedTenants),
       // Registration is off (the link comes from the database).
       currentTenantRegisterIdProvider.overrideWith((ref) async => null),
@@ -590,6 +597,65 @@ void main() {
       await tester.tap(find.text('Vorname'));
       await _settle(tester);
       expect(find.text('VIOLINE · 2'), findsOneWidget);
+    });
+
+    testWidgets('"In der Liste anzeigen" shows chosen extra fields in the rows', (tester) async {
+      await tester.pumpWidget(_membersApp(
+        Role.admin,
+        _repo(),
+        people: [
+          _anna,
+          _ben.copyWith(additionalFields: {'chor': 'Nord', 'notiz': 'Fährt mit'}),
+          _clara.copyWith(additionalFields: {'chor': 'Süd'}),
+        ],
+        extraFields: const [
+          ExtraField(id: 'chor', name: 'Chor', type: 'select', options: ['Nord', 'Süd']),
+          ExtraField(id: 'notiz', name: 'Notiz', type: 'text', displayMode: 'underneath'),
+          ExtraField(id: 'start', name: 'Start', type: 'date'),
+        ],
+      ));
+      await _settle(tester);
+      // Nothing shown until chosen.
+      expect(find.widgetWithText(RdPill, 'Nord'), findsNothing);
+      expect(find.text('Notiz: Fährt mit'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-members-filter')));
+      await _settle(tester);
+      final shownChips = find.byKey(const Key('rd-members-shown-fields'));
+      await _sheetScrollTo(tester, find.text('IN DER LISTE ANZEIGEN'));
+      await _sheetScrollTo(tester, shownChips);
+      // No date fields (old list).
+      expect(find.descendant(of: shownChips, matching: find.text('Start')), findsNothing);
+      await _tapVisible(tester, find.descendant(of: shownChips, matching: find.text('Chor')));
+      await _settle(tester);
+      await _tapVisible(tester, find.descendant(of: shownChips, matching: find.text('Notiz')));
+      await _settle(tester);
+      await _sheetScrollTo(tester, find.byKey(const Key('rd-members-filter-show')));
+      await tester.tap(find.byKey(const Key('rd-members-filter-show')));
+      await _settle(tester);
+
+      // Showing is no filter: everybody stays.
+      expect(find.text('Filter'), findsOneWidget);
+      expect(find.text('Aktiv · 3'), findsOneWidget);
+      // Chips below the name, "Unter dem Namen" as an own line.
+      expect(find.widgetWithText(RdPill, 'Nord'), findsOneWidget);
+      expect(find.widgetWithText(RdPill, 'Süd'), findsOneWidget);
+      expect(find.text('Notiz: Fährt mit'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.widgetWithText(RdPill, 'Nord')).dy,
+        greaterThan(tester.getTopLeft(find.text('Ben Clas')).dy),
+      );
+
+      // "Zurücksetzen" hides them again.
+      await tester.tap(find.byKey(const Key('rd-members-filter')));
+      await _settle(tester);
+      await tester.tap(find.text('Zurücksetzen'));
+      await _settle(tester);
+      await _sheetScrollTo(tester, find.byKey(const Key('rd-members-filter-show')));
+      await tester.tap(find.byKey(const Key('rd-members-filter-show')));
+      await _settle(tester);
+      expect(find.widgetWithText(RdPill, 'Nord'), findsNothing);
+      expect(find.text('Notiz: Fährt mit'), findsNothing);
     });
 
     testWidgets('"+" offers Einladen; off without a sign-up link (UX D1)', (tester) async {
