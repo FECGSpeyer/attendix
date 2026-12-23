@@ -176,9 +176,17 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
   }
 
   /// Branding logo as lock-screen cover (Ionic `audioPlayer.coverUrl`).
-  String? _coverUrl() {
+  /// Waits briefly for the branding to load: read synchronously it is often
+  /// still loading on the first track, and the system player then stays
+  /// without a picture. Null (no logo, slow or failed) lets the bridge show
+  /// the Attendix icon.
+  Future<String?> _coverUrl() async {
     try {
-      return ref.read(brandingSourceProvider).valueOrNull?.logoUrl;
+      final source = await ref
+          .read(brandingSourceProvider.future)
+          .timeout(const Duration(seconds: 3));
+      final url = source?.logoUrl?.trim();
+      return (url == null || url.isEmpty) ? null : url;
     } catch (_) {
       return null;
     }
@@ -245,6 +253,11 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
   }) async {
     await _stopInternal(keepQueue: true);
 
+    // Loads in parallel with the recording, see [_coverUrl].
+    final coverFuture = brandedCover && _mediaSession.isSupported
+        ? _coverUrl()
+        : Future<String?>.value();
+
     final player = ref.read(audioPlayerFactoryProvider)();
     _player = player;
     _wireStreams(player);
@@ -288,10 +301,12 @@ class AudioPlayerService extends Notifier<AudioPlayerState> {
         isSeeking: false,
       );
       if (_mediaSession.isSupported) {
+        final coverUrl = await coverFuture;
+        if (_player != player) return;
         _mediaSession.setMetadata(
           songName.isNotEmpty ? songName : fileName,
           'Attendix',
-          coverUrl: brandedCover ? _coverUrl() : null,
+          coverUrl: coverUrl,
         );
         _mediaSession.setTrackSkipping(_queue.length > 1);
       }

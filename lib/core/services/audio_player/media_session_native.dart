@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
 
 import 'media_session.dart';
 
@@ -17,10 +20,16 @@ import 'media_session.dart';
 /// is not set up (missing manifest entries / activity) it throws; the bridge
 /// then silently stays a no-op, like Ionic's `isPluginAvailable` fallback.
 class NativeMediaSessionBridge implements MediaSessionBridge {
-  NativeMediaSessionBridge({Future<AudioHandler> Function(NativeMediaSessionBridge)? init})
-      : _initHandler = init ?? _defaultInit;
+  NativeMediaSessionBridge({
+    Future<AudioHandler> Function(NativeMediaSessionBridge)? init,
+    Future<Uri?> Function()? fallbackArt,
+  })  : _initHandler = init ?? _defaultInit,
+        _loadFallbackArt = fallbackArt ?? _appIconFile;
 
   final Future<AudioHandler> Function(NativeMediaSessionBridge) _initHandler;
+  final Future<Uri?> Function() _loadFallbackArt;
+  Future<Uri?>? _fallbackArt;
+  int _metadataToken = 0;
   final Map<MediaSessionAction, MediaSessionHandler> _handlers = {};
   Future<AudioHandler?>? _handlerFuture;
   bool _trackSkipping = false;
@@ -44,6 +53,36 @@ class NativeMediaSessionBridge implements MediaSessionBridge {
         androidStopForegroundOnPause: true,
       ),
     );
+  }
+
+  /// Bundled app icon used as cover when there is no branding logo: iOS and
+  /// Android only show local files or downloads, not Flutter assets, so the
+  /// icon is copied once into the temporary folder.
+  static Future<Uri?> _appIconFile() async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}${Platform.pathSeparator}attendix_now_playing.png');
+    if (!await file.exists() || await file.length() == 0) {
+      final data = await rootBundle.load(_appIconAsset);
+      await file.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+    }
+    return file.uri;
+  }
+
+  static const _appIconAsset = 'assets/icons/app_icon.png';
+
+  Future<Uri?> _fallbackArtUri() {
+    return _fallbackArt ??= () async {
+      try {
+        return await _loadFallbackArt();
+      } catch (e) {
+        if (kDebugMode) debugPrint('[MediaSession] fallback art failed: $e');
+        _fallbackArt = null;
+        return null;
+      }
+    }();
   }
 
   Future<AudioHandler?> _ensureHandler() {
@@ -94,7 +133,9 @@ class NativeMediaSessionBridge implements MediaSessionBridge {
 
   @override
   void setMetadata(String title, String artist, {String? coverUrl}) {
-    final cover = coverUrl == null ? null : Uri.tryParse(coverUrl);
+    final token = ++_metadataToken;
+    final trimmed = coverUrl?.trim();
+    final cover = (trimmed == null || trimmed.isEmpty) ? null : Uri.tryParse(trimmed);
     _item = MediaItem(
       id: title,
       title: title,
@@ -104,10 +145,21 @@ class NativeMediaSessionBridge implements MediaSessionBridge {
     );
     final item = _item;
     _withHandler((h) => h.mediaItem.add(item));
+    if (cover != null) return;
+    // No branding logo: show the Attendix icon instead of an empty picture
+    // in the iOS Now Playing view and the Android notification.
+    unawaited(_fallbackArtUri().then((art) {
+      final current = _item;
+      if (art == null || token != _metadataToken || current == null) return;
+      _item = current.copyWith(artUri: art);
+      final updated = _item;
+      _withHandler((h) => h.mediaItem.add(updated));
+    }));
   }
 
   @override
   void clearMetadata() {
+    _metadataToken++;
     _item = null;
     if (_handlerFuture == null) return;
     _withHandler((h) => h.mediaItem.add(null));
