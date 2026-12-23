@@ -24162,6 +24162,14 @@
   "@redesignPlanInvalid": {
     "description": "redesign.plan.invalid"
   },
+  "redesignPlanInvalidEmpty": "Noch nicht gespeichert: füge mindestens einen Punkt hinzu",
+  "@redesignPlanInvalidEmpty": {
+    "description": "redesign.plan.invalidEmpty"
+  },
+  "redesignPlanInvalidEmptyToast": "Füge mindestens einen Punkt hinzu.",
+  "@redesignPlanInvalidEmptyToast": {
+    "description": "redesign.plan.invalidEmptyToast"
+  },
   "redesignPlanItemCount": "{count, plural, one {1 Punkt} other {{count} Punkte}}",
   "@redesignPlanItemCount": {
     "description": "redesign.plan.itemCount",

@@ -8,7 +8,7 @@ extension _PlanningOperations on _PlanningPageState {
   Future<void> _selectAttendance(int? id) async {
     if (id == null || id == _attId) return;
     // SOL_FIX23: a failed write keeps the open Termin (and its changes).
-    if (!await _flushSaves()) {
+    if (!await _flushSaves(dropEmpty: true)) {
       if (mounted) _rdSet(() {});
       return;
     }

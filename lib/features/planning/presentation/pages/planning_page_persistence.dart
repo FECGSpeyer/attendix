@@ -309,7 +309,11 @@ extension _PlanningPersistence on _PlanningPageState {
       case PlanValidation.ok:
         return true;
       case PlanValidation.noFields:
-        if (showToast) ToastHelper.showWarning(context, context.l10n.planningChooseFieldMin);
+        if (showToast) {
+          // An empty plan needs a first item; otherwise the start time is missing.
+          ToastHelper.showWarning(
+              context, _fields.isEmpty ? context.l10n.redesignPlanInvalidEmptyToast : context.l10n.planningFillRequired);
+        }
         return false;
       case PlanValidation.missingTime:
         if (showToast) ToastHelper.showWarning(context, context.l10n.planningFillRequired);
@@ -357,17 +361,32 @@ extension _PlanningPersistence on _PlanningPageState {
   /// dropped silently on leaving. With [blockInvalid] an invalid plan with
   /// user edits shows the Ionic validation toast and returns false, so the
   /// user can fix it first.
-  Future<bool> _flushSaves({bool blockInvalid = true}) async {
+  ///
+  /// With [dropEmpty] (leaving the page or the Termin) a plan without any
+  /// item on a Termin without stored Ablauf does not block: there is nothing
+  /// to store, so its edits (e.g. the Überschrift) are dropped.
+  Future<bool> _flushSaves({bool blockInvalid = true, bool dropEmpty = false}) async {
     while (true) {
       if (!await _save()) return false;
       if (!mounted) return true;
       if (!_hasPendingChanges || _att?.id == null) return true;
       if (!_validate()) {
         if (!blockInvalid || !_hasUserEdits) return true;
+        if (dropEmpty && _isUnstoredEmptyPlan) {
+          _saveTimer?.cancel();
+          _dirty = false;
+          return true;
+        }
         _validate(showToast: true);
         return false;
       }
     }
+  }
+
+  /// The open plan has no item and the Termin has no stored Ablauf yet.
+  bool get _isUnstoredEmptyPlan {
+    final att = _att;
+    return _fields.isEmpty && att != null && PlanUtils.allPlans(att).isEmpty;
   }
 
   /// The visible start plan of a Termin without stored plan is not written

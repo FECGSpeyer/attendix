@@ -30744,6 +30744,18 @@ abstract class AppLocalizations {
   /// **'Noch nicht gespeichert: jeder Punkt braucht eine Dauer'**
   String get redesignPlanInvalid;
 
+  /// redesign.plan.invalidEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht gespeichert: füge mindestens einen Punkt hinzu'**
+  String get redesignPlanInvalidEmpty;
+
+  /// redesign.plan.invalidEmptyToast
+  ///
+  /// In de, this message translates to:
+  /// **'Füge mindestens einen Punkt hinzu.'**
+  String get redesignPlanInvalidEmptyToast;
+
   /// redesign.plan.itemCount
   ///
   /// In de, this message translates to:

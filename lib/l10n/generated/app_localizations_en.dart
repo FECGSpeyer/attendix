@@ -19975,6 +19975,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not saved yet: every item needs a duration';
 
   @override
+  String get redesignPlanInvalidEmpty => 'Not saved yet: add at least one item';
+
+  @override
+  String get redesignPlanInvalidEmptyToast => 'Add at least one item.';
+
+  @override
   String redesignPlanItemCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

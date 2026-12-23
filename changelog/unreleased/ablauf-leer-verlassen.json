@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 Ablauf: Ein leerer Ablauf ohne Punkte hält dich beim Verlassen nicht mehr fest, und die Meldung sagt jetzt klar „Füge mindestens einen Punkt hinzu“"]}

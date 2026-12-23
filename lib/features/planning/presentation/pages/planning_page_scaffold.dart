@@ -303,7 +303,7 @@ extension _PlanningScaffold on _PlanningPageState {
     } else if (!_hasUserEdits) {
       return const SizedBox(height: 18);
     } else if (!_validate()) {
-      content = Text(l10n.redesignPlanInvalid, textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: p.late));
+      content = Text(_fields.isEmpty ? l10n.redesignPlanInvalidEmpty : l10n.redesignPlanInvalid, textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: p.late));
     } else {
       content = Text(l10n.redesignPlanSaving, style: RdType.meta(p, size: 13));
     }
