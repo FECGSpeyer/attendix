@@ -25,6 +25,7 @@ import '../widgets/manage/manage_entries.dart';
 import '../widgets/manage/settings_sheets.dart' show RdListNote;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import '../../../tenant_selection/presentation/widgets/delete_tenant_dialog.dart';
 
 const _quickHubEntries = <RdManageEntry>[
   RdManageEntry.groups,
@@ -284,6 +285,9 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
             ),
             RdListNote(l10n.rdAdminUnusedNote),
           ],
+          // Admins delete the group from here too, not only from
+          // "Meine Gruppen" › ••• (Matthias, 23.12.2026: hard to find).
+          const _DeleteGroupRow(),
         ],
       ],
     );
@@ -316,6 +320,33 @@ class _RdManagePageState extends ConsumerState<RdManagePage> {
   }
 
 
+}
+
+/// „Gruppe löschen“ at the very bottom of the Verwaltung, for admins of
+/// the group only. Same safety dialog as on the group's details page.
+class _DeleteGroupRow extends ConsumerWidget {
+  const _DeleteGroupRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tenant = ref.watch(currentTenantProvider);
+    if (tenant == null || !ref.watch(currentRoleProvider).isAdmin) return const SizedBox.shrink();
+    final p = context.rd;
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: RdGroupedList(
+        children: [
+          RdListRow(
+            leading: RdRowIcon(Icons.delete_outline, color: p.absent, background: p.absentSoft),
+            title: context.l10n.redesignTenantsDelete,
+            titleColor: p.absent,
+            showChevron: false,
+            onTap: () => showDeleteTenantDialog(context, ref, tenant),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The group on top of the Verwaltung: logo letters, name, type, members,

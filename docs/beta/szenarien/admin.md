@@ -134,9 +134,11 @@ Organisation stehen bei der Leitung: [L-59 und L-60](leitung.md#organisation).
 
 ### A-10 Die Gruppe löschen
 
-- **Wo:** Ich › „Meine Gruppen“
+- **Wo:** Ich › „Meine Gruppen“, für die geöffnete Gruppe auch ganz unten in
+  der Verwaltung
 - **Schritte:**
   1. Tippe bei der Gruppe auf die drei Punkte und dann auf „Gruppe löschen“.
+     Oder öffne die Verwaltung und tippe ganz unten auf „Gruppe löschen“.
   2. Gib zur Bestätigung den Namen der Gruppe ein.
 - **Ergebnis:** Die Gruppe ist mit allen Daten gelöscht: Mitglieder, Termine,
   Anwesenheit, Werke und Dateien.
