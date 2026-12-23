@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.196.1",
+      "date": "23.12.2026",
+      "changes": [
+        "🐛 Ich › Üben: Kacheln Metronom und Stimmgerät sind immer gleich hoch"
+      ]
+    },
+    {
       "version": "0.196.0",
       "date": "23.12.2026",
       "changes": [
