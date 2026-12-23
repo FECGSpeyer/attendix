@@ -177,14 +177,17 @@ class _AppIconChoice extends StatelessWidget {
                 child: RdLogo(world: world, size: 40),
               ),
               const SizedBox(height: 6),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: RdType.meta(p, size: 12).copyWith(
-                  color: selected ? p.text : null,
-                  fontWeight: selected ? FontWeight.w600 : null,
+              // Narrow phones: the name shrinks instead of being cut off.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: RdType.meta(p, size: 12).copyWith(
+                    color: selected ? p.text : null,
+                    fontWeight: selected ? FontWeight.w600 : null,
+                  ),
                 ),
               ),
             ],

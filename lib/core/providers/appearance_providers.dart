@@ -98,7 +98,11 @@ Future<RedesignSettings> loadInitialRedesignSettings() async {
       // update triggers no iOS notice. Stored right away, so a later
       // Farbwelt change cannot move the icon on the next start.
       appIcon = (prefs.getBool(redesignAppIconStorageKey) ?? true) ? world : RdFarbwelt.petrol;
-      await prefs.setString(redesignAppIconWorldStorageKey, appIcon.key);
+      try {
+        await prefs.setString(redesignAppIconWorldStorageKey, appIcon.key);
+      } catch (_) {
+        // Not stored: migrated again on the next start, same result.
+      }
     }
     return RedesignSettings(
       world: world,
@@ -129,10 +133,10 @@ class RedesignSettingsNotifier extends Notifier<RedesignSettings> {
     state = state.copyWith(world: world);
     // The icon is stored with it, so the next start never takes the old
     // "icon follows the Farbwelt" default for it.
-    final icon = state.appIcon;
+    // Read after the first write, so a quick setAppIcon in between wins.
     await _store((p) async =>
         await p.setString(redesignFarbweltStorageKey, world.key) &&
-        await p.setString(redesignAppIconWorldStorageKey, icon.key));
+        await p.setString(redesignAppIconWorldStorageKey, state.appIcon.key));
   }
 
   /// Switches the home screen icon to the logo of [icon] (iOS shows its own
