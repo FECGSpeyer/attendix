@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.192.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Ablaufplan teilen: Schalter „Info für Technik mit ausgeben“ zeigt die Technik-Hinweise im PDF, Bild und Druck"
+      ]
+    },
+    {
       "version": "0.191.0",
       "date": "22.12.2026",
       "changes": [
