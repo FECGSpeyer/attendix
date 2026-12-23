@@ -69,6 +69,15 @@ List<DateTime> rdChosenDates(List<DateTime> rhythm, Set<DateTime> removed, Set<D
   return days.length > rdMaxCreateDates ? days.sublist(0, rdMaxCreateDates) : days;
 }
 
+/// Single days picked at once ("Mehrere Tage"): the first becomes the Datum
+/// of the form, the others are added on top, at most [rdMaxCreateDates]
+/// together. Null when nothing was picked.
+({DateTime date, Set<DateTime> added})? rdSingleDays(Iterable<DateTime> picked) {
+  final days = rdChosenDates(const [], const {}, picked.toSet());
+  if (days.isEmpty) return null;
+  return (date: days.first, added: days.skip(1).toSet());
+}
+
 /// Own changes that turn [rhythm] into [chosen]: rhythm days not chosen
 /// and chosen days outside the rhythm.
 ({Set<DateTime> removed, Set<DateTime> added}) rdDateChanges(List<DateTime> rhythm, Iterable<DateTime> chosen) {

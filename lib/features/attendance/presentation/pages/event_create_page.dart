@@ -30,6 +30,7 @@ import '../../data/create_logic.dart';
 import '../../../../core/logic/type_flags.dart';
 import '../../../../shared/widgets/adaptive/app_dialog.dart';
 import '../widgets/event/create_sheets.dart';
+import '../widgets/multi_date_calendar.dart' show MultiDateCalendarDialog;
 import '../../../settings/presentation/widgets/manage/manage_entries.dart' show rdManageAccessProvider;
 import '../widgets/event/form_widgets.dart';
 import '../../../../shared/widgets/components/components.dart';
@@ -165,6 +166,30 @@ class _RdEventCreatePageState extends ConsumerState<RdEventCreatePage> {
       // Days left out belonged to the old series; added days stay.
       _removed = const {};
       _added = {..._added}..remove(day);
+    });
+  }
+
+  /// "Mehrere Tage": several single days at once in the calendar, like the
+  /// multiple date picker of the old app. Only without a rhythm; the first
+  /// day becomes the Datum.
+  Future<void> _pickDays(List<DateTime> dates) async {
+    final l10n = context.l10n;
+    final result = await MultiDateCalendarDialog.show(
+      context,
+      initialDates: dates,
+      initialFocusedDay: dates.isEmpty ? _date : dates.first,
+      title: l10n.redesignCreateRepeatPickTitle,
+      countLabel: (n) => l10n.redesignCreateRepeatCount(n),
+    );
+    if (result == null || !mounted) return;
+    final days = rdSingleDays(result);
+    if (days == null) return;
+    _touch(() {
+      _until = rdMovedSeriesEnd(_date, days.date, _until);
+      _date = days.date;
+      _repeat = RdRepeat.once;
+      _removed = const {};
+      _added = days.added;
     });
   }
 

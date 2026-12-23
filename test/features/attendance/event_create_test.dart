@@ -178,6 +178,20 @@ void main() {
     });
   });
 
+  test('rdSingleDays: earliest day is the Datum, the rest is added, capped', () {
+    final days = rdSingleDays([
+      DateTime(2027, 1, 14, 18),
+      DateTime(2027, 1, 7),
+      DateTime(2027, 1, 14),
+      DateTime(2027, 1, 21),
+    ])!;
+    expect(days.date, DateTime(2027, 1, 7));
+    expect(days.added, {DateTime(2027, 1, 14), DateTime(2027, 1, 21)});
+    expect(rdSingleDays(const []), isNull);
+    final many = rdSingleDays([for (var i = 0; i < 80; i++) DateTime(2027, 1, 1 + i)])!;
+    expect(many.added.length, rdMaxCreateDates - 1);
+  });
+
   test('rdMovedSeriesEnd keeps the series length in calendar days', () {
     // Over the change to summer time (Europe/Berlin: 47 h between the days).
     expect(
@@ -630,6 +644,39 @@ void main() {
       await _settle(tester);
       expect(find.textContaining('Es werden 6 Termine angelegt'), findsOneWidget);
       expect(find.textContaining('jeden '), findsOneWidget);
+    });
+
+    testWidgets('Mehrere Tage picks several single days in the calendar', (tester) async {
+      tester.view.physicalSize = const Size(430, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(eventCreateTestApp());
+      await _settle(tester);
+
+      expect(find.text('Termin anlegen'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rd-create-pick-days')));
+      await _settle(tester);
+      expect(find.text('Tage wählen'), findsOneWidget);
+      expect(find.text('1 Termin'), findsOneWidget);
+      // A mid-month day is never shown twice (no outside day of another month).
+      final other = DateTime.now().day == 15 ? '16' : '15';
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text(other)));
+      await _settle(tester);
+      expect(find.text('2 Termine'), findsOneWidget);
+      await tester.tap(find.text('Übernehmen'));
+      await _settle(tester);
+
+      expect(find.text('Tage wählen'), findsNothing);
+      expect(find.text('2 Termine'), findsOneWidget);
+      expect(find.text('2 Termine anlegen'), findsOneWidget);
+      // A series has its own days: the row is only there without a rhythm.
+      await tester.tap(find.text('Wiederholen'));
+      await _settle(tester);
+      await tester.tap(find.text('Jede Woche'));
+      await _settle(tester);
+      await tester.tap(find.text('Fertig'));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('rd-create-pick-days')), findsNothing);
     });
 
     testWidgets('without permission only a hint, Anlegen disabled', (tester) async {

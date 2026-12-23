@@ -15115,6 +15115,10 @@
   "@rdCreateFormOptions": {
     "description": "rdCreateForm.options"
   },
+  "rdCreateFormPickDays": "Mehrere Tage",
+  "@rdCreateFormPickDays": {
+    "description": "rdCreateForm.pickDays"
+  },
   "rdCreateFormPlaceHint": "Ort hinzufügen · optional",
   "@rdCreateFormPlaceHint": {
     "description": "rdCreateForm.placeHint"

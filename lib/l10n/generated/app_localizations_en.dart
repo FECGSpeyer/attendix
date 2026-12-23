@@ -12180,6 +12180,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdCreateFormOptions => 'More options';
 
   @override
+  String get rdCreateFormPickDays => 'Several days';
+
+  @override
   String get rdCreateFormPlaceHint => 'Add a location · optional';
 
   @override

@@ -155,6 +155,8 @@ sieht.
      „Titel“. Die Zeiten der Terminart werden übernommen.
   3. Prüfe unter „Wann?“ das „Datum“, „Beginn“ und „Ende“ oder bei ganztägigen
      Terminen die „Dauer“. Für eine Serie öffnest du dort „Wiederholen“.
+     Für mehrere einzelne Tage tippe auf „Mehrere Tage“, markiere im Kalender
+     alle Tage und tippe auf „Übernehmen“. Der früheste Tag wird das „Datum“.
   4. Ergänze bei Bedarf den „Ort“. Unter „Weitere Optionen“ findest du
      „Antwort bis“ für eine Frist: einen festen Abstand oder mit „Eigenes Datum …“
      einen Tag und eine Uhrzeit. In Musikgruppen kannst du dort auch

@@ -19675,6 +19675,12 @@ abstract class AppLocalizations {
   /// **'Weitere Optionen'**
   String get rdCreateFormOptions;
 
+  /// rdCreateForm.pickDays
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere Tage'**
+  String get rdCreateFormPickDays;
+
   /// rdCreateForm.placeHint
   ///
   /// In de, this message translates to:

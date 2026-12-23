@@ -3256,6 +3256,7 @@
   "rdCreateFormNoDates": "No dates selected. Check the recurrence and skipped holidays.",
   "rdCreateFormNoEventTypes": "No event type has been set up for this section yet.",
   "rdCreateFormOptions": "More options",
+  "rdCreateFormPickDays": "Several days",
   "rdCreateFormPlaceHint": "Add a location · optional",
   "rdCreateFormRepeat": "Repeat",
   "rdCreateFormScopeChanged": "The group or account has changed. Reopen the form to create an event there.",

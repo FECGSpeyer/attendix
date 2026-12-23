@@ -100,6 +100,13 @@ extension _RdEventCreateForm on _RdEventCreatePageState {
               value: DateFormat.yMMMEd(locale).format(_date),
               onTap: _pickDate,
             ),
+            if (_repeat == RdRepeat.once)
+              RdListRow(
+                key: const ValueKey('rd-create-pick-days'),
+                title: l10n.rdCreateFormPickDays,
+                value: dates.length > 1 ? l10n.redesignCreateRepeatCount(dates.length) : null,
+                onTap: () => _pickDays(dates),
+              ),
             if (type?.allDay == true)
               RdListRow(
                 title: l10n.rdTypeAllDay,
