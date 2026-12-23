@@ -68,11 +68,34 @@ void main() {
   });
 
   group('home screen icon', () {
-    test('follows the Farbwelt when enabled', () {
-      const on = RedesignSettings(world: RdFarbwelt.konzertsaal);
-      expect(on.appIconName, 'AppIconKonzertsaal');
-      expect(on.copyWith(world: RdFarbwelt.petrol).appIconName, isNull);
-      expect(on.copyWith(appIcon: false).appIconName, isNull);
+    test('is chosen apart from the Farbwelt', () {
+      const s = RedesignSettings(world: RdFarbwelt.konzertsaal);
+      expect(s.appIconName, isNull);
+      expect(s.copyWith(appIcon: RdFarbwelt.klar).appIconName, 'AppIconKlar');
+      expect(
+        s.copyWith(appIcon: RdFarbwelt.klar, world: RdFarbwelt.buehne).appIconName,
+        'AppIconKlar',
+      );
+    });
+
+    test('old "follow the Farbwelt" setting keeps the current icon', () async {
+      SharedPreferences.setMockInitialValues({redesignFarbweltStorageKey: 'nachtblau'});
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.nachtblau);
+      // Stored on the first start: a later Farbwelt change keeps the icon.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(redesignFarbweltStorageKey, 'klar');
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.nachtblau);
+      SharedPreferences.setMockInitialValues({
+        redesignFarbweltStorageKey: 'nachtblau',
+        redesignAppIconStorageKey: false,
+      });
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.petrol);
+      SharedPreferences.setMockInitialValues({
+        redesignFarbweltStorageKey: 'nachtblau',
+        redesignAppIconStorageKey: true,
+        redesignAppIconWorldStorageKey: 'klar',
+      });
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.klar);
     });
 
     test('every alternate icon is in the asset catalog and the build setting', () {
@@ -112,21 +135,21 @@ void main() {
       addTearDown(container.dispose);
       final notifier = container.read(redesignSettingsProvider.notifier);
 
+      // The Farbwelt changes only the app.
       await notifier.setWorld(RdFarbwelt.konzertsaal);
-      expect(calls, ['AppIconKonzertsaal']);
       await notifier.setMode(RdBrightnessMode.dark);
-      expect(calls, hasLength(1));
-      await notifier.setWorld(RdFarbwelt.petrol);
-      expect(calls.last, isNull);
-      await notifier.setAppIcon(false);
+      expect(calls, isEmpty);
+      await notifier.setAppIcon(RdFarbwelt.konzertsaal);
+      expect(calls, ['AppIconKonzertsaal']);
+      await notifier.setAppIcon(RdFarbwelt.konzertsaal);
       await notifier.setWorld(RdFarbwelt.klar);
-      expect(calls, hasLength(2));
-      await notifier.setAppIcon(true);
-      expect(calls, ['AppIconKonzertsaal', null, 'AppIconKlar']);
+      expect(calls, hasLength(1));
+      await notifier.setAppIcon(RdFarbwelt.petrol);
+      expect(calls, ['AppIconKonzertsaal', null]);
 
-      expect((await loadInitialRedesignSettings()).appIcon, isTrue);
-      await notifier.setAppIcon(false);
-      expect((await loadInitialRedesignSettings()).appIcon, isFalse);
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.petrol);
+      await notifier.setAppIcon(RdFarbwelt.buehne);
+      expect((await loadInitialRedesignSettings()).appIcon, RdFarbwelt.buehne);
     });
 
     test('off iOS nothing is called', () async {
@@ -135,7 +158,7 @@ void main() {
       final notifier = container.read(redesignSettingsProvider.notifier);
       // No mock handler: a call would throw MissingPluginException (caught,
       // but the notifier must not even try).
-      await notifier.setWorld(RdFarbwelt.nachtblau);
+      await notifier.setAppIcon(RdFarbwelt.nachtblau);
       expect(container.read(redesignSettingsProvider).appIconName, 'AppIconNachtblau');
     });
   });
@@ -166,21 +189,28 @@ void main() {
     await tester.pumpAndSettle();
     final logos = tester.widgetList<RdLogo>(find.byType(RdLogo)).toList();
     expect(logos.map((l) => l.world), RdFarbwelt.values);
-    expect(find.text('App-Symbol in Farbwelt'), findsNothing);
+    expect(find.text('APP-SYMBOL'), findsNothing);
 
     await tester.pumpWidget(app(true));
     await tester.pumpAndSettle();
     expect(find.text('APP-SYMBOL'), findsOneWidget);
-    expect(find.text('App-Symbol in Farbwelt'), findsOneWidget);
-    final element = tester.element(find.text('App-Symbol in Farbwelt'));
+    expect(find.textContaining('unabhängig von der Farbwelt'), findsOneWidget);
+    // Farbwelt list (5) + icon choice (5).
+    expect(find.byType(RdLogo), findsNWidgets(10));
+    final element = tester.element(find.text('APP-SYMBOL'));
     final container = ProviderScope.containerOf(element);
-    expect(container.read(redesignSettingsProvider).appIcon, isTrue);
+    expect(container.read(redesignSettingsProvider).appIcon, RdFarbwelt.petrol);
 
-    await tester.tap(find.byType(Switch));
+    // Picking the Farbwelt leaves the icon alone …
+    await tester.tap(find.text('Klar').first);
     await tester.pumpAndSettle();
-    expect(container.read(redesignSettingsProvider).appIcon, isFalse);
-    // Off: the row shows the default (Petrol) icon.
-    final rowLogo = tester.widgetList<RdLogo>(find.byType(RdLogo)).last;
-    expect(rowLogo.world, RdFarbwelt.petrol);
+    expect(container.read(redesignSettingsProvider).world, RdFarbwelt.klar);
+    expect(container.read(redesignSettingsProvider).appIcon, RdFarbwelt.petrol);
+
+    // … the icon is picked in its own row.
+    await tester.tap(find.bySemanticsLabel('Bühne').last);
+    await tester.pumpAndSettle();
+    expect(container.read(redesignSettingsProvider).appIcon, RdFarbwelt.buehne);
+    expect(container.read(redesignSettingsProvider).world, RdFarbwelt.klar);
   });
 }

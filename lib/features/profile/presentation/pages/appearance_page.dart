@@ -36,12 +36,13 @@ String rdModeName(AppLocalizations l10n, RdBrightnessMode mode) => switch (mode)
     };
 
 /// REDESIGN: Ich › Darstellung (canvas E2): Farbwelt and hell/dunkel,
-/// stored on this device only. Each Farbwelt shows the logo in its colours;
-/// on iOS the home screen icon can follow it.
+/// stored on this device only. Each Farbwelt shows the logo in its colours.
+/// On iOS the home screen icon is picked apart from the Farbwelt, because
+/// iOS shows a notice after every icon change.
 class RdAppearancePage extends ConsumerWidget {
   const RdAppearancePage({super.key, this.showAppIcon});
 
-  /// Tests: show the app icon switch off iOS.
+  /// Tests: show the app icon choice off iOS.
   final bool? showAppIcon;
 
   @override
@@ -106,19 +107,27 @@ class RdAppearancePage extends ConsumerWidget {
           RdGroupLabel(l10n.redesignAppearanceAppIcon),
           RdGroupedList(
             children: [
-              RdListRow(
-                leading: RdLogo(world: settings.appIcon ? settings.world : RdFarbwelt.petrol, size: 36),
-                title: l10n.redesignAppearanceAppIconFollow,
-                subtitle: l10n.redesignAppearanceAppIconHint,
-                showChevron: false,
-                trailing: Switch.adaptive(
-                  value: settings.appIcon,
-                  activeTrackColor: p.primary,
-                  onChanged: notifier.setAppIcon,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                child: Row(
+                  children: [
+                    for (final world in RdFarbwelt.values)
+                      Expanded(
+                        child: _AppIconChoice(
+                          world: world,
+                          selected: world == settings.appIcon,
+                          onTap: () => notifier.setAppIcon(world),
+                        ),
+                      ),
+                  ],
                 ),
-                onTap: () => notifier.setAppIcon(!settings.appIcon),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(l10n.appIconChoiceHint, style: RdType.meta(p, size: 13)),
           ),
         ],
         const SizedBox(height: 24),
@@ -127,6 +136,61 @@ class RdAppearancePage extends ConsumerWidget {
           child: Text(l10n.redesignAppearanceDeviceOnly, style: RdType.meta(p, size: 13)),
         ),
       ],
+    );
+  }
+}
+
+/// One home screen icon to pick: the logo of [world] with its name.
+class _AppIconChoice extends StatelessWidget {
+  const _AppIconChoice({required this.world, required this.selected, required this.onTap});
+
+  final RdFarbwelt world;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final name = rdWorldName(context.l10n, world);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: selected ? null : onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected ? p.primary : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: RdLogo(world: world, size: 40),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: RdType.meta(p, size: 12).copyWith(
+                  color: selected ? p.text : null,
+                  fontWeight: selected ? FontWeight.w600 : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

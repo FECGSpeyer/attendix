@@ -12,7 +12,11 @@ import '../theme/app_palette.dart';
 
 const redesignFarbweltStorageKey = 'redesign.farbwelt';
 const redesignModeStorageKey = 'redesign.mode';
+/// Old switch "App-Symbol in Farbwelt" (bool); only read to migrate.
 const redesignAppIconStorageKey = 'redesign.appIcon';
+
+/// Farbwelt of the home screen icon, chosen apart from the app's Farbwelt.
+const redesignAppIconWorldStorageKey = 'redesign.appIconWorld';
 
 /// Hell / Dunkel / Automatisch of the app design.
 enum RdBrightnessMode {
@@ -32,17 +36,19 @@ class RedesignSettings {
   const RedesignSettings({
     this.world = RdFarbwelt.petrol,
     this.mode = RdBrightnessMode.auto,
-    this.appIcon = true,
+    this.appIcon = RdFarbwelt.petrol,
   });
 
   final RdFarbwelt world;
   final RdBrightnessMode mode;
 
-  /// The home screen icon follows the Farbwelt (iOS).
-  final bool appIcon;
+  /// Farbwelt of the home screen icon (iOS). Chosen on its own: changing
+  /// [world] never switches the icon, because iOS shows a notice after
+  /// every icon change. Petrol is the default icon.
+  final RdFarbwelt appIcon;
 
   /// Alternate app icon for these settings; null uses the default icon.
-  String? get appIconName => appIcon ? world.appIconName : null;
+  String? get appIconName => appIcon.appIconName;
 
   /// Bühne is always dark; otherwise the chosen mode.
   ThemeMode get themeMode {
@@ -57,7 +63,7 @@ class RedesignSettings {
   RedesignSettings copyWith({
     RdFarbwelt? world,
     RdBrightnessMode? mode,
-    bool? appIcon,
+    RdFarbwelt? appIcon,
   }) =>
       RedesignSettings(
         world: world ?? this.world,
@@ -81,10 +87,23 @@ class RedesignSettings {
 Future<RedesignSettings> loadInitialRedesignSettings() async {
   try {
     final prefs = await SharedPreferences.getInstance();
+    final world = RdFarbwelt.fromKey(prefs.getString(redesignFarbweltStorageKey));
+    final iconKey = prefs.getString(redesignAppIconWorldStorageKey);
+    final RdFarbwelt appIcon;
+    if (iconKey != null) {
+      appIcon = RdFarbwelt.fromKey(iconKey);
+    } else {
+      // Before the icon was chosen on its own it followed the Farbwelt
+      // (switch on by default): keep the icon the device shows now, so the
+      // update triggers no iOS notice. Stored right away, so a later
+      // Farbwelt change cannot move the icon on the next start.
+      appIcon = (prefs.getBool(redesignAppIconStorageKey) ?? true) ? world : RdFarbwelt.petrol;
+      await prefs.setString(redesignAppIconWorldStorageKey, appIcon.key);
+    }
     return RedesignSettings(
-      world: RdFarbwelt.fromKey(prefs.getString(redesignFarbweltStorageKey)),
+      world: world,
       mode: RdBrightnessMode.fromKey(prefs.getString(redesignModeStorageKey)),
-      appIcon: prefs.getBool(redesignAppIconStorageKey) ?? true,
+      appIcon: appIcon,
     );
   } catch (_) {
     // Storage can be unavailable (private mode): defaults apply.
@@ -105,21 +124,24 @@ class RedesignSettingsNotifier extends Notifier<RedesignSettings> {
   @override
   RedesignSettings build() => ref.watch(initialRedesignSettingsProvider);
 
+  /// Changes only the app; the home screen icon stays (see [setAppIcon]).
   Future<void> setWorld(RdFarbwelt world) async {
-    _update(state.copyWith(world: world));
-    await _store((p) => p.setString(redesignFarbweltStorageKey, world.key));
+    state = state.copyWith(world: world);
+    // The icon is stored with it, so the next start never takes the old
+    // "icon follows the Farbwelt" default for it.
+    final icon = state.appIcon;
+    await _store((p) async =>
+        await p.setString(redesignFarbweltStorageKey, world.key) &&
+        await p.setString(redesignAppIconWorldStorageKey, icon.key));
   }
 
-  Future<void> setAppIcon(bool follow) async {
-    _update(state.copyWith(appIcon: follow));
-    await _store((p) => p.setBool(redesignAppIconStorageKey, follow));
-  }
-
-  /// New state; switches the home screen icon when it changes.
-  void _update(RedesignSettings next) {
-    final icon = state.appIconName;
-    state = next;
-    if (next.appIconName != icon) unawaited(AppIconService.setIcon(next.appIconName));
+  /// Switches the home screen icon to the logo of [icon] (iOS shows its own
+  /// short notice afterwards).
+  Future<void> setAppIcon(RdFarbwelt icon) async {
+    final before = state.appIconName;
+    state = state.copyWith(appIcon: icon);
+    if (state.appIconName != before) unawaited(AppIconService.setIcon(state.appIconName));
+    await _store((p) => p.setString(redesignAppIconWorldStorageKey, icon.key));
   }
 
   Future<void> setMode(RdBrightnessMode mode) async {

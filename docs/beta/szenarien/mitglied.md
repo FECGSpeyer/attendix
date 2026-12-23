@@ -458,7 +458,9 @@ Nicht in allgemeinen Gruppen.
   2. Wähle „Automatisch“, „Hell“ oder „Dunkel“.
 - **Ergebnis:** Die App wechselt sofort. Eine Vorschau zeigt die Wahl.
 - **Gut zu wissen:** Die Einstellung gilt nur auf diesem Gerät. „Bühne“ ist
-  immer dunkel. Auf dem iPhone kann das App-Symbol der Farbwelt folgen.
+  immer dunkel. Auf dem iPhone wählst du darunter unter „App-Symbol“ das
+  Symbol für den Home-Bildschirm, unabhängig von der Farbwelt. Nach einem
+  Wechsel zeigt iOS kurz einen eigenen Hinweis.
 
 ### M-30 Die Sprache wechseln
 

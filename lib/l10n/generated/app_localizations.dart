@@ -806,6 +806,12 @@ abstract class AppLocalizations {
   /// **'E-Mail-Adresse bestätigt. Willkommen!'**
   String get appEmailConfirmed;
 
+  /// appIcon.choiceHint
+  ///
+  /// In de, this message translates to:
+  /// **'Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis.'**
+  String get appIconChoiceHint;
+
   /// app.minSixPlaceholder
   ///
   /// In de, this message translates to:

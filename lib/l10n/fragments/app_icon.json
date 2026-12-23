@@ -1,0 +1,12 @@
+{
+  "de": {
+    "appIcon": {
+      "choiceHint": "Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis."
+    }
+  },
+  "en": {
+    "appIcon": {
+      "choiceHint": "Choose the icon on your home screen here, separately from the colour theme. After a change, iOS briefly shows its own notice."
+    }
+  }
+}

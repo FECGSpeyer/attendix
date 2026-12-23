@@ -438,6 +438,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appEmailConfirmed => 'E-Mail-Adresse bestätigt. Willkommen!';
 
   @override
+  String get appIconChoiceHint =>
+      'Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis.';
+
+  @override
   String get appMinSixPlaceholder => 'Min. 6 Zeichen eingeben...';
 
   @override

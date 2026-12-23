@@ -118,6 +118,7 @@
   "appChangePassword": "Change password",
   "appConfirmLinkInvalid": "The confirmation link is invalid or has expired.",
   "appEmailConfirmed": "Email address confirmed. Welcome!",
+  "appIconChoiceHint": "Choose the icon on your home screen here, separately from the colour theme. After a change, iOS briefly shows its own notice.",
   "appMinSixPlaceholder": "Enter at least 6 characters...",
   "appNativeAdGoTo": "Go to {store}",
   "appNativeAdHeader": "Attendix is available as an app!",
