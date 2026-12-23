@@ -17,6 +17,10 @@ import 'package:attendix/core/providers/signout_providers.dart';
 import 'package:attendix/core/providers/song_providers.dart';
 import 'package:attendix/features/attendance/data/providers/events_providers.dart';
 import 'package:attendix/features/today/data/providers/today_providers.dart';
+import 'package:attendix/features/today/data/providers/today_layout_providers.dart';
+import 'package:attendix/features/today/data/today_layout.dart';
+import 'package:attendix/features/today/presentation/widgets/today_cards.dart' show showRdTodayCustomizeSheet;
+import 'package:attendix/core/utils/dashboard_utils.dart' show AbsenceEntry, MemberChange;
 import 'package:attendix/features/attendance/presentation/pages/event_page.dart';
 import 'package:attendix/features/attendance/presentation/pages/events_page.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
@@ -97,6 +101,18 @@ void main() {
   testWidgets('Heute', (tester) async {
     await pumpGolden(tester, const RdTodayPage(), look: _look, path: '/heute', shell: _shell, overrides: _leader());
     await expectGolden(tester, _look, 'heute', replace: _today());
+  });
+
+  testWidgets('Heute angepasst', (tester) async {
+    await pumpGolden(tester, const RdTodayPage(), look: _look, path: '/heute', shell: _shell, overrides: _customized());
+    await expectGolden(tester, _look, 'heute_angepasst', replace: _today());
+  });
+
+  testWidgets('Heute anpassen', (tester) async {
+    await pumpGolden(tester, const RdTodayPage(), look: _look, path: '/heute', shell: _shell, overrides: _customized());
+    showRdTodayCustomizeSheet(tester.element(find.byType(RdTodayPage)));
+    await settle(tester);
+    await expectGolden(tester, _look, 'heute_anpassen', replace: _today());
   });
 
   testWidgets('Termine', (tester) async {
@@ -185,4 +201,51 @@ class _SilentMic implements TunerMicrophone {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// "Heute anpassen": Abwesenheiten first, "Neu dabei und ausgetreten"
+/// switched on, "Braucht deine Aufmerksamkeit" off.
+class _CustomLayout extends TodayLayoutNotifier {
+  @override
+  List<TodayCard> build() => mergeTodayCards([
+        const TodayCard(TodayCardIds.absences).toJson(),
+        const TodayCard(TodayCardIds.nextEvent).toJson(),
+        const TodayCard(TodayCardIds.memberChanges).toJson(),
+        const TodayCard(TodayCardIds.attention, visible: false).toJson(),
+      ]);
+
+  @override
+  Future<void> setCards(List<TodayCard> cards) async => state = cards;
+}
+
+List<Override> _customized() {
+  final now = DateTime(2026, 3, 2);
+  String day(int offset) => DateFormat('yyyy-MM-dd').format(now.add(Duration(days: offset)));
+  return [
+    ..._leader(),
+    todayLayoutNotifierProvider.overrideWith(_CustomLayout.new),
+    todayAbsencesProvider.overrideWith((ref) async => [
+          AbsenceEntry(
+            person: worldPersons[1],
+            firstName: worldPersons[1].firstName,
+            lastName: worldPersons[1].lastName,
+            fromDate: day(-2),
+            untilDate: day(-2),
+            reason: 'Krank',
+            isPause: false,
+          ),
+          AbsenceEntry(
+            person: worldPersons[2],
+            firstName: worldPersons[2].firstName,
+            lastName: worldPersons[2].lastName,
+            fromDate: day(-20),
+            untilDate: '',
+            reason: 'Auslandssemester',
+            isPause: true,
+          ),
+        ]),
+    todayMemberChangesProvider.overrideWith((ref) async => [
+          MemberChange(person: worldPersons[3], date: DateTime.now().subtract(const Duration(days: 5)), joined: true),
+        ]),
+  ];
 }

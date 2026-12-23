@@ -42,7 +42,10 @@ import '../../../organisation/presentation/widgets/org_plans_ui.dart' show RdTod
 import '../../../settings/presentation/widgets/manage/manage_list.dart' show rdLoadedValue;
 import '../../../../shared/widgets/components/desktop.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../data/providers/today_layout_providers.dart' show visibleTodayCardsProvider;
+import '../../data/today_layout.dart' show TodayCardIds;
 import 'player_today.dart';
+import 'today_cards.dart';
 import 'remind_open_sheet.dart';
 import 'today_common.dart';
 import 'duty_section.dart';
@@ -116,6 +119,7 @@ class RdLeaderToday extends ConsumerWidget {
             ? ownFocus
             : null;
 
+    final visible = ref.watch(visibleTodayCardsProvider);
     final nextCard = <Widget>[
       // UX V1: Beobachter cannot open Termine (Ionic); say so once
       // instead of rows that look tappable.
@@ -146,41 +150,58 @@ class RdLeaderToday extends ConsumerWidget {
         const RdDutySection(),
       ],
     ];
-    // The week list was dropped from Heute (it mostly repeated the next
-    // Termin, the Termine tab shows the rest); only upcoming birthdays stay.
-    final birthday = isLead ? _birthdayLine(context, ref) : null;
-    final birthdaySection = <Widget>[
-      if (birthday != null) RdInfoCard(text: birthday, icon: Icons.cake_outlined),
-    ];
 
     // Desktop of Dirigent and Verantwortlich: what is to do and the next
     // Termine on the left, the next Termin with Ablauf and Werke on the
     // right (see leader_today_desktop.dart).
-    if (rdTodayLeadDesktop(context, role)) return _LeadDesktop(upcoming: upcoming, types: types);
+    if (rdTodayLeadDesktop(context, role)) {
+      return _LeadDesktop(upcoming: upcoming, types: types, visible: visible);
+    }
 
-    // Desktop of Helfer and Beobachter: the next Termin on the left, what
-    // needs attention and birthdays on the right (canvas "Beta: Desktop-UX").
+    // The parts chosen in "Heute anpassen", in their order (like the cards
+    // of the old dashboard). Each brings its own space above it, only when
+    // it shows something, so a part without content leaves no gap.
+    Widget? part(String id, double top) => switch (id) {
+          TodayCardIds.nextEvent => Padding(
+              padding: EdgeInsets.only(top: top),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: nextCard),
+            ),
+          TodayCardIds.attention => isLead ? _AttentionSection(next: next, padding: EdgeInsets.only(top: top)) : null,
+          TodayCardIds.myTasks => MyTasksCard(padding: EdgeInsets.only(top: top)),
+          TodayCardIds.nextPlan => next == null ? null : _NextPlanSection(attendance: next, top: top),
+          TodayCardIds.nextWorks => next == null ? null : _NextWorksSection(attendance: next, top: top),
+          TodayCardIds.birthdays => switch (isLead ? _birthdayLine(context, ref) : null) {
+              final line? => Padding(
+                  padding: EdgeInsets.only(top: top),
+                  child: RdInfoCard(text: line, icon: Icons.cake_outlined),
+                ),
+              null => null,
+            },
+          TodayCardIds.absences => RdTodayAbsencesSection(top: top),
+          TodayCardIds.memberChanges => RdTodayMemberChangesSection(top: top),
+          _ => null,
+        };
+    final parts = <Widget>[
+      for (final (i, id) in visible.indexed)
+        if (part(id, i == 0 ? 0 : 24) case final w?) w,
+    ];
+    final footer = <Widget>[
+      if (visible.isEmpty) const RdTodayAllHidden(),
+      const RdTodayCustomizeLink(),
+    ];
+
+    // Desktop of Helfer and Beobachter: the chosen parts on the left, their
+    // own answer below.
     if (rdTodayColumns(context)) {
       return RdDesktopColumns(
         minWidth: 0,
-        left: [...nextCard, ...own],
-        right: [
-          if (isLead) _AttentionSection(next: next, padding: const EdgeInsets.only(bottom: 24)),
-          ...birthdaySection,
-        ],
+        left: [...parts, ...own, ...footer],
+        right: const [],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...nextCard,
-        if (isLead) _AttentionSection(next: next),
-        ...own,
-        if (birthdaySection.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          ...birthdaySection,
-        ],
-      ],
+      children: [...parts, ...own, ...footer],
     );
   }
 

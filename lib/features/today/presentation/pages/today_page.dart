@@ -21,6 +21,8 @@ import '../../../../core/providers/self_service_providers.dart';
 import '../../../../core/providers/signout_providers.dart';
 import '../../../../core/providers/team_org_providers.dart' show myTasksProvider;
 import '../../data/providers/today_providers.dart' show rdSignoutDataProvider;
+import '../../data/providers/today_layout_providers.dart' show todayAbsencesProvider, visibleTodayCardsProvider;
+import '../../data/today_layout.dart' show TodayCardIds;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../messages/presentation/widgets/notification_bell.dart';
@@ -60,6 +62,7 @@ class RdTodayPage extends ConsumerWidget {
       ref.invalidate(pendingPlayersProvider);
       ref.invalidate(criticalPlayersProvider);
       ref.invalidate(dashboardPersonsProvider);
+      ref.invalidate(todayAbsencesProvider);
       ref.invalidate(orgPlansProvider);
       ref.invalidate(mySharedPlansProvider);
       // Desktop: holidays, Werke and the Werke of the next Termin.
@@ -162,8 +165,9 @@ class RdTodayPage extends ConsumerWidget {
       const SizedBox(height: 2),
       Semantics(header: true, child: Text(l10n.redesignTabToday, style: RdType.largeTitle(p))),
       const SizedBox(height: 18),
-      // Open tasks of the Teamorganisation (renders nothing when none).
-      if (!role.isParent) const MyTasksCard(),
+      // Open tasks of the Teamorganisation (renders nothing when none). The
+      // Leitung places them in "Heute anpassen" (RdLeaderToday).
+      if (!role.isParent && !role.canSeeAttendanceTab) const MyTasksCard(),
       if (role.isParent)
         const RdParentToday()
       else if (role.canSeeAttendanceTab)
@@ -198,7 +202,8 @@ class _LeadDesktopHead extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(dateLine, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.text2)),
-                  const RdTodayBirthdayLinks(),
+                  if (ref.watch(visibleTodayCardsProvider).contains(TodayCardIds.birthdays))
+                    const RdTodayBirthdayLinks(),
                 ],
               ),
               const SizedBox(height: 2),
