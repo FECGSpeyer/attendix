@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.199.4",
+      "date": "23.12.2026",
+      "changes": [
+        "🐛 iOS-Build repariert: Üben-Widgets (Stimmgerät, Metronom) ließen sich nicht kompilieren, daher kamen keine neuen TestFlight-Versionen"
+      ]
+    },
+    {
       "version": "0.199.3",
       "date": "23.12.2026",
       "changes": [
