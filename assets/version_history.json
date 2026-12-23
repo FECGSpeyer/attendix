@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.200.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Mehr: eigene Anwesenheit auch für die anderen Gruppen (aufklappbar unter „Andere Gruppen anzeigen“)"
+      ]
+    },
+    {
       "version": "0.199.4",
       "date": "23.12.2026",
       "changes": [
