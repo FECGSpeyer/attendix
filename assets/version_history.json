@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.198.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Heute anpassen: Teile von „Heute“ ein- und ausblenden und sortieren, dazu wieder Abwesenheiten und Ein-/Austritte wie im alten Dashboard"
+      ]
+    },
+    {
       "version": "0.197.0",
       "date": "23.12.2026",
       "changes": [
