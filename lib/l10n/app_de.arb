@@ -18083,6 +18083,10 @@
   "@rdTodayLayoutBirthdays": {
     "description": "rdTodayLayout.birthdays"
   },
+  "rdTodayLayoutCurrentSongs": "Aktuelle Werke",
+  "@rdTodayLayoutCurrentSongs": {
+    "description": "rdTodayLayout.currentSongs"
+  },
   "rdTodayLayoutCustomize": "Heute anpassen",
   "@rdTodayLayoutCustomize": {
     "description": "rdTodayLayout.customize"
@@ -18139,6 +18143,10 @@
   "@rdTodayLayoutNoAbsences": {
     "description": "rdTodayLayout.noAbsences"
   },
+  "rdTodayLayoutNoCurrentSongs": "Für die nächsten Termine sind noch keine Werke geplant.",
+  "@rdTodayLayoutNoCurrentSongs": {
+    "description": "rdTodayLayout.noCurrentSongs"
+  },
   "rdTodayLayoutNoMemberChanges": "Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.",
   "@rdTodayLayoutNoMemberChanges": {
     "description": "rdTodayLayout.noMemberChanges"
@@ -18146,6 +18154,10 @@
   "rdTodayLayoutPaused": "Pausiert",
   "@rdTodayLayoutPaused": {
     "description": "rdTodayLayout.paused"
+  },
+  "rdTodayLayoutPlanned": "geplant",
+  "@rdTodayLayoutPlanned": {
+    "description": "rdTodayLayout.planned"
   },
   "rdTodayLayoutReset": "Zurücksetzen",
   "@rdTodayLayoutReset": {

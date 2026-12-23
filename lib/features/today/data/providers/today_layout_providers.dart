@@ -3,10 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/dashboard_providers.dart';
+import '../../../../core/providers/attendance_type_providers.dart' show attendanceTypesProvider;
 import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../../../../core/providers/team_org_providers.dart' show teamOrgEnabledProvider;
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/utils/dashboard_utils.dart';
+import '../../../../data/models/dashboard/dashboard_models.dart' show DashboardSongEntry;
 import '../today_layout.dart';
 
 /// "Heute anpassen": the layout of "Heute" of the current group, from the
@@ -99,4 +101,22 @@ final todayAbsencesProvider = FutureProvider<List<AbsenceEntry>>((ref) async {
 final todayMemberChangesProvider = FutureProvider<List<MemberChange>>((ref) async {
   final persons = await ref.watch(dashboardPersonsProvider.future);
   return DashboardUtils.memberChanges(persons);
+});
+
+/// "Aktuelle Werke": every Werk planned from today on, once, soonest Termin
+/// first (old dashboard card).
+final todayCurrentSongsProvider = FutureProvider<List<DashboardSongEntry>>((ref) async {
+  final repo = ref.watch(dashboardRepositoryWithTenantProvider);
+  if (!repo.hasTenantId) return [];
+  final (rows, types) = await (
+    repo.getCurrentSongHistory(),
+    ref.watch(attendanceTypesProvider.future),
+  ).wait;
+  return buildCurrentSongEntries(
+    rows,
+    typeName: (typeId) {
+      final t = types.where((t) => t.id == typeId).firstOrNull;
+      return t == null || t.hideName ? null : t.name;
+    },
+  );
 });
