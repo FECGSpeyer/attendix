@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 iOS-Build repariert: Üben-Widgets (Stimmgerät, Metronom) ließen sich nicht kompilieren, daher kamen keine neuen TestFlight-Versionen"]}
