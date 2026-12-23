@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "0.196.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Mitglieder: Eigene Felder lassen sich unter „Sortieren & Filtern“ › „In der Liste anzeigen“ in der Liste ein- und ausblenden",
+        "✨ Mitglieder: Die Personenseite zeigt jetzt die Historie (Pausen, Notizen, Gespräche, Austritt …) direkt unter den Abwesenheiten",
+        "💄 Mitgliederliste: Stimmführung als kurzes „SF“-Kürzel, damit lange Namen Platz haben"
+      ]
+    },
+    {
       "version": "0.195.0",
       "date": "23.12.2026",
       "changes": [
