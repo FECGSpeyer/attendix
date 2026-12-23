@@ -16726,6 +16726,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String redesignEventWriteOpen(Object count) {
+    return 'Message those without a response ($count)';
+  }
+
+  @override
+  String redesignEventWriteOpenBody(
+    Object termin,
+    Object datum,
+    Object instanz,
+  ) {
+    return 'Hi,\n\nwe have no response from you for $termin on $datum.\n\nIf you were there, just reply with “I was there”. If not, please add a reason in the app. Please let us know in advance next time.\nYour team at $instanz';
+  }
+
+  @override
+  String redesignEventWriteOpenRecipients(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people without a response',
+      one: '$count person without a response',
+    );
+    return '$_temp0 of this event';
+  }
+
+  @override
+  String get redesignEventWriteOpenTitle => 'We haven\'t heard from you';
+
+  @override
   String get redesignEventYesterday => 'yesterday';
 
   @override

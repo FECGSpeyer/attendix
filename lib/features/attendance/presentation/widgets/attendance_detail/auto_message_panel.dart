@@ -73,6 +73,13 @@ DateTime autoMessageTerminEnd(Attendance att, AttendanceType? type) {
 List<AutoMessagePanelPerson> unexcusedPeople(List<AutoMessagePanelPerson> people) =>
     people.where((p) => p.status == AttendanceStatus.absent && !p.left).toList();
 
+/// People of a Termin without any response (status open, not left).
+List<AutoMessagePanelPerson> openPeople(List<AutoMessagePanelPerson> people) =>
+    people.where((p) => p.status == AttendanceStatus.neutral && !p.left).toList();
+
+/// Who a manual follow-up message after the Termin goes to.
+enum FollowUpGroup { unexcused, open }
+
 /// Ionic "Unentschuldigte anschreiben": the compose dialog with the
 /// unexcused people as fixed recipients and a prefilled text, linked to the
 /// Termin so they can answer.
@@ -82,24 +89,56 @@ Future<void> openWriteUnexcused(
   required Attendance attendance,
   required String typeName,
   required List<AutoMessagePanelPerson> people,
+}) =>
+    openWriteFollowUp(
+      context,
+      ref,
+      group: FollowUpGroup.unexcused,
+      attendance: attendance,
+      typeName: typeName,
+      people: people,
+    );
+
+/// The compose dialog for a follow-up after the Termin: the unexcused or
+/// the open people (no response at all) as fixed recipients, a prefilled
+/// text, linked to the Termin so they can add a reason or answer
+/// "Ich war doch da".
+Future<void> openWriteFollowUp(
+  BuildContext context,
+  WidgetRef ref, {
+  required FollowUpGroup group,
+  required Attendance attendance,
+  required String typeName,
+  required List<AutoMessagePanelPerson> people,
 }) async {
-  final unexcused = unexcusedPeople(people);
-  if (unexcused.isEmpty || attendance.id == null) return;
+  final recipients = switch (group) {
+    FollowUpGroup.unexcused => unexcusedPeople(people),
+    FollowUpGroup.open => openPeople(people),
+  };
+  if (recipients.isEmpty || attendance.id == null) return;
   final l10n = context.l10n;
   final tenant = ref.read(currentTenantProvider);
   final termin = (attendance.typeInfo?.isNotEmpty ?? false) ? attendance.typeInfo! : typeName;
   final datum = formatTerminDate(attendance.date);
   final instanz =
       (tenant?.longName.isNotEmpty ?? false) ? tenant!.longName : (tenant?.shortName ?? '');
+  final unexcused = group == FollowUpGroup.unexcused;
   await openMessageCompose(
     context,
     preset: MessageComposePreset(
-      playerIds: unexcused.map((p) => p.personId).toList(),
+      playerIds: recipients.map((p) => p.personId).toList(),
       attendanceId: attendance.id,
       allowResponses: true,
-      recipientsLabel: l10n.autoMessagesManualRecipients(unexcused.length),
-      title: l10n.autoMessagesManualTitle,
-      content: textToDoc(l10n.autoMessagesManualBody(termin, datum, instanz)),
+      recipientsLabel:
+          unexcused
+              ? l10n.autoMessagesManualRecipients(recipients.length)
+              : l10n.redesignEventWriteOpenRecipients(recipients.length),
+      title: unexcused ? l10n.autoMessagesManualTitle : l10n.redesignEventWriteOpenTitle,
+      content: textToDoc(
+        unexcused
+            ? l10n.autoMessagesManualBody(termin, datum, instanz)
+            : l10n.redesignEventWriteOpenBody(termin, datum, instanz),
+      ),
     ),
   );
 }

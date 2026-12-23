@@ -16864,6 +16864,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String redesignEventWriteOpen(Object count) {
+    return 'Offene anschreiben ($count)';
+  }
+
+  @override
+  String redesignEventWriteOpenBody(
+    Object termin,
+    Object datum,
+    Object instanz,
+  ) {
+    return 'Hallo,\n\nfür $termin am $datum haben wir keine Rückmeldung von euch.\n\nWart ihr da, antwortet kurz mit „Ich war doch da“. Wenn nicht, tragt bitte über „Grund nachtragen“ ein, warum. Bitte gebt nächstes Mal vorher Bescheid.\nEuer Team von $instanz';
+  }
+
+  @override
+  String redesignEventWriteOpenRecipients(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen ohne Rückmeldung',
+      one: '$count Person ohne Rückmeldung',
+    );
+    return '$_temp0 dieses Termins';
+  }
+
+  @override
+  String get redesignEventWriteOpenTitle => 'Wir haben nichts von euch gehört';
+
+  @override
   String get redesignEventYesterday => 'gestern';
 
   @override
