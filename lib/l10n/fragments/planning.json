@@ -45,7 +45,10 @@
         "beamerRememberedShort": "fürs Werk gemerkt",
         "techInfo": "Info für Technik",
         "techInfoHint": "Mischpult, Beamer … (nur für die Technik)",
-        "gemeindeAppCard": "Ablaufplan (Karte)"
+        "gemeindeAppCard": "Ablaufplan (Karte)",
+        "exportTechInfo": "Info für Technik mit ausgeben",
+        "exportTechInfoHint": "Steht im PDF und im Bild unter dem Programmpunkt",
+        "exportTechInfoPrefix": "Technik"
       }
     },
     "orgFields": {
@@ -111,7 +114,10 @@
         "beamerRememberedShort": "saved for the work",
         "techInfo": "Info for tech team",
         "techInfoHint": "Mixing desk, projector … (tech team only)",
-        "gemeindeAppCard": "Run sheet (card)"
+        "gemeindeAppCard": "Run sheet (card)",
+        "exportTechInfo": "Include info for tech team",
+        "exportTechInfoHint": "Shown under the item in the PDF and picture",
+        "exportTechInfoPrefix": "Tech"
       }
     },
     "orgFields": {

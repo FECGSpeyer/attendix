@@ -11,6 +11,7 @@ import 'package:attendix/data/models/instrument/instrument.dart';
 import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/data/models/plan/plan.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../helpers/source_reader.dart';
 
 /// WAVE 7 LOGIC_PLANNING: Ionic planning.page / telegram.service / Utils parity.
 void main() {
@@ -215,6 +216,18 @@ void main() {
       if (style != PlanExportService.a4FitSteps.last) {
         expect(await service.a4PageCount(page(30), style), 1);
       }
+    });
+
+    test('"Info für Technik" only with the share-sheet switch', () async {
+      const field = PlanField(id: 'f', name: 'Lied', time: '5', techInfo: 'Zwei Handmikros');
+      const off = PlanExportPage(title: 'Plan', subtitle: 'S', time: '10:00', fields: [field]);
+      const on = PlanExportPage(title: 'Plan', subtitle: 'S', time: '10:00', fields: [field], showTechInfo: true);
+      expect(await service.buildPdf(const [off]), isNotEmpty);
+      expect(await service.buildPdf(const [on]), isNotEmpty);
+      final src = File('lib/core/services/plan_export_service.dart').readAsStringSync();
+      expect(src, contains('page.showTechInfo ?'));
+      final ops = readDartLibrary('lib/features/planning/presentation/pages/planning_page.dart');
+      expect(ops, contains('_gemeindeAppLinked && _isOrgPlan'));
     });
 
     test('no extra "Ende" line', () {

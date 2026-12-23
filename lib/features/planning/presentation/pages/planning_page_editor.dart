@@ -53,6 +53,30 @@ extension _PlanningEditor on _PlanningPageState {
                 ),
               ],
             ),
+            // „Info für Technik“ im Export (Matthias, 23.12.2026): only when
+            // the plan has some and the editor shows it.
+            if (hasExports && _exportTechInfoVisible && _fields.any((f) => (f.techInfo ?? '').trim().isNotEmpty)) ...[
+              const SizedBox(height: 12),
+              RdGroupedList(
+                children: [
+                  Consumer(
+                    builder: (ctx, cref, _) {
+                      final on = cref.watch(planExportTechInfoProvider);
+                      void set(bool v) => cref.read(planExportTechInfoProvider.notifier).state = v;
+                      return RdListRow(
+                        key: const Key('rd-plan-tech-info'),
+                        leading: const RdRowIcon(Icons.settings_input_component_outlined),
+                        title: l10n.planningFlutterExportTechInfo,
+                        subtitle: l10n.planningFlutterExportTechInfoHint,
+                        showChevron: false,
+                        onTap: () => set(!on),
+                        trailing: Switch.adaptive(value: on, activeTrackColor: ctx.rd.primary, onChanged: set),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
             // For the PDF and the picture; the link shows no letterhead.
             if (hasExports && ref.read(hasBrandingProvider)) ...[
               const SizedBox(height: 12),

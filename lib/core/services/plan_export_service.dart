@@ -20,6 +20,7 @@ class PlanExportPage {
     required this.time,
     required this.fields,
     this.end,
+    this.showTechInfo = false,
   });
 
   final String title;
@@ -29,6 +30,10 @@ class PlanExportPage {
   final String time;
   final String? end;
   final List<PlanField> fields;
+
+  /// Prints each point's "Info für Technik" under its info line (opt-in in
+  /// the share sheet, only for plans linked with the Gemeinde App).
+  final bool showTechInfo;
 }
 
 /// PDF / image export of Ablaufpläne (Ionic `Utils.createPlanExport`).
@@ -182,6 +187,7 @@ class PlanExportService {
 
     pw.Widget nameCell(PlanField f, String name, {bool bold = false, double indent = 0}) {
       final info = (f.info ?? '').trim();
+      final tech = page.showTechInfo ? (f.techInfo ?? '').trim() : '';
       return pw.Padding(
         padding: pw.EdgeInsets.fromLTRB(pad + indent, pad, pad, pad),
         child: pw.Column(
@@ -198,6 +204,13 @@ class PlanExportService {
                     fontSize: fontSize - 1.5,
                     fontStyle: pw.FontStyle.italic,
                     color: PdfColors.grey700,
+                  )),
+            if (tech.isNotEmpty)
+              pw.Text('${l10nWithoutContext.planningFlutterExportTechInfoPrefix}: $tech',
+                  style: pw.TextStyle(
+                    fontSize: fontSize - 1.5,
+                    fontStyle: pw.FontStyle.italic,
+                    color: PdfColors.orange900,
                   )),
           ],
         ),
@@ -275,3 +288,6 @@ class PlanExportStyle {
 }
 
 final planExportServiceProvider = Provider<PlanExportService>((ref) => const PlanExportService());
+
+/// Share sheet switch "Info für Technik mit ausgeben" (off by default).
+final planExportTechInfoProvider = StateProvider<bool>((ref) => false);

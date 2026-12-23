@@ -17107,6 +17107,24 @@ abstract class AppLocalizations {
   /// **'Fehler beim Export: {error}'**
   String planningFlutterExportFailed(Object error);
 
+  /// planning.flutter.exportTechInfo
+  ///
+  /// In de, this message translates to:
+  /// **'Info für Technik mit ausgeben'**
+  String get planningFlutterExportTechInfo;
+
+  /// planning.flutter.exportTechInfoHint
+  ///
+  /// In de, this message translates to:
+  /// **'Steht im PDF und im Bild unter dem Programmpunkt'**
+  String get planningFlutterExportTechInfoHint;
+
+  /// planning.flutter.exportTechInfoPrefix
+  ///
+  /// In de, this message translates to:
+  /// **'Technik'**
+  String get planningFlutterExportTechInfoPrefix;
+
   /// planning.flutter.fieldEntry
   ///
   /// In de, this message translates to:

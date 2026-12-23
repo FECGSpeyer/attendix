@@ -10611,6 +10611,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planningFlutterExportTechInfo => 'Include info for tech team';
+
+  @override
+  String get planningFlutterExportTechInfoHint =>
+      'Shown under the item in the PDF and picture';
+
+  @override
+  String get planningFlutterExportTechInfoPrefix => 'Tech';
+
+  @override
   String planningFlutterFieldEntry(Object name, Object min) {
     return 'Field: $name ($min min)';
   }
