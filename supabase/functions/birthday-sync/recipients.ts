@@ -29,6 +29,24 @@ export interface BirthdayNotificationConfig {
   telegram_chat_id: string | null;
   push_enabled: boolean | null;
   enabled_tenants: (number | string)[] | null;
+  /// General switch; missing (older callers that filtered on it) = on.
+  birthdays?: boolean | null;
+  /// Switches per group: {"<tenantId>": {"birthdays": false, …}} (see
+  /// _shared/notification-topics.ts, inlined because this file has no imports).
+  tenant_settings?: unknown;
+}
+
+/// Whether [config] wants birthday notifications of [tenantId]: the group's
+/// own value, else the general `birthdays` column (null = off, as the old
+/// `.eq('birthdays', true)` filter; missing = on).
+export function wantsBirthdays(config: BirthdayNotificationConfig, tenantId: number): boolean {
+  const general = config.birthdays === undefined ? true : config.birthdays === true;
+  const settings = config.tenant_settings;
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return general;
+  const group = (settings as Record<string, unknown>)[String(Number(tenantId))];
+  if (!group || typeof group !== 'object' || Array.isArray(group)) return general;
+  const value = (group as Record<string, unknown>).birthdays;
+  return typeof value === 'boolean' ? value : general;
 }
 
 /// Only Admins and Verantwortliche see the birthdays of a tenant (Heute in
@@ -169,6 +187,7 @@ export function birthdayRecipients<
     if (!config.telegram_chat_id && !config.push_enabled) continue;
 
     if (!tenantEnabled(config.enabled_tenants, tenant)) continue;
+    if (!wantsBirthdays(config, tenant)) continue;
 
     if (wishes.has(userId)) {
       seen.add(userId);

@@ -7,6 +7,11 @@ import 'help_models.dart';
 
 /// Redesign overrides (German) by article id.
 const Map<String, HelpArticleTranslation> redesignHelpArticles = {
+  "settings-notifications": HelpArticleTranslation(
+    title: "Benachrichtigungen einrichten",
+    keywords: ["push", "telegram", "benachrichtigungen", "je gruppe", "pro gruppe", "gruppe stumm", "stummschalten", "erinnerungen", "mitteilungen"],
+    body: "Unter „Mehr“ › „Benachrichtigungen“ stellst du ein, ob und wie du benachrichtigt wirst. Unter „Wie“ wählst du Push und auf Wunsch Telegram (über den @attendix_bot).\n\nUnter „Für mich“ legst du fest, wofür du Nachrichten bekommst, z. B. „Mitteilungen“ (Nachrichten der Leitung), „Terminerinnerungen“, „Dienste“ (nur wenn es beim [[Dienst-Modus]] Dienste gibt) oder „Geburtstage“. [[Administrator|Admins]] und [[Verantwortlicher|Verantwortliche]] sehen außerdem „Als Leitung“ mit Abmeldungen, Zusagen, neuen Registrierungen und [[Kritische Person|Problemfällen]].\n\n**Mehrere Gruppen:** Bist du in mehr als einer Gruppe, wählst du unter „Einstellungen für“ eine Gruppe. Die Schalter darunter gelten nur für diese Gruppe. So bekommst du zum Beispiel aus dem Chor alle Erinnerungen, aus dem Orchester nur Mitteilungen. Mit „Benachrichtigungen aus dieser Gruppe“ schaltest du eine Gruppe ganz stumm. „App-Updates“ steht unter „Für alle Gruppen“, weil es nicht zu einer Gruppe gehört.",
+  ),
   "plan-copy-from-event": HelpArticleTranslation(
     title: "Ablauf von einem früheren Termin übernehmen",
     keywords: ["kopieren", "übernehmen", "letzte probe", "letztes mal", "wie letzte woche", "vorheriger termin", "ablauf kopieren", "plan kopieren", "duplizieren", "wiederverwenden", "einsingen"],
@@ -41,6 +46,11 @@ const Map<String, HelpArticleTranslation> redesignHelpArticles = {
 
 /// Redesign overrides (English) by article id.
 const Map<String, HelpArticleTranslation> redesignHelpArticlesEn = {
+  "settings-notifications": HelpArticleTranslation(
+    title: "Setting up notifications",
+    keywords: ["push", "telegram", "notifications", "per group", "mute group", "reminders", "announcements"],
+    body: "Under “More” › “Notifications” you choose whether and how you are notified. Under “How” you pick push and, if you like, Telegram (via @attendix_bot).\n\nUnder “For me” you decide what you get notified about, e.g. “Announcements” (messages from the leaders), “Event reminders”, “Duties” (only when the [[Dienst-Modus|duty mode]] has duties) or “Birthdays”. [[Administrator|Admins]] and [[Verantwortlicher|responsible persons]] also see “As a leader” with sign-outs, sign-ins, new registrations and [[Kritische Person|problem cases]].\n\n**Several groups:** If you are in more than one group, pick a group under “Settings for”. The switches below apply to that group only. That way you can get every reminder from the choir but only announcements from the orchestra. “Notifications from this group” mutes a group completely. “App updates” is under “For all groups” because it does not belong to a group.",
+  ),
   "plan-copy-from-event": HelpArticleTranslation(
     title: "Copy the run sheet from an earlier event",
     keywords: ["copy", "take over", "last rehearsal", "last time", "like last week", "previous event", "copy run sheet", "copy plan", "duplicate", "reuse", "warm-up"],

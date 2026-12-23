@@ -8,6 +8,35 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/supabase_config.dart';
 import 'error_reporter.dart';
 
+/// The switches of the notifications page that can differ per group
+/// (`notifications.tenant_settings`). Each name is also the column of the
+/// general switch that applies when a group has no own value.
+abstract final class NotificationTopic {
+  static const reminders = 'reminders';
+  static const messages = 'messages';
+  static const duties = 'duties';
+  static const birthdays = 'birthdays';
+  static const tasks = 'tasks';
+  static const checklist = 'checklist';
+  static const signouts = 'signouts';
+  static const signins = 'signins';
+  static const registrations = 'registrations';
+  static const criticals = 'criticals';
+
+  static const all = [
+    reminders,
+    messages,
+    duties,
+    birthdays,
+    tasks,
+    checklist,
+    signouts,
+    signins,
+    registrations,
+    criticals,
+  ];
+}
+
 /// Notification configuration model
 class NotificationConfig {
   final String id;
@@ -34,6 +63,12 @@ class NotificationConfig {
   /// Live Activity (native only); null counts as on (Ionic).
   final bool? liveActivity;
 
+  /// Own switches per group: tenant id -> topic -> on/off (see
+  /// [NotificationTopic]); a missing value follows the general switch.
+  /// Null while the database has no `tenant_settings` column yet: then the
+  /// page keeps the general switches only and nothing is written.
+  final Map<int, Map<String, bool>>? tenantSettings;
+
   NotificationConfig({
     required this.id,
     this.createdAt,
@@ -54,6 +89,7 @@ class NotificationConfig {
     this.pushAndTelegram = false,
     this.duties,
     this.liveActivity,
+    this.tenantSettings,
   });
 
   factory NotificationConfig.fromJson(Map<String, dynamic> json) => NotificationConfig(
@@ -80,7 +116,25 @@ class NotificationConfig {
         pushAndTelegram: json['push_and_telegram'] as bool? ?? false,
         duties: json['duties'] as bool?,
         liveActivity: json['live_activity'] as bool?,
+        tenantSettings: json.containsKey('tenant_settings') ? parseTenantSettings(json['tenant_settings']) : null,
       );
+
+  /// Reads `tenant_settings` (tenant ids are JSON object keys, so strings);
+  /// anything that is not `{id: {topic: bool}}` is skipped.
+  static Map<int, Map<String, bool>> parseTenantSettings(Object? raw) {
+    final result = <int, Map<String, bool>>{};
+    if (raw is! Map) return result;
+    raw.forEach((key, value) {
+      final tenantId = int.tryParse(key.toString());
+      if (tenantId == null || value is! Map) return;
+      final topics = <String, bool>{};
+      value.forEach((topic, on) {
+        if (on is bool && NotificationTopic.all.contains(topic)) topics[topic.toString()] = on;
+      });
+      if (topics.isNotEmpty) result[tenantId] = topics;
+    });
+    return result;
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -101,6 +155,11 @@ class NotificationConfig {
         'push_and_telegram': pushAndTelegram,
         if (duties != null) 'duties': duties,
         if (liveActivity != null) 'live_activity': liveActivity,
+        if (tenantSettings != null)
+          'tenant_settings': {
+            for (final e in tenantSettings!.entries)
+              if (e.value.isNotEmpty) '${e.key}': e.value,
+          },
       };
 
   NotificationConfig copyWith({
@@ -125,6 +184,7 @@ class NotificationConfig {
     bool? pushAndTelegram,
     bool? duties,
     bool? liveActivity,
+    Map<int, Map<String, bool>>? tenantSettings,
   }) =>
       NotificationConfig(
         id: id ?? this.id,
@@ -146,7 +206,66 @@ class NotificationConfig {
         pushAndTelegram: pushAndTelegram ?? this.pushAndTelegram,
         duties: duties ?? this.duties,
         liveActivity: liveActivity ?? this.liveActivity,
+        tenantSettings: tenantSettings ?? this.tenantSettings,
       );
+
+  /// Whether the database stores switches per group (see [tenantSettings]).
+  bool get supportsTenantSettings => tenantSettings != null;
+
+  /// The general switch of [topic] (Dienste: null counts as on).
+  bool generalTopic(String topic) => switch (topic) {
+        NotificationTopic.reminders => reminders,
+        NotificationTopic.messages => messages,
+        NotificationTopic.duties => duties != false,
+        NotificationTopic.birthdays => birthdays,
+        NotificationTopic.tasks => tasks,
+        NotificationTopic.checklist => checklist,
+        NotificationTopic.signouts => signouts,
+        NotificationTopic.signins => signins,
+        NotificationTopic.registrations => registrations,
+        NotificationTopic.criticals => criticals,
+        _ => true,
+      };
+
+  /// What [topic] does in group [tenantId]: its own value there, else the
+  /// general switch (same rule as the edge functions).
+  bool topicFor(String topic, int tenantId) => tenantSettings?[tenantId]?[topic] ?? generalTopic(topic);
+
+  /// Sets [topic] for group [tenantId] only. Without the column (old
+  /// database) the general switch changes instead, like before.
+  NotificationConfig setTopicFor(String topic, int tenantId, bool value) {
+    final settings = tenantSettings;
+    if (settings == null) return setGeneralTopic(topic, value);
+    final next = {for (final e in settings.entries) e.key: Map<String, bool>.of(e.value)};
+    (next[tenantId] ??= {})[topic] = value;
+    return copyWith(tenantSettings: next);
+  }
+
+  /// Removes the own value of [topic] in group [tenantId] (null: nothing),
+  /// so the group follows the general switch again.
+  NotificationConfig clearTopicFor(String topic, int? tenantId) {
+    final settings = tenantSettings;
+    if (settings == null || tenantId == null || settings[tenantId]?.containsKey(topic) != true) return this;
+    final next = {for (final e in settings.entries) e.key: Map<String, bool>.of(e.value)};
+    next[tenantId]!.remove(topic);
+    if (next[tenantId]!.isEmpty) next.remove(tenantId);
+    return copyWith(tenantSettings: next);
+  }
+
+  /// Sets the general switch of [topic].
+  NotificationConfig setGeneralTopic(String topic, bool value) => switch (topic) {
+        NotificationTopic.reminders => copyWith(reminders: value),
+        NotificationTopic.messages => copyWith(messages: value),
+        NotificationTopic.duties => copyWith(duties: value),
+        NotificationTopic.birthdays => copyWith(birthdays: value),
+        NotificationTopic.tasks => copyWith(tasks: value),
+        NotificationTopic.checklist => copyWith(checklist: value),
+        NotificationTopic.signouts => copyWith(signouts: value),
+        NotificationTopic.signins => copyWith(signins: value),
+        NotificationTopic.registrations => copyWith(registrations: value),
+        NotificationTopic.criticals => copyWith(criticals: value),
+        _ => this,
+      };
 
   /// Ionic isTenantEnabled: empty / missing list means no tenant enabled.
   bool isTenantEnabled(int tenantId) =>
@@ -162,6 +281,15 @@ class NotificationConfig {
     }
     return copyWith(enabledTenants: current);
   }
+
+  /// Per-group view of [isTenantEnabled]: the servers send from every group
+  /// while `enabled_tenants` is null (rows nobody has saved groups on yet).
+  bool isTenantOn(int tenantId) => enabledTenants == null || enabledTenants!.contains(tenantId);
+
+  /// Mutes or unmutes [tenantId]; a null list first becomes all [groupIds],
+  /// so muting one group keeps the others on.
+  NotificationConfig toggleTenantIn(int tenantId, List<int> groupIds) =>
+      (enabledTenants == null ? copyWith(enabledTenants: List<int>.of(groupIds)) : this).toggleTenant(tenantId);
 
   bool get isConnected => telegramChatId != null && telegramChatId!.isNotEmpty;
 }
@@ -224,11 +352,16 @@ class TelegramService {
         telegramChatId: '',
       );
 
-      await _supabase.from('notifications').insert({
-        ...newConfig.toJson(),
-        'created_at': newConfig.createdAt!.toUtc().toIso8601String(),
-      });
-      return newConfig;
+      final inserted = await _supabase
+          .from('notifications')
+          .insert({
+            ...newConfig.toJson(),
+            'created_at': newConfig.createdAt!.toUtc().toIso8601String(),
+          })
+          .select()
+          .maybeSingle();
+      // The stored row also says whether tenant_settings exists.
+      return inserted != null ? NotificationConfig.fromJson(inserted) : newConfig;
     }
 
     return NotificationConfig.fromJson(response);

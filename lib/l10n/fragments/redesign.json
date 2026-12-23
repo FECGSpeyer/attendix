@@ -1226,7 +1226,12 @@
         "registrationsHint": "Wenn sich jemand über den Anmeldelink anmeldet",
         "criticals": "Neue Problemfälle",
         "criticalsHint": "Wenn jemand eine Regel für Problemfälle erfüllt",
-        "blockedMacos": "Du bekommst gerade keine Mitteilungen. Erlaube sie in den Systemeinstellungen unter Mitteilungen › Attendix."
+        "blockedMacos": "Du bekommst gerade keine Mitteilungen. Erlaube sie in den Systemeinstellungen unter Mitteilungen › Attendix.",
+        "allGroups": "Für alle Gruppen",
+        "settingsFor": "Einstellungen für",
+        "groupEnabled": "Benachrichtigungen aus dieser Gruppe",
+        "groupScope": "Die Schalter unten gelten nur für {group}.",
+        "groupOff": "Aus {group} bekommst du keine Benachrichtigungen."
       },
       "bulk": {
         "title": "Mehrere auswählen",
@@ -3098,7 +3103,12 @@
         "registrationsHint": "When someone signs up via the registration link",
         "criticals": "New problem cases",
         "criticalsHint": "When someone meets a problem case rule",
-        "blockedMacos": "You currently get no notifications. Allow them in System Settings under Notifications › Attendix."
+        "blockedMacos": "You currently get no notifications. Allow them in System Settings under Notifications › Attendix.",
+        "allGroups": "For all groups",
+        "settingsFor": "Settings for",
+        "groupEnabled": "Notifications from this group",
+        "groupScope": "The switches below only apply to {group}.",
+        "groupOff": "You get no notifications from {group}."
       },
       "bulk": {
         "title": "Select several",

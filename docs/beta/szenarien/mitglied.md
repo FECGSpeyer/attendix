@@ -419,15 +419,19 @@ Nicht in allgemeinen Gruppen.
      Starten. Zurück in Attendix zeigt die Seite Telegram als verbunden.
   2. Unter „Für mich“ schaltest du einzeln: „Terminerinnerungen“,
      „Mitteilungen“, „Dienste“, „Geburtstage“.
-  3. Unter „Gruppen“ schaltest du einzelne Gruppen stumm.
-- **Ergebnis:** Du bekommst nur noch, was du eingeschaltet hast.
+  3. Bist du in mehreren Gruppen, wählst du unter „Einstellungen für“ eine
+     Gruppe. Die Schalter unter „Für mich“ und „Als Leitung“ gelten dann nur
+     für diese Gruppe. Mit „Benachrichtigungen aus dieser Gruppe“ schaltest
+     du eine Gruppe ganz stumm. „App-Updates“ steht unter „Für alle Gruppen“.
+- **Ergebnis:** Du bekommst nur noch, was du eingeschaltet hast, und zwar
+  für jede Gruppe so, wie du es dort eingestellt hast.
 - **Gut zu wissen:** Der oberste Schalter „Benachrichtigungen“ schaltet alles
   aus, Push und Telegram. Blockiert dein Gerät Mitteilungen von Attendix,
   zeigt die Seite einen Hinweis mit „Einstellungen öffnen“. Mit „Geburtstage“
   bekommst du an deinem Geburtstag einen Glückwunsch. Wer heute in einer
   Gruppe Geburtstag hat, erfährst du nur in Gruppen, in denen du Admin oder
-  Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die unter
-  „Gruppen“ eingeschaltet sind. Der Link zu Telegram gilt 15 Minuten und nur
+  Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die du nicht
+  stummgeschaltet hast. Der Link zu Telegram gilt 15 Minuten und nur
   einmal. Ist er abgelaufen, tippst du noch einmal auf „Verbinden“. Ein schon
   verbundenes Telegram bleibt verbunden. Im Chat mit dem Attendix-Bot trennst
   du Telegram mit /trennen von allen Konten.

@@ -239,9 +239,10 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   for (const chunk of chunked(userIds)) {
     const { data, error } = await supabase
       .from('notifications')
-      .select('id, enabled, birthdays, telegram_chat_id, push_enabled, push_and_telegram, enabled_tenants, language')
+      // `*` and no birthdays filter: a group may have its own switch
+      // (tenant_settings, possibly not migrated yet); see wantsBirthdays.
+      .select('*')
       .eq('enabled', true)
-      .eq('birthdays', true)
       .in('id', chunk); // id is the key: at most ID_CHUNK rows
     if (error) fail('configs', error);
     allNotifications.push(...(data ?? []));

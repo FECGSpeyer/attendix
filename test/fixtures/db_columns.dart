@@ -341,6 +341,7 @@ const Map<String, Set<String>> kDbColumns = {
     'signouts',
     'tasks',
     'telegram_chat_id',
+    'tenant_settings',
     'updates',
   },
   'parents': {
