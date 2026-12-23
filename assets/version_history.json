@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "0.202.0",
+      "date": "23.12.2026",
+      "changes": [
+        "🐛 Audio-Player: In der Medienanzeige von iOS und Android erscheint jetzt ein Bild (Logo der Gruppe, sonst das Attendix-Symbol)",
+        "✨ Werk: „Noten & Dateien“ lässt sich über die Überschrift einklappen, die App merkt es sich für alle Werke",
+        "🐛 Werke: Der „+“-Button erscheint sofort und ohne Animation, wie auf den anderen Seiten"
+      ]
+    },
+    {
       "version": "0.201.0",
       "date": "23.12.2026",
       "changes": [
