@@ -47,6 +47,7 @@ import 'shared/widgets/layout/tap_outside_dismiss.dart';
 import 'core/services/error_reporter.dart';
 import 'core/constants/app_constants.dart';
 import 'features/public_links/presentation/pages/open_file_page.dart' show PendingFileLink;
+import 'features/practice/data/practice_shortcuts.dart' show initPracticeShortcuts;
 import 'core/utils/global_toast.dart';
 import 'core/services/native/keyboard_focus_bridge.dart';
 import 'core/services/native/native_file_service.dart';
@@ -186,6 +187,8 @@ class _AttendixAppState extends ConsumerState<AttendixApp> {
         }
       }
       if (mounted) initAuthLinkHandling(ref, ref.read(routerProvider));
+      // PRACTICE: app icon shortcuts Metronom / Stimmgerät (iOS, Android)
+      if (mounted) initPracticeShortcuts(ref, ref.read(routerProvider));
       // LIVE_ACTIVITY: iOS Live Activity for running Ablaufpläne (no-op elsewhere)
       if (mounted) ref.read(liveActivityBootstrapProvider);
       // REDESIGN: scores open in Sibelius keep in step (Mac app only)

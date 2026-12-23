@@ -12,4 +12,9 @@
     <string name="live_plan_ended">Ablaufplan beendet</string>
     <string name="live_plan_position">Punkt %1$d von %2$d</string>
     <string name="live_plan_until">Bis %1$s</string>
+    <!-- PRACTICE: widget, Quick Settings tiles (app icon shortcuts come from Dart) -->
+    <string name="practice_metronome">Metronom</string>
+    <string name="practice_tuner">Stimmgerät</string>
+    <string name="practice_widget_name">Üben</string>
+    <string name="practice_widget_description">Metronom und Stimmgerät mit einem Tipp öffnen</string>
 </resources>

@@ -18,7 +18,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
-| [Üben](#üben) | M-37 bis M-39 |
+| [Üben](#üben) | M-37 bis M-40 |
 
 ---
 
@@ -549,3 +549,22 @@ Nicht in allgemeinen Gruppen.
   466 Hz), er gilt nur auf diesem Gerät. Über den Knopf unten hörst du den Ton
   zum Vergleich, solange er spielt, hört das Mikrofon nicht zu. Der Ton wird
   nur auf dem Gerät ausgewertet, nichts wird aufgenommen.
+
+### M-40 Metronom und Stimmgerät ohne Umweg öffnen
+
+- **Wo:** außerhalb der App, auf dem iPhone oder Android-Gerät
+- **Voraussetzung:** die App-Version aus dem Store, die diese Schnellzugriffe
+  enthält. Für das App-Symbol: „Üben“ ist sichtbar (M-38).
+- **Schritte:**
+  - **App-Symbol:** Halte das Symbol von Attendix gedrückt und wähle
+    „Stimmgerät“ oder „Metronom“.
+  - **Widget:** Füge auf dem Home-Bildschirm das Widget von Attendix hinzu
+    (je ein Werkzeug klein oder beide nebeneinander). Auf dem iPhone gibt es
+    die Werkzeuge auch für den Sperrbildschirm (ab iOS 16).
+  - **Kontrollzentrum (iPhone ab iOS 18):** Kontrollzentrum bearbeiten, Steuerung
+    hinzufügen und nach Attendix suchen. Dieselben Steuerungen passen auf den
+    Sperrbildschirm und die Aktionstaste.
+  - **Schnelleinstellungen (Android):** Schnelleinstellungen bearbeiten und die
+    Kacheln von Attendix hineinziehen.
+- **Ergebnis:** Die App öffnet sich direkt im Stimmgerät bzw. Metronom.
+- **Gut zu wissen:** Wer nicht angemeldet ist, landet zuerst bei der Anmeldung.

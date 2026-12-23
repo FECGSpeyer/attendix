@@ -10,4 +10,8 @@
     <string name="live_plan_ended">Schedule finished</string>
     <string name="live_plan_position">Item %1$d of %2$d</string>
     <string name="live_plan_until">Until %1$s</string>
+    <string name="practice_metronome">Metronome</string>
+    <string name="practice_tuner">Tuner</string>
+    <string name="practice_widget_name">Practice</string>
+    <string name="practice_widget_description">Open the metronome and tuner with one tap</string>
 </resources>

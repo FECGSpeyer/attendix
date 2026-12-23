@@ -48,6 +48,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="attendix" android:host="live-plan" />
             </intent-filter>
+            <!-- PRACTICE: Metronom / Stimmgerät from the widget and the Quick
+                 Settings tiles (attendix://tools/metronom|stimmgeraet), handled
+                 in Dart via app_links. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="attendix" android:host="tools" />
+            </intent-filter>
             <!-- DB_REVIEW_REST (F1): links are handled in Dart via app_links and
                  the LiveActivity channel, not by Flutter's built-in deep linking. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
@@ -62,6 +71,39 @@
             </intent-filter>
         </service>
         <service android:name="io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService" tools:node="remove" />
+        <!-- PRACTICE: home screen widget and Quick Settings tiles for Metronom
+             and Stimmgerät; they open attendix://tools/… in the app. -->
+        <receiver android:name=".practice.PracticeWidgetProvider"
+            android:label="@string/practice_widget_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/practice_widget_info" />
+        </receiver>
+        <service android:name=".practice.TunerTileService"
+            android:label="@string/practice_tuner"
+            android:icon="@drawable/ic_tile_tuner"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
+        <service android:name=".practice.MetronomeTileService"
+            android:label="@string/practice_metronome"
+            android:icon="@drawable/ic_tile_metronome"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
         <!-- NATIVE_MISC: audio_service media notification / lock-screen controls -->
         <service android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"

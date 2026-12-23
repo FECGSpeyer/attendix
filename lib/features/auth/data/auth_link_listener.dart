@@ -10,6 +10,7 @@ import '../../../core/router/legacy_routes.dart' show startupLinkUri;
 import '../../../core/services/offline_queue_service.dart'
     show rootScaffoldMessengerKey;
 import '../../../core/theme/app_colors.dart';
+import '../../practice/data/practice_shortcuts.dart' show practiceToolLocation;
 import '../presentation/widgets/password_recovery_alert.dart';
 import 'auth_flow_service.dart';
 import 'browser_url.dart';
@@ -91,6 +92,12 @@ void initNativeAppLinks(WidgetRef ref, GoRouter router, {Stream<Uri>? links}) {
 
 /// Ionic appUrlOpen handler (minus the live-plan branch, see above).
 Future<void> handleAppLink(WidgetRef ref, GoRouter router, Uri uri) async {
+  // Widgets, Control Center and Quick Settings: attendix://tools/<tool>.
+  final tool = practiceToolLocation(uri);
+  if (tool != null) {
+    router.go(tool);
+    return;
+  }
   final location = appLinkLocation(uri);
   if (location == null) return;
   final link = AuthLink.parse(uri);

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#3EA5AE</color>
+    <!-- PRACTICE: home screen widget Metronom / Stimmgerät -->
+    <color name="practice_widget_bg">#FFFFFFFF</color>
+    <color name="practice_widget_tile">#FFE6F1F2</color>
+    <color name="practice_widget_fg">#FF1F5F66</color>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="practice_widget_bg">#FF1C2326</color>
+    <color name="practice_widget_tile">#FF26353A</color>
+    <color name="practice_widget_fg">#FF9FD6DC</color>
+</resources>
