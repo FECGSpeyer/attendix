@@ -58,14 +58,17 @@ class PracticeSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           RdGroupLabel(l10n.practiceSection),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < tools.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: _ToolTile(tool: tools[i])),
+          // Both tiles as high as the taller one (a subtitle may wrap).
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < tools.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: _ToolTile(tool: tools[i])),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
