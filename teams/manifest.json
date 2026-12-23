@@ -1,0 +1,56 @@
+{
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.19",
+    "version": "4.1.0",
+    "id": "de00f72d-b675-4e2b-a608-f372ee586cab",
+    "developer": {
+        "name": "Attendix",
+        "websiteUrl": "https://attendix.de",
+        "privacyUrl": "https://attendix.de/legal",
+        "termsOfUseUrl": "https://attendix.de/legal"
+    },
+    "name": {
+        "short": "Attendix",
+        "full": "Attendix – Attendance Tracking"
+    },
+    "description": {
+        "short": "Track attendance for your group directly inside Teams.",
+        "full": "Attendix lets you manage members, plan sessions, and record attendance. Open it as a personal tab and sign in with your existing Attendix account."
+    },
+    "icons": {
+        "color": "color.png",
+        "outline": "outline.png"
+    },
+    "accentColor": "#4A9B9B",
+    "staticTabs": [
+        {
+            "entityId": "attendix",
+            "name": "Attendix",
+            "contentUrl": "https://attendix.de/",
+            "websiteUrl": "https://attendix.de/",
+            "scopes": [
+                "personal"
+            ]
+        }
+    ],
+    "configurableTabs": [
+        {
+            "configurationUrl": "https://attendix.de/teams-config",
+            "canUpdateConfiguration": true,
+            "scopes": [
+                "team",
+                "groupChat"
+            ]
+        }
+    ],
+    "webApplicationInfo": {
+        "id": "cde5d88f-84e9-4cb3-9caf-05c62bf59c1a",
+        "resource": "api://attendix.de/cde5d88f-84e9-4cb3-9caf-05c62bf59c1a"
+    },
+    "permissions": [
+        "identity"
+    ],
+    "validDomains": [
+        "attendix.de"
+    ]
+}

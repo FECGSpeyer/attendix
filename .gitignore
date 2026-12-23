@@ -73,3 +73,4 @@ test_bundle.dart
 
 # Local checkout of the private test database (docs/testing.md)
 /.attendix-db/
+teams/attendix-teams.zip

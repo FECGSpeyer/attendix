@@ -178,7 +178,8 @@ void main() {
 
     test('the Edge Function tests and the type check run in CI', () {
       expect(ci, contains("node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'"));
-      expect(ci, contains('deno check supabase/functions/birthday-sync/*.ts supabase/functions/_shared/*.ts'));
+      expect(ci, contains('name: Type-check the Edge Functions'));
+      expect(ci, contains('deno check "\${files[@]}"'));
     });
 
     test('one supabase-js (npm:) for index.ts and _shared, env vars guarded', () {

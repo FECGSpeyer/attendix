@@ -15,8 +15,21 @@
 // `gpt-4.1-nano`, which OpenAI shut down. Now the newest Luna, as part-suggest.
 //
 // Secrets: OPEN_AI_KEY_IMPORT (falls back to OPEN_AI_KEY, as part-suggest).
-// Deploy: supabase functions deploy synonyms-gpt --project-ref <ref>
+//
+// Caller and limits (guard.ts): a signed-in, not archived Admin or
+// Verantwortlicher of the tenant (the one the app sends, else the account's
+// current one), at most 30 calls per hour and 200 per day per account and 100
+// per hour per tenant, counted only when all of them have room. Needs
+// supabase/sql/edge_rate_limit.sql (edge_rate_take_all); without it every
+// call is refused.
+//
+// Deploy: from this repo (VPS deploy script, source attendance). The
+// attendix deploy skips this folder; this file is attendix master plus the
+// checks above.
 import OpenAI from "npm:openai@4.104.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { callerArchived } from "../_shared/archived.ts";
+import { bearerToken, callTenant, limitsFor, type Membership, rateArgs, requestTenant } from "./guard.ts";
 
 /// Text model: the newest GPT Luna (Leon, 06.11.2026).
 const MODEL = "gpt-6-luna";
@@ -62,7 +75,14 @@ interface ReqPayload {
   group?: string;
   existing?: unknown;
   others?: unknown;
+  tenantId?: unknown;
 }
+
+const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const plain = (text: string, status: number) => new Response(text, { status, headers: cors });
 
 console.info("synonyms-gpt started");
 
@@ -75,18 +95,50 @@ Deno.serve(async (req: Request) => {
     return new Response("Unsupported Media Type: expected application/json", { status: 415, headers: cors });
   }
 
+  // A real user session (the anon key has no user).
+  const token = bearerToken((name) => req.headers.get(name));
+  if (!token) return plain("Unauthorized", 401);
+  const { data: auth, error: authError } = await supabase.auth.getUser(token);
+  const userId = authError ? null : auth?.user?.id ?? null;
+  if (!userId) return plain("Unauthorized", 401);
+  const currentTenant = auth?.user?.user_metadata?.currentTenantId;
+
   let group = "";
   let existing: string[] = [];
   let others: string[] = [];
+  let tenantId: number | null | undefined = null;
   try {
     const body = (await req.json()) as ReqPayload;
     group = (typeof body.group === "string" ? body.group : "").trim().slice(0, 80);
     existing = names(body.existing, 40);
     others = names(body.others, 150);
+    tenantId = requestTenant(body.tenantId);
   } catch {
-    return new Response("Bad Request: invalid JSON", { status: 400, headers: cors });
+    return plain("Bad Request: invalid JSON", 400);
   }
-  if (!group) return new Response("Bad Request: 'group' is required", { status: 400, headers: cors });
+  if (!group) return plain("Bad Request: 'group' is required", 400);
+  if (tenantId === undefined) return plain("Bad Request: invalid tenantId", 400);
+
+  // Someone who edits groups (in that tenant), within the limits.
+  try {
+    const { data: memberships, error } = await supabase
+      .from("tenantUsers")
+      .select("tenantId, role")
+      .eq("userId", userId)
+      .range(0, 999);
+    if (error) throw error;
+    const tenant = callTenant((memberships ?? []) as Membership[], tenantId, currentTenant);
+    if (tenant === null) return plain("Forbidden", 403);
+    if (await callerArchived(supabase, tenant, userId)) return plain("Forbidden", 403);
+
+    // Every bucket is checked first; the call counts only when all have room.
+    const { data: ok, error: rateError } = await supabase.rpc("edge_rate_take_all", rateArgs(limitsFor(userId, tenant)));
+    if (rateError) throw rateError;
+    if (ok !== true) return plain("Too Many Requests", 429);
+  } catch (e) {
+    console.error("synonyms-gpt check failed", e);
+    return plain("Synonyms failed", 500);
+  }
 
   try {
     const client = new OpenAI({ apiKey: Deno.env.get("OPEN_AI_KEY_IMPORT") || Deno.env.get("OPEN_AI_KEY") });

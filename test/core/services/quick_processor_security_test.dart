@@ -158,7 +158,8 @@ void main() {
 
     test('the TypeScript tests and the type check run in CI', () {
       expect(ci, contains("node --experimental-strip-types --test 'supabase/functions/**/*.test.ts'"));
-      expect(ci, contains('deno check functions/quick-processor/index.ts'));
+      expect(ci, contains('name: Type-check the Edge Functions'));
+      expect(ci, contains('deno check "\${files[@]}"'));
     });
   });
 }

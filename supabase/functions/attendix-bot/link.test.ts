@@ -4,7 +4,7 @@
 //  or: deno test supabase/functions/attendix-bot/link.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   hashLinkToken,
   issueLinkToken,
@@ -270,9 +270,15 @@ test("index.ts: the queries keep the guarantees the memory store assumes", () =>
   assert.match(handler, /429/);
 });
 
-test("SQL: the RPC behind issueToken has the parameters index.ts sends and locks per account", () => {
+// The SQL lives in FECGSpeyer/attendix (supabase/sql/telegram_link_tokens.sql); in a
+// checkout without it (FECGSpeyer/attendance) this check is skipped.
+const LINK_SQL = new URL("../../sql/telegram_link_tokens.sql", import.meta.url);
+
+test("SQL: the RPC behind issueToken has the parameters index.ts sends and locks per account", {
+  skip: !existsSync(LINK_SQL) && "telegram_link_tokens.sql is not in this repo",
+}, () => {
   const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-  const sql = readFileSync(new URL("../../sql/telegram_link_tokens.sql", import.meta.url), "utf8");
+  const sql = readFileSync(LINK_SQL, "utf8");
   const issue = source.slice(source.indexOf("async issueToken"), source.indexOf("async consumeToken"));
   assert.match(issue, /rpc\('telegram_link_token_issue'/);
   for (const param of ["p_user_id", "p_token_hash", "p_ttl_seconds", "p_max", "p_window_seconds"]) {

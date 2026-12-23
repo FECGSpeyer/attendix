@@ -1,0 +1,124 @@
+#!/bin/bash
+# Deploys Edge Functions to the self-hosted Supabase stack on the VPS.
+#
+# Called by .github/workflows/deploy-functions.yml over SSH (forced command of
+# the functions deploy key, see README.md next to this file):
+#   tar -czf - -C supabase/functions . | ssh deploy@vps flutter
+#
+# Reads a tar.gz of supabase/functions from stdin, copies every function folder
+# into volumes/functions/<name>/ and restarts the functions container if
+# anything changed. Never touches main/ (router with the PUBLIC_FUNCTIONS JWT
+# exception) and never deletes function folders that are not in the upload.
+#
+# Owner of the functions: the file $OWNER_FILE says which repo deploys all
+# functions ("attendix" or "attendance"; missing file = "attendance", the state
+# before the switch to Flutter).
+#   - Owner deploys every folder (except main/).
+#   - Owner attendance, upload from attendix: only the Flutter-only functions
+#     below, so the copies of the old repo's functions in attendix do not
+#     overwrite the live state.
+#   - Owner attendix, upload from attendance: refused (old repo is frozen).
+# Switch: echo attendix > /etc/attendix-functions-owner (way back: attendance).
+#
+# Source names: "flutter" (FECGSpeyer/attendix; older script versions do not
+# know it and refuse, so attendix never deploys through an old script),
+# "attendix" (same, older workflow), "attendance" (FECGSpeyer/attendance).
+set -euo pipefail
+umask 022
+
+STACK_DIR=${ATTENDIX_STACK_DIR:-/opt/stack/attendix/supabase}
+FUNCS_DIR="$STACK_DIR/volumes/functions"
+MAX_UPLOAD=${ATTENDIX_MAX_UPLOAD:-52428800}   # 50 MB
+OWNER_FILE=${ATTENDIX_OWNER_FILE:-/etc/attendix-functions-owner}
+
+# Functions that exist only in FECGSpeyer/attendix (deployed from there even
+# while the old repo owns the rest). A new function created in attendix
+# before the switch must be added here (and the script reinstalled).
+FLUTTER_ONLY=" ai-assistant birthday-sync part-detect part-suggest werke-import work-match "
+
+owner=$({ tr -d '[:space:]' < "$OWNER_FILE"; } 2>/dev/null || true)
+owner=${owner:-attendance}
+case "$owner" in
+  attendance|attendix) ;;
+  *) echo "Ungültiger Eigentümer '$owner' in $OWNER_FILE (erlaubt: attendance, attendix)" >&2; exit 2 ;;
+esac
+
+source_repo="${1:-}"
+case "$source_repo" in
+  flutter|attendix) source_repo=attendix ;;
+  attendance) ;;
+  *) echo "Unbekannte Quelle '$source_repo' (erlaubt: flutter, attendix, attendance)" >&2; exit 2 ;;
+esac
+
+only=""
+if [ "$source_repo" != "$owner" ]; then
+  if [ "$source_repo" = attendance ]; then
+    cat > /dev/null   # read the upload so the sender ends cleanly
+    echo "Die Functions gehören jetzt FECGSpeyer/attendix, das alte Repo deployt nicht mehr. Nichts geändert."
+    exit 0
+  fi
+  only="$FLUTTER_ONLY"
+  echo "Eigentümer ist noch FECGSpeyer/attendance: nur$FLUTTER_ONLY"
+fi
+
+[ -d "$FUNCS_DIR" ] || { echo "$FUNCS_DIR fehlt" >&2; exit 1; }
+
+# One deploy at a time.
+exec 9>/run/lock/attendix-deploy-functions.lock
+flock -w 300 9
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/in"
+
+head -c "$((MAX_UPLOAD + 1))" > "$tmp/upload.tgz"
+if [ "$(stat -c %s "$tmp/upload.tgz")" -gt "$MAX_UPLOAD" ]; then
+  echo "Upload größer als $MAX_UPLOAD Bytes, abgebrochen" >&2; exit 1
+fi
+tar -xzf "$tmp/upload.tgz" -C "$tmp/in" --no-same-owner --no-same-permissions
+
+# Only plain files and folders, no links or devices.
+if [ -n "$(find "$tmp/in" ! -type f ! -type d -print -quit)" ]; then
+  echo "Upload enthält Links oder Sonderdateien, abgebrochen" >&2; exit 1
+fi
+
+changed=0
+deployed=()
+for dir in "$tmp/in"/*/; do
+  [ -d "$dir" ] || continue
+  name=$(basename "$dir")
+  if ! [[ "$name" =~ ^[a-z0-9_][a-z0-9_-]*$ ]]; then
+    echo "Ungültiger Ordnername '$name', übersprungen" >&2; continue
+  fi
+  [ "$name" = main ] && { echo "• main übersprungen"; continue; }
+  if [ -n "$only" ]; then
+    case "$only" in *" $name "*) ;; *) echo "• $name übersprungen (gehört noch FECGSpeyer/attendance)"; continue ;; esac
+  fi
+  mkdir -p "$FUNCS_DIR/$name"
+  out=$(rsync -rc --delete --chmod=D755,F644 --itemize-changes "$dir" "$FUNCS_DIR/$name/")
+  if [ -n "$out" ]; then
+    changed=1
+    deployed+=("$name")
+    printf '%s\n' "$out" | sed "s|^|  $name: |"
+  fi
+done
+
+if [ "$changed" = 0 ]; then
+  echo "Keine Änderungen, Functions-Container läuft unverändert weiter."
+  exit 0
+fi
+
+echo "Geändert: ${deployed[*]}"
+cd "$STACK_DIR"
+docker compose restart functions
+
+for _ in $(seq 1 15); do
+  sleep 2
+  if [ "$(docker compose ps --format '{{.State}}' functions 2>/dev/null)" = "running" ]; then
+    echo "Functions-Container läuft wieder."
+    exit 0
+  fi
+done
+echo "Functions-Container läuft nach dem Neustart nicht, letzte Logs:" >&2
+docker compose logs --tail 50 functions >&2 || true
+exit 1
