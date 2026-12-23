@@ -529,6 +529,8 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Gut zu wissen:** Die Stimme erkennt die App am Dateinamen, bei unklaren
   Namen an der ersten Seite. Eine Datei darf höchstens 20 MB groß sein.
   Auch Dateien ohne Dateiendung können hochgeladen werden.
+  Ist „Noten & Dateien“ eingeklappt (Tipp auf die Überschrift), klappt
+  „Hinzufügen“ die Liste wieder auf.
 
 ### L-31 Eine Datei umbenennen, ersetzen, einer anderen Stimme zuordnen oder löschen
 
