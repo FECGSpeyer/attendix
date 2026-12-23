@@ -961,6 +961,9 @@ void main() {
       },
     ));
     await _settle(tester);
+    // The group chip above the title pushes the list down on this low screen.
+    await tester.ensureVisible(_semantics('Deine Antwort: Offen'));
+    await _settle(tester);
     expect(
       tester.getSemantics(_semantics('Deine Antwort: Offen')),
       matchesSemantics(label: 'Deine Antwort: Offen', isButton: true, hasTapAction: true),

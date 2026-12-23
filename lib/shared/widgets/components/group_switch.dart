@@ -19,6 +19,7 @@ import '../../../features/organisation/presentation/widgets/org_info_sheet.dart'
 import '../../../features/profile/presentation/widgets/profile_helpers.dart' show profileRoleName;
 import '../../../features/today/presentation/widgets/join/join_sheet.dart';
 import 'components.dart';
+import 'desktop.dart' show rdSidebarBreakpoint;
 
 /// REDESIGN: group chip at the top of "Heute" ("SO Stadtorchester ⌄").
 /// Opens the "Meine Gruppen" sheet (to switch the group) when the user has more than one group.
@@ -65,6 +66,27 @@ class RdGroupChip extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Group chip above the large title of the main pages (Termine, Mitglieder,
+/// Werke, Mehr) on phones and narrow tablets, as on "Heute": shows the group
+/// and switches it. Nothing with the sidebar, which already shows the group.
+class RdTabGroupHead extends StatelessWidget {
+  const RdTabGroupHead({super.key, this.orElse = const SizedBox.shrink()});
+
+  /// Shown instead when the sidebar holds the group (e.g. the page's own
+  /// top spacing).
+  final Widget orElse;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= rdSidebarBreakpoint) return orElse;
+    return const Padding(
+      key: Key('rd-tab-group-head'),
+      padding: EdgeInsets.only(bottom: 14),
+      child: Align(alignment: Alignment.centerLeft, child: RdGroupChip()),
     );
   }
 }

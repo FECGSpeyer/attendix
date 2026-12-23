@@ -36,6 +36,7 @@ import '../widgets/event/own_answer_sheet.dart';
 import '../widgets/event/signout_sheet.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/components/group_switch.dart' show RdTabGroupHead;
 import '../../../../shared/widgets/loading/skeleton_reserve.dart';
 import '../../../today/presentation/widgets/today_common.dart';
 import '../../../../core/logic/dates.dart';
@@ -144,6 +145,7 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
           ? const RdEventCreateMenu()
           : null,
       children: [
+        const RdTabGroupHead(),
         _buildHeader(
           context,
           canReportAbsence: canReportAbsence,

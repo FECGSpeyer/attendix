@@ -104,6 +104,20 @@ Finder _pageWidget(Finder finder) => find.descendant(
   matching: finder,
 );
 
+/// Main pages show the group chip above their title on phones (as "Heute");
+/// with the sidebar (>= 840) the group sits there instead.
+void _expectGroupHead(WidgetTester tester, Size size, Finder heading) {
+  final chip = _pageWidget(find.byType(RdGroupChip));
+  if (size.width >= 840) {
+    expect(chip, findsNothing);
+    return;
+  }
+  expect(chip, findsOneWidget);
+  expectWithinViewport(tester, chip, size);
+  expectNoOverlaps(tester, [chip, heading]);
+  expect(tester.getRect(chip).bottom, lessThanOrEqualTo(tester.getRect(heading).top));
+}
+
 void main() {
   for (final profile in _profiles) {
     group('Responsive layout [${profile.name}]', () {
@@ -170,6 +184,7 @@ void main() {
             ],
           );
           final heading = _pageHeading('Termine');
+          _expectGroupHead(tester, profile.size, heading);
           final searchBtn = _pageWidget(find.byIcon(Icons.search));
           expectWithinViewport(tester, heading, profile.size);
           expectWithinViewport(tester, searchBtn, profile.size);
@@ -236,6 +251,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Mitglieder');
+          _expectGroupHead(tester, profile.size, heading);
           final more = find.byKey(const Key('rd-members-more'));
           final filter = find.byKey(const Key('rd-members-filter'));
           expectWithinViewport(tester, heading, profile.size);
@@ -257,6 +273,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Werke');
+          _expectGroupHead(tester, profile.size, heading);
           final more = _pageWidget(find.byIcon(Icons.more_horiz));
           expectWithinViewport(tester, heading, profile.size);
           expectWithinViewport(tester, more, profile.size);
@@ -277,6 +294,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Mehr');
+          _expectGroupHead(tester, profile.size, heading);
           expectWithinViewport(tester, heading, profile.size);
         });
       });

@@ -38,11 +38,13 @@ import 'package:attendix/features/songs/presentation/widgets/works/current_works
 import 'package:attendix/features/songs/presentation/widgets/works/works_filter_sheet.dart';
 import 'package:attendix/l10n/l10n.dart';
 import 'package:attendix/features/songs/presentation/utils/song_utils.dart';
+import 'package:attendix/core/config/supabase_config.dart' show supabaseAuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show GoTrueClient;
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -215,6 +217,9 @@ List<Override> _common(Role role, {List<SongCollection>? collections}) => [
       effectiveRoleProvider.overrideWithValue(role),
       trackingServiceProvider.overrideWith(_Tracking.new),
       currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref)),
+      // The group chip above the title watches the group, whose restore reads
+      // the (signed-out) account.
+      supabaseAuthProvider.overrideWithValue(GoTrueClient(url: 'https://example.invalid', autoRefreshToken: false)),
       rdGroupKindProvider.overrideWithValue('orchestra'),
       // Own Werke (the group shows no other group's).
       songTenantSettingsProvider.overrideWith((ref) async => const SongTenantSettings()),
