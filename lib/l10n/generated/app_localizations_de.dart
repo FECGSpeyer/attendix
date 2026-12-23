@@ -20168,6 +20168,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch nicht gespeichert: jeder Punkt braucht eine Dauer';
 
   @override
+  String get redesignPlanInvalidEmpty =>
+      'Noch nicht gespeichert: füge mindestens einen Punkt hinzu';
+
+  @override
+  String get redesignPlanInvalidEmptyToast =>
+      'Füge mindestens einen Punkt hinzu.';
+
+  @override
   String redesignPlanItemCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

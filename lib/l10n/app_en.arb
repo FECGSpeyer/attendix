@@ -5104,6 +5104,8 @@
   "redesignPlanInBlock": "in block “{name}”",
   "redesignPlanInsertAfter": "Insert item after",
   "redesignPlanInvalid": "Not saved yet: every item needs a duration",
+  "redesignPlanInvalidEmpty": "Not saved yet: add at least one item",
+  "redesignPlanInvalidEmptyToast": "Add at least one item.",
   "redesignPlanItemCount": "{count, plural, one {1 item} other {{count} items}}",
   "redesignPlanJoinBlock": "Into the block above",
   "redesignPlanLeaveBlock": "Take out of the block",
