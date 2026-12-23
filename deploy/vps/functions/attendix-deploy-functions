@@ -32,7 +32,8 @@ MAX_UPLOAD=${ATTENDIX_MAX_UPLOAD:-52428800}   # 50 MB
 OWNER_FILE=${ATTENDIX_OWNER_FILE:-/etc/attendix-functions-owner}
 
 # Functions that exist only in FECGSpeyer/attendix (deployed from there even
-# while the old repo owns the rest).
+# while the old repo owns the rest). A new function created in attendix
+# before the switch must be added here (and the script reinstalled).
 FLUTTER_ONLY=" ai-assistant birthday-sync part-detect part-suggest werke-import work-match "
 
 owner=$({ tr -d '[:space:]' < "$OWNER_FILE"; } 2>/dev/null || true)
@@ -91,7 +92,7 @@ for dir in "$tmp/in"/*/; do
   fi
   [ "$name" = main ] && { echo "• main übersprungen"; continue; }
   if [ -n "$only" ]; then
-    case "$only" in *" $name "*) ;; *) continue ;; esac
+    case "$only" in *" $name "*) ;; *) echo "• $name übersprungen (gehört noch FECGSpeyer/attendance)"; continue ;; esac
   fi
   mkdir -p "$FUNCS_DIR/$name"
   out=$(rsync -rc --delete --chmod=D755,F644 --itemize-changes "$dir" "$FUNCS_DIR/$name/")

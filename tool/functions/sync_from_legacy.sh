@@ -31,15 +31,22 @@ for f in "${KEEP[@]}"; do
   fi
 done
 
-excludes=(--exclude=main/)
-for f in "${KEEP[@]}"; do excludes+=(--exclude="/$f"); done
-
 if [ "${1:-}" = "--check" ]; then
   keep_re=$(printf '%s|' "${KEEP[@]}"); keep_re="supabase/functions/(${keep_re%|}) "
-  diff -rq -x main "$work/legacy/supabase/functions" "$root/supabase/functions" \
-    | grep -v "^Only in $root/supabase/functions" | grep -vE "$keep_re" || echo "Functions: keine Unterschiede"
-  diff -rq "$work/legacy/supabase/sql" "$root/supabase/sql" | grep -v "^Only in $root" || echo "SQL: keine Unterschiede"
+  out=$(diff -rq -x main "$work/legacy/supabase/functions" "$root/supabase/functions" \
+    | grep -v "^Only in $root/supabase/functions" | grep -vE "$keep_re" || true)
+  [ -n "$out" ] && echo "$out" || echo "Functions: keine Unterschiede"
+  out=$(diff -rq "$work/legacy/supabase/sql" "$root/supabase/sql" | grep -v "^Only in $root" || true)
+  [ -n "$out" ] && echo "$out" || echo "SQL: keine Unterschiede"
   exit 0
+fi
+
+# Deletions in the old repo are not mirrored (this repo has more files):
+# name them, so they can be removed here by hand.
+deleted=$(git -C "$work/legacy" log --diff-filter=D --name-only --format= "$BASE"..origin/main -- supabase | sort -u)
+if [ -n "$deleted" ]; then
+  echo "::warning:: Im alten Repo seit $BASE gelöscht, hier von Hand prüfen:"
+  echo "$deleted"
 fi
 
 for dir in "$work/legacy/supabase/functions"/*/; do

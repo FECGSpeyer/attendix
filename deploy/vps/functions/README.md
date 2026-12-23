@@ -1,7 +1,7 @@
 # Edge Functions automatisch auf den VPS
 
-Alle Edge Functions liegen in `supabase/functions/` dieses Repos. Jeder Push auf
-`master`, der `supabase/functions/**` ändert, startet den Workflow
+Alle Edge Functions liegen in `supabase/functions/` dieses Repos. Nach jedem
+Push auf `master`, für den die CI grün ist, startet der Workflow
 `.github/workflows/deploy-functions.yml` (von Hand: Actions → „Deploy Edge
 Functions“ → „Run workflow“). Er packt `supabase/functions/` und schickt das
 Archiv per SSH an den VPS. Dort nimmt das Skript `attendix-deploy-functions`
@@ -29,8 +29,16 @@ gilt `attendance`):
 | `attendance` | nur die Flutter-eigenen Functions (`ai-assistant`, `birthday-sync`, `part-detect`, `part-suggest`, `werke-import`, `work-match`) | alles außer `main/` |
 | `attendix` | alles außer `main/` | abgelehnt, nichts geändert |
 
-Umschalten (als root): `echo attendix > /etc/attendix-functions-owner`.
+Umschalten (als root): `echo attendix > /etc/attendix-functions-owner`,
+danach einmal Actions → „Deploy Edge Functions“ → „Run workflow“ starten und
+in der Ausgabe prüfen, welche Functions sich geändert haben (erwartet: nur
+`_shared` mit den `npm:`-Importen). Vorher `tool/functions/sync_from_legacy.sh`
+laufen lassen und mergen, damit nichts aus dem alten Repo fehlt.
 Rückweg: `echo attendance > /etc/attendix-functions-owner`.
+
+Bis zum Umschalten gilt: Eine neue Function, die nur hier entsteht, gehört in
+`FLUTTER_ONLY` im Skript (danach Skript neu installieren), sonst überspringt
+das Skript sie.
 
 Der Workflow übergibt die Quelle `flutter`. Ältere Versionen des Skripts kennen
 sie nicht und brechen ab. So kann dieses Repo nie über das alte Skript

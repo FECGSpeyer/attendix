@@ -1,4 +1,5 @@
-# Deploys supabase/functions to the own VPS after every change on master.
+# Deploys supabase/functions to the own VPS after every green CI run of a
+# push to master (and by hand).
 # The VPS side is deploy/vps/functions/attendix-deploy-functions (setup and
 # owner switch: deploy/vps/functions/README.md). It copies each function
 # folder into volumes/functions/<name>/ (never main/) and restarts the
@@ -15,11 +16,13 @@
 name: Deploy Edge Functions
 
 on:
-  push:
+  # Only after CI (Edge Function tests + deno check) passed for a push to
+  # master of this repository. The whole folder is uploaded every time: the
+  # VPS script copies only what changed and restarts only then.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [master]
-    paths:
-      - 'supabase/functions/**'
-      - '.github/workflows/deploy-functions.yml'
   workflow_dispatch:
 
 concurrency:
@@ -31,10 +34,19 @@ permissions:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # After CI: exactly the commit CI checked.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Upload functions to VPS and restart
         env:

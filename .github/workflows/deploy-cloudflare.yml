@@ -453,7 +453,8 @@ jobs:
         # cloudflare/pages-action is no longer resolvable; wrangler-action is its successor
         # dry_run: build only, publish nothing.
         # Repository variable CLOUDFLARE_PAGES=off: the web app is served only
-        # by the own VPS (step below); PR previews are then not built.
+        # by the own VPS (step below); previews (label preview, runs by hand on
+        # a branch) are then built but published nowhere.
         if: ${{ !inputs.dry_run && vars.CLOUDFLARE_PAGES != 'off' }}
         uses: cloudflare/wrangler-action@v3
         with:
