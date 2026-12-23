@@ -11,7 +11,7 @@
 	<key>FLTEnableImpeller</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Attendix nutzt das Mikrofon nur für die Spracheingabe im Chat-Assistenten, solange du das Mikrofon antippst.</string>
+	<string>Attendix nutzt das Mikrofon für die Spracheingabe im Chat-Assistenten und für das Stimmgerät, nur solange du sie geöffnet hast. Es wird nichts aufgenommen oder gespeichert.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Die Spracheingabe im Chat-Assistenten wandelt deine Worte in Text um, möglichst direkt auf dem Gerät.</string>
 	<key>NSCameraUsageDescription</key>

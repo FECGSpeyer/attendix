@@ -18,7 +18,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
-| [Üben](#üben) | M-37, M-38 |
+| [Üben](#üben) | M-37 bis M-39 |
 
 ---
 
@@ -525,3 +525,27 @@ Nicht in allgemeinen Gruppen.
   Gruppen ein Instrument spielst, auch wenn gerade ein Chor geöffnet ist.
   „Anzeigen“ zeigt es immer, „Ausblenden“ nie.
 - **Gut zu wissen:** Die Einstellung gilt nur auf diesem Gerät.
+
+### M-39 Mit dem Stimmgerät stimmen
+
+- **Wo:** Ich › „Üben“ › „Stimmgerät“, am Computer auch in der Seitenleiste
+- **Voraussetzung:** wie bei M-37. Die App fragt beim ersten Mal nach dem
+  Mikrofon.
+- **Schritte:**
+  1. Prüfe unter „Instrument“, ob dein Instrument gewählt ist. Die App schlägt
+     das Instrument deiner Gruppe vor („Dein Instrument“). Für Gesang, Klavier
+     und alles andere gibt es „Chromatisch“.
+  2. Bei Saiteninstrumenten: Spiel eine Saite. Die App erkennt sie selbst, oder
+     du tippst in der Zeichnung auf den Wirbel der Saite. „Automatisch“ schaltet
+     die Erkennung wieder ein. Bei der Gitarre wählst du unter „Stimmung“ auch
+     andere Stimmungen.
+  3. Bei Blasinstrumenten: Wähle „Orchester-A“ oder „Blasorchester-B“ und spiel
+     den Ton. „Notiert“ und „Klingend“ schalten bei transponierenden
+     Instrumenten um, wie der Ton heißt.
+  4. Stimme nach, bis „Gestimmt“ erscheint.
+- **Ergebnis:** Die Anzeige zeigt, wie viele Cent der Ton zu tief oder zu hoch
+  ist, und was zu tun ist. Gestimmte Saiten bekommen einen Haken.
+- **Gut zu wissen:** Oben rechts stellst du den „Kammerton a′“ ein (415 bis
+  466 Hz), er gilt nur auf diesem Gerät. Über den Knopf unten hörst du den Ton
+  zum Vergleich, solange er spielt, hört das Mikrofon nicht zu. Der Ton wird
+  nur auf dem Gerät ausgewertet, nichts wird aufgenommen.

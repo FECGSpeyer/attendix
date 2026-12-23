@@ -3,6 +3,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:typed_data';
+
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/attendance_detail_providers.dart';
 import 'package:attendix/core/providers/attendance_providers.dart';
@@ -19,7 +21,11 @@ import 'package:attendix/features/attendance/presentation/pages/event_page.dart'
 import 'package:attendix/features/attendance/presentation/pages/events_page.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
 import 'package:attendix/features/profile/presentation/pages/me_page.dart';
+import 'package:attendix/features/practice/data/microphone.dart';
+import 'package:attendix/features/practice/data/tuner_instruments.dart';
+import 'package:attendix/features/practice/data/tuner_providers.dart';
 import 'package:attendix/features/practice/presentation/pages/metronome_page.dart';
+import 'package:attendix/features/practice/presentation/pages/tuner_page.dart';
 import 'package:attendix/features/people/presentation/pages/members_page.dart';
 import 'package:attendix/features/today/presentation/pages/today_page.dart';
 import 'package:attendix/features/songs/presentation/pages/works_page.dart';
@@ -151,8 +157,32 @@ void main() {
     await expectGolden(tester, _look, 'metronom');
   });
 
+  testWidgets('Stimmgerät', (tester) async {
+    await pumpGolden(tester, const TunerPage(), look: _look, path: '/ich/stimmgeraet', shell: _shell, overrides: [
+      ..._leader(),
+      tunerMicrophoneFactoryProvider.overrideWithValue(_SilentMic.new),
+      tunerInstrumentProvider.overrideWithValue(tunerInstrumentById('violin')),
+    ]);
+    await expectGolden(tester, _look, 'stimmgeraet');
+  });
+
   testWidgets('Verwaltung', (tester) async {
     await pumpGolden(tester, const RdManagePage(), look: _look, path: '/ich/verwaltung', overrides: _leader());
     await expectGolden(tester, _look, 'verwaltung');
   });
+}
+
+/// Microphone that hears nothing (the Stimmgerät waits for a tone).
+class _SilentMic implements TunerMicrophone {
+  @override
+  int get sampleRate => 44100;
+
+  @override
+  Future<Stream<Float64List>> start() async => const Stream.empty();
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> dispose() async {}
 }

@@ -11265,6 +11265,157 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceTuner => 'Tuner';
 
   @override
+  String get practiceTunerA4 => 'Concert pitch A4';
+
+  @override
+  String get practiceTunerA4Hint =>
+      'Used by the tuner and the reference tone, on this device only.';
+
+  @override
+  String get practiceTunerAutoString => 'Auto';
+
+  @override
+  String get practiceTunerBandBb => 'Band B♭';
+
+  @override
+  String practiceTunerCents(Object cents) {
+    return '$cents cents';
+  }
+
+  @override
+  String get practiceTunerChromatic => 'Chromatic';
+
+  @override
+  String get practiceTunerChromaticHint =>
+      'Detects any note, also for voice and piano';
+
+  @override
+  String get practiceTunerGauge => 'Tuning meter';
+
+  @override
+  String get practiceTunerGroupOther => 'Everything else';
+
+  @override
+  String get practiceTunerGroupPlucked => 'Plucked strings';
+
+  @override
+  String get practiceTunerGroupStrings => 'Strings';
+
+  @override
+  String get practiceTunerGroupWind => 'Wind instruments';
+
+  @override
+  String practiceTunerHz(Object hz) {
+    return '$hz Hz';
+  }
+
+  @override
+  String practiceTunerInKey(Object key) {
+    return 'in $key';
+  }
+
+  @override
+  String get practiceTunerInTune => 'In tune';
+
+  @override
+  String get practiceTunerInstrument => 'Instrument';
+
+  @override
+  String practiceTunerLast(Object instrument, Object hz) {
+    return '$instrument · A4 = $hz Hz';
+  }
+
+  @override
+  String get practiceTunerListen => 'Play a note';
+
+  @override
+  String get practiceTunerLoosen => 'Loosen the string a little';
+
+  @override
+  String get practiceTunerMicDenied =>
+      'The tuner needs the microphone. Allow it in your device settings.';
+
+  @override
+  String get practiceTunerMicUnavailable =>
+      'No microphone is available on this device.';
+
+  @override
+  String get practiceTunerMine => 'Your instrument';
+
+  @override
+  String get practiceTunerOrchestraA => 'Orchestra A';
+
+  @override
+  String practiceTunerPlayNote(Object note) {
+    return 'Play $note';
+  }
+
+  @override
+  String get practiceTunerPrivacy =>
+      'The sound is analysed on the device only, nothing is recorded.';
+
+  @override
+  String get practiceTunerPullOut => 'Pull out a little';
+
+  @override
+  String get practiceTunerPushIn => 'Push in a little';
+
+  @override
+  String get practiceTunerRetry => 'Try again';
+
+  @override
+  String get practiceTunerSounding => 'Concert';
+
+  @override
+  String practiceTunerSoundsAs(Object note) {
+    return 'sounds $note';
+  }
+
+  @override
+  String get practiceTunerStandardTuning => 'Standard';
+
+  @override
+  String get practiceTunerStopTone => 'Tone off';
+
+  @override
+  String get practiceTunerStringTuned => 'tuned';
+
+  @override
+  String get practiceTunerTighten => 'Tighten the string a little';
+
+  @override
+  String practiceTunerToneNote(Object note) {
+    return 'Note $note';
+  }
+
+  @override
+  String get practiceTunerTooHigh => 'Too high';
+
+  @override
+  String get practiceTunerTooLow => 'Too low';
+
+  @override
+  String practiceTunerTuneString(Object note) {
+    return 'Tune string $note';
+  }
+
+  @override
+  String get practiceTunerTuning => 'Tuning';
+
+  @override
+  String get practiceTunerWritten => 'Written';
+
+  @override
+  String practiceTunerWrittenAs(Object note) {
+    return 'written $note';
+  }
+
+  @override
+  String practiceTunerYouPlay(Object written, Object sounding) {
+    return 'You play $written · sounds $sounding';
+  }
+
+  @override
   String get protocolAdd => 'Add';
 
   @override
