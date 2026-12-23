@@ -187,12 +187,30 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
       const SizedBox(height: 16),
     ];
 
+    final loadFailed = sourceUnknown || (async.hasError && !async.isLoading);
+    // The "+" is there from the first frame, also while the Werke load, like
+    // on the other tabs: appearing later, the Scaffold would scale it in.
+    // Until the list (and with it the library) is known a tap does nothing.
+    final fab =
+        canManage && !inSplit && !loadFailed
+            ? FloatingActionButton(
+              key: const Key('rd-works-fab'),
+              tooltip: l10n.redesignWorksAdd,
+              backgroundColor: p.primary,
+              foregroundColor: p.onPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              onPressed: data == null ? null : () => _add(data),
+              child: const Icon(Icons.add, size: 28),
+            )
+            : null;
+
     if (data == null) {
       return RdPage(
         onRefresh: _refresh,
+        floatingActionButton: fab,
         children: [
           ...header,
-          sourceUnknown || (async.hasError && !async.isLoading)
+          loadFailed
               ? RdInfoCard(
                 text: l10n.redesignTodayLoadFailed,
                 icon: Icons.cloud_off_outlined,
@@ -276,17 +294,7 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
 
     return RdPage(
       onRefresh: _refresh,
-      floatingActionButton:
-          canManage && !inSplit
-              ? FloatingActionButton(
-                tooltip: l10n.redesignWorksAdd,
-                backgroundColor: p.primary,
-                foregroundColor: p.onPrimary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                onPressed: () => _add(data),
-                child: const Icon(Icons.add, size: 28),
-              )
-              : null,
+      floatingActionButton: fab,
       children: [
         ...header,
         // Not before the name is known (no text that changes a moment later).

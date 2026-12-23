@@ -27,6 +27,7 @@ import '../../../../l10n/l10n.dart';
 import '../utils/song_utils.dart';
 import '../widgets/file_drop/file_drop_target.dart' show isFileDropSupported;
 import '../../data/providers/shared_library.dart';
+import '../../data/providers/work_files_collapsed.dart';
 import '../../data/collections_logic.dart';
 import '../../../../core/logic/words.dart';
 import '../../data/work_files_controller.dart';
@@ -502,6 +503,11 @@ class RdWorkPage extends ConsumerWidget {
     final rows = canEdit ? files : member!.shown;
     final selecting = picked != null;
     final selection = ref.read(rdWorkFileSelectionProvider(songId).notifier);
+    // Folded by a tap on the heading (kept for all Werke); never while
+    // selecting, so the ticked rows stay in view.
+    final foldable = files.isNotEmpty && !selecting;
+    final collapsed = foldable && ref.watch(rdWorkFilesCollapsedProvider);
+    final fold = ref.read(rdWorkFilesCollapsedProvider.notifier);
     // A long press starts selecting; the last file unticked ends it.
     void toggle(SongFile file) {
       final next = {...?selection.state};
@@ -513,6 +519,8 @@ class RdWorkPage extends ConsumerWidget {
       RdSectionHeader(
         files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}',
         singleLine: true,
+        collapsed: foldable ? collapsed : null,
+        onToggle: foldable ? fold.toggle : null,
         // Without files the card below is the one way to add them. While
         // selecting the bar below counts; "Fertig" ends it. Keep a fixed 44px
         // slot for all states so entering selection never shifts rows below.
@@ -524,7 +532,14 @@ class RdWorkPage extends ConsumerWidget {
                   onTap: () => selection.state = null,
                 )
                 : canEdit && files.isNotEmpty
-                ? _AddLink(label: l10n.redesignWorkAdd, onTap: pick)
+                ? _AddLink(
+                  label: l10n.redesignWorkAdd,
+                  // The new files show in the list: open it again.
+                  onTap: () {
+                    fold.set(false);
+                    pick();
+                  },
+                )
                 : files.isNotEmpty
                 ? const SizedBox(height: 44)
                 : null,
@@ -542,7 +557,7 @@ class RdWorkPage extends ConsumerWidget {
         canEdit
             ? _AddFilesCard(onPick: pick)
             : RdInfoCard(text: l10n.redesignWorkNoFilesYet, icon: Icons.folder_open_outlined)
-      else ...[
+      else if (!collapsed) ...[
         if (missing.isNotEmpty) ...[
           Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
           const SizedBox(height: 10),

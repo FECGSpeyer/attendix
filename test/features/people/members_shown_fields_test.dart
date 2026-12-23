@@ -66,6 +66,28 @@ void main() {
     });
   });
 
+  group('rdMembersShowOptions', () {
+    test('like the old eye menu: choir, teacher and VoS details only there', () {
+      expect(rdMembersShowOptions(choir: false, teachers: false, vos: false), [
+        RdMembersShowOption.birthday,
+        RdMembersShowOption.otherDuties,
+        RdMembersShowOption.notes,
+        RdMembersShowOption.photo,
+        RdMembersShowOption.critical,
+      ]);
+      final all = rdMembersShowOptions(choir: true, teachers: true, vos: true);
+      expect(all.toSet(), RdMembersShowOption.values.toSet());
+    });
+
+    test('chosen options among the stored ids, apart from extra fields', () {
+      final options = rdMembersShowOptions(choir: false, teachers: false, vos: false);
+      expect(
+        rdMembersShownOptions({'@notes', 'notes', '@teacher', 'chor'}, options),
+        {RdMembersShowOption.notes},
+      );
+    });
+  });
+
   group('rdMembersShownFieldsProvider', () {
     ProviderContainer container(int tenantId) {
       final c = ProviderContainer(overrides: [

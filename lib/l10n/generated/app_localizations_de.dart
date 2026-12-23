@@ -19549,7 +19549,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignMembersShowFieldsHint =>
-      'Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen.';
+      'Gewählte Angaben stehen in jeder Zeile unter dem Namen.';
 
   @override
   String get redesignMembersSplitBy => 'Gliedern nach';
@@ -19588,6 +19588,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alles, was an die Gruppe ging, mit Lesestatus.';
 
   @override
+  String get redesignNotifAllGroups => 'Für alle Gruppen';
+
+  @override
   String get redesignNotifBirthdaysHint => 'Morgens um 8 Uhr';
 
   @override
@@ -19623,6 +19626,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignNotifForMe => 'Für mich';
+
+  @override
+  String get redesignNotifGroupEnabled =>
+      'Benachrichtigungen aus dieser Gruppe';
+
+  @override
+  String redesignNotifGroupOff(Object group) {
+    return 'Aus $group bekommst du keine Benachrichtigungen.';
+  }
+
+  @override
+  String redesignNotifGroupScope(Object group) {
+    return 'Die Schalter unten gelten nur für $group.';
+  }
 
   @override
   String get redesignNotifGroups => 'Gruppen';
@@ -19668,6 +19685,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignNotifRemindersHint => 'Vor deinen Terminen';
+
+  @override
+  String get redesignNotifSettingsFor => 'Einstellungen für';
 
   @override
   String get redesignNotifSignins => 'Zusagen';

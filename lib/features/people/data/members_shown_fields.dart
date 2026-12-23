@@ -61,3 +61,48 @@ List<RdMemberFieldText> rdMemberFieldTexts(
   }
   return result;
 }
+
+/// Other details of the old list's eye menu that can be shown in the rows
+/// (besides the extra fields). Group, Anwesenheit, Stimmführung and
+/// Pausiert are always shown in the new list.
+enum RdMembersShowOption {
+  birthday,
+  instruments,
+  otherDuties,
+  teacher,
+  testResult,
+  notes,
+  photo,
+  critical,
+  newPerson,
+  examinee,
+}
+
+/// Stored id of [option] in [rdMembersShownFieldsProvider]; `@` keeps it
+/// apart from extra field ids.
+String rdMembersShowOptionKey(RdMembersShowOption option) => '@${option.name}';
+
+/// The options the group offers, like the old list: Instrumente only in a
+/// choir, Lehrer only with "Lehrer pflegen", VoS extras only there.
+List<RdMembersShowOption> rdMembersShowOptions({
+  required bool choir,
+  required bool teachers,
+  required bool vos,
+}) => [
+      RdMembersShowOption.birthday,
+      if (choir) RdMembersShowOption.instruments,
+      RdMembersShowOption.otherDuties,
+      if (teachers) RdMembersShowOption.teacher,
+      if (vos) RdMembersShowOption.testResult,
+      RdMembersShowOption.notes,
+      RdMembersShowOption.photo,
+      RdMembersShowOption.critical,
+      if (vos) RdMembersShowOption.newPerson,
+      if (vos) RdMembersShowOption.examinee,
+    ];
+
+/// The chosen [options] among the stored [shown] ids.
+Set<RdMembersShowOption> rdMembersShownOptions(Set<String> shown, List<RdMembersShowOption> options) => {
+      for (final o in options)
+        if (shown.contains(rdMembersShowOptionKey(o))) o,
+    };

@@ -35,7 +35,10 @@ import '../../data/members_list_filter.dart';
 import '../../data/members_logic.dart';
 import '../../data/members_shown_fields.dart';
 import '../../data/providers/members_providers.dart' show membersEinteilungOptionsProvider;
-import '../../people_list_utils.dart' show withExtraFieldDefaults;
+import '../../people_list_utils.dart' show ageInYears, isNewPerson, withExtraFieldDefaults;
+import '../widgets/members/person_form.dart' show RdPersonAvatar;
+import '../../../../core/providers/teacher_providers.dart' show teachersProvider;
+import '../../../../data/models/teacher/teacher.dart';
 import '../../rate_filter_labels.dart' show rateFilterChip;
 import '../../../../shared/widgets/adaptive/app_action_sheet.dart';
 import '../../../../core/logic/words.dart';
@@ -201,6 +204,22 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
     final listFields = ref.watch(personListExtraFieldsProvider).where(rdMembersShowableField).toList();
     final fields = listFields.where(rdMembersFilterableField).toList();
     final shownFieldIds = ref.watch(rdMembersShownFieldsProvider);
+    final showOptions = rdMembersShowOptions(
+      choir: tenant?.type == 'choir',
+      teachers: tenant?.maintainTeachers ?? false,
+      vos: vos,
+    );
+    final shownOptions = rdMembersShownOptions(shownFieldIds, showOptions);
+    // "Lehrer": names, and nobody of the main group (old list).
+    final teacherNames = shownOptions.contains(RdMembersShowOption.teacher)
+        ? {for (final t in ref.watch(teachersProvider).valueOrNull ?? const <Teacher>[]) if (t.id != null) t.id!: t.name}
+        : const <int, String>{};
+    final mainGroupId = groups.where((g) => g.maingroup == true).map((g) => g.id).firstOrNull;
+    String? teacherTextOf(Person x) {
+      if (!shownOptions.contains(RdMembersShowOption.teacher) || x.instrument == mainGroupId) return null;
+      final name = x.teacher == null ? null : teacherNames[x.teacher] ?? x.teacherName;
+      return name == null || name.isEmpty ? l10n.peopleNoTeacher : l10n.peopleTeacherName(name);
+    }
     final hasChurch = listFields.any((f) => f.type == 'bfecg_church');
     final churches = hasChurch ? ref.watch(churchesProvider).valueOrNull ?? const [] : const <Church>[];
     final churchNames = {for (final c in churches) if (c.id != null) c.id!: c.name};
@@ -321,6 +340,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
           groups: [for (final g in groups) if (usedGroups.contains(g.id)) g],
           fields: fields,
           shownFields: listFields,
+          showOptions: showOptions,
           churches: churches,
           linkedTenants: linkedTenants,
           vos: vos,
@@ -565,6 +585,8 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
               showGroup: s.isRegister,
               sortHint: _sortHint(person, listFilter.sort),
               fieldTexts: rdMemberFieldTexts(person, listFields, shownFieldIds, churchNames: churchNames),
+              options: shownOptions,
+              teacherText: teacherTextOf(person),
               percent: filter == RdMembersFilter.pending || person.id == null ? null : percentages[person.id],
               lastCounted: lastCounted,
               seasonRate: rateFilter.isDefault,

@@ -667,6 +667,42 @@ void main() {
       expect(find.text('Notiz: Fährt mit'), findsNothing);
     });
 
+    testWidgets('"In der Liste anzeigen" also shows details of the old eye menu', (tester) async {
+      await tester.pumpWidget(_membersApp(
+        Role.admin,
+        _repo(),
+        people: [
+          _anna,
+          _ben.copyWith(notes: 'Kommt mit dem Bus', isCritical: true, birthday: '1990-05-17'),
+          _clara,
+        ],
+      ));
+      await _settle(tester);
+      expect(find.text('Kommt mit dem Bus'), findsNothing);
+      expect(find.widgetWithText(RdPill, 'Problemfall'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-members-filter')));
+      await _settle(tester);
+      final shownChips = find.byKey(const Key('rd-members-shown-fields'));
+      await _sheetScrollTo(tester, shownChips);
+      // Choir, teacher and VoS details only where the group has them.
+      expect(find.descendant(of: shownChips, matching: find.text('Instrumente')), findsNothing);
+      expect(find.descendant(of: shownChips, matching: find.text('Lehrer')), findsNothing);
+      expect(find.descendant(of: shownChips, matching: find.text('Prüfling')), findsNothing);
+      for (final label in ['Geburtsdatum', 'Notizen', 'Problemfälle']) {
+        await _tapVisible(tester, find.descendant(of: shownChips, matching: find.text(label)));
+        await _settle(tester);
+      }
+      await _sheetScrollTo(tester, find.byKey(const Key('rd-members-filter-show')));
+      await tester.tap(find.byKey(const Key('rd-members-filter-show')));
+      await _settle(tester);
+
+      expect(find.text('Filter'), findsOneWidget);
+      expect(find.text('Kommt mit dem Bus'), findsOneWidget);
+      expect(find.widgetWithText(RdPill, 'Problemfall'), findsOneWidget);
+      expect(find.textContaining('17.05.1990 ('), findsOneWidget);
+    });
+
     testWidgets('"+" offers Einladen; off without a sign-up link (UX D1)', (tester) async {
       await tester.pumpWidget(_membersApp(Role.admin, _repo()));
       await _settle(tester);

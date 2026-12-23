@@ -411,3 +411,15 @@ test("own wish only for the allowlisted roles 1, 2, 4, 5, 8, 9", () => {
     assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [config("birthday-b")])), ["birthday-b:self"], `role ${role}`);
   }
 });
+
+test("per group: the own birthdays switch of a group wins over the general one", () => {
+  const users = [{ userId: "lead-b", tenantId: TENANT_B, role: RESPONSIBLE }];
+  const off = { ...config("lead-b"), birthdays: true, tenant_settings: { [String(TENANT_B)]: { birthdays: false } } };
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [off]), []);
+  const onlyHere = { ...config("lead-b"), birthdays: false, tenant_settings: { [String(TENANT_B)]: { birthdays: true } } };
+  assert.deepEqual(kinds(run(TENANT_B, users, birthdaysB, [onlyHere])), ["lead-b:list"]);
+  const general = { ...config("lead-b"), birthdays: false, tenant_settings: { "99": { birthdays: true } } };
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [general]), [], "other group's value does not count");
+  const nullGeneral = { ...config("lead-b"), birthdays: null };
+  assert.deepEqual(run(TENANT_B, users, birthdaysB, [nullGeneral]), [], "null = off, as the old filter");
+});

@@ -162,6 +162,36 @@ void main() {
     expect(bridge.playbackStates.last, MediaSessionPlayback.playing);
   });
 
+  test('first track waits for branding that is still loading', () async {
+    final c = ProviderContainer(overrides: [
+      audioPlayerFactoryProvider.overrideWithValue(_FakeAudioPlayer.new),
+      mediaSessionBridgeProvider.overrideWithValue(bridge),
+      brandingSourceProvider.overrideWith((ref) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return (logoUrl: 'https://example.com/logo.png', text: null);
+      }),
+    ]);
+    addTearDown(c.dispose);
+    await c
+        .read(audioPlayerServiceProvider.notifier)
+        .playFromUrl('https://x/a.mp3', 'a.mp3', 'Hallelujah');
+    expect(bridge.metadata?.coverUrl, 'https://example.com/logo.png');
+  });
+
+  test('no branding logo: cover stays empty for the bridge icon fallback', () async {
+    final c = ProviderContainer(overrides: [
+      audioPlayerFactoryProvider.overrideWithValue(_FakeAudioPlayer.new),
+      mediaSessionBridgeProvider.overrideWithValue(bridge),
+      brandingSourceProvider.overrideWith((ref) async => (logoUrl: '  ', text: 'Chor')),
+    ]);
+    addTearDown(c.dispose);
+    await c
+        .read(audioPlayerServiceProvider.notifier)
+        .playFromUrl('https://x/a.mp3', 'a.mp3', 'Hallelujah');
+    expect(bridge.metadata?.title, 'Hallelujah');
+    expect(bridge.metadata?.coverUrl, isNull);
+  });
+
   test('public Werk page: no group logo as cover, branding not read', () async {
     final reads = <ProviderBase<Object?>>[];
     final c = ProviderContainer(

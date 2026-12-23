@@ -29755,7 +29755,7 @@ abstract class AppLocalizations {
   /// redesign.members.showFieldsHint
   ///
   /// In de, this message translates to:
-  /// **'Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen.'**
+  /// **'Gewählte Angaben stehen in jeder Zeile unter dem Namen.'**
   String get redesignMembersShowFieldsHint;
 
   /// redesign.members.splitBy
@@ -29811,6 +29811,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Alles, was an die Gruppe ging, mit Lesestatus.'**
   String get redesignMessagesIntro;
+
+  /// redesign.notif.allGroups
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle Gruppen'**
+  String get redesignNotifAllGroups;
 
   /// redesign.notif.birthdaysHint
   ///
@@ -29871,6 +29877,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Für mich'**
   String get redesignNotifForMe;
+
+  /// redesign.notif.groupEnabled
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen aus dieser Gruppe'**
+  String get redesignNotifGroupEnabled;
+
+  /// redesign.notif.groupOff
+  ///
+  /// In de, this message translates to:
+  /// **'Aus {group} bekommst du keine Benachrichtigungen.'**
+  String redesignNotifGroupOff(Object group);
+
+  /// redesign.notif.groupScope
+  ///
+  /// In de, this message translates to:
+  /// **'Die Schalter unten gelten nur für {group}.'**
+  String redesignNotifGroupScope(Object group);
 
   /// redesign.notif.groups
   ///
@@ -29955,6 +29979,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Vor deinen Terminen'**
   String get redesignNotifRemindersHint;
+
+  /// redesign.notif.settingsFor
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen für'**
+  String get redesignNotifSettingsFor;
 
   /// redesign.notif.signins
   ///

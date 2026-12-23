@@ -161,7 +161,16 @@ class _MemberRow extends StatelessWidget {
     this.sortHint,
     this.reason,
     this.fieldTexts = const [],
+    this.options = const {},
+    this.teacherText,
   });
+
+  /// Other details chosen under "In der Liste anzeigen" (Geburtsdatum,
+  /// Notizen, Passbild, Problemfall …).
+  final Set<RdMembersShowOption> options;
+
+  /// "Lehrer: …" / "Kein Lehrer" while Lehrer is shown (null: not shown).
+  final String? teacherText;
 
   /// Extra fields chosen under "In der Liste anzeigen": pills below the
   /// name, or own lines for fields shown "Unter dem Namen". Never in the
@@ -256,6 +265,33 @@ class _MemberRow extends StatelessWidget {
     final low = pct != null && pct < 50;
     final color = pct == null ? p.text2 : rdPercentColor(p, pct);
 
+    // "In der Liste anzeigen": details in one line, notes below, flags
+    // as pills next to the extra field chips.
+    String? nonEmpty(String? v) => (v ?? '').trim().isEmpty ? null : v!.trim();
+    final birthDate = options.contains(RdMembersShowOption.birthday) && person.correctBirthday
+        ? DateTime.tryParse(person.birthday ?? '')?.toLocal()
+        : null;
+    final details = <String>[
+      if (birthDate != null)
+        l10n.peopleAgeShort(DateFormat(dateFmt()).format(birthDate), ageInYears(person.birthday!)),
+      if (options.contains(RdMembersShowOption.instruments) && nonEmpty(person.instruments) != null)
+        nonEmpty(person.instruments)!,
+      if (options.contains(RdMembersShowOption.testResult)) nonEmpty(person.testResult) ?? l10n.peopleNoResult,
+      if (options.contains(RdMembersShowOption.otherDuties) && nonEmpty(person.otherExercise) != null)
+        nonEmpty(person.otherExercise)!,
+      if (teacherText != null) teacherText!,
+    ];
+    final notes = options.contains(RdMembersShowOption.notes) ? nonEmpty(person.notes) : null;
+    final pills = <Widget>[
+      if (options.contains(RdMembersShowOption.critical) && person.isCritical)
+        RdPill(l10n.peopleProblemCase, tone: RdTone.absent),
+      if (options.contains(RdMembersShowOption.newPerson) && isNewPerson(person))
+        RdPill(l10n.peopleNew, tone: RdTone.primary),
+      if (options.contains(RdMembersShowOption.examinee) && person.examinee) RdPill(l10n.peopleCandidate),
+      for (final f in fieldTexts.where((f) => !f.underneath)) RdPill(f.text),
+    ];
+    final photo = options.contains(RdMembersShowOption.photo) ? nonEmpty(person.img) : null;
+
     final isChecked = checked;
     final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
     return Semantics(
@@ -289,6 +325,10 @@ class _MemberRow extends StatelessWidget {
                             isChecked ? Icons.check_circle : Icons.radio_button_unchecked,
                             color: isChecked ? p.primary : p.text2,
                           ),
+                        )
+                      else if (photo != null)
+                        ExcludeSemantics(
+                          child: RdPersonAvatar(name: name, imageUrl: photo, onTap: null, size: 40),
                         )
                       else
                         RdInitials(rdInitialsOf(name.isEmpty ? '?' : name)),
@@ -333,6 +373,26 @@ class _MemberRow extends StatelessWidget {
                                   style: RdType.meta(p, size: 13),
                                 ),
                               ),
+                            if (details.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  details.join(' · '),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: RdType.meta(p, size: 13),
+                                ),
+                              ),
+                            if (notes != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  notes,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: RdType.meta(p, size: 13),
+                                ),
+                              ),
                             for (final f in fieldTexts.where((f) => f.underneath))
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
@@ -343,16 +403,10 @@ class _MemberRow extends StatelessWidget {
                                   style: RdType.meta(p, size: 13),
                                 ),
                               ),
-                            if (fieldTexts.any((f) => !f.underneath))
+                            if (pills.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
-                                child: Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  children: [
-                                    for (final f in fieldTexts.where((f) => !f.underneath)) RdPill(f.text),
-                                  ],
-                                ),
+                                child: Wrap(spacing: 6, runSpacing: 4, children: pills),
                               ),
                             if (reason != null)
                               Padding(

@@ -293,9 +293,11 @@ die Leitung kann.
   Hinweise wie „Geburtstag morgen“, „pausiert bis …“ oder „neu“.
 - **Gut zu wissen:** Unter „Anwesenheit zählen“ legst du fest, auf welchen
   Zeitraum und welche Terminart sich die Prozente beziehen. Unter „In der
-  Liste anzeigen“ blendest du eigene Felder der Gruppe in jeder Zeile ein
-  oder wieder aus, als kleinen Chip oder als Zeile unter dem Namen, je nach
-  Einstellung des Felds. Die Auswahl merkt sich die App je Gruppe auf diesem
+  Liste anzeigen“ blendest du weitere Angaben in jeder Zeile ein oder
+  wieder aus: zum Beispiel „Geburtsdatum“, „Notizen“, „Passbild“,
+  „Sonstige Dienste“ oder „Problemfälle“, im Chor „Instrumente“ und mit
+  Lehrern „Lehrer“. Eigene Felder der Gruppe erscheinen als kleiner Chip
+  oder als Zeile unter dem Namen, je nach Einstellung des Felds. Die Auswahl merkt sich die App je Gruppe auf diesem
   Gerät.
 
 ### L-15 Eine Person von Hand anlegen
@@ -527,6 +529,8 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Gut zu wissen:** Die Stimme erkennt die App am Dateinamen, bei unklaren
   Namen an der ersten Seite. Eine Datei darf höchstens 20 MB groß sein.
   Auch Dateien ohne Dateiendung können hochgeladen werden.
+  Ist „Noten & Dateien“ eingeklappt (Tipp auf die Überschrift), klappt
+  „Hinzufügen“ die Liste wieder auf.
 
 ### L-31 Eine Datei umbenennen, ersetzen, einer anderen Stimme zuordnen oder löschen
 

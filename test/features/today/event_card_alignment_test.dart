@@ -19,7 +19,7 @@ void main() {
     (width: 320.0, scale: 1.6),
   ]) {
     testWidgets(
-      'a type pill aligns with the first title line at ${size.width}px / ${size.scale}x',
+      'the percentage aligns with the first title line at ${size.width}px / ${size.scale}x',
       (tester) async {
         tester.view.physicalSize = Size(size.width, 1100);
         tester.view.devicePixelRatio = 1;
@@ -38,7 +38,7 @@ void main() {
             find.ancestor(of: longTitle, matching: find.byType(RdCard)).first;
         final pill = find.descendant(
           of: longCard,
-          matching: find.byType(RdPill),
+          matching: find.byKey(const Key('rd-event-percent')),
         );
         expect(pill, findsOneWidget);
         expect(
@@ -48,9 +48,10 @@ void main() {
         );
         expect(
           tester.getRect(pill).top,
-          closeTo(tester.getRect(longTitle).top, 0.01),
+          // Baseline-aligned with the larger title font: a few px lower.
+          closeTo(tester.getRect(longTitle).top, 4 * size.scale),
           reason:
-              'The chip belongs beside the first line, not in the middle of the title block.',
+              'The percentage belongs beside the first line, not in the middle of the title block.',
         );
         expect(tester.getRect(shortTitle).left, tester.getRect(longTitle).left);
         final shortDate = find.descendant(
