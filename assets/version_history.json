@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.199.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Heute: Karte „Aktuelle Werke“ wie im alten Dashboard, in „Heute anpassen“ ein- und ausschaltbar"
+      ]
+    },
+    {
       "version": "0.198.0",
       "date": "23.12.2026",
       "changes": [
