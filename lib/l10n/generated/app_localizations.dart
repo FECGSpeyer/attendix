@@ -23346,6 +23346,144 @@ abstract class AppLocalizations {
   /// **'Deine Antwort'**
   String get rdTextYourAnswer;
 
+  /// rdTodayLayout.absences
+  ///
+  /// In de, this message translates to:
+  /// **'Abwesenheiten'**
+  String get rdTodayLayoutAbsences;
+
+  /// rdTodayLayout.absent
+  ///
+  /// In de, this message translates to:
+  /// **'Abwesend'**
+  String get rdTodayLayoutAbsent;
+
+  /// rdTodayLayout.allHidden
+  ///
+  /// In de, this message translates to:
+  /// **'Auf „Heute“ ist alles ausgeblendet.'**
+  String get rdTodayLayoutAllHidden;
+
+  /// rdTodayLayout.attention
+  ///
+  /// In de, this message translates to:
+  /// **'Braucht deine Aufmerksamkeit'**
+  String get rdTodayLayoutAttention;
+
+  /// rdTodayLayout.birthdays
+  ///
+  /// In de, this message translates to:
+  /// **'Geburtstage'**
+  String get rdTodayLayoutBirthdays;
+
+  /// rdTodayLayout.customize
+  ///
+  /// In de, this message translates to:
+  /// **'Heute anpassen'**
+  String get rdTodayLayoutCustomize;
+
+  /// rdTodayLayout.hint
+  ///
+  /// In de, this message translates to:
+  /// **'Schalte ein, was du auf „Heute“ sehen willst, und zieh die Zeilen in deine Reihenfolge. Das gilt für dich in dieser Gruppe auf allen Geräten.'**
+  String get rdTodayLayoutHint;
+
+  /// rdTodayLayout.hintDesktop
+  ///
+  /// In de, this message translates to:
+  /// **'Schalte ein, was du auf „Heute“ sehen willst. Am Computer bleibt die Aufteilung in zwei Spalten, die Reihenfolge gilt auf dem Handy. Das gilt für dich in dieser Gruppe auf allen Geräten.'**
+  String get rdTodayLayoutHintDesktop;
+
+  /// rdTodayLayout.joined
+  ///
+  /// In de, this message translates to:
+  /// **'Neu'**
+  String get rdTodayLayoutJoined;
+
+  /// rdTodayLayout.last4Weeks
+  ///
+  /// In de, this message translates to:
+  /// **'letzte 4 Wochen'**
+  String get rdTodayLayoutLast4Weeks;
+
+  /// rdTodayLayout.last60Days
+  ///
+  /// In de, this message translates to:
+  /// **'letzte 60 Tage'**
+  String get rdTodayLayoutLast60Days;
+
+  /// rdTodayLayout.left
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgetreten'**
+  String get rdTodayLayoutLeft;
+
+  /// rdTodayLayout.memberChanges
+  ///
+  /// In de, this message translates to:
+  /// **'Neu dabei und ausgetreten'**
+  String get rdTodayLayoutMemberChanges;
+
+  /// rdTodayLayout.move
+  ///
+  /// In de, this message translates to:
+  /// **'Verschieben'**
+  String get rdTodayLayoutMove;
+
+  /// rdTodayLayout.myTasks
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Aufgaben'**
+  String get rdTodayLayoutMyTasks;
+
+  /// rdTodayLayout.nextEvent
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Termin'**
+  String get rdTodayLayoutNextEvent;
+
+  /// rdTodayLayout.nextPlan
+  ///
+  /// In de, this message translates to:
+  /// **'Ablauf des nächsten Termins'**
+  String get rdTodayLayoutNextPlan;
+
+  /// rdTodayLayout.nextWorks
+  ///
+  /// In de, this message translates to:
+  /// **'Werke des nächsten Termins'**
+  String get rdTodayLayoutNextWorks;
+
+  /// rdTodayLayout.noAbsences
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Abwesenheiten in den letzten 4 Wochen.'**
+  String get rdTodayLayoutNoAbsences;
+
+  /// rdTodayLayout.noMemberChanges
+  ///
+  /// In de, this message translates to:
+  /// **'Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.'**
+  String get rdTodayLayoutNoMemberChanges;
+
+  /// rdTodayLayout.paused
+  ///
+  /// In de, this message translates to:
+  /// **'Pausiert'**
+  String get rdTodayLayoutPaused;
+
+  /// rdTodayLayout.reset
+  ///
+  /// In de, this message translates to:
+  /// **'Zurücksetzen'**
+  String get rdTodayLayoutReset;
+
+  /// rdTodayLayout.saveFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die Änderung konnte nicht gespeichert werden.'**
+  String get rdTodayLayoutSaveFailed;
+
   /// rdType.add
   ///
   /// In de, this message translates to:

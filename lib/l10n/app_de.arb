@@ -18063,6 +18063,98 @@
   "@rdTextYourAnswer": {
     "description": "rdText.yourAnswer"
   },
+  "rdTodayLayoutAbsences": "Abwesenheiten",
+  "@rdTodayLayoutAbsences": {
+    "description": "rdTodayLayout.absences"
+  },
+  "rdTodayLayoutAbsent": "Abwesend",
+  "@rdTodayLayoutAbsent": {
+    "description": "rdTodayLayout.absent"
+  },
+  "rdTodayLayoutAllHidden": "Auf „Heute“ ist alles ausgeblendet.",
+  "@rdTodayLayoutAllHidden": {
+    "description": "rdTodayLayout.allHidden"
+  },
+  "rdTodayLayoutAttention": "Braucht deine Aufmerksamkeit",
+  "@rdTodayLayoutAttention": {
+    "description": "rdTodayLayout.attention"
+  },
+  "rdTodayLayoutBirthdays": "Geburtstage",
+  "@rdTodayLayoutBirthdays": {
+    "description": "rdTodayLayout.birthdays"
+  },
+  "rdTodayLayoutCustomize": "Heute anpassen",
+  "@rdTodayLayoutCustomize": {
+    "description": "rdTodayLayout.customize"
+  },
+  "rdTodayLayoutHint": "Schalte ein, was du auf „Heute“ sehen willst, und zieh die Zeilen in deine Reihenfolge. Das gilt für dich in dieser Gruppe auf allen Geräten.",
+  "@rdTodayLayoutHint": {
+    "description": "rdTodayLayout.hint"
+  },
+  "rdTodayLayoutHintDesktop": "Schalte ein, was du auf „Heute“ sehen willst. Am Computer bleibt die Aufteilung in zwei Spalten, die Reihenfolge gilt auf dem Handy. Das gilt für dich in dieser Gruppe auf allen Geräten.",
+  "@rdTodayLayoutHintDesktop": {
+    "description": "rdTodayLayout.hintDesktop"
+  },
+  "rdTodayLayoutJoined": "Neu",
+  "@rdTodayLayoutJoined": {
+    "description": "rdTodayLayout.joined"
+  },
+  "rdTodayLayoutLast4Weeks": "letzte 4 Wochen",
+  "@rdTodayLayoutLast4Weeks": {
+    "description": "rdTodayLayout.last4Weeks"
+  },
+  "rdTodayLayoutLast60Days": "letzte 60 Tage",
+  "@rdTodayLayoutLast60Days": {
+    "description": "rdTodayLayout.last60Days"
+  },
+  "rdTodayLayoutLeft": "Ausgetreten",
+  "@rdTodayLayoutLeft": {
+    "description": "rdTodayLayout.left"
+  },
+  "rdTodayLayoutMemberChanges": "Neu dabei und ausgetreten",
+  "@rdTodayLayoutMemberChanges": {
+    "description": "rdTodayLayout.memberChanges"
+  },
+  "rdTodayLayoutMove": "Verschieben",
+  "@rdTodayLayoutMove": {
+    "description": "rdTodayLayout.move"
+  },
+  "rdTodayLayoutMyTasks": "Meine Aufgaben",
+  "@rdTodayLayoutMyTasks": {
+    "description": "rdTodayLayout.myTasks"
+  },
+  "rdTodayLayoutNextEvent": "Nächster Termin",
+  "@rdTodayLayoutNextEvent": {
+    "description": "rdTodayLayout.nextEvent"
+  },
+  "rdTodayLayoutNextPlan": "Ablauf des nächsten Termins",
+  "@rdTodayLayoutNextPlan": {
+    "description": "rdTodayLayout.nextPlan"
+  },
+  "rdTodayLayoutNextWorks": "Werke des nächsten Termins",
+  "@rdTodayLayoutNextWorks": {
+    "description": "rdTodayLayout.nextWorks"
+  },
+  "rdTodayLayoutNoAbsences": "Keine Abwesenheiten in den letzten 4 Wochen.",
+  "@rdTodayLayoutNoAbsences": {
+    "description": "rdTodayLayout.noAbsences"
+  },
+  "rdTodayLayoutNoMemberChanges": "Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.",
+  "@rdTodayLayoutNoMemberChanges": {
+    "description": "rdTodayLayout.noMemberChanges"
+  },
+  "rdTodayLayoutPaused": "Pausiert",
+  "@rdTodayLayoutPaused": {
+    "description": "rdTodayLayout.paused"
+  },
+  "rdTodayLayoutReset": "Zurücksetzen",
+  "@rdTodayLayoutReset": {
+    "description": "rdTodayLayout.reset"
+  },
+  "rdTodayLayoutSaveFailed": "Die Änderung konnte nicht gespeichert werden.",
+  "@rdTodayLayoutSaveFailed": {
+    "description": "rdTodayLayout.saveFailed"
+  },
   "rdTypeAdd": "Hinzufügen",
   "@rdTypeAdd": {
     "description": "rdType.add"

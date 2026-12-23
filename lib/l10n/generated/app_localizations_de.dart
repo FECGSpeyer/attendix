@@ -14779,6 +14779,80 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rdTextYourAnswer => 'Deine Antwort';
 
   @override
+  String get rdTodayLayoutAbsences => 'Abwesenheiten';
+
+  @override
+  String get rdTodayLayoutAbsent => 'Abwesend';
+
+  @override
+  String get rdTodayLayoutAllHidden => 'Auf „Heute“ ist alles ausgeblendet.';
+
+  @override
+  String get rdTodayLayoutAttention => 'Braucht deine Aufmerksamkeit';
+
+  @override
+  String get rdTodayLayoutBirthdays => 'Geburtstage';
+
+  @override
+  String get rdTodayLayoutCustomize => 'Heute anpassen';
+
+  @override
+  String get rdTodayLayoutHint =>
+      'Schalte ein, was du auf „Heute“ sehen willst, und zieh die Zeilen in deine Reihenfolge. Das gilt für dich in dieser Gruppe auf allen Geräten.';
+
+  @override
+  String get rdTodayLayoutHintDesktop =>
+      'Schalte ein, was du auf „Heute“ sehen willst. Am Computer bleibt die Aufteilung in zwei Spalten, die Reihenfolge gilt auf dem Handy. Das gilt für dich in dieser Gruppe auf allen Geräten.';
+
+  @override
+  String get rdTodayLayoutJoined => 'Neu';
+
+  @override
+  String get rdTodayLayoutLast4Weeks => 'letzte 4 Wochen';
+
+  @override
+  String get rdTodayLayoutLast60Days => 'letzte 60 Tage';
+
+  @override
+  String get rdTodayLayoutLeft => 'Ausgetreten';
+
+  @override
+  String get rdTodayLayoutMemberChanges => 'Neu dabei und ausgetreten';
+
+  @override
+  String get rdTodayLayoutMove => 'Verschieben';
+
+  @override
+  String get rdTodayLayoutMyTasks => 'Meine Aufgaben';
+
+  @override
+  String get rdTodayLayoutNextEvent => 'Nächster Termin';
+
+  @override
+  String get rdTodayLayoutNextPlan => 'Ablauf des nächsten Termins';
+
+  @override
+  String get rdTodayLayoutNextWorks => 'Werke des nächsten Termins';
+
+  @override
+  String get rdTodayLayoutNoAbsences =>
+      'Keine Abwesenheiten in den letzten 4 Wochen.';
+
+  @override
+  String get rdTodayLayoutNoMemberChanges =>
+      'Niemand ist in den letzten 60 Tagen dazugekommen oder ausgetreten.';
+
+  @override
+  String get rdTodayLayoutPaused => 'Pausiert';
+
+  @override
+  String get rdTodayLayoutReset => 'Zurücksetzen';
+
+  @override
+  String get rdTodayLayoutSaveFailed =>
+      'Die Änderung konnte nicht gespeichert werden.';
+
+  @override
   String get rdTypeAdd => 'Hinzufügen';
 
   @override

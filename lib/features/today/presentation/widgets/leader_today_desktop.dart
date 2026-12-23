@@ -10,34 +10,52 @@ bool rdTodayLeadDesktop(BuildContext context, Role role) =>
 const double _titleHeight = 40;
 
 class _LeadDesktop extends ConsumerWidget {
-  const _LeadDesktop({required this.upcoming, required this.types});
+  const _LeadDesktop({required this.upcoming, required this.types, required this.visible});
 
   final List<Attendance> upcoming;
   final List<AttendanceType> types;
+
+  /// The parts chosen in "Heute anpassen". The two columns keep their
+  /// places; the old dashboard cards follow in the chosen order on the left.
+  final List<String> visible;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final next = upcoming.firstOrNull;
+    bool shows(String id) => visible.contains(id);
+    final extras = [
+      for (final id in visible)
+        if (id == TodayCardIds.absences)
+          const RdTodayAbsencesSection()
+        else if (id == TodayCardIds.memberChanges)
+          const RdTodayMemberChangesSection(),
+    ];
+    final nextEvent = shows(TodayCardIds.nextEvent);
     return RdDesktopColumns(
       minWidth: 0,
       left: [
-        _TodoSection(upcoming: upcoming, types: types),
+        if (shows(TodayCardIds.attention)) _TodoSection(upcoming: upcoming, types: types),
         // "Meine Aufgaben" of the Teamorganisation (nothing when none).
-        const MyTasksCard(),
+        if (shows(TodayCardIds.myTasks)) const MyTasksCard(),
         _UpcomingSection(upcoming: upcoming, types: types),
+        ...extras,
+        if (visible.isEmpty) ...[const SizedBox(height: 24), const RdTodayAllHidden()],
+        const RdTodayCustomizeLink(),
       ],
       right: [
-        _SectionTitle(l10n.redesignTodayNextEvent),
-        if (next == null)
-          RdInfoCard(text: l10n.redesignTodayNoUpcoming, icon: Icons.event_available_outlined)
-        else
-          _NextEventCard(attendance: next, canOpen: true, canRemind: true, desktop: true),
-        // Free and Org-Ablaufpläne of today (only on such a day).
-        const RdTodayOrgPlansCard(),
+        if (nextEvent) ...[
+          _SectionTitle(l10n.redesignTodayNextEvent),
+          if (next == null)
+            RdInfoCard(text: l10n.redesignTodayNoUpcoming, icon: Icons.event_available_outlined)
+          else
+            _NextEventCard(attendance: next, canOpen: true, canRemind: true, desktop: true),
+          // Free and Org-Ablaufpläne of today (only on such a day).
+          const RdTodayOrgPlansCard(),
+        ],
         if (next != null) ...[
-          _NextPlanSection(attendance: next),
-          _NextWorksSection(attendance: next),
+          if (shows(TodayCardIds.nextPlan)) _NextPlanSection(attendance: next, top: nextEvent ? 20 : 0),
+          if (shows(TodayCardIds.nextWorks)) _NextWorksSection(attendance: next, top: nextEvent ? 20 : 0),
         ],
       ],
     );
@@ -620,9 +638,12 @@ class _HolidayRow extends StatelessWidget {
 /// The Ablauf of the next Termin, short (the whole one opens on a tap,
 /// live on the day).
 class _NextPlanSection extends ConsumerWidget {
-  const _NextPlanSection({required this.attendance});
+  const _NextPlanSection({required this.attendance, this.top = 20});
 
   final Attendance attendance;
+
+  /// Space above the section (only when it shows something).
+  final double top;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -631,7 +652,7 @@ class _NextPlanSection extends ConsumerWidget {
     final general = ref.watch(currentTenantProvider)?.type == 'general';
     final songs = general ? const <Song>[] : rdLoadedValue(ref.watch(songsProvider)) ?? const <Song>[];
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: EdgeInsets.only(top: top),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -657,9 +678,12 @@ class _NextPlanSection extends ConsumerWidget {
 
 /// The Werke of the next Termin (its own, else those of the next Auftritt).
 class _NextWorksSection extends ConsumerWidget {
-  const _NextWorksSection({required this.attendance});
+  const _NextWorksSection({required this.attendance, this.top = 20});
 
   final Attendance attendance;
+
+  /// Space above the section (only when it shows something).
+  final double top;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -678,7 +702,7 @@ class _NextWorksSection extends ConsumerWidget {
       sourceLabel = [if (source.name.isNotEmpty) source.name, if (d != null) '${d.day}.${d.month}.'].join(' · ');
     }
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: EdgeInsets.only(top: top),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

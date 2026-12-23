@@ -16,7 +16,7 @@ Leitung nicht.
 
 | Bereich | Szenarien |
 |---------|-----------|
-| [Heute](#heute) | L-01 bis L-03 |
+| [Heute](#heute) | L-01 bis L-03, L-73 |
 | [Termine](#termine) | L-04 bis L-13, L-65 |
 | [Mitglieder](#mitglieder) | L-14 bis L-28 |
 | [Werke](#werke) | L-29 bis L-39, L-69, L-72 |
@@ -84,6 +84,27 @@ Leitung nicht.
   1. Tippe auf die Zeile mit „Prüfen und freischalten“.
   2. Weiter wie in [L-17](#l-17-eine-anmeldung-prüfen-und-freigeben).
 - **Ergebnis:** Nach der letzten Freigabe verschwindet die Zeile.
+
+### L-73 „Heute“ nach meinen Wünschen zusammenstellen
+
+- **Wo:** Heute › „Heute anpassen“ (ganz unten)
+- **Schritte:**
+  1. Tippe unten auf „Heute anpassen“.
+  2. Schalte ein, was du sehen willst: „Meine Aufgaben“, „Nächster Termin“,
+     „Braucht deine Aufmerksamkeit“, „Ablauf des nächsten Termins“, „Werke
+     des nächsten Termins“, „Geburtstage“, „Abwesenheiten“ und „Neu dabei und
+     ausgetreten“. Die beiden letzten sind anfangs aus.
+  3. Zieh die Zeilen am Griff in die Reihenfolge, die dir passt.
+  4. Mit „Zurücksetzen“ kommt die ursprüngliche Auswahl zurück.
+- **Ergebnis:** „Heute“ zeigt nur, was du eingeschaltet hast, in deiner
+  Reihenfolge. Jede Änderung ist sofort gespeichert und gilt für dich in
+  dieser Gruppe auf allen Geräten.
+- **Gut zu wissen:** „Abwesenheiten“ zeigt Abwesenheiten der letzten 4
+  Wochen und alle Pausierten, „Neu dabei und ausgetreten“ die Ein- und
+  Austritte der letzten 60 Tage. Ein Tipp öffnet die Person. Am Computer
+  bleiben die zwei Spalten, ausgeblendete Teile fehlen dort auch, die
+  beiden alten Karten stehen links unten. Helfer und Beobachter können
+  Termin, Ablauf, Werke und Aufgaben anpassen.
 
 ---
 
