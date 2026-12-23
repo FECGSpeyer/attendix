@@ -268,9 +268,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Own ORG Termin shows the ORG pill in Kommend.
+      // Own ORG Termin names the organisation in its details line in Kommend.
       expect(find.text('Konzert'), findsOneWidget);
-      expect(find.text('FECG Speyer'), findsOneWidget);
+      expect(find.textContaining('FECG Speyer', findRichText: true), findsOneWidget);
       // 3rd segment "Ablaufpläne" is visible.
       expect(find.text('Ablaufpläne'), findsOneWidget);
 
