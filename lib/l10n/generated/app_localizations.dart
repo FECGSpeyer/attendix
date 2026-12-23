@@ -806,6 +806,12 @@ abstract class AppLocalizations {
   /// **'E-Mail-Adresse bestätigt. Willkommen!'**
   String get appEmailConfirmed;
 
+  /// appIcon.choiceHint
+  ///
+  /// In de, this message translates to:
+  /// **'Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis.'**
+  String get appIconChoiceHint;
+
   /// app.minSixPlaceholder
   ///
   /// In de, this message translates to:
@@ -24329,18 +24335,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'App-Symbol'**
   String get redesignAppearanceAppIcon;
-
-  /// redesign.appearance.appIconFollow
-  ///
-  /// In de, this message translates to:
-  /// **'App-Symbol in Farbwelt'**
-  String get redesignAppearanceAppIconFollow;
-
-  /// redesign.appearance.appIconHint
-  ///
-  /// In de, this message translates to:
-  /// **'Das Symbol auf dem Home-Bildschirm wechselt mit der Farbwelt.'**
-  String get redesignAppearanceAppIconHint;
 
   /// redesign.appearance.autoHint
   ///

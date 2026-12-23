@@ -438,6 +438,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appEmailConfirmed => 'E-Mail-Adresse bestätigt. Willkommen!';
 
   @override
+  String get appIconChoiceHint =>
+      'Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis.';
+
+  @override
   String get appMinSixPlaceholder => 'Min. 6 Zeichen eingeben...';
 
   @override
@@ -15542,13 +15546,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redesignAppearanceAppIcon => 'App-Symbol';
-
-  @override
-  String get redesignAppearanceAppIconFollow => 'App-Symbol in Farbwelt';
-
-  @override
-  String get redesignAppearanceAppIconHint =>
-      'Das Symbol auf dem Home-Bildschirm wechselt mit der Farbwelt.';
 
   @override
   String get redesignAppearanceAutoHint =>

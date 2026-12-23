@@ -566,6 +566,10 @@
   "@appEmailConfirmed": {
     "description": "app.emailConfirmed"
   },
+  "appIconChoiceHint": "Das Symbol auf deinem Home-Bildschirm wählst du hier, unabhängig von der Farbwelt. Nach einem Wechsel zeigt iOS kurz einen eigenen Hinweis.",
+  "@appIconChoiceHint": {
+    "description": "appIcon.choiceHint"
+  },
   "appMinSixPlaceholder": "Min. 6 Zeichen eingeben...",
   "@appMinSixPlaceholder": {
     "description": "app.minSixPlaceholder"
@@ -18858,14 +18862,6 @@
   "redesignAppearanceAppIcon": "App-Symbol",
   "@redesignAppearanceAppIcon": {
     "description": "redesign.appearance.appIcon"
-  },
-  "redesignAppearanceAppIconFollow": "App-Symbol in Farbwelt",
-  "@redesignAppearanceAppIconFollow": {
-    "description": "redesign.appearance.appIconFollow"
-  },
-  "redesignAppearanceAppIconHint": "Das Symbol auf dem Home-Bildschirm wechselt mit der Farbwelt.",
-  "@redesignAppearanceAppIconHint": {
-    "description": "redesign.appearance.appIconHint"
   },
   "redesignAppearanceAutoHint": "Automatisch folgt der Einstellung deines Geräts.",
   "@redesignAppearanceAutoHint": {

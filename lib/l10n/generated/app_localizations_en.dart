@@ -436,6 +436,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appEmailConfirmed => 'Email address confirmed. Welcome!';
 
   @override
+  String get appIconChoiceHint =>
+      'Choose the icon on your home screen here, separately from the colour theme. After a change, iOS briefly shows its own notice.';
+
+  @override
   String get appMinSixPlaceholder => 'Enter at least 6 characters...';
 
   @override
@@ -15406,13 +15410,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redesignAppearanceAppIcon => 'App icon';
-
-  @override
-  String get redesignAppearanceAppIconFollow => 'App icon in colour theme';
-
-  @override
-  String get redesignAppearanceAppIconHint =>
-      'The icon on your home screen changes with the colour theme.';
 
   @override
   String get redesignAppearanceAutoHint =>
