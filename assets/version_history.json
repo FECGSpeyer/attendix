@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.201.0",
+      "date": "23.12.2026",
+      "changes": [
+        "✨ Mitglieder: Unter „In der Liste anzeigen“ lassen sich wie in der alten App auch Geburtsdatum, Notizen, Passbild, Sonstige Dienste, Problemfälle, Instrumente (Chor) und Lehrer einblenden"
+      ]
+    },
+    {
       "version": "0.200.1",
       "date": "23.12.2026",
       "changes": [
