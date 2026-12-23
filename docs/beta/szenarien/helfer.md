@@ -211,6 +211,8 @@ sieht.
   Editor; Mitglieder sehen ihn dann noch nicht. Bei solchen Plänen hat jeder
   Punkt unter „Info“ zusätzlich „Info für Technik“ für Hinweise zu Mischpult
   und Beamer. Das sehen nur Planende und die Technik, nicht die Mitglieder.
+  Beim „Teilen“ als PDF, Bild oder Druck gibt der Schalter „Info für Technik
+  mit ausgeben“ diese Hinweise unter den Punkten mit aus.
 
 ### H-13 Die Anwesenheit eines Termins als Excel speichern
 

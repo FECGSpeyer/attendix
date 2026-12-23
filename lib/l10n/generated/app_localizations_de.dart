@@ -10727,6 +10727,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get planningFlutterExportTechInfo => 'Info für Technik mit ausgeben';
+
+  @override
+  String get planningFlutterExportTechInfoHint =>
+      'Steht im PDF und im Bild unter dem Programmpunkt';
+
+  @override
+  String get planningFlutterExportTechInfoPrefix => 'Technik';
+
+  @override
   String planningFlutterFieldEntry(Object name, Object min) {
     return 'Feld: $name ($min min)';
   }

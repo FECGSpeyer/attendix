@@ -13162,6 +13162,18 @@
       "error": {}
     }
   },
+  "planningFlutterExportTechInfo": "Info für Technik mit ausgeben",
+  "@planningFlutterExportTechInfo": {
+    "description": "planning.flutter.exportTechInfo"
+  },
+  "planningFlutterExportTechInfoHint": "Steht im PDF und im Bild unter dem Programmpunkt",
+  "@planningFlutterExportTechInfoHint": {
+    "description": "planning.flutter.exportTechInfoHint"
+  },
+  "planningFlutterExportTechInfoPrefix": "Technik",
+  "@planningFlutterExportTechInfoPrefix": {
+    "description": "planning.flutter.exportTechInfoPrefix"
+  },
   "planningFlutterFieldEntry": "Feld: {name} ({min} min)",
   "@planningFlutterFieldEntry": {
     "description": "planning.flutter.fieldEntry",

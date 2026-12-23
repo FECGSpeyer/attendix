@@ -390,8 +390,13 @@ extension _PlanningOperations on _PlanningPageState {
       time: plan.time,
       end: plan.end,
       fields: plan.fields,
+      showTechInfo: _exportTechInfoVisible && ref.read(planExportTechInfoProvider),
     );
   }
+
+  /// "Info für Technik" is only shown (and exportable) on org plans of an
+  /// instance linked with the Gemeinde App, like in the editor.
+  bool get _exportTechInfoVisible => _gemeindeAppLinked && _isOrgPlan;
 
   String get _fileDate {
     final d = DateTime.tryParse(_att?.date ?? '') ?? DateTime.now();
