@@ -98,6 +98,18 @@ const List<HelpArticle> appHelpArticles = [
     body:
         "Gehört deine Gruppe zu einer [[Organisation]], sehen die Organisationsverantwortlichen ihre Termine, Ablaufpläne und Mitglieder mit ihrer Anwesenheit, nur lesend. Einzelne Zusagen, Notizen und Kontaktdaten sehen sie nicht.\n\nAls [[Administrator]] stellst du das in den Einstellungen der Organisation unter „Übersicht der Organisation“ ein. Alle Schalter sind zu Beginn an:\n\n- **Gruppe:** „In der Organisation zeigen“ schaltet die ganze Gruppe ab. Dann erscheinen keine Termine und keine Mitglieder.\n- **„Termin-Arten“:** Schalte einzelne Arten ab, zum Beispiel Proben. Sie erscheinen dann nicht im Bereich und nicht im Jahresplan.\n- **Einzelner Termin:** Beim Bearbeiten eines Termins steht der Schalter „In der Organisation zeigen“. Damit zeigst du einen Termin trotz ausgeblendeter Art oder blendest einen einzelnen aus. Stellst du ihn wieder so wie die Termin-Art, folgt er wieder ihr.\n\nArchivierte Termine erscheinen nie in der Organisation.",
   ),
+  HelpArticle(
+    id: "event-follow-up",
+    title: "Nach dem Termin Unentschuldigte und Offene anschreiben",
+    categoryId: "attendance",
+    keywords: [
+      "nachfassen", "nachhaken", "anschreiben", "offen", "offene", "keine rückmeldung", "nicht gemeldet",
+      "unentschuldigt", "unentschuldigte", "nach dem termin", "abschluss", "nachricht", "mitteilung",
+      "grund nachtragen", "ich war doch da", "vergessen", "erinnern",
+    ],
+    body:
+        "Nach einem Termin kannst du alle anschreiben, die gefehlt haben, ohne sich abzumelden, oder die sich gar nicht zurückgemeldet haben. Das dürfen [[Administrator]] und [[Verantwortlicher]].\n\n**So geht's:** Öffne unter „Termine“ den vergangenen Termin. Im „Überblick“ stehen unter „Abschluss“:\n- **„Unentschuldigte anschreiben (3)“** für alle mit Status Abwesend.\n- **„Offene anschreiben (2)“** für alle, die noch auf Offen stehen, also weder zu- noch abgesagt haben und auch nicht erfasst wurden.\n\nDie Zahl sagt, wie viele es sind; darunter stehen die Namen. Tippst du auf eine Zeile, öffnet sich eine vorausgefüllte Mitteilung an genau diese Personen. Du kannst den Text ändern. Gesendet wird erst, wenn du auf Senden tippst.\n\n**Was passiert dann:** Die Personen bekommen die Nachricht in der App (und je nach Einstellung per E-Mail oder Telegram). Darin können sie „Grund nachtragen“ oder „Ich war doch da“ antworten, bis 7 Tage nach dem Termin. Die Antworten erscheinen im Termin unter „Rückmeldungen“, wo du sie bestätigst oder ablehnst.\n\nVor dem Termin erinnerst du Offene stattdessen über „Erinnerung senden“. Soll das Nachfassen von selbst passieren, richte automatische Nachrichten ein.",
+  ),
 ];
 
 const Map<String, HelpArticleTranslation> appHelpArticlesEn = {
@@ -180,6 +192,15 @@ const Map<String, HelpArticleTranslation> appHelpArticlesEn = {
     ],
     body:
         "If your group belongs to an [[Organisation|organisation]], the organisation leads see its events, run sheets and members with their attendance, read-only. They do not see single responses, notes or contact details.\n\nAs an [[Administrator|administrator]] you set this in the organisation settings under “Organisation overview”. All switches start on:\n\n- **Group:** “Show in the organisation” switches off the whole group. Then no events and no members appear.\n- **“Event types”:** Switch off single types, rehearsals for example. They then appear neither in the area nor in the year plan.\n- **Single event:** When editing an event there is the switch “Show in the organisation”. Use it to show one event despite a hidden type, or to hide a single one. Set it back to match the event type and it follows the type again.\n\nArchived events never appear in the organisation.",
+  ),
+  "event-follow-up": HelpArticleTranslation(
+    title: "Message the unexcused and those without a response after an event",
+    keywords: [
+      "follow up", "message", "open", "no response", "did not respond", "unexcused", "after the event",
+      "wrap-up", "announcement", "add reason", "i was there", "forgot", "remind",
+    ],
+    body:
+        "After an event you can message everyone who was absent without signing out, or who never responded at all. [[Administrator|Administrators]] and [[Verantwortlicher|responsible persons]] can do this.\n\n**How it works:** Under “Events”, open the past event. In “Overview” under “Wrap-up” you find:\n- **“Message the unexcused (3)”** for everyone with status Absent.\n- **“Message those without a response (2)”** for everyone still on Open, who neither accepted nor declined and was not recorded either.\n\nThe number says how many there are; the names are listed below. Tap a row to open a prefilled announcement to exactly these people. You can change the text. Nothing is sent until you tap Send.\n\n**What happens next:** The people get the message in the app (and, depending on settings, by e-mail or Telegram). In it they can answer “Add reason” or “I was there”, up to 7 days after the event. The answers appear in the event under “Responses”, where you confirm or reject them.\n\nBefore the event you remind open people with “Send reminder” instead. To follow up automatically, set up automatic messages.",
   ),
 };
 

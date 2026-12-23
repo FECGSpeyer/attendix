@@ -308,7 +308,8 @@ Future<void> showRdSignoutsSheet(
 }
 
 /// "Abschluss" once the Termin has started (concept L5, Admins and
-/// Verantwortliche): "Unentschuldigte anschreiben" and what the automatic
+/// Verantwortliche): "Unentschuldigte anschreiben", "Offene anschreiben" and
+/// what the automatic
 /// messages do for this Termin, with the members' answers.
 class RdEventClosingSection extends ConsumerWidget {
   const RdEventClosingSection({
@@ -340,6 +341,7 @@ class RdEventClosingSection extends ConsumerWidget {
         ),
     ];
     final unexcused = unexcusedPeople(people);
+    final open = openPeople(people);
     return AutoMessagePanel(
       attendance: attendance,
       attendanceType: type,
@@ -355,6 +357,21 @@ class RdEventClosingSection extends ConsumerWidget {
             onTap: () => openWriteUnexcused(
               context,
               ref,
+              attendance: attendance,
+              typeName: type?.name ?? '',
+              people: people,
+            ),
+          ),
+        if (open.isNotEmpty)
+          RdListRow(
+            key: const Key('rd-event-write-open'),
+            leading: RdCountBadge(open.length, tone: RdTone.primary),
+            title: l10n.redesignEventWriteOpen(open.length),
+            subtitle: open.map((u) => u.name).join(', '),
+            onTap: () => openWriteFollowUp(
+              context,
+              ref,
+              group: FollowUpGroup.open,
               attendance: attendance,
               typeName: type?.name ?? '',
               people: people,

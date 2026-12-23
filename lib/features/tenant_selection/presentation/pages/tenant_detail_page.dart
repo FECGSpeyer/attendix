@@ -6,12 +6,10 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/providers/tenant_providers.dart';
 import '../../../../core/theme/design_theme.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/tenant/tenant.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../widgets/delete_tenant_dialog.dart';
 
 /// Page showing tenant details and danger zone (delete)
 class TenantDetailPage extends ConsumerWidget {
@@ -118,7 +116,7 @@ class TenantDetailPage extends ConsumerWidget {
                 title: l10n.redesignTenantsDelete,
                 titleColor: p.absent,
                 showChevron: false,
-                onTap: () => _showDeleteTenantDialog(context, ref, tenant),
+                onTap: () => showDeleteTenantDialog(context, ref, tenant),
               ),
             ],
           ),
@@ -139,93 +137,4 @@ class TenantDetailPage extends ConsumerWidget {
         Role.applicant => l10n.rolesApplicant,
         Role.none => l10n.tenantSelectFlutterNoRole,
       };
-}
-
-/// Show safety dialog for deleting a tenant instance
-Future<void> _showDeleteTenantDialog(
-  BuildContext context,
-  WidgetRef ref,
-  Tenant tenant,
-) async {
-  final tenantName = tenant.name;
-  final controller = TextEditingController();
-
-  try {
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final matches = controller.text.trim() == tenantName;
-            return AppAlertDialog(
-              title: Text(context.l10n.redesignTenantsDeleteTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.redesignTenantsDeleteMessage(tenantName)),
-                  const SizedBox(height: 8),
-                  Text(
-                    tenantName,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: controller,
-                    decoration: InputDecoration(
-                      hintText: context.l10n.redesignTenantsDeleteNamePh,
-                    ),
-                    autofocus: true,
-                    onChanged: (_) => setDialogState(() {}),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: Text(context.l10n.commonCancel),
-                ),
-                ElevatedButton(
-                  onPressed: matches ? () => Navigator.of(context).pop(true) : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.danger,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        AppColors.danger.withValues(alpha: 0.5),
-                    disabledForegroundColor: Colors.white,
-                  ),
-                  child: Text(context.l10n.registerDeleteConfirm),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    if (confirmed != true) return;
-    if (!context.mounted) return;
-
-    try {
-      final id = tenant.id;
-      if (id == null) return;
-      await deleteTenant(ref, id);
-      if (context.mounted) {
-        ToastHelper.showSuccess(
-          context,
-          context.l10n.redesignTenantsDeleteDone,
-        );
-        context.go('/tenants');
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ToastHelper.showError(
-          context,
-          context.l10n.redesignTenantsDeleteFailed,
-        );
-      }
-    }
-  } finally {
-    controller.dispose();
-  }
 }

@@ -311,7 +311,7 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
     _closing = true;
     final bool ok;
     try {
-      ok = await _flushSaves();
+      ok = await _flushSaves(dropEmpty: true);
     } finally {
       _closing = false;
     }
@@ -470,7 +470,7 @@ class _PlanningPageState extends ConsumerState<PlanningPage> {
         // SOL_FIX23: close waits for running writes and stays open when a
         // write failed (toast shown, changes kept for a retry).
         _closing = true;
-        final ok = await _flushSaves();
+        final ok = await _flushSaves(dropEmpty: true);
         _closing = false;
         if (!ok || !mounted) return;
         _invalidateCaches();

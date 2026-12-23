@@ -170,9 +170,9 @@ void main() {
   group('RdShell tab switch from /planning', () {
     late GoRouter router;
 
-    Future<void> openInShell(WidgetTester tester) async {
+    Future<void> openInShell(WidgetTester tester, {PlanAttendance? att, String? title = 'Probe'}) async {
       phone(tester);
-      container = makeContainer(attendance());
+      container = makeContainer(att ?? attendance());
       await container.read(orgPlansProvider.future);
       router = GoRouter(
         initialLocation: '/planning',
@@ -201,7 +201,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(titleField('Probe'), findsOneWidget);
+      if (title != null) expect(titleField(title), findsOneWidget);
     }
 
     Future<void> tapTab(WidgetTester tester, String label) async {
@@ -258,6 +258,34 @@ void main() {
       expect(find.byKey(const Key('people')), findsOneWidget);
       expect(db.calls, hasLength(1));
       expect(minutesOf(db.calls.single), '20');
+    });
+
+    testWidgets('an empty plan of a Termin without Ablauf does not block leaving', (tester) async {
+      await openInShell(
+        tester,
+        att: PlanAttendance(
+          id: 7,
+          tenantId: 1,
+          date: DateTime.now().add(const Duration(days: 2)).toIso8601String().substring(0, 10),
+          // An Auftritt shows the Überschrift (as in the reported case).
+          type: 'vortrag',
+        ),
+        title: null,
+      );
+      // Empties the plan: the start item „Wort“ is deleted.
+      await tester.tap(find.text('Wort ').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Löschen').last);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+      expect(find.text('Noch nicht gespeichert: füge mindestens einen Punkt hinzu'), findsOneWidget);
+
+      await tapTab(tester, 'Mitglieder');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('people')), findsOneWidget);
+      expect(find.text('Füge mindestens einen Punkt hinzu.'), findsNothing);
+      expect(db.calls, isEmpty, reason: 'nothing to store without an item');
     });
 
     testWidgets('a failed write keeps the page and the edit', (tester) async {

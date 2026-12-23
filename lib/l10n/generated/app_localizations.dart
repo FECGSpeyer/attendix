@@ -26112,6 +26112,34 @@ abstract class AppLocalizations {
   /// **'{count, plural, one {1 Werk übernehmen} other {{count} Werke übernehmen}}'**
   String redesignEventWorksTake(num count);
 
+  /// redesign.event.writeOpen
+  ///
+  /// In de, this message translates to:
+  /// **'Offene anschreiben ({count})'**
+  String redesignEventWriteOpen(Object count);
+
+  /// redesign.event.writeOpenBody
+  ///
+  /// In de, this message translates to:
+  /// **'Hallo,\n\nfür {termin} am {datum} haben wir keine Rückmeldung von euch.\n\nWart ihr da, antwortet kurz mit „Ich war doch da“. Wenn nicht, tragt bitte über „Grund nachtragen“ ein, warum. Bitte gebt nächstes Mal vorher Bescheid.\nEuer Team von {instanz}'**
+  String redesignEventWriteOpenBody(
+    Object termin,
+    Object datum,
+    Object instanz,
+  );
+
+  /// redesign.event.writeOpenRecipients
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {{count} Person ohne Rückmeldung} other {{count} Personen ohne Rückmeldung}} dieses Termins'**
+  String redesignEventWriteOpenRecipients(num count);
+
+  /// redesign.event.writeOpenTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben nichts von euch gehört'**
+  String get redesignEventWriteOpenTitle;
+
   /// redesign.event.yesterday
   ///
   /// In de, this message translates to:
@@ -30743,6 +30771,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch nicht gespeichert: jeder Punkt braucht eine Dauer'**
   String get redesignPlanInvalid;
+
+  /// redesign.plan.invalidEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht gespeichert: füge mindestens einen Punkt hinzu'**
+  String get redesignPlanInvalidEmpty;
+
+  /// redesign.plan.invalidEmptyToast
+  ///
+  /// In de, this message translates to:
+  /// **'Füge mindestens einen Punkt hinzu.'**
+  String get redesignPlanInvalidEmptyToast;
 
   /// redesign.plan.itemCount
   ///
