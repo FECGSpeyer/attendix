@@ -30,7 +30,7 @@ Monats- und Jahrespläne. Siehe [Organisationsverantwortliche](szenarien/organis
 
 ## Welche Reiter sieht wer?
 
-| Rolle | Heute | Termine | Mitglieder | Werke | Ich | Verwaltung |
+| Rolle | Heute | Termine | Mitglieder | Werke | Mehr | Verwaltung |
 |-------|:-----:|:-------:|:----------:|:-----:|:---:|:----------:|
 | Administrator | ja | alle der Gruppe | volle Liste | ja | ja | ja |
 | Verantwortlicher | ja | alle der Gruppe | volle Liste | ja | ja | ja, Admins nur ansehen |
@@ -76,7 +76,7 @@ Dazu gilt:
 
 ## Schalter der Gruppe
 
-Unter „Ich“ › „Mein Orchester“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
+Unter „Mehr“ › „Mein Orchester“ › „Rollen und Rechte“ stehen die Rollen der Gruppe
 mit der Zahl ihrer Personen: „Leitung“ (Admin, Verantwortliche), „Mitglieder
 und Helfer“ (Helfer, Stimmführer, Mitglied) und „Weitere Zugänge“ (Eltern,
 Beobachter).
@@ -119,7 +119,7 @@ Stimmführer ist ein Zusatz zu Mitglied oder Helfer.
 |----------|---------|
 | „Alle Termine zeigen“ | Mitglieder sehen auch Termine, zu denen sie nicht eingeladen sind. |
 | „Mitglieder-Tab für alle“ | Auch Mitglieder, Helfer und Stimmführer sehen die einfache Mitgliederliste. |
-| „Sich selbst pausieren“ | Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer. |
+| „Sich selbst pausieren“ | Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer. |
 | „Abwesenheit selbst eintragen“ | Sich für einen Zeitraum abmelden, zum Beispiel für den Urlaub. |
 
 Die ersten beiden stehen auf der Seite unter „Sieht“, die anderen unter
@@ -140,7 +140,7 @@ Die häufigsten Gründe:
 
 1. **Die Rolle erlaubt es nicht.** Siehe die Tabellen oben.
 2. **Ein Schalter der Gruppe ist aus.** Zum Beispiel fehlt „Abwesenheit
-   eintragen“ unter „Ich“, solange die Leitung es nicht erlaubt.
+   eintragen“ unter „Mehr“, solange die Leitung es nicht erlaubt.
 3. **Die Gruppe nutzt die Funktion nicht.** Zum Beispiel gibt es ohne
    Dienstplan keine „Offenen Dienste“ und ohne Teamorganisation kein „Team“.
 4. **Du bist in dieser Gruppe nicht als Mitglied eingetragen.** Dann gibt es

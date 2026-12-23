@@ -15,7 +15,7 @@ Für ihn gelten beide Dateien.
 
 ### S-01 Sehen, wer zu meiner Stimme gehört
 
-- **Wo:** Heute › „Meine Stimme“, oder Ich › „Meine Stimme“
+- **Wo:** Heute › „Meine Stimme“, oder Mehr › „Meine Stimme“
 - **Schritte:**
   1. Tippe auf „Meine Stimme“.
   2. Tippe rechts bei einer Person auf Telefon oder E-Mail, um sie direkt zu

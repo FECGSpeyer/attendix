@@ -45,7 +45,7 @@ void main() {
     await signInAs($, 'bewerber');
     await see($, RegExp('Deine Anmeldung bei Stadtorchester wird geprüft'));
     await see($, 'Andere Gruppe beitreten');
-    // While waiting there is only "Heute" and "Ich".
+    // While waiting there is only "Heute" and "Mehr".
     seeNot($, 'Termine');
     seeNot($, 'Werke');
   });

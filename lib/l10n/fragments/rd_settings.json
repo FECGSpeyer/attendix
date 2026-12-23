@@ -81,7 +81,7 @@
         "absence": "Abwesenheit selbst eintragen",
         "absenceHint": "Sich für einen Zeitraum abmelden, z. B. für den Urlaub",
         "pause": "Sich selbst pausieren",
-        "pauseHint": "Unter „Ich“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.",
+        "pauseHint": "Unter „Mehr“ pausieren und wieder zurückkommen. Gilt für alle mit eigenem Profil, auch für Helfer.",
         "helperNote": "Gilt auch für Helfer, die Stimmführer sind. Sie sehen Notizen und Checkliste immer.",
         "memberNote": "Gilt auch für Mitglieder, die Stimmführer sind.",
         "leaderDiffers": "Bei Stimmführern ist es noch anders eingestellt, einmal umschalten gleicht es an."
@@ -213,7 +213,7 @@
         "absence": "Enter own absence",
         "absenceHint": "Excuse themselves for a period, e.g. for holidays",
         "pause": "Pause themselves",
-        "pauseHint": "Pause and come back under “Me”. Applies to everyone with an own profile, helpers too.",
+        "pauseHint": "Pause and come back under “More”. Applies to everyone with an own profile, helpers too.",
         "helperNote": "Also applies to helpers who are section leaders. They always see notes and the checklist.",
         "memberNote": "Also applies to members who are section leaders.",
         "leaderDiffers": "Still set differently for section leaders, toggle once to align."

@@ -9,7 +9,7 @@ import '../../../../l10n/l10n.dart';
 /// Route of the chat assistant.
 const assistantRoute = '/settings/assistant';
 
-/// Coloured card at the top of "Ich" that opens the chat assistant.
+/// Coloured card at the top of "Mehr" that opens the chat assistant.
 ///
 /// Shown only when an admin switched the assistant on for the group. It is
 /// off by default; while it is off nobody sees the card (admins find the

@@ -1010,7 +1010,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSettingsToggleHint =>
-      'Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service. Only admins switch it on or off.';
+      'Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service.';
 
   @override
   String assistantSongLastSung(Object date) {
@@ -11205,7 +11205,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceModeShowHint =>
-      'Always in the “Me” tab, in all your groups.';
+      'Always in the “More” tab, in all your groups.';
 
   @override
   String get practiceSection => 'Practice';
@@ -11950,7 +11950,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdAdminHomeEvent => 'In the event under “Program”';
 
   @override
-  String get rdAdminHomeMe => 'Under Me';
+  String get rdAdminHomeMe => 'Under More';
 
   @override
   String get rdAdminHomeMembers => 'In the Members tab';
@@ -13665,7 +13665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rdSettingsPermPauseHint =>
-      'Pause and come back under “Me”. Applies to everyone with an own profile, helpers too.';
+      'Pause and come back under “More”. Applies to everyone with an own profile, helpers too.';
 
   @override
   String get rdSettingsRegion => 'State';
@@ -20922,7 +20922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignTabEvents => 'Events';
 
   @override
-  String get redesignTabMe => 'Me';
+  String get redesignTabMe => 'More';
 
   @override
   String get redesignTabMembers => 'Members';

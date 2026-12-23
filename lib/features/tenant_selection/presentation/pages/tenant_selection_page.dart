@@ -24,7 +24,7 @@ import '../../../../core/providers/push_providers.dart';
 class TenantSelectionPage extends ConsumerStatefulWidget {
   const TenantSelectionPage({super.key, this.inTab = false});
 
-  /// Opened inside the tab "Ich": user-triggered, so no auto navigation.
+  /// Opened inside the tab "Mehr": user-triggered, so no auto navigation.
   final bool inTab;
 
   @override

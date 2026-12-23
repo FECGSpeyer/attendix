@@ -81,7 +81,7 @@ class RedesignRoutes {
   /// "Sammlung bearbeiten".
   static String collection(int id) => '$collections/$id';
 
-  /// Tab "Ich".
+  /// Tab "Mehr".
   static const String me = '/ich';
 
   /// Ich › Darstellung (Farbwelt, hell/dunkel).
@@ -214,7 +214,7 @@ class RedesignRoutes {
   /// Ich › Benachrichtigungen.
   static const String notifications = '$me/benachrichtigungen';
 
-  /// "Meine Gruppen" inside the tab "Ich" (the list of `/tenants`, which
+  /// "Meine Gruppen" inside the tab "Mehr" (the list of `/tenants`, which
   /// stays the entry without a group and right after the sign-in).
   static const String myGroups = '$me/gruppen';
 

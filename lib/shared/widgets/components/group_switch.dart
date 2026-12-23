@@ -142,7 +142,7 @@ class _RdGroupSwitchSheetState extends ConsumerState<_RdGroupSwitchSheet> {
     final sheet = ModalRoute.of(context);
     final router = GoRouter.of(context);
     final guards = ref.read(routeLeaveGuardRegistryProvider);
-    // With a group the list stays in the tab "Ich" (tab bar stays). Read
+    // With a group the list stays in the tab "Mehr" (tab bar stays). Read
     // before the await: the sheet may be gone afterwards.
     final target = ref.read(currentTenantProvider) == null ? '/tenants' : RedesignRoutes.myGroups;
     if (guards.hasGuards && !await guards.canLeave()) return;

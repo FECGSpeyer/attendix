@@ -130,8 +130,8 @@ class RdManageAccess {
   final bool sharingEnabled;
 }
 
-/// Whether "Ich" and the sidebar offer the Verwaltung: only Dirigent and
-/// Verantwortliche. What other roles had there now sits in "Ich" or in its
+/// Whether "Mehr" and the sidebar offer the Verwaltung: only Dirigent and
+/// Verantwortliche. What other roles had there now sits in "Mehr" or in its
 /// tab (Meine Stimme, Team, Werkhistorie, Dateiablage).
 bool rdShowsManage(RdManageAccess access) => access.isAdmin;
 
@@ -218,7 +218,7 @@ bool rdManageMatches(String query, String title, String place, [String hint = ''
 List<RdManageEntry> rdPushRecent(List<RdManageEntry> recent, RdManageEntry entry, {int max = 3}) =>
     [entry, ...recent.where((e) => e != entry)].take(max).toList();
 
-/// Whether "Ich" shows "Dateien": groups without a Werke tab (there the
+/// Whether "Mehr" shows "Dateien": groups without a Werke tab (there the
 /// Dateiablage sits in the Werke tab's "•••").
 bool rdMeShowsFiles({required bool canAccessFiles, required bool hasWorksTab}) =>
     canAccessFiles && !hasWorksTab;

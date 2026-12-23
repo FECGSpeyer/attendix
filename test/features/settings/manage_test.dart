@@ -438,7 +438,7 @@ void main() {
       expect(find.widgetWithText(TextField, 'termin'), findsOneWidget);
 
       // Pushed from elsewhere (a picker): "‹ Zurück" pops back there
-      // instead of leaving it for "Ich"; pages opened from a pushed list
+      // instead of leaving it for "Mehr"; pages opened from a pushed list
       // are pushed too and the list below shows the same search.
       router.go('/ich');
       await _settle(tester);
@@ -447,7 +447,7 @@ void main() {
       expect(find.text('page groups'), findsOneWidget);
       // No "Übersicht" row: "‹ Zurück" leads back to where it came from.
       expect(find.byKey(const Key('rd-manage-overview-row')), findsNothing);
-      expect(find.text('Ich'), findsNothing);
+      expect(find.text('Mehr'), findsNothing);
       await tester.enterText(find.byType(TextField), 'termin');
       await _settle(tester);
       await tester.tap(find.text('Terminarten'));

@@ -18,7 +18,7 @@ import 'destinations.dart';
 import 'app_shell.dart';
 
 /// Entries of the desktop sidebar beside the tabs: the most used pages of
-/// the Verwaltung for leads, Team and Hilfe from "Ich".
+/// the Verwaltung for leads, Team and Hilfe from "Mehr".
 enum RdSideExtra { stats, messages, orgPlans, manage, team, metronome, tuner, help }
 
 const _helpRoute = '/settings/help';
