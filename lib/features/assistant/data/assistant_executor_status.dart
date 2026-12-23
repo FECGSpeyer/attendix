@@ -10,11 +10,14 @@ extension AssistantExecutorStatus on AssistantExecutor {
   /// Übersicht), optionally only of the type named [typeName] (matched by
   /// name, the types differ per group). Unassigned duties never count.
   /// [onlyTenant]: only the rows of the bound tenant (before the type match).
+  /// Other groups only count when their admin switched the assistant on
+  /// there too.
   Future<List<CrossTenantPersonAttendance>> _ownUpcomingAcrossTenants(
     String? typeName, {
     bool onlyTenant = false,
   }) async {
     final all = await ref.read(allPersonAttendancesAcrossTenantsProvider.future);
+    final switchedOn = onlyTenant ? const <int>{} : await _assistantTenantIds();
     _ensureBound();
     final now = _clock();
     var rows =
@@ -22,7 +25,7 @@ extension AssistantExecutorStatus on AssistantExecutor {
             .where(
               (a) =>
                   a.isMember &&
-                  (!onlyTenant || a.tenantId == _tenantId) &&
+                  (a.tenantId == _tenantId || (!onlyTenant && switchedOn.contains(a.tenantId))) &&
                   a.id != null &&
                   a.attendanceId != null &&
                   !overviewHasEnded(a, now: now) &&
@@ -40,6 +43,20 @@ extension AssistantExecutorStatus on AssistantExecutor {
       rows = rows.where((a) => best.contains(a.attendanceType?.name)).toList();
     }
     return rows;
+  }
+
+  /// Groups of the account whose admin switched the assistant on. When they
+  /// cannot be loaded, only the bound group counts.
+  Future<Set<int>> _assistantTenantIds() async {
+    try {
+      final tenants = await ref.read(userTenantsProvider.future);
+      return {
+        for (final t in tenants)
+          if (t.aiAssistantEnabled && t.id != null) t.id!,
+      };
+    } catch (_) {
+      return const {};
+    }
   }
 
   /// Own status in all groups: the rows and the rules of "Meine Termine" /

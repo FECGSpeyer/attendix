@@ -1010,7 +1010,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSettingsToggleHint =>
-      'Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service.';
+      'Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service. Only admins switch it on or off.';
 
   @override
   String assistantSongLastSung(Object date) {

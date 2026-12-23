@@ -250,7 +250,7 @@
   "assistantRateRange": "{from} to {to}",
   "assistantSend": "Send",
   "assistantSettingsToggle": "Chat assistant (beta)",
-  "assistantSettingsToggleHint": "Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service.",
+  "assistantSettingsToggleHint": "Everyone in the group can ask questions and sign in or out by chat, leaders can also set statuses and absences of others. Every change needs a confirmation. Only the typed message goes to the AI service. Only admins switch it on or off.",
   "assistantSongLastSung": "Last sung on {date}",
   "assistantSongNever": "Not sung yet according to the history.",
   "assistantSongOpen": "Open work",
