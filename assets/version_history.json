@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.199.2",
+      "date": "23.12.2026",
+      "changes": [
+        "✏️ Der Reiter „Ich“ heißt jetzt „Mehr“ (mit •••-Symbol), weil dort neben deinem Profil auch Gruppe, Üben, Assistent, Einstellungen und Hilfe stehen",
+        "🐛 Logo beim App-Start auf dem iPhone deutlich kleiner"
+      ]
+    },
+    {
       "version": "0.199.1",
       "date": "23.12.2026",
       "changes": [
