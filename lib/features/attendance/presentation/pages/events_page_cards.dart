@@ -66,6 +66,9 @@ class _LeaderEventCard extends StatelessWidget {
     ].where((s) => s.isNotEmpty).join(' · ');
     final c = counts;
     final percentage = attendance.percentage;
+    // Upcoming: the share that zugesagt so far. Independent of the answers
+    // (loaded later), so the card never jumps.
+    final upcomingPercent = !past && percentage != null ? percentage.round() : null;
 
     return RdCard(
       padding: const EdgeInsets.all(14),
@@ -101,22 +104,43 @@ class _LeaderEventCard extends StatelessWidget {
                     ],
                   ],
                 ),
-                if (meta.isNotEmpty || attendance.isOrgPlan) ...[
+                if (meta.isNotEmpty || attendance.isOrgPlan || upcomingPercent != null) ...[
                   const SizedBox(height: 2),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      if (meta.isNotEmpty) Text(meta, style: RdType.meta(p, size: 13)),
-                      if (attendance.isOrgPlan)
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 160),
-                          child: RdOrgPill(
-                            orgName != null && orgName!.isNotEmpty ? orgName! : l10n.rdOrgBadge,
-                            compact: true,
+                      Expanded(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (meta.isNotEmpty) Text(meta, style: RdType.meta(p, size: 13)),
+                            if (attendance.isOrgPlan)
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 160),
+                                child: RdOrgPill(
+                                  orgName != null && orgName!.isNotEmpty ? orgName! : l10n.rdOrgBadge,
+                                  compact: true,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      // Ionic: the percentage pill on every upcoming Termin
+                      // (share of zugesagt so far), same colours as before.
+                      if (upcomingPercent != null) ...[
+                        const SizedBox(width: 8),
+                        Semantics(
+                          label: l10n.redesignEventsPercentPresent(upcomingPercent),
+                          excludeSemantics: true,
+                          child: RdPill(
+                            l10n.redesignMembersPercent(upcomingPercent),
+                            key: const Key('rd-event-percent'),
+                            tone: _percentTone(upcomingPercent),
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ],
@@ -163,6 +187,9 @@ class _LeaderEventCard extends StatelessWidget {
       ),
     );
   }
+
+  static RdTone _percentTone(int percent) =>
+      percent >= 75 ? RdTone.present : (percent >= 50 ? RdTone.late : RdTone.absent);
 
   static String _countsLine(AppLocalizations l10n, RdStatusCounts c) => [
     l10n.redesignTodayCountYes(c.present),
