@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "0.197.0",
+      "date": "23.12.2026",
+      "changes": [
+        "🐛 Ablauf: Ein leerer Ablauf ohne Punkte hält dich beim Verlassen nicht mehr fest, und die Meldung sagt jetzt klar „Füge mindestens einen Punkt hinzu“",
+        "🧭 „Gruppe löschen“ steht für Admins jetzt auch ganz unten in der Verwaltung",
+        "✨ Nach dem Termin lassen sich jetzt auch Personen ohne Rückmeldung (Offen) unter „Abschluss“ mit „Offene anschreiben“ anschreiben"
+      ]
+    },
+    {
       "version": "0.196.1",
       "date": "23.12.2026",
       "changes": [
