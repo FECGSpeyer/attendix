@@ -103,7 +103,7 @@ class RdMePage extends ConsumerWidget {
 
     return RdPage(
       children: [
-        const SizedBox(height: 8),
+        const RdTabGroupHead(orElse: SizedBox(height: 8)),
         Semantics(
           header: true,
           child: Text(l10n.redesignTabMe, style: RdType.largeTitle(p)),

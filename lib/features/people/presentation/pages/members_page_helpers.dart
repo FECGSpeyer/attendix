@@ -245,6 +245,7 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
         ref.invalidate(personExtraFieldsProvider);
       },
       children: [
+        const RdTabGroupHead(),
         Semantics(
           header: true,
           child: Text(l10n.redesignTabMembers, style: RdType.largeTitle(p)),

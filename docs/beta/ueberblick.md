@@ -103,8 +103,9 @@ erfasste Anwesenheit.
 
 Ein Konto kann zu mehreren Gruppen gehören. Alles, was die App zeigt, gehört
 immer zur gerade gewählten Gruppe. Die Gruppe wechselst du über den Namen der
-Gruppe oben auf „Heute“, unter „Mehr“ › „Meine Gruppen“ oder am Computer oben in
-der Seitenleiste.
+Gruppe oben auf jeder Hauptseite („Heute“, „Termine“, „Mitglieder“, „Werke“,
+„Mehr“), unter „Mehr“ › „Meine Gruppen“ oder am Computer oben in der
+Seitenleiste.
 
 ## Hilfe in der App
 

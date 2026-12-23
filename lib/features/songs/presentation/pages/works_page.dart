@@ -33,6 +33,7 @@ import '../../data/collections_logic.dart';
 import '../../data/works_logic.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/components/group_switch.dart' show RdTabGroupHead;
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 import '../widgets/works/collections_ui.dart';
 import '../widgets/works/current_works.dart';
@@ -129,6 +130,7 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
     final inSplit = RdSplitScope.of(context) != null;
 
     final header = <Widget>[
+      const RdTabGroupHead(),
       Row(
         children: [
           Expanded(child: Semantics(header: true, child: Text(l10n.redesignTabWorks, style: RdType.largeTitle(p)))),

@@ -44,6 +44,7 @@ import '../widgets/members/member_bulk.dart';
 import '../widgets/members/members_filter_sheet.dart';
 import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../shared/widgets/components/group_switch.dart' show RdTabGroupHead;
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 import '../../../settings/presentation/widgets/manage/manage_entries.dart'
     show rdManageIcon, rdManageRecentProvider, rdManageTitle, rdMissingAccountsProvider, rdOpenManageEntry;
@@ -341,6 +342,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
     ];
 
     final children = <Widget>[
+      const RdTabGroupHead(),
       Row(
         children: [
           Expanded(
