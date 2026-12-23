@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.204.0",
+      "date": "24.12.2026",
+      "changes": [
+        "✨ Gruppenauswahl oben auf allen Hauptseiten (Termine, Mitglieder, Werke, Mehr) wie auf „Heute“"
+      ]
+    },
+    {
       "version": "0.203.0",
       "date": "24.12.2026",
       "changes": [
