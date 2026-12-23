@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.200.1",
+      "date": "23.12.2026",
+      "changes": [
+        "🐛 Heute anpassen: „Werke des nächsten Termins“ entfernt, Titel des Blatts nicht mehr abgeschnitten, „geplant“/„1 offen“ stehen rechts statt mittig"
+      ]
+    },
+    {
       "version": "0.200.0",
       "date": "23.12.2026",
       "changes": [
