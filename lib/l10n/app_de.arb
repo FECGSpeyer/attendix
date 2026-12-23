@@ -23418,7 +23418,7 @@
   "@redesignMembersShowFields": {
     "description": "redesign.members.showFields"
   },
-  "redesignMembersShowFieldsHint": "Gewählte Zusatzfelder stehen in jeder Zeile unter dem Namen.",
+  "redesignMembersShowFieldsHint": "Gewählte Angaben stehen in jeder Zeile unter dem Namen.",
   "@redesignMembersShowFieldsHint": {
     "description": "redesign.members.showFieldsHint"
   },

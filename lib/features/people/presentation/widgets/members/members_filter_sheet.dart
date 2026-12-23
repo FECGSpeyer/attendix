@@ -14,6 +14,7 @@ import '../../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../rate_filter_labels.dart';
 import '../../../data/providers/members_view_providers.dart';
 import '../../../data/members_list_filter.dart';
+import '../../../data/members_shown_fields.dart';
 import '../../../../../core/logic/words.dart';
 import '../../../../../shared/widgets/components/components.dart';
 import '../../../../statistics/presentation/widgets/stats_widgets.dart' show showRdStatsRangeSheet;
@@ -66,6 +67,20 @@ String rdMembersFieldValueLabel(AppLocalizations l10n, ExtraField field, String 
   return value;
 }
 
+/// Chip of a detail under "In der Liste anzeigen" (old eye menu labels).
+String rdMembersShowOptionLabel(AppLocalizations l10n, RdMembersShowOption o) => switch (o) {
+      RdMembersShowOption.birthday => l10n.peopleBirthday,
+      RdMembersShowOption.instruments => l10n.peopleInstruments,
+      RdMembersShowOption.otherDuties => l10n.peopleOtherDuties,
+      RdMembersShowOption.teacher => l10n.peopleTeacher,
+      RdMembersShowOption.testResult => l10n.peopleTestResult,
+      RdMembersShowOption.notes => l10n.peopleNotes,
+      RdMembersShowOption.photo => l10n.peoplePassportPhoto,
+      RdMembersShowOption.critical => l10n.peopleProblemCases,
+      RdMembersShowOption.newPerson => l10n.peopleNew,
+      RdMembersShowOption.examinee => l10n.peopleCandidate,
+    };
+
 /// Number of persons a filter would show (for the button of the sheet).
 typedef RdMembersCount = int Function(RdMembersListFilter filter, bool criticalOnly, Set<String> otherIds);
 
@@ -77,6 +92,7 @@ Future<void> showRdMembersFilterSheet(
   required List<Group> groups,
   required List<ExtraField> fields,
   List<ExtraField> shownFields = const [],
+  List<RdMembersShowOption> showOptions = const [],
   required List<Church> churches,
   required List<Tenant> linkedTenants,
   required bool vos,
@@ -103,6 +119,7 @@ Future<void> showRdMembersFilterSheet(
                 groups: groups,
                 fields: fields,
                 shownFields: shownFields,
+                showOptions: showOptions,
                 churches: churches,
                 linkedTenants: linkedTenants,
                 vos: vos,
@@ -121,6 +138,7 @@ class _FilterSheet extends ConsumerStatefulWidget {
     required this.groups,
     required this.fields,
     required this.shownFields,
+    required this.showOptions,
     required this.churches,
     required this.linkedTenants,
     required this.vos,
@@ -136,6 +154,9 @@ class _FilterSheet extends ConsumerStatefulWidget {
 
   /// Extra fields that can be shown in the rows ("In der Liste anzeigen").
   final List<ExtraField> shownFields;
+
+  /// Other details for the rows (Geburtsdatum, Notizen, Passbild …).
+  final List<RdMembersShowOption> showOptions;
   final List<Church> churches;
   final List<Tenant> linkedTenants;
   final bool vos;
@@ -282,7 +303,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             ),
           ],
         ),
-        if (widget.shownFields.isNotEmpty) ...[
+        if (widget.shownFields.isNotEmpty || widget.showOptions.isNotEmpty) ...[
           const SizedBox(height: 20),
           RdGroupLabel(l10n.redesignMembersShowFields),
           Wrap(
@@ -290,6 +311,12 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              for (final o in widget.showOptions)
+                RdChoiceChip(
+                  label: rdMembersShowOptionLabel(l10n, o),
+                  selected: shown.contains(rdMembersShowOptionKey(o)),
+                  onTap: () => ref.read(rdMembersShownFieldsProvider.notifier).toggle(rdMembersShowOptionKey(o)),
+                ),
               for (final f in widget.shownFields)
                 RdChoiceChip(
                   label: f.name,
