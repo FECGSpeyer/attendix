@@ -36,7 +36,13 @@
       "yourAnswer": "Deine Antwort",
       "loggingOut": "Du wirst abgemeldet …",
       "meAttendanceSeason": "Deine Anwesenheit diese Saison",
-      "groupsManageShort": "Verwalten"
+      "groupsManageShort": "Verwalten",
+      "meAttendanceOtherGroupsShow": "Andere Gruppen anzeigen",
+      "meAttendanceOtherGroupsHide": "Andere Gruppen ausblenden",
+      "meAttendanceGroupCount": "{count, plural, one {{attended} von 1 Termin} other {{attended} von {count} Terminen}}",
+      "meAttendanceGroupNone": "Noch keine Termine, die zählen",
+      "meAttendanceOtherGroupsEmpty": "In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.",
+      "meAttendanceOtherGroupsFailed": "Die anderen Gruppen konnten nicht geladen werden."
     }
   },
   "en": {
@@ -76,7 +82,13 @@
       "yourAnswer": "Your answer",
       "loggingOut": "Signing you out …",
       "meAttendanceSeason": "Your attendance this season",
-      "groupsManageShort": "Manage"
+      "groupsManageShort": "Manage",
+      "meAttendanceOtherGroupsShow": "Show other groups",
+      "meAttendanceOtherGroupsHide": "Hide other groups",
+      "meAttendanceGroupCount": "{count, plural, one {{attended} of 1 event} other {{attended} of {count} events}}",
+      "meAttendanceGroupNone": "No events that count yet",
+      "meAttendanceOtherGroupsEmpty": "You are not listed as a member in your other groups.",
+      "meAttendanceOtherGroupsFailed": "Your other groups could not be loaded."
     }
   }
 }

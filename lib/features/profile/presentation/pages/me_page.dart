@@ -24,6 +24,7 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/route_access.dart' show canOpenSongsTab;
 import '../../../../core/services/app_update_service.dart';
+import '../../../../core/theme/app_palette.dart' show RdPalette;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/display/avatar.dart';
@@ -35,7 +36,8 @@ import '../widgets/profile_helpers.dart';
 import '../../../self_service/presentation/widgets/self_service_absences.dart';
 import '../../../settings/presentation/widgets/calendar_subscription_dialog.dart';
 import '../../../assistant/presentation/widgets/assistant_entry_card.dart';
-import '../../../today/data/providers/today_providers.dart' show rdOwnSeasonRateProvider, rdSignoutDataProvider;
+import '../../../today/data/providers/today_providers.dart'
+    show OwnGroupRate, rdOwnOtherGroupRatesProvider, rdOwnSeasonRateProvider, rdSignoutDataProvider;
 import '../../../settings/data/manage_logic.dart';
 import '../../../../core/logic/words.dart';
 import '../../../../shared/widgets/components/actions.dart';
@@ -49,6 +51,8 @@ import '../../../songs/presentation/widgets/work/work_files.dart' show rdWorkFil
 import '../../../practice/data/practice_settings.dart' show practiceSettingsProvider;
 import '../../../practice/presentation/widgets/practice_section.dart';
 import 'appearance_page.dart' show rdModeName, rdWorldName;
+
+part 'me_page_attendance.dart';
 
 /// REDESIGN: tab "Mehr" (canvas E1): own profile, things for me, the app,
 /// help and the account. Verwaltung leads to the old settings sorted into
@@ -421,6 +425,8 @@ class _ProfileCard extends ConsumerWidget {
     // separate count of "Meine Termine".
     final rate = role.canSeeSelfServiceTab ? ref.watch(rdOwnSeasonRateProvider).valueOrNull : null;
     final showAttendance = person != null && rate != null;
+    // More than one group: the other groups' rates, folded by default.
+    final hasOtherGroups = (ref.watch(userTenantsProvider).valueOrNull?.length ?? 0) > 1;
     // ACCOUNT_SWITCH: name, role and group for the account switcher (no-op
     // when unchanged or when the account is not saved).
     // Only a loaded profile of THIS account (the old account's profile can
@@ -495,6 +501,7 @@ class _ProfileCard extends ConsumerWidget {
                 header,
                 const SizedBox(height: 16),
                 _OwnAttendance(percent: rate, lateCount: signout?.lateCount ?? 0),
+                if (hasOtherGroups) const _OtherGroupsAttendance(),
               ],
             ),
     );
@@ -512,7 +519,7 @@ class _OwnAttendance extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
-    final color = percent >= 75 ? p.present : (percent >= 50 ? p.late : p.absent);
+    final color = _rateColor(p, percent);
     final hint = [l10n.rdTextMeAttendanceSeason, if (lateCount > 0) l10n.redesignMeAttendanceLate(lateCount)].join(' · ');
     return Semantics(
       label: '$hint: $percent %',

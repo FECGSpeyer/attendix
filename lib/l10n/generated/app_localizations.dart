@@ -23202,6 +23202,42 @@ abstract class AppLocalizations {
   /// **'Du wirst abgemeldet …'**
   String get rdTextLoggingOut;
 
+  /// rdText.meAttendanceGroupCount
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one {{attended} von 1 Termin} other {{attended} von {count} Terminen}}'**
+  String rdTextMeAttendanceGroupCount(num count, Object attended);
+
+  /// rdText.meAttendanceGroupNone
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Termine, die zählen'**
+  String get rdTextMeAttendanceGroupNone;
+
+  /// rdText.meAttendanceOtherGroupsEmpty
+  ///
+  /// In de, this message translates to:
+  /// **'In deinen anderen Gruppen bist du nicht als Mitglied eingetragen.'**
+  String get rdTextMeAttendanceOtherGroupsEmpty;
+
+  /// rdText.meAttendanceOtherGroupsFailed
+  ///
+  /// In de, this message translates to:
+  /// **'Die anderen Gruppen konnten nicht geladen werden.'**
+  String get rdTextMeAttendanceOtherGroupsFailed;
+
+  /// rdText.meAttendanceOtherGroupsHide
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Gruppen ausblenden'**
+  String get rdTextMeAttendanceOtherGroupsHide;
+
+  /// rdText.meAttendanceOtherGroupsShow
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Gruppen anzeigen'**
+  String get rdTextMeAttendanceOtherGroupsShow;
+
   /// rdText.meAttendanceSeason
   ///
   /// In de, this message translates to:

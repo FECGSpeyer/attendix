@@ -159,8 +159,14 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
      zum Beispiel „Vergangen · 87 % da“.
   2. Unter „Mehr“ steht dieselbe Zahl groß mit einem Balken und „Deine
      Anwesenheit diese Saison“.
+  3. Bist du in mehreren Gruppen, tippe darunter auf „Andere Gruppen
+     anzeigen“. Dann steht deine Quote auch für jede andere Gruppe da, mit
+     Balken und zum Beispiel „9 von 14 Terminen“.
 - **Ergebnis:** Du siehst je Termin, ob du da warst, und deine Quote der
   laufenden Saison. Verspätungen stehen daneben.
+- **Gut zu wissen:** Jede Gruppe zählt ab ihrem eigenen Saisonbeginn und nur
+  die Termine, die dort in die Quote eingehen. Die anderen Gruppen sind
+  zuerst eingeklappt.
 
 ---
 

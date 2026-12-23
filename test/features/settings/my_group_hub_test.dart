@@ -24,6 +24,8 @@ import 'package:attendix/core/theme/app_palette.dart';
 import 'package:attendix/core/theme/design_theme.dart';
 import 'package:attendix/data/models/organisation/organisation.dart';
 import 'package:attendix/data/models/tenant/tenant.dart';
+import 'package:attendix/data/repositories/profile_repository.dart' show OwnProfile;
+import 'package:attendix/core/providers/profile_providers.dart' show ownProfileProvider;
 import 'package:attendix/features/profile/presentation/pages/me_page.dart';
 import 'package:attendix/features/settings/data/left_players_actions.dart';
 import 'package:attendix/features/settings/data/manage_logic.dart';
@@ -98,7 +100,12 @@ Widget _app({
   );
 }
 
-List<Override> _baseOverrides({required Role role, required String tenantType, bool showTeam = false}) {
+List<Override> _baseOverrides({
+  required Role role,
+  required String tenantType,
+  bool showTeam = false,
+  List<Tenant> otherTenants = const [],
+}) {
   final tenant = TestFactories.createTenant(
     id: 7,
     shortName: 'SO',
@@ -107,7 +114,7 @@ List<Override> _baseOverrides({required Role role, required String tenantType, b
   );
   return [
     currentTenantProvider.overrideWith((ref) => _TenantNotifier(ref, tenant)),
-    userTenantsProvider.overrideWith((ref) async => [tenant]),
+    userTenantsProvider.overrideWith((ref) async => [tenant, ...otherTenants]),
     effectiveRoleProvider.overrideWithValue(role),
     isApplicantProvider.overrideWithValue(false),
     currentSelfServicePlayerProvider.overrideWith(
@@ -267,6 +274,55 @@ void main() {
       await _settle(tester);
       expect(find.text('MEIN ORCHESTER'), findsNothing);
       expect(find.text('FÜR MICH'), findsOneWidget);
+    });
+
+    testWidgets('RdMePage folds the own rate of the other groups by default', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final other = TestFactories.createTenant(id: 8, shortName: 'JO', longName: 'Jugendorchester', type: 'orchestra');
+      final empty = TestFactories.createTenant(id: 9, shortName: 'GC', longName: 'Gemeindechor', type: 'choir');
+      var loads = 0;
+      await tester.pumpWidget(
+        _app(
+          page: const RdMePage(),
+          path: '/ich',
+          overrides: [
+            ..._baseOverrides(role: Role.player, tenantType: 'orchestra', otherTenants: [other, empty]),
+            ownProfileProvider.overrideWith(
+              (ref) async => OwnProfile(person: TestFactories.createPerson(id: 1, tenantId: 7)),
+            ),
+            rdOwnSeasonRateProvider.overrideWith((ref) async => 87),
+            rdOwnOtherGroupRatesProvider.overrideWith((ref) async {
+              loads++;
+              return [
+                OwnGroupRate(tenant: other, attended: 9, counted: 14),
+                OwnGroupRate(tenant: empty, attended: 0, counted: 0),
+              ];
+            }),
+          ],
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('87 %'), findsOneWidget);
+      expect(find.text('Andere Gruppen anzeigen'), findsOneWidget);
+      expect(find.text('Jugendorchester'), findsNothing);
+      expect(loads, 0);
+
+      await tester.tap(find.byKey(const Key('me-other-groups-toggle')));
+      await _settle(tester);
+      expect(find.text('Andere Gruppen ausblenden'), findsOneWidget);
+      expect(find.text('Jugendorchester'), findsOneWidget);
+      expect(find.text('64 %'), findsOneWidget);
+      expect(find.text('9 von 14 Terminen'), findsOneWidget);
+      expect(find.text('Gemeindechor'), findsOneWidget);
+      expect(find.text('Noch keine Termine, die zählen'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('me-other-groups-toggle')));
+      await _settle(tester);
+      expect(find.text('Jugendorchester'), findsNothing);
     });
 
     testWidgets('group hero card opens Name und Kürzel and Organisation and omits duplicate section on phone', (
