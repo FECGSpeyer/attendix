@@ -336,14 +336,15 @@ class _RdTenantSettingsBlockState extends ConsumerState<RdTenantSettingsBlock> {
         return [
           RdGroupedList(
             children: [
-              // Chat-Assistent: switched on per tenant (admins).
+              // Chat-Assistent: off by default, only admins switch it on
+              // or off per tenant.
               RdSwitchRow(
                 title: l10n.assistantSettingsToggle,
                 subtitle: l10n.assistantSettingsToggleHint,
                 value: t.aiAssistantEnabled,
-                onChanged: on(
-                  (v) => _save(t.id, {'ai_assistant_enabled': v}, (c) => c.copyWith(aiAssistantEnabled: v)),
-                ),
+                onChanged: ref.watch(currentRoleProvider).isAdmin
+                    ? on((v) => _save(t.id, {'ai_assistant_enabled': v}, (c) => c.copyWith(aiAssistantEnabled: v)))
+                    : null,
               ),
             ],
           ),

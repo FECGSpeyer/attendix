@@ -21,6 +21,7 @@ import 'package:attendix/features/today/data/providers/today_layout_providers.da
 import 'package:attendix/features/today/data/today_layout.dart';
 import 'package:attendix/features/today/presentation/widgets/today_cards.dart' show showRdTodayCustomizeSheet;
 import 'package:attendix/core/utils/dashboard_utils.dart' show AbsenceEntry, MemberChange;
+import 'package:attendix/data/models/dashboard/dashboard_models.dart' show DashboardSongEntry;
 import 'package:attendix/features/attendance/presentation/pages/event_page.dart';
 import 'package:attendix/features/attendance/presentation/pages/events_page.dart';
 import 'package:attendix/features/settings/presentation/pages/manage_page.dart';
@@ -210,6 +211,7 @@ class _CustomLayout extends TodayLayoutNotifier {
   List<TodayCard> build() => mergeTodayCards([
         const TodayCard(TodayCardIds.absences).toJson(),
         const TodayCard(TodayCardIds.nextEvent).toJson(),
+        const TodayCard(TodayCardIds.currentSongs).toJson(),
         const TodayCard(TodayCardIds.memberChanges).toJson(),
         const TodayCard(TodayCardIds.attention, visible: false).toJson(),
       ]);
@@ -219,8 +221,11 @@ class _CustomLayout extends TodayLayoutNotifier {
 }
 
 List<Override> _customized() {
-  final now = DateTime(2026, 3, 2);
+  // This year: the absences read "28.02." without a year, every year.
+  final now = DateTime(DateTime.now().year, 3, 2);
   String day(int offset) => DateFormat('yyyy-MM-dd').format(now.add(Duration(days: offset)));
+  // "in 3 Tagen" counts from the real today: the same picture every day.
+  String soon(int offset) => DateFormat('yyyy-MM-dd').format(DateTime.now().add(Duration(days: offset)));
   return [
     ..._leader(),
     todayLayoutNotifierProvider.overrideWith(_CustomLayout.new),
@@ -243,6 +248,11 @@ List<Override> _customized() {
             reason: 'Auslandssemester',
             isPause: true,
           ),
+        ]),
+    todayCurrentSongsProvider.overrideWith((ref) async => [
+          DashboardSongEntry(songId: 1, name: 'Halleluja', number: 12, dateLabel: '', date: soon(3), typeLabel: 'Gesamtprobe', conductorName: 'Anna Berg'),
+          DashboardSongEntry(songId: 2, name: 'Ave verum corpus', number: 7, prefix: 'P', dateLabel: '', date: soon(3), typeLabel: 'Gesamtprobe'),
+          DashboardSongEntry(songId: 3, name: 'Abendlied', dateLabel: '', date: soon(10), typeLabel: 'Konzert'),
         ]),
     todayMemberChangesProvider.overrideWith((ref) async => [
           MemberChange(person: worldPersons[3], date: DateTime.now().subtract(const Duration(days: 5)), joined: true),

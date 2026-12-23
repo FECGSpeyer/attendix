@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/assistant_providers.dart';
-import '../../../../core/providers/tenant_providers.dart';
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
 
@@ -13,8 +11,9 @@ const assistantRoute = '/settings/assistant';
 
 /// Coloured card at the top of "Mehr" that opens the chat assistant.
 ///
-/// Shown when the admin switched the assistant on. While it is off, admins
-/// and Verantwortliche see it too, with a hint that leads to the switch.
+/// Shown only when an admin switched the assistant on for the group. It is
+/// off by default; while it is off nobody sees the card (admins find the
+/// switch under Rollen und Rechte › Was Mitglieder sehen).
 class AssistantEntryCard extends ConsumerWidget {
   const AssistantEntryCard({super.key, this.margin = EdgeInsets.zero});
 
@@ -22,10 +21,7 @@ class AssistantEntryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final enabled = ref.watch(assistantEnabledProvider);
-    final role = ref.watch(currentRoleProvider);
-    final isLead = role.isAdmin || role.isResponsible;
-    if (!enabled && !isLead) return const SizedBox.shrink();
+    if (!ref.watch(assistantEnabledProvider)) return const SizedBox.shrink();
     final l10n = context.l10n;
     final rd = context.rd;
     final primary = rd.primary;
@@ -33,14 +29,7 @@ class AssistantEntryCard extends ConsumerWidget {
     final second = Color.lerp(primary, const Color(0xFF7C4DFF), 0.55)!;
     final radius = BorderRadius.circular(rd.cardRadius);
 
-    void open() {
-      if (enabled) {
-        context.push(assistantRoute);
-      } else {
-        // Where the switch is: Rollen und Rechte › Was Mitglieder sehen.
-        context.push('${RedesignRoutes.rolePermissions}?from=ich');
-      }
-    }
+    void open() => context.push(assistantRoute);
 
     return Padding(
       padding: margin,
@@ -111,7 +100,7 @@ class AssistantEntryCard extends ConsumerWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            enabled ? l10n.assistantEntryHint : l10n.assistantEntryEnableHint,
+                            l10n.assistantEntryHint,
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13),
                           ),
                         ],

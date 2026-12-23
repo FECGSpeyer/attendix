@@ -26,7 +26,9 @@ class _LeadDesktop extends ConsumerWidget {
     bool shows(String id) => visible.contains(id);
     final extras = [
       for (final id in visible)
-        if (id == TodayCardIds.absences)
+        if (id == TodayCardIds.currentSongs)
+          const RdTodayCurrentSongsSection()
+        else if (id == TodayCardIds.absences)
           const RdTodayAbsencesSection()
         else if (id == TodayCardIds.memberChanges)
           const RdTodayMemberChangesSection(),

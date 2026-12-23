@@ -92,19 +92,20 @@ Leitung nicht.
   1. Tippe unten auf „Heute anpassen“.
   2. Schalte ein, was du sehen willst: „Meine Aufgaben“, „Nächster Termin“,
      „Braucht deine Aufmerksamkeit“, „Ablauf des nächsten Termins“, „Werke
-     des nächsten Termins“, „Geburtstage“, „Abwesenheiten“ und „Neu dabei und
-     ausgetreten“. Die beiden letzten sind anfangs aus.
+     des nächsten Termins“, „Aktuelle Werke“, „Geburtstage“, „Abwesenheiten“
+     und „Neu dabei und ausgetreten“. Die beiden letzten sind anfangs aus.
   3. Zieh die Zeilen am Griff in die Reihenfolge, die dir passt.
   4. Mit „Zurücksetzen“ kommt die ursprüngliche Auswahl zurück.
 - **Ergebnis:** „Heute“ zeigt nur, was du eingeschaltet hast, in deiner
   Reihenfolge. Jede Änderung ist sofort gespeichert und gilt für dich in
   dieser Gruppe auf allen Geräten.
-- **Gut zu wissen:** „Abwesenheiten“ zeigt Abwesenheiten der letzten 4
+- **Gut zu wissen:** „Aktuelle Werke“ zeigt alle Werke, die ab heute für
+  einen Termin geplant sind, ein Tipp öffnet das Werk. „Abwesenheiten“ zeigt Abwesenheiten der letzten 4
   Wochen und alle Pausierten, „Neu dabei und ausgetreten“ die Ein- und
   Austritte der letzten 60 Tage. Ein Tipp öffnet die Person. Am Computer
   bleiben die zwei Spalten, ausgeblendete Teile fehlen dort auch, die
   beiden alten Karten stehen links unten. Helfer und Beobachter können
-  Termin, Ablauf, Werke und Aufgaben anpassen.
+  Termin, Ablauf, Werke, aktuelle Werke und Aufgaben anpassen.
 
 ---
 

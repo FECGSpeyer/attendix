@@ -28,6 +28,9 @@ abstract class TodayCardIds {
   /// The Werke of the next Termin.
   static const String nextWorks = 'next-works';
 
+  /// Werke planned from today on (old dashboard card "Aktuelle Werke").
+  static const String currentSongs = 'current-songs';
+
   /// Absences and pauses (old dashboard card "Abwesenheiten").
   static const String absences = 'absences';
 
@@ -42,6 +45,7 @@ abstract class TodayCardIds {
     attention,
     nextPlan,
     nextWorks,
+    currentSongs,
     birthdays,
     absences,
     memberChanges,

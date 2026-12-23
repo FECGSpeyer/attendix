@@ -177,6 +177,7 @@ class RdLeaderToday extends ConsumerWidget {
                 ),
               null => null,
             },
+          TodayCardIds.currentSongs => RdTodayCurrentSongsSection(top: top),
           TodayCardIds.absences => RdTodayAbsencesSection(top: top),
           TodayCardIds.memberChanges => RdTodayMemberChangesSection(top: top),
           _ => null,

@@ -23,7 +23,10 @@
       "paused": "Pausiert",
       "absent": "Abwesend",
       "joined": "Neu",
-      "left": "Ausgetreten"
+      "left": "Ausgetreten",
+      "currentSongs": "Aktuelle Werke",
+      "planned": "geplant",
+      "noCurrentSongs": "Für die nächsten Termine sind noch keine Werke geplant."
     }
   },
   "en": {
@@ -50,7 +53,10 @@
       "paused": "Paused",
       "absent": "Absent",
       "joined": "New",
-      "left": "Left"
+      "left": "Left",
+      "currentSongs": "Current pieces",
+      "planned": "planned",
+      "noCurrentSongs": "No pieces planned for the coming events yet."
     }
   }
 }

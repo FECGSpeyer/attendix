@@ -168,7 +168,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 ### M-12 Mich für einen Zeitraum abmelden
 
-- **Wo:** Mehr › „Abwesenheit eintragen“, oder Termine › „Abwesend …“
+- **Wo:** Mehr › „Abwesenheit eintragen“, oder Termine › „Abwesenheit“
 - **Voraussetzung:** Die Leitung hat „Abwesenheit selbst eintragen“ erlaubt.
 - **Schritte:**
   1. Tippe im Kalender auf den ersten und dann auf den letzten Tag.

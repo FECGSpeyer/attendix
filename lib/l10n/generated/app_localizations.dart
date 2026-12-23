@@ -23376,6 +23376,12 @@ abstract class AppLocalizations {
   /// **'Geburtstage'**
   String get rdTodayLayoutBirthdays;
 
+  /// rdTodayLayout.currentSongs
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuelle Werke'**
+  String get rdTodayLayoutCurrentSongs;
+
   /// rdTodayLayout.customize
   ///
   /// In de, this message translates to:
@@ -23460,6 +23466,12 @@ abstract class AppLocalizations {
   /// **'Keine Abwesenheiten in den letzten 4 Wochen.'**
   String get rdTodayLayoutNoAbsences;
 
+  /// rdTodayLayout.noCurrentSongs
+  ///
+  /// In de, this message translates to:
+  /// **'Für die nächsten Termine sind noch keine Werke geplant.'**
+  String get rdTodayLayoutNoCurrentSongs;
+
   /// rdTodayLayout.noMemberChanges
   ///
   /// In de, this message translates to:
@@ -23471,6 +23483,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pausiert'**
   String get rdTodayLayoutPaused;
+
+  /// rdTodayLayout.planned
+  ///
+  /// In de, this message translates to:
+  /// **'geplant'**
+  String get rdTodayLayoutPlanned;
 
   /// rdTodayLayout.reset
   ///
@@ -26287,7 +26305,7 @@ abstract class AppLocalizations {
   /// redesign.events.absent
   ///
   /// In de, this message translates to:
-  /// **'Abwesend …'**
+  /// **'Abwesenheit'**
   String get redesignEventsAbsent;
 
   /// redesign.events.createFirst
