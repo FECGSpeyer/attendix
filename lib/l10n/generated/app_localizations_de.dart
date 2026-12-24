@@ -22210,6 +22210,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redesignWorkForConductors => 'Für die Leitung';
 
   @override
+  String get redesignWorkGroupAudio => 'Audiodateien';
+
+  @override
+  String get redesignWorkGroupOther => 'Weitere Dateien';
+
+  @override
+  String get redesignWorkGroupPdf => 'PDF-Dateien';
+
+  @override
   String get redesignWorkHistory => 'Verlauf';
 
   @override

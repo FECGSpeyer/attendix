@@ -440,6 +440,25 @@ void main() {
       expect(split.others.map((f) => f.fileName), ['floete.pdf']);
     });
 
+    test('files group into PDF, audio and other, each keeping its order', () {
+      const a = SongFile(fileName: 'sopran.mp3', fileType: 'audio/mpeg', url: 'https://x/s.mp3', instrumentId: 11);
+      const p1 = SongFile(fileName: 'partitur.pdf', fileType: _pdf, url: 'https://x/p.pdf', note: 'Partitur');
+      const sib = SongFile(fileName: 'satz.sib', fileType: '', url: 'https://x/satz.sib', note: 'Sibelius');
+      const p2 = SongFile(fileName: 'sopran.pdf', fileType: _pdf, url: 'https://x/sp.pdf', instrumentId: 11);
+      const m4a = SongFile(fileName: 'alt.M4A', fileType: '', url: 'https://x/alt.m4a', instrumentId: 12);
+      final grouped = rdGroupFiles([a, p1, sib, p2, m4a]);
+      expect(grouped.map((g) => g.group), [RdFileGroup.pdf, RdFileGroup.audio, RdFileGroup.other]);
+      expect(grouped.map((g) => g.files), [
+        [p1, p2],
+        [a, m4a],
+        [sib],
+      ]);
+      expect(rdFilesInGroupOrder([a, p1, sib, p2, m4a]), [p1, p2, a, m4a, sib]);
+      // Only PDFs: one group, no labels on the page.
+      expect(rdGroupFiles([p1, p2]).map((g) => g.group), [RdFileGroup.pdf]);
+      expect(rdGroupFiles(const []), isEmpty);
+    });
+
     test('Termine of one day stay apart; a recording is no Noten; Chor (alle) is everyone\'s part', () {
       final events = rdNextEvents([
         (
@@ -1154,6 +1173,75 @@ void main() {
       await _settle(tester);
       expect(find.text('floete.pdf'), findsOneWidget);
       expect(prefs.getBool(rdWorkFilesCollapsedPrefsKey), isFalse);
+    });
+
+    testWidgets('PDF and audio files under their own label, audio folds by its label', (tester) async {
+      _phone(tester);
+      final voices = _ouverture.copyWith(
+        files: [
+          ..._ouverture.files!,
+          const SongFile(fileName: 'klar.mp3', fileType: 'audio/mpeg', url: 'https://x/klar.mp3', instrumentId: 11),
+          const SongFile(fileName: 'floete.mp3', fileType: 'audio/mpeg', url: 'https://x/floete.mp3', instrumentId: 12),
+        ],
+      );
+      await tester.pumpWidget(_workApp(Role.admin, song: voices, instrument: 13));
+      await _settle(tester);
+      expect(find.text('PDF-DATEIEN · 3'), findsOneWidget);
+      expect(find.text('AUDIODATEIEN · 3'), findsOneWidget);
+      // PDFs first, the audio files below their label.
+      expect(
+        tester.getTopLeft(find.text('klar.mp3')).dy,
+        greaterThan(tester.getTopLeft(find.text('AUDIODATEIEN · 3')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('AUDIODATEIEN · 3')).dy,
+        greaterThan(tester.getTopLeft(find.text('floete.pdf')).dy),
+      );
+
+      await tester.tap(find.text('AUDIODATEIEN · 3'));
+      await _settle(tester);
+      expect(find.text('klar.mp3'), findsNothing);
+      expect(find.text('floete.pdf'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList(rdWorkFileGroupsCollapsedPrefsKey), ['audio']);
+
+      // The next Werk finds the audio files folded too.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_workApp(Role.admin, song: voices, instrument: 13));
+      await _settle(tester);
+      expect(find.text('klar.mp3'), findsNothing);
+      await tester.tap(find.text('AUDIODATEIEN · 3'));
+      await _settle(tester);
+      expect(find.text('klar.mp3'), findsOneWidget);
+      expect(prefs.getStringList(rdWorkFileGroupsCollapsedPrefsKey), isEmpty);
+    });
+
+    testWidgets('wide file table: a label row where PDF and audio files start', (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final voices = _ouverture.copyWith(
+        files: [
+          ..._ouverture.files!,
+          const SongFile(fileName: 'klar.mp3', fileType: 'audio/mpeg', url: 'https://x/klar.mp3', instrumentId: 11),
+        ],
+      );
+      await tester.pumpWidget(_workApp(Role.admin, song: voices, instrument: 13));
+      await _settle(tester);
+      expect(find.byKey(const Key('rd-files-group-pdf')), findsOneWidget);
+      expect(find.text('AUDIODATEIEN · 2'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('klar.mp3')).dy,
+        greaterThan(tester.getTopLeft(find.text('partitur.pdf')).dy),
+      );
+    });
+
+    testWidgets('only PDF files: one plain list without labels', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_workApp(Role.admin, song: _abend, instrument: 13));
+      await _settle(tester);
+      expect(find.text('abend.pdf'), findsOneWidget);
+      expect(find.textContaining('PDF-DATEIEN'), findsNothing);
     });
 
     testWidgets('members fold Noten & Dateien too', (tester) async {

@@ -22027,6 +22027,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignWorkForConductors => 'For conductors';
 
   @override
+  String get redesignWorkGroupAudio => 'Audio files';
+
+  @override
+  String get redesignWorkGroupOther => 'Other files';
+
+  @override
+  String get redesignWorkGroupPdf => 'PDF files';
+
+  @override
   String get redesignWorkHistory => 'History';
 
   @override

@@ -530,7 +530,11 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   Namen an der ersten Seite. Eine Datei darf höchstens 20 MB groß sein.
   Auch Dateien ohne Dateiendung können hochgeladen werden.
   Ist „Noten & Dateien“ eingeklappt (Tipp auf die Überschrift), klappt
-  „Hinzufügen“ die Liste wieder auf.
+  „Hinzufügen“ die Liste wieder auf, ebenso eingeklappte Gruppen.
+  Sobald ein Werk verschiedene Dateiarten hat, stehen sie getrennt unter
+  „PDF-Dateien“, „Audiodateien“ und „Weitere Dateien“ (Sibelius, Word,
+  Bilder), am Handy einzeln einklappbar, in der Tabelle am Computer mit einer
+  Zwischenzeile.
 
 ### L-31 Eine Datei umbenennen, ersetzen, einer anderen Stimme zuordnen oder löschen
 

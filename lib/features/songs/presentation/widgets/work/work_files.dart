@@ -43,7 +43,7 @@ import 'file_category_sheet.dart';
 import 'new_part_group.dart';
 import 'continue_editing_card.dart' show RdOpenDot;
 import 'sibelius_actions.dart';
-import 'work_file_actions.dart' show rdDownloadWorkFiles, rdReplaceWorkFile, rdIsAudioFile;
+import 'work_file_actions.dart' show rdDownloadWorkFiles, rdReplaceWorkFile, rdIsAudioFile, rdFileGroupLabel;
 import '../../../../../shared/widgets/components/components.dart';
 
 /// File workspace of a Werk (shown on wide screens to people who may edit
@@ -223,8 +223,10 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
     super.dispose();
   }
 
+  /// PDFs first, then audio, then the rest (as on the phone), each in the
+  /// usual category order; keyboard and range selection follow this order.
   List<SongFile> _files(Set<String> hidden) =>
-      SongUtils.sortedFiles(rdVisibleFiles(widget.data, hidden), widget.groups);
+      rdFilesInGroupOrder(SongUtils.sortedFiles(rdVisibleFiles(widget.data, hidden), widget.groups));
 
   List<SongFile> get _current => _files(ref.read(rdWorkFilesProvider(_songId)).hidden);
 
@@ -366,6 +368,7 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                         builder: (context, c) {
                           // Narrow pages: smaller part column, no type column.
                           final compact = c.maxWidth < 680;
+                          final mixedKinds = rdGroupFiles(files).length > 1;
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -376,7 +379,13 @@ class _RdWorkFilesState extends ConsumerState<RdWorkFiles> {
                                 someSelected: selected.isNotEmpty,
                                 onSelectAll: (v) => _selectAll(files, v ?? false),
                               ),
-                              for (final file in files) ...[
+                              for (final (i, file) in files.indexed) ...[
+                                // A label row where the next kind starts
+                                // (PDF, Audio, Weitere), once there are two.
+                                if (mixedKinds && (i == 0 || rdFileGroup(files[i - 1]) != rdFileGroup(file))) ...[
+                                  Divider(height: 1, thickness: 0.5, color: p.line),
+                                  _GroupLabelRow(group: rdFileGroup(file), count: files.where((f) => rdFileGroup(f) == rdFileGroup(file)).length),
+                                ],
                                 Divider(height: 1, thickness: 0.5, color: p.line),
                                 _FileRow(
                                   key: ValueKey('rd-file-${file.url}'),
