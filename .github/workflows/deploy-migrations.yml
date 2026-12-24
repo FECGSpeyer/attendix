@@ -1,0 +1,84 @@
+# Applies new files in supabase/migrations to the production database on the
+# own VPS after every green CI run of a push to master (and by hand). The VPS
+# side is deploy/vps/migrations/attendix-apply-migrations (setup:
+# deploy/vps/migrations/README.md): each file once, in name order, each in
+# its own transaction, with a pg_dump before the first new file.
+#
+# Runs only with the repository variable MIGRATIONS_DEPLOY=on.
+# Secrets:
+#   VPS_HOST, VPS_USER              SSH target (VPS_USER = deploy)
+#   VPS_MIGRATIONS_SSH_KEY          private key whose public part has the
+#                                   forced command in authorized_keys
+#   VPS_KNOWN_HOSTS                 optional, output of `ssh-keyscan <host>`
+name: Deploy SQL Migrations
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: 'Nur anzeigen, welche Migrationen neu wären (nichts einspielen)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-migrations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # After CI: exactly the commit CI checked.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Apply new migrations on the VPS
+        env:
+          MIGRATIONS_DEPLOY: ${{ vars.MIGRATIONS_DEPLOY }}
+          MODE: ${{ inputs.check_only && 'check' || 'apply' }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_MIGRATIONS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ "$MIGRATIONS_DEPLOY" != "on" ]; then
+            echo "::notice::Repository-Variable MIGRATIONS_DEPLOY ist nicht 'on', nichts eingespielt"
+            exit 0
+          fi
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::warning::VPS_HOST, VPS_USER oder VPS_MIGRATIONS_SSH_KEY fehlt, nichts eingespielt"
+            exit 0
+          fi
+          if ! ls supabase/migrations/*.sql >/dev/null 2>&1; then
+            echo "Keine Migrationen im Repo."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_migrations
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_migrations
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            hostcheck=yes
+          else
+            hostcheck=accept-new
+          fi
+          tar -czf - -C supabase/migrations --exclude='*.md' . \
+            | ssh -i ~/.ssh/id_migrations -o BatchMode=yes \
+                -o StrictHostKeyChecking=$hostcheck \
+                -o ConnectTimeout=15 \
+                "$VPS_USER@$VPS_HOST" "$MODE"

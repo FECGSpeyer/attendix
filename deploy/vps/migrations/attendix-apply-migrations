@@ -1,0 +1,113 @@
+#!/bin/bash
+# Applies new SQL migrations to the self-hosted Supabase database on the VPS.
+#
+# Called by .github/workflows/deploy-migrations.yml over SSH (forced command
+# of the migrations deploy key, see README.md next to this file):
+#   tar -czf - -C supabase/migrations . | ssh deploy@vps apply   (or: check)
+#
+# Reads a tar.gz of supabase/migrations from stdin. Every *.sql file whose
+# name is not yet in attendix_meta.migrations is applied in name order, each
+# in its own transaction together with its entry in that table: a failing
+# file changes nothing and stops the run (later files wait). Before the first
+# new file a pg_dump of the database goes to $DUMP_DIR (newest $KEEP_DUMPS
+# kept). "check" only lists what would be applied.
+set -euo pipefail
+umask 077
+
+STACK_DIR=${ATTENDIX_STACK_DIR:-/opt/stack/attendix/supabase}
+DB_CONTAINER=${ATTENDIX_DB_CONTAINER:-supabase-db}
+DB_USER=${ATTENDIX_DB_USER:-supabase_admin}
+DB_NAME=${ATTENDIX_DB_NAME:-postgres}
+DUMP_DIR=${ATTENDIX_DUMP_DIR:-/opt/stack/attendix/backups/migrations}
+KEEP_DUMPS=${ATTENDIX_KEEP_DUMPS:-5}
+MAX_UPLOAD=${ATTENDIX_MAX_UPLOAD:-10485760}   # 10 MB
+
+mode="${1:-}"
+case "$mode" in
+  apply|check) ;;
+  *) echo "Unbekannter Modus '$mode' (erlaubt: apply, check)" >&2; exit 2 ;;
+esac
+
+password=$(sed -n 's/^POSTGRES_PASSWORD=//p' "$STACK_DIR/.env" | tail -n1 | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")
+[ -n "$password" ] || { echo "POSTGRES_PASSWORD fehlt in $STACK_DIR/.env" >&2; exit 1; }
+
+psql_db() {
+  docker exec -i -e PGPASSWORD="$password" "$DB_CONTAINER" \
+    psql -h localhost -U "$DB_USER" -d "$DB_NAME" -X -q -v ON_ERROR_STOP=1 "$@"
+}
+
+# One run at a time.
+exec 9>/run/lock/attendix-apply-migrations.lock
+flock -w 300 9
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/in"
+head -c "$((MAX_UPLOAD + 1))" > "$tmp/upload.tgz"
+if [ "$(stat -c %s "$tmp/upload.tgz")" -gt "$MAX_UPLOAD" ]; then
+  echo "Upload größer als $MAX_UPLOAD Bytes, abgebrochen" >&2; exit 1
+fi
+tar -xzf "$tmp/upload.tgz" -C "$tmp/in" --no-same-owner --no-same-permissions
+if [ -n "$(find "$tmp/in" ! -type f ! -type d -print -quit)" ]; then
+  echo "Upload enthält Links oder Sonderdateien, abgebrochen" >&2; exit 1
+fi
+
+psql_db <<'SQL'
+create schema if not exists attendix_meta;
+revoke all on schema attendix_meta from public;
+create table if not exists attendix_meta.migrations (
+  name text primary key,
+  checksum text not null,
+  applied_at timestamptz not null default now()
+);
+SQL
+
+declare -A applied=()
+while IFS='|' read -r name sum; do
+  [ -n "$name" ] && applied["$name"]="$sum"
+done < <(psql_db -At -F '|' -c 'select name, checksum from attendix_meta.migrations')
+
+pending=()
+for file in $(find "$tmp/in" -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | LC_ALL=C sort); do
+  if ! [[ "$file" =~ ^[0-9]{12}_[a-z0-9_]+\.sql$ ]]; then
+    echo "Ungültiger Dateiname '$file' (erwartet JJJJMMTTHHMM_name.sql), übersprungen" >&2; continue
+  fi
+  sum=$(sha256sum "$tmp/in/$file" | cut -d' ' -f1)
+  if [ -n "${applied[$file]+x}" ]; then
+    if [ "${applied[$file]}" != "$sum" ]; then
+      echo "::warning:: $file wurde schon eingespielt und danach geändert. Wird NICHT erneut ausgeführt; Änderungen gehören in eine neue Migration."
+    fi
+    continue
+  fi
+  pending+=("$file")
+done
+
+if [ "${#pending[@]}" = 0 ]; then
+  echo "Keine neuen Migrationen."
+  exit 0
+fi
+
+echo "Neu: ${pending[*]}"
+if [ "$mode" = check ]; then
+  echo "Nur Prüfung, nichts eingespielt."
+  exit 0
+fi
+
+mkdir -p "$DUMP_DIR"
+dump="$DUMP_DIR/vor-migration-$(date -u +%Y%m%dT%H%M%SZ).dump"
+docker exec -e PGPASSWORD="$password" "$DB_CONTAINER" \
+  pg_dump -h localhost -U "$DB_USER" -d "$DB_NAME" -Fc > "$dump"
+echo "Sicherung: $dump ($(du -h "$dump" | cut -f1))"
+ls -1t "$DUMP_DIR"/vor-migration-*.dump | tail -n +"$((KEEP_DUMPS + 1))" | xargs -r rm -f
+
+for file in "${pending[@]}"; do
+  sum=$(sha256sum "$tmp/in/$file" | cut -d' ' -f1)
+  echo "• $file"
+  # File and its entry in one transaction: either both or nothing.
+  if ! { cat "$tmp/in/$file"; printf '\n;\ninsert into attendix_meta.migrations (name, checksum) values (%s, %s);\n' \
+           "'$file'" "'$sum'"; } | psql_db --single-transaction; then
+    echo "$file ist fehlgeschlagen und wurde zurückgerollt. Spätere Migrationen warten." >&2
+    exit 1
+  fi
+done
+echo "Fertig: ${#pending[@]} Migration(en) eingespielt."

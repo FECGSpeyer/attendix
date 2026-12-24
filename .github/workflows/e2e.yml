@@ -88,6 +88,25 @@ jobs:
             exit 1
           fi
 
+      - name: Apply the SQL migrations (twice)
+        # supabase/migrations go to production automatically after the merge;
+        # here they run on the test database first, each in one transaction
+        # like on the VPS, and a second time to prove they can run again.
+        # Failing lines are not printed (private schema), only the file.
+        run: |
+          source "$RUNNER_TEMP/supabase.env"
+          admin_url="${DB_URL/\/\/postgres:/\/\/supabase_admin:}"
+          for round in 1 2; do
+            for f in $(ls supabase/migrations/*.sql 2>/dev/null | LC_ALL=C sort); do
+              if ! psql "$admin_url" -X -q -v ON_ERROR_STOP=1 --single-transaction -f "$f" > "$RUNNER_TEMP/migration.log" 2>&1; then
+                echo "::error file=$f::Migration schlägt auf der Testdatenbank fehl (Durchlauf $round)"
+                grep -oE 'ERROR: +[^:]+' "$RUNNER_TEMP/migration.log" | head -3 || true
+                exit 1
+              fi
+            done
+          done
+          echo "Migrationen: $(ls supabase/migrations/*.sql 2>/dev/null | wc -l) Datei(en), zweimal fehlerfrei"
+
       - name: Point the app at the local Supabase
         run: |
           source "$RUNNER_TEMP/supabase.env"
@@ -190,6 +209,25 @@ jobs:
             echo "Loading the test database failed. Details: workflow Datenbank-Regeln in attendix-db." >&2
             exit 1
           fi
+
+      - name: Apply the SQL migrations (twice)
+        # supabase/migrations go to production automatically after the merge;
+        # here they run on the test database first, each in one transaction
+        # like on the VPS, and a second time to prove they can run again.
+        # Failing lines are not printed (private schema), only the file.
+        run: |
+          source "$RUNNER_TEMP/supabase.env"
+          admin_url="${DB_URL/\/\/postgres:/\/\/supabase_admin:}"
+          for round in 1 2; do
+            for f in $(ls supabase/migrations/*.sql 2>/dev/null | LC_ALL=C sort); do
+              if ! psql "$admin_url" -X -q -v ON_ERROR_STOP=1 --single-transaction -f "$f" > "$RUNNER_TEMP/migration.log" 2>&1; then
+                echo "::error file=$f::Migration schlägt auf der Testdatenbank fehl (Durchlauf $round)"
+                grep -oE 'ERROR: +[^:]+' "$RUNNER_TEMP/migration.log" | head -3 || true
+                exit 1
+              fi
+            done
+          done
+          echo "Migrationen: $(ls supabase/migrations/*.sql 2>/dev/null | wc -l) Datei(en), zweimal fehlerfrei"
 
       - name: Point the app at the local Supabase
         # 10.0.2.2 is this machine as the emulator sees it.
