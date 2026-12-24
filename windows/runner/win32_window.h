@@ -12,6 +12,10 @@
 // rendering and input handling
 class Win32Window {
  public:
+  // Window class of the Attendix window (found by a second start,
+  // main.cpp). Not the template's name, which every Flutter app uses.
+  static constexpr const wchar_t kWindowClassName[] = L"ATTENDIX_WINDOW";
+
   struct Point {
     unsigned int x;
     unsigned int y;

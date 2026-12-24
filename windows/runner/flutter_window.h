@@ -3,6 +3,8 @@
 
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/encodable_value.h>
+#include <flutter/method_channel.h>
 
 #include <memory>
 
@@ -14,6 +16,10 @@ class FlutterWindow : public Win32Window {
   // Creates a new FlutterWindow hosting a Flutter view running |project|.
   explicit FlutterWindow(const flutter::DartProject& project);
   virtual ~FlutterWindow();
+
+  // Shows the window maximized after the first frame (it was maximized when
+  // it was closed the last time, see window_state.h).
+  void SetShowMaximized(bool maximized) { show_maximized_ = maximized; }
 
  protected:
   // Win32Window:
@@ -28,6 +34,13 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // de.attendix/window: `bringToFront` (Sibelius sync,
+  // lib/features/songs/data/sibelius/sibelius_sync.dart), as on the Mac.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      window_channel_;
+
+  bool show_maximized_ = false;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

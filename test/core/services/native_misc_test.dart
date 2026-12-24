@@ -11,6 +11,8 @@ import 'package:attendix/shared/widgets/layout/root_back_button_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import '../../helpers/source_reader.dart';
 
 /// NATIVE_MISC: native-only Ionic behaviour (Capacitor plugins) ported to
@@ -19,6 +21,7 @@ import '../../helpers/source_reader.dart';
 void main() {
   tearDown(() {
     debugIsNativeAppOverride = null;
+    debugIsWindowsAppOverride = null;
     NativeFileService.debugReset();
   });
 
@@ -201,7 +204,52 @@ void main() {
 
     test('no check outside the native app (web keeps service worker flow)', () async {
       debugIsNativeAppOverride = false;
+      debugIsWindowsAppOverride = false;
       expect(await StoreUpdateService().check(), isNull);
+    });
+
+    String windowsRelease(String tag, {String name = 'Attendix-Setup.exe', String host = 'github.com'}) =>
+        '{"tag_name":"$tag","assets":[{"name":"Attendix-Setup.zip","browser_download_url":"https://github.com/x.zip"},'
+        '{"name":"$name","browser_download_url":"https://$host/FECGSpeyer/attendix/releases/download/$tag/$name"}]}';
+
+    test('parseWindowsRelease reads version and installer from GitHub only', () {
+      final r = StoreUpdateService.parseWindowsRelease(windowsRelease('v0.209.0'));
+      expect(r?.version, '0.209.0');
+      expect(r?.url, 'https://github.com/FECGSpeyer/attendix/releases/download/v0.209.0/Attendix-Setup.exe');
+      expect(StoreUpdateService.parseWindowsRelease(windowsRelease('v0.209.0', name: 'other.exe')), isNull);
+      expect(StoreUpdateService.parseWindowsRelease(windowsRelease('v0.209.0', host: 'evil.example')), isNull);
+      expect(StoreUpdateService.parseWindowsRelease(windowsRelease('nightly')), isNull);
+      expect(StoreUpdateService.parseWindowsRelease('garbage'), isNull);
+    });
+
+    test('Windows app: newer GitHub release offers the installer, same version does not', () async {
+      debugIsWindowsAppOverride = true;
+      Uri? asked;
+      StoreUpdateService service(String tag) => StoreUpdateService(
+            client: MockClient((req) async {
+              asked = req.url;
+              return http.Response(windowsRelease(tag), 200);
+            }),
+            installedVersion: () async => '0.208.0',
+          );
+      expect(await service('v0.209.0').check(), isNotNull);
+      expect(asked, StoreUpdateService.windowsReleaseUri);
+      expect(await service('v0.208.0').check(), isNull);
+      expect(await service('v0.207.3').check(), isNull);
+    });
+
+    test('Windows app: GitHub error or offline gives no update', () async {
+      debugIsWindowsAppOverride = true;
+      final failing = StoreUpdateService(
+        client: MockClient((_) async => http.Response('rate limited', 403)),
+        installedVersion: () async => '0.208.0',
+      );
+      expect(await failing.check(), isNull);
+      final offline = StoreUpdateService(
+        client: MockClient((_) async => throw const SocketException('offline')),
+        installedVersion: () async => '0.208.0',
+      );
+      expect(await offline.check(), isNull);
     });
   });
 

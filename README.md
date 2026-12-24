@@ -79,9 +79,19 @@ Hinweise:
 - Der Release-Build wird derzeit mit dem Debug-Schlüssel signiert. Das reicht zum Testen, für den Play Store braucht es eine eigene Signing-Konfiguration in `android/app/build.gradle.kts`.
 - Push braucht `android/app/google-services.json` aus Firebase (nicht im Repo, siehe [docs/push-setup.md](docs/push-setup.md)). Ohne die Datei baut und läuft die App, nur ohne Push; Gradle gibt dann eine Warnung aus.
 
-### Windows / Linux
+### Windows
 
-Die Projektordner `windows/` und `linux/` existieren (`flutter build windows` bzw. `flutter build linux`), diese Ziele werden aber nicht getestet.
+Nur auf einem Windows-Rechner mit Visual Studio („Desktopentwicklung mit C++“):
+
+```bash
+flutter build windows --release               # build/windows/x64/runner/Release/Attendix.exe
+```
+
+CI baut die App bei PRs, die sie betreffen; jeder Release veröffentlicht Installer und ZIP als GitHub-Release. Details, Unterschiede zur Mac-App und was noch fehlt: [docs/windows.md](docs/windows.md).
+
+### Linux
+
+Der Projektordner `linux/` existiert (`flutter build linux`), das Ziel wird aber nicht getestet.
 
 ## Entwicklung
 

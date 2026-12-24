@@ -4,8 +4,9 @@
 Sobald die CI für den Push auf `master` grün abgeschlossen ist und mindestens
 ein Changelog-Fragment in `changelog/unreleased/` liegt, startet der Workflow
 `Deploy to Cloudflare Pages` den Release (Lauf „Release nach Merge: …“):
-Version, Web (Cloudflare Pages und eigener Server) und über den
-Versions-Commit TestFlight.
+Version, Web (Cloudflare Pages und eigener Server), die Windows-App als
+GitHub-Release ([windows.md](../windows.md)) und über den Versions-Commit
+TestFlight.
 
 Kein Release gibt es, wenn
 
@@ -181,6 +182,11 @@ dazu, bricht er ab und muss für den neuen Stand neu gestartet werden.
    `master`, also genau beim Commit `Version x.y.z` ([xcode-cloud.md](xcode-cloud.md)).
    Mit `skip_version` oder ohne Fragmente entsteht kein solcher Commit und
    damit kein neuer TestFlight-Build.
+5. **Windows-App:** Job „Windows-App“ baut neben dem Web-Deploy den Installer
+   und die ZIP und legt das GitHub-Release `v<Version>` an (bei `skip_version`
+   werden die Dateien des vorhandenen Release ersetzt, bei `dry_run` nur
+   gebaut). Scheitert er, ist das Web trotzdem draußen; „Re-run failed jobs“
+   holt ihn nach ([windows.md](../windows.md)).
 
 Scheitert ein Release nach dem Versions-Commit (z. B. beim Hochladen), sind die
 Fragmente schon verbraucht, und kein späterer Merge rollt den Stand von selbst

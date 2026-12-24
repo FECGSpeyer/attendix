@@ -24,6 +24,18 @@ bool get isNativeIos =>
 bool get isNativeAndroid =>
     isNativeApp && defaultTargetPlatform == TargetPlatform.android;
 
+/// WINDOWS_APP: true inside the installed Windows app (docs/windows.md).
+/// Uses the real host OS like [isNativeApp], so tests stay off this path
+/// unless they set [debugIsWindowsAppOverride].
+bool get isWindowsApp {
+  if (kIsWeb) return false;
+  return debugIsWindowsAppOverride ?? impl.hostIsWindows;
+}
+
+/// Test hook: forces [isWindowsApp] (null = detect).
+@visibleForTesting
+bool? debugIsWindowsAppOverride;
+
 /// Test hook: forces [isNativeApp] (null = detect).
 @visibleForTesting
 bool? debugIsNativeAppOverride;

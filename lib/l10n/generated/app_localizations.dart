@@ -43621,7 +43621,7 @@ abstract class AppLocalizations {
   /// welcomeTour.movedPointDevices
   ///
   /// In de, this message translates to:
-  /// **'Die App läuft auf iPhone, iPad, Android und Mac und im Browser.'**
+  /// **'Die App läuft auf iPhone, iPad, Android, Mac und Windows und im Browser.'**
   String get welcomeTourMovedPointDevices;
 
   /// welcomeTour.movedPointTour

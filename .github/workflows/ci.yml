@@ -273,3 +273,76 @@ jobs:
             test -f "build/web/.well-known/$f" || cp "web/.well-known/$f" "build/web/.well-known/$f"
           done
           bash tool/release/check_well_known.sh build/web
+
+  windows-changes:
+    # WINDOWS_APP: PRs build the Windows app only when they touch it
+    # (runner, installer, packages, these workflows).
+    name: Windows betroffen?
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      windows: ${{ steps.filter.outputs.windows }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            windows:
+              - 'windows/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'tool/release/package_windows.sh'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/deploy-cloudflare.yml'
+
+  build-windows:
+    # WINDOWS_APP: builds and packages the Windows app like the release does
+    # (docs/windows.md), so a PR that breaks the Windows build turns red
+    # before the merge. Only for PRs that touch it: on master the release
+    # builds it anyway (job "Windows-App"), and a Windows build in master's
+    # CI would hold back every web release by its 15 minutes. Publishes
+    # nothing; the installer is kept 7 days as a run artifact for testing.
+    name: Build Windows (ohne Veröffentlichung)
+    needs: [windows-changes]
+    if: needs.windows-changes.outputs.windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Setup build environment
+        # Placeholder values only; the release build writes the real .env.app.
+        run: cp .env.example .env && cp .env.example .env.app
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      - name: Installer and ZIP
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          bash tool/release/package_windows.sh "$version"
+
+      - name: Keep installer for testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: attendix-windows
+          path: build/windows/installer/Attendix-Setup.exe
+          retention-days: 7

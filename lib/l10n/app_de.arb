@@ -33832,7 +33832,7 @@
   "@welcomeTourMovedPointData": {
     "description": "welcomeTour.movedPointData"
   },
-  "welcomeTourMovedPointDevices": "Die App läuft auf iPhone, iPad, Android und Mac und im Browser.",
+  "welcomeTourMovedPointDevices": "Die App läuft auf iPhone, iPad, Android, Mac und Windows und im Browser.",
   "@welcomeTourMovedPointDevices": {
     "description": "welcomeTour.movedPointDevices"
   },

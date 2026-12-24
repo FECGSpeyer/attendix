@@ -503,3 +503,118 @@ jobs:
           rsync -az --delete --delay-updates \
             -e "ssh -i ~/.ssh/id_vps -o StrictHostKeyChecking=$hostcheck -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3" \
             build/web/ "$VPS_USER@$VPS_HOST:$VPS_WEB_DIR/"
+
+  windows-app:
+    # WINDOWS_APP (docs/windows.md): every release also builds the Windows
+    # app and publishes it as a GitHub release of this (public) repository:
+    # the installer Attendix-Setup.exe and the portable Attendix-Windows.zip.
+    # The Windows app looks for the newest release on start and offers
+    # "Update installieren" (store_update_service.dart). Runs next to the web
+    # deploy: a failed Windows build never holds back the web release.
+    # dry_run: build only, publish nothing.
+    name: Windows-App
+    needs: [plan, ci-gate, version]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/master' && needs.plan.outputs.release == 'true'
+      && needs.ci-gate.outputs.ok == 'true' && needs.version.result == 'success'
+      && needs.version.outputs.deploy == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    concurrency:
+      group: ${{ !inputs.dry_run && 'windows-release' || format('windows-job-{0}', github.run_id) }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Create .env file
+        # Same values as the web build above (they are public in the web app
+        # as well); only .env.app goes into the app.
+        run: |
+          {
+            echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}"
+            echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}"
+            echo "SENTRY_DSN=${{ secrets.SENTRY_DSN }}"
+            echo "SENTRY_ENVIRONMENT=production"
+            printf "DEMO_EMAIL='%s'\n" "$DEMO_EMAIL"
+            printf "DEMO_PASSWORD='%s'\n" "$DEMO_PASSWORD"
+          } > .env.app
+          cp .env.app .env
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL || secrets.DEMOMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD || secrets.DEMOPASSWORD }}
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      - name: Installer and ZIP
+        id: package
+        run: |
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          test -n "$version"
+          bash tool/release/package_windows.sh "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Keep installer (dry_run)
+        if: inputs.dry_run
+        uses: actions/upload-artifact@v4
+        with:
+          name: attendix-windows
+          path: build/windows/installer/Attendix-Setup.exe
+          retention-days: 7
+
+      - name: Publish GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.package.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          tag="v$VERSION"
+          files=(build/windows/installer/Attendix-Setup.exe build/windows/installer/Attendix-Windows.zip)
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # skip_version or a re-run: same version, new files.
+            gh release upload "$tag" "${files[@]}" --clobber -R "$GITHUB_REPOSITORY"
+          else
+            notes=$(printf '%s\n' \
+              "Attendix für Windows 10 und 11." \
+              "" \
+              "- **Attendix-Setup.exe**: installiert Attendix für dich (ohne Administratorrechte) mit Eintrag im Startmenü. Eine neuere Version installierst du einfach darüber." \
+              "- **Attendix-Windows.zip**: ohne Installation, entpacken und Attendix.exe starten." \
+              "" \
+              "Windows fragt beim ersten Start eventuell nach („Unbekannter Herausgeber“): „Weitere Informationen“ › „Trotzdem ausführen“.")
+            gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" \
+              --target "$SHA" --title "Attendix für Windows $VERSION" --notes "$notes" --latest
+          fi
+          echo "Windows-App $VERSION veröffentlicht: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep only the newest 10 Windows releases
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+          { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } |
+          while read -r old; do
+            gh release delete "$old" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          done

@@ -4,9 +4,23 @@
 
 #include "flutter_window.h"
 #include "utils.h"
+#include "window_state.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // One Attendix at a time (like the Mac app): a second start brings the
+  // open window to the front and ends. Not in debug builds, so `flutter run`
+  // works next to an installed Attendix.
+#ifndef _DEBUG
+  HANDLE single_instance =
+      ::CreateMutexW(nullptr, TRUE, L"Local\\de.attendix.windows");
+  if (single_instance != nullptr && ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    BringWindowToFront(::FindWindowW(Win32Window::kWindowClassName, nullptr));
+    ::CloseHandle(single_instance);
+    return EXIT_SUCCESS;
+  }
+#endif
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -27,9 +41,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"attendix", origin, size)) {
+  DefaultWindowFrame(&origin, &size);
+  if (!window.Create(L"Attendix", origin, size)) {
     return EXIT_FAILURE;
   }
+  window.SetShowMaximized(RestoreWindowPlacement(window.GetHandle()));
   window.SetQuitOnClose(true);
 
   ::MSG msg;
