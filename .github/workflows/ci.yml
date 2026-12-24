@@ -52,6 +52,28 @@ jobs:
         # shows up here so the docs are updated in the same PR.
         run: python3 tool/docs/check_app_texts.py --strict
 
+      - name: Check SQL migrations
+        # supabase/migrations/*.sql are applied automatically after the merge
+        # (deploy/vps/migrations), each file in one transaction.
+        run: |
+          status=0
+          for f in supabase/migrations/*.sql; do
+            [ -e "$f" ] || continue
+            name=$(basename "$f")
+            if ! [[ "$name" =~ ^[0-9]{12}_[a-z0-9_]+\.sql$ ]]; then
+              echo "::error file=$f::Dateiname muss JJJJMMTTHHMM_name.sql sein (nur a-z, 0-9, _)"; status=1
+            fi
+            if [[ "$name" == *rollback* ]]; then
+              echo "::error file=$f::Rollback-Dateien gehören nach supabase/sql/, sonst laufen sie automatisch"; status=1
+            fi
+            if grep -inE '^[[:space:]]*(begin|commit|rollback)([[:space:]]+(work|transaction))?[[:space:]]*;|^[[:space:]]*start[[:space:]]+transaction|concurrently' "$f"; then
+              echo "::error file=$f::Kein begin/commit/rollback und kein CONCURRENTLY: jede Migration läuft in einer Transaktion"; status=1
+            fi
+          done
+          dupes=$(ls supabase/migrations/*.sql 2>/dev/null | xargs -r -n1 basename | cut -c1-12 | sort | uniq -d)
+          if [ -n "$dupes" ]; then echo "::error::Zeitstempel doppelt: $dupes"; status=1; fi
+          exit $status
+
       - name: Setup Node (Edge Function tests)
         uses: actions/setup-node@v4
         with:
