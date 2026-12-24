@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.208.0",
+      "date": "24.12.2026",
+      "changes": [
+        "✨ Am Werk lässt sich nachtragen, wann es gespielt wurde: „Zuletzt gespielt“ antippen, dann „Datum nachtragen“"
+      ]
+    },
+    {
       "version": "0.207.0",
       "date": "24.12.2026",
       "changes": [
