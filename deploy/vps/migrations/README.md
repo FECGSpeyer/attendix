@@ -13,7 +13,7 @@ und schickt das Archiv per SSH an den VPS. Dort spielt
 - Jede Datei läuft mit ihrem Eintrag in einer Transaktion. Schlägt eine fehl,
   bleibt die Datenbank, wie sie war, und spätere Dateien warten. Der Workflow
   wird rot.
-- „Run workflow“ mit `check_only` zeigt nur, was neu wäre.
+- „Run workflow“ (nur auf `master`) mit `check_only` zeigt nur, was neu wäre.
 
 Der Workflow läuft erst, wenn die Repository-Variable `MIGRATIONS_DEPLOY` auf
 `on` steht und die Secrets gesetzt sind.
@@ -51,11 +51,18 @@ Erster Test: „Deploy SQL Migrations“ → „Run workflow“ mit `check_only`
 
 Wie bei der Einrichtung, Schritt 1.
 
-## Rücksicherung aus einer Sicherung
+## Rücksicherung (Notfall)
+
+Meist ist eine Gegen-Migration der bessere Weg. Eine Sicherung setzt **alle**
+Daten zurück. Nur das betroffene Schema zurückspielen, z. B. `public`:
 
 ```bash
 cd /opt/stack/attendix/supabase
-docker exec -i -e PGPASSWORD=… supabase-db pg_restore -h localhost -U supabase_admin -d postgres --clean --if-exists < /opt/stack/attendix/backups/migrations/vor-migration-….dump
+export PGPASSWORD=$(sed -n 's/^POSTGRES_PASSWORD=//p' .env)
+docker exec -i -e PGPASSWORD supabase-db pg_restore -h localhost -U supabase_admin -d postgres \
+  -n public --clean --if-exists --single-transaction < /opt/stack/attendix/backups/migrations/vor-migration-….dump
 ```
-Vorher überlegen: Das setzt **alle** Daten auf den Stand der Sicherung zurück.
-Meist ist eine Gegen-Migration der bessere Weg.
+
+Fehlermeldungen einer Migration stehen vollständig in
+`/opt/stack/attendix/backups/migrations/<datei>.log`; im (öffentlichen)
+Workflow-Log steht nur die erste Fehlerzeile.

@@ -66,7 +66,7 @@ jobs:
             if [[ "$name" == *rollback* ]]; then
               echo "::error file=$f::Rollback-Dateien gehören nach supabase/sql/, sonst laufen sie automatisch"; status=1
             fi
-            if grep -inE '^[[:space:]]*(begin|commit|rollback)[[:space:]]*;|^[[:space:]]*start[[:space:]]+transaction|concurrently' "$f"; then
+            if grep -inE '^[[:space:]]*(begin|commit|rollback)([[:space:]]+(work|transaction))?[[:space:]]*;|^[[:space:]]*start[[:space:]]+transaction|concurrently' "$f"; then
               echo "::error file=$f::Kein begin/commit/rollback und kein CONCURRENTLY: jede Migration läuft in einer Transaktion"; status=1
             fi
           done
