@@ -22,6 +22,7 @@ der Einstieg, für Entwickler zusätzlich [CLAUDE.md](../CLAUDE.md) und
 | [README](../README.md) | App bauen: Web, iOS, Android, macOS |
 | [Push einrichten](push-setup.md) | Firebase und APNs für iOS und Android |
 | [Live Activities](live-activity-setup.md) | Einrichtung in Xcode |
+| [Windows-App](windows.md) | Was sie wie die Mac-App kann, Bauen, Installer und Auslieferung |
 | [Fehler-Monitoring](error-monitoring.md) | Wie Fehler gemeldet werden |
 | [Noten importieren](werke-import.md) | Google-Drive-Link und KI-Vorschläge einrichten |
 | [Release starten](release/release.md) | Jeder grüne Merge auf `master` veröffentlicht Web und TestFlight |

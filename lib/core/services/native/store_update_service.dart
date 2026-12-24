@@ -21,6 +21,9 @@ import 'store_update_stub.dart'
 /// * iOS: public iTunes lookup API → opens the App Store page.
 /// * Android: Google Play In-App Updates API (immediate update), falling back
 ///   to the Play Store page.
+/// * Windows (WINDOWS_APP): the newest GitHub release of the Windows app
+///   (built by every release, docs/windows.md) → downloads its installer,
+///   which updates the installed app in place.
 /// Web keeps the service-worker update flow (`app_update_service_web.dart`).
 class StoreUpdateService {
   StoreUpdateService({
@@ -50,6 +53,14 @@ class StoreUpdateService {
   /// Returns the action that installs the update, or null when the app is
   /// up to date (or the store could not be asked). Never throws.
   Future<Future<void> Function()?> check() async {
+    if (isWindowsApp) {
+      try {
+        return await _checkWindows();
+      } catch (e) {
+        if (kDebugMode) debugPrint('[StoreUpdate] Windows check failed: $e');
+        return null;
+      }
+    }
     if (!isNativeApp) return null;
     try {
       if (isNativeIos) return await _checkIos();
@@ -77,6 +88,57 @@ class StoreUpdateService {
       return () => _openStore(store.url);
     } finally {
       if (_client == null) client.close();
+    }
+  }
+
+  /// GitHub API of the newest release (the Windows app; the repo is public).
+  static final windowsReleaseUri =
+      Uri.https('api.github.com', '/repos/FECGSpeyer/attendix/releases/latest');
+
+  /// Name of the installer in every Windows release
+  /// (.github/workflows/deploy-cloudflare.yml, job "Windows-App").
+  static const windowsInstallerName = 'Attendix-Setup.exe';
+
+  Future<Future<void> Function()?> _checkWindows() async {
+    final client = _client ?? http.Client();
+    try {
+      final res = await client.get(windowsReleaseUri, headers: const {
+        'Accept': 'application/vnd.github+json',
+      });
+      if (res.statusCode != 200) return null;
+      final release = parseWindowsRelease(res.body);
+      if (release == null) return null;
+      final installed = await _installedVersion() ?? AppConstants.appVersion;
+      if (compareVersions(release.version, installed) <= 0) return null;
+      return () => _openStore(release.url);
+    } finally {
+      if (_client == null) client.close();
+    }
+  }
+
+  /// Version (tag `v0.209.0` → `0.209.0`) and installer download of a GitHub
+  /// release, or null when the release has no Windows installer.
+  static ({String version, String url})? parseWindowsRelease(String body) {
+    try {
+      final json = jsonDecode(body);
+      if (json is! Map) return null;
+      final tag = json['tag_name'];
+      final assets = json['assets'];
+      if (tag is! String || assets is! List) return null;
+      final version = tag.startsWith('v') ? tag.substring(1) : tag;
+      if (!RegExp(r'^\d+\.\d+\.\d+$').hasMatch(version)) return null;
+      for (final asset in assets) {
+        if (asset is! Map || asset['name'] != windowsInstallerName) continue;
+        final url = asset['browser_download_url'];
+        if (url is! String) return null;
+        final uri = Uri.tryParse(url);
+        // Only a download from GitHub itself.
+        if (uri == null || uri.scheme != 'https' || uri.host != 'github.com') return null;
+        return (version: version, url: url);
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 

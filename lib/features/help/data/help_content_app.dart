@@ -121,6 +121,18 @@ const List<HelpArticle> appHelpArticles = [
     body:
         "Nach einem Termin kannst du alle anschreiben, die gefehlt haben, ohne sich abzumelden, oder die sich gar nicht zurückgemeldet haben. Das dürfen [[Administrator]] und [[Verantwortlicher]].\n\n**So geht's:** Öffne unter „Termine“ den vergangenen Termin. Im „Überblick“ stehen unter „Abschluss“:\n- **„Unentschuldigte anschreiben (3)“** für alle mit Status Abwesend.\n- **„Offene anschreiben (2)“** für alle, die noch auf Offen stehen, also weder zu- noch abgesagt haben und auch nicht erfasst wurden.\n\nDie Zahl sagt, wie viele es sind; darunter stehen die Namen. Tippst du auf eine Zeile, öffnet sich eine vorausgefüllte Mitteilung an genau diese Personen. Du kannst den Text ändern. Gesendet wird erst, wenn du auf Senden tippst.\n\n**Was passiert dann:** Die Personen bekommen die Nachricht in der App (und je nach Einstellung per E-Mail oder Telegram). Darin können sie „Grund nachtragen“ oder „Ich war doch da“ antworten, bis 7 Tage nach dem Termin. Die Antworten erscheinen im Termin unter „Rückmeldungen“, wo du sie bestätigst oder ablehnst.\n\nVor dem Termin erinnerst du Offene stattdessen über „Erinnerung senden“. Soll das Nachfassen von selbst passieren, richte automatische Nachrichten ein.",
   ),
+  HelpArticle(
+    id: "desktop-apps",
+    title: "Attendix auf dem Computer: Mac- und Windows-App",
+    categoryId: "getting-started",
+    keywords: [
+      "computer", "pc", "laptop", "desktop", "windows", "mac", "macos", "macbook", "installieren",
+      "herunterladen", "download", "installer", "setup", "app für windows", "update", "aktualisieren",
+      "fenster", "sibelius", "word", "noten", "browser",
+    ],
+    body:
+        "Attendix läuft auch als App auf dem Computer, mit großen Fenstern, Seitenleiste und Tastatur. Du kannst es genauso im Browser nutzen, die Apps bringen aber ein paar Extras mit.\n\n**Mac:** Die Mac-App kommt aus dem App Store, wie auf dem iPhone.\n\n**Windows (10 und 11):** Lade unter github.com/FECGSpeyer/attendix/releases/latest die Datei „Attendix-Setup.exe“ herunter und starte sie. Sie installiert Attendix nur für dich, ohne Administratorrechte, mit Eintrag im Startmenü. Fragt Windows beim ersten Mal nach („Unbekannter Herausgeber“), tippe auf „Weitere Informationen“ › „Trotzdem ausführen“. Ohne Installation geht es mit „Attendix-Windows.zip“: entpacken und „Attendix.exe“ starten.\n\n**Was die Apps zusätzlich können:**\n- Das Fenster öffnet sich wieder in der Größe und an der Stelle, an der du es geschlossen hast.\n- Startest du Attendix ein zweites Mal, kommt das offene Fenster nach vorne.\n- Noten (Sibelius) und Word-Dateien eines Werks öffnest du direkt im passenden Programm. Nach dem Export der Stimmen aus Sibelius holt sich Attendix selbst nach vorne.\n- Dateien ziehst du einfach mit der Maus in die Werk-Dateien.\n- Gibt es eine neue Windows-Version, zeigt Attendix „Update installieren“. Damit lädst du den neuen Installer herunter, der die App einfach aktualisiert. Die Mac-App aktualisiert der App Store.\n\n**Noch nicht unter Windows:** Push-Mitteilungen (die bekommst du weiter auf dem Handy) und die Spracheingabe im Chat-Assistenten.",
+  ),
 ];
 
 const Map<String, HelpArticleTranslation> appHelpArticlesEn = {
@@ -221,6 +233,16 @@ const Map<String, HelpArticleTranslation> appHelpArticlesEn = {
     ],
     body:
         "After an event you can message everyone who was absent without signing out, or who never responded at all. [[Administrator|Administrators]] and [[Verantwortlicher|responsible persons]] can do this.\n\n**How it works:** Under “Events”, open the past event. In “Overview” under “Wrap-up” you find:\n- **“Message the unexcused (3)”** for everyone with status Absent.\n- **“Message those without a response (2)”** for everyone still on Open, who neither accepted nor declined and was not recorded either.\n\nThe number says how many there are; the names are listed below. Tap a row to open a prefilled announcement to exactly these people. You can change the text. Nothing is sent until you tap Send.\n\n**What happens next:** The people get the message in the app (and, depending on settings, by e-mail or Telegram). In it they can answer “Add reason” or “I was there”, up to 7 days after the event. The answers appear in the event under “Responses”, where you confirm or reject them.\n\nBefore the event you remind open people with “Send reminder” instead. To follow up automatically, set up automatic messages.",
+  ),
+  "desktop-apps": HelpArticleTranslation(
+    title: "Attendix on the computer: Mac and Windows app",
+    keywords: [
+      "computer", "pc", "laptop", "desktop", "windows", "mac", "macos", "macbook", "install",
+      "download", "installer", "setup", "windows app", "update", "window", "sibelius", "word",
+      "sheet music", "browser",
+    ],
+    body:
+        "Attendix also runs as an app on the computer, with large windows, the sidebar and the keyboard. You can use it just as well in the browser, but the apps bring a few extras.\n\n**Mac:** The Mac app comes from the App Store, as on the iPhone.\n\n**Windows (10 and 11):** Download the file “Attendix-Setup.exe” at github.com/FECGSpeyer/attendix/releases/latest and run it. It installs Attendix just for you, without administrator rights, with an entry in the Start menu. If Windows asks the first time (“Unknown publisher”), click “More info” › “Run anyway”. Without installing, use “Attendix-Windows.zip”: unzip it and start “Attendix.exe”.\n\n**What the apps can do in addition:**\n- The window opens again in the size and place where you closed it.\n- If you start Attendix a second time, the open window comes to the front.\n- You open scores (Sibelius) and Word files of a piece directly in the matching program. After exporting the parts from Sibelius, Attendix comes to the front by itself.\n- You simply drag files with the mouse into the files of a piece.\n- When there is a new Windows version, Attendix shows “Install update”. It downloads the new installer, which simply updates the app. The App Store updates the Mac app.\n\n**Not yet on Windows:** push notifications (you keep getting them on your phone) and voice input in the chat assistant.",
   ),
 };
 

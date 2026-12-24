@@ -273,14 +273,14 @@ open /Applications/Attendix.app
 
 ### Windows
 
-Der Projektordner `windows/` existiert. Gebaut wird nur auf einem Windows-Rechner (Visual Studio mit „Desktop development with C++“):
+Gebaut wird nur auf einem Windows-Rechner (Visual Studio mit „Desktop development with C++“):
 
 ```bash
 flutter build windows --release
-# Ergebnis: build/windows/x64/runner/Release/
+# Ergebnis: build/windows/x64/runner/Release/Attendix.exe
 ```
 
-Es gibt dafür noch keinen CI-Build und keine Store-Auslieferung; das Ziel wird bisher nicht automatisch getestet (siehe `README.md`).
+CI baut die Windows-App bei PRs, die `windows/`, `pubspec.*` oder die Workflows ändern; jeder Release veröffentlicht Installer (`Attendix-Setup.exe`) und ZIP als GitHub-Release `v<Version>`, die App zeigt dann „Update installieren“. Native Windows-Funktionen stehen in `windows/runner/` (Fenster, `de.attendix/window`, eine Instanz), markiert mit `WINDOWS_APP`. Neue Desktop-Funktionen der Mac-App möglichst auch unter Windows nachziehen. Details: `docs/windows.md`.
 
 ## Code Review
 

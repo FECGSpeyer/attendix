@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "de.attendix" "\0"
-            VALUE "FileDescription", "attendix" "\0"
+            VALUE "CompanyName", "Attendix" "\0"
+            VALUE "FileDescription", "Attendix" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "attendix" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 de.attendix. All rights reserved." "\0"
-            VALUE "OriginalFilename", "attendix.exe" "\0"
-            VALUE "ProductName", "attendix" "\0"
+            VALUE "InternalName", "Attendix" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Attendix. All rights reserved." "\0"
+            VALUE "OriginalFilename", "Attendix.exe" "\0"
+            VALUE "ProductName", "Attendix" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

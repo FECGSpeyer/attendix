@@ -18,7 +18,9 @@ final appUpdateServiceProvider = Provider<AppUpdateService>((ref) {
 /// NATIVE_MISC: in the installed iOS/Android app this is the counterpart of
 /// Ionic's native `LiveUpdateService`: it checks the store once on start and
 /// sets [appUpdateAvailableProvider]; [applyUpdate] runs the store update
-/// ("Update installieren" on login + settings). Desktop: no-op.
+/// ("Update installieren" on login + settings). The Windows app checks its
+/// newest GitHub release the same way (WINDOWS_APP); the Mac app gets its
+/// updates from the App Store and stays a no-op, like Linux.
 class AppUpdateService {
   AppUpdateService(this._ref, {StoreUpdateService? store})
       : _store = store ?? StoreUpdateService();
@@ -29,7 +31,7 @@ class AppUpdateService {
   bool _started = false;
 
   void startListening() {
-    if (_started || !isNativeApp) return;
+    if (_started || !(isNativeApp || isWindowsApp)) return;
     _started = true;
     unawaited(_store.check().then((apply) {
       if (apply == null) return;

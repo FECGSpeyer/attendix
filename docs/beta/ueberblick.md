@@ -71,7 +71,7 @@ Suche der Verwaltung findet auch diese Einträge und sagt, wo sie sind:
   geöffnet führt oben ‹ „Mein Orchester“ dorthin zurück.
 
 Die App läuft im Browser (auch als installierte Web-App), auf iPhone und iPad,
-auf Android und als Mac-App.
+auf Android und als Mac- und Windows-App.
 
 ## Begriffe je Art der Gruppe
 

@@ -36,6 +36,9 @@ dependencies:
 
   # Audio
   just_audio: ^0.9.40
+  # WINDOWS_APP: just_audio has no Windows player of its own (playback
+  # through Windows Media Foundation, see docs/windows.md)
+  just_audio_windows: ^0.2.4
 
   # PDF
   pdf: ^3.11.1
