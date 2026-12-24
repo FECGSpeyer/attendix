@@ -1,20 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/services/audio_player/audio_player_service.dart' show audioPlayerFactoryProvider;
+import '../../../../core/providers/song_providers.dart' show songByIdProvider;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../data/metronome_controller.dart';
 import '../../data/metronome_engine.dart';
-import '../../data/practice_audio_player.dart';
 import '../../data/practice_settings.dart';
+import '../widgets/metronome_beat_dots.dart';
+import '../widgets/metronome_labels.dart';
 
 /// Name of a click sound.
 String metronomeSoundName(AppLocalizations l10n, MetronomeSound sound) => switch (sound) {
@@ -32,95 +33,60 @@ String _subdivisionName(AppLocalizations l10n, MetronomeSubdivision s) => switch
 
 /// Ich › Üben › Metronom: tempo, time signature, subdivision, sound; the
 /// last setting is kept on this device.
+///
+/// With [songId] (Werk › Metronom) it plays the Werk's tempo: "Langsamer
+/// üben" and "Zurück zu …" on top, changes last for this session only and
+/// the sound keeps playing when the page closes (until the Werk closes).
 class MetronomePage extends ConsumerStatefulWidget {
-  const MetronomePage({super.key});
+  const MetronomePage({super.key, this.songId});
+
+  final int? songId;
 
   @override
   ConsumerState<MetronomePage> createState() => _MetronomePageState();
 }
 
-class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTickerProviderStateMixin {
-  late final PracticeAudioPlayer _player;
-  late final Ticker _ticker = createTicker(_onTick);
+class _MetronomePageState extends ConsumerState<MetronomePage> {
+  late final MetronomeController _controller;
   final _tap = TapTempo();
-  MetronomeLoop? _loop;
-  bool _running = false;
-  int _beat = -1;
 
   /// Slider value while dragging (the loop is rebuilt when it ends).
   double? _dragBpm;
-  Timer? _restartDebounce;
 
   PracticeSettings get _settings => ref.read(practiceSettingsProvider);
 
   @override
   void initState() {
     super.initState();
-    _player = PracticeAudioPlayer(ref.read(audioPlayerFactoryProvider), fileName: 'metronome');
+    _controller = ref.read(metronomeControllerProvider.notifier);
+    // Providers change after the first frame, not while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.songId == null) _controller.openOwn();
+    });
   }
 
   @override
   void dispose() {
-    _restartDebounce?.cancel();
-    _ticker.dispose();
-    unawaited(_player.dispose());
+    final controller = _controller;
+    final songId = widget.songId;
+    scheduleMicrotask(() => controller.closePage(songId));
     super.dispose();
   }
 
-  void _onTick(Duration _) {
-    final loop = _loop;
-    if (loop == null || !_running) return;
-    final beat = loop.beatAt(_player.position);
-    if (beat != _beat) setState(() => _beat = beat);
-  }
-
-  MetronomeLoop _buildLoop(PracticeSettings s) =>
-      buildMetronomeLoop(bpm: s.bpm, meter: s.meter, subdivision: s.subdivision, accent: s.accent, sound: s.sound);
-
-  Future<void> _start() async {
+  Future<void> _toggle() async {
     final l10n = context.l10n;
-    try {
-      final loop = _buildLoop(_settings);
-      setState(() {
-        _running = true;
-        _loop = loop;
-        _beat = -1;
-      });
-      await _player.playLoop(loop.wav);
-      if (!_ticker.isActive) _ticker.start();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _running = false);
-      ToastHelper.showError(context, l10n.practiceStartError);
-    }
+    final ok = await _controller.toggle();
+    if (!ok && mounted) ToastHelper.showError(context, l10n.practiceStartError);
   }
 
-  Future<void> _stop() async {
-    _restartDebounce?.cancel();
-    _ticker.stop();
-    setState(() {
-      _running = false;
-      _beat = -1;
-    });
-    try {
-      await _player.stop();
-    } catch (_) {
-      // Nothing to stop.
-    }
-  }
+  void _setBpm(num bpm) => _controller.setBpm(bpm);
 
-  /// Saves [next]; a running metronome continues with it (briefly debounced
-  /// so a row of +/- taps does not restart the audio each time).
-  void _change(PracticeSettings next) {
+  /// Subdivision, accent or sound: stored on the device for both modes.
+  void _changeSettings(PracticeSettings next) {
     unawaited(ref.read(practiceSettingsProvider.notifier).update(next));
-    if (!_running) return;
-    _restartDebounce?.cancel();
-    _restartDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (mounted && _running) unawaited(_start());
-    });
+    _controller.settingsChanged();
   }
-
-  void _setBpm(num bpm) => _change(_settings.copyWith(bpm: clampBpm(bpm)));
 
   void _onTap() {
     try {
@@ -160,30 +126,70 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
             ),
           ),
     );
-    if (picked != null && picked != current) _change(_settings.copyWith(sound: picked));
+    if (picked != null && picked != current) _changeSettings(_settings.copyWith(sound: picked));
+  }
+
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      final id = widget.songId;
+      context.go(id == null ? RedesignRoutes.me : RedesignRoutes.work(id));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
-    final s = ref.watch(practiceSettingsProvider);
-    final bpm = (_dragBpm ?? s.bpm.toDouble()).round();
+    final settings = ref.watch(practiceSettingsProvider);
+    final m = ref.watch(metronomeControllerProvider);
+    final songId = widget.songId;
+    // Opened by a link or after a reload: take the Werk's tempo first.
+    if (songId != null && m.song?.songId != songId) {
+      final song = ref.watch(songByIdProvider(songId)).valueOrNull;
+      final tempo = song == null ? null : MetronomeSongTempo.of(song);
+      if (tempo != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _controller.openSong(tempo);
+        });
+      }
+    }
+    final song = songId != null && m.song?.songId == songId ? m.song : null;
+    final bpm = (_dragBpm ?? m.bpm.toDouble()).round();
+    final pulse = m.pulse;
+    final meters = [...MetronomeMeter.common, if (!MetronomeMeter.common.contains(m.meter)) m.meter];
 
     return RdPage(
       children: [
-        RdBackLink(
-          label: l10n.redesignTabMe,
-          onTap: () => context.canPop() ? context.pop() : context.go(RedesignRoutes.me),
-        ),
+        RdBackLink(label: songId == null ? l10n.redesignTabMe : (song?.songName ?? l10n.practiceSongBackToWork), onTap: _back),
         const SizedBox(height: 4),
         Semantics(header: true, child: Text(l10n.practiceMetronome, style: RdType.largeTitle(p))),
         const SizedBox(height: 18),
+        if (song != null) ...[
+          _SongTempoCard(
+            key: const ValueKey('metronome-song-tempo'),
+            song: song,
+            state: m,
+            onPercent: (percent) => _setBpm(song.bpm * percent / 100),
+            onReset: _controller.resetToSong,
+          ),
+          const SizedBox(height: 12),
+        ],
         RdCard(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
           child: Column(
             children: [
-              _BeatDots(count: s.meter.beats, current: _running ? _beat : -1, accent: s.accent),
+              MetronomeBeatBuilder(
+                builder:
+                    (context, beat) => MetronomeBeatDots(
+                      count: pulse.beats,
+                      current: beat,
+                      accent: settings.accent,
+                      size: pulse.beats > 6 ? 12 : 18,
+                      gap: pulse.beats > 6 ? 8 : 12,
+                    ),
+              ),
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -209,7 +215,16 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text('${l10n.practiceBpm} · ${tempoMarking(bpm)}', style: RdType.meta(p)),
+                        Text(
+                          [
+                            m.meter.beatOptions.contains(m.beat)
+                                ? '${l10n.practiceBpm} (${metronomeBeatName(l10n, m.beat!)})'
+                                : l10n.practiceBpm,
+                            tempoMarking(bpm, m.beat),
+                          ].join(' · '),
+                          textAlign: TextAlign.center,
+                          style: RdType.meta(p),
+                        ),
                       ],
                     ),
                   ),
@@ -245,14 +260,30 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final meter in MetronomeMeter.values)
+            for (final meter in meters)
               RdChoiceChip(
                 label: meter.label,
-                selected: meter == s.meter,
-                onTap: () => _change(s.copyWith(meter: meter)),
+                selected: meter == m.meter,
+                onTap: () => _controller.setMeter(meter, beat: m.beat),
               ),
           ],
         ),
+        if (m.meter.beatOptions.isNotEmpty && song != null) ...[
+          const SizedBox(height: 20),
+          RdGroupLabel(l10n.practiceBeatUnit),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final beat in m.meter.beatOptions)
+                RdChoiceChip(
+                  label: metronomeBeatName(l10n, beat),
+                  selected: beat == (m.beat ?? m.meter.defaultBeat),
+                  onTap: () => _controller.setMeter(m.meter, beat: beat),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 20),
         RdGroupLabel(l10n.practiceSubdivision),
         Wrap(
@@ -262,8 +293,8 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
             for (final sub in MetronomeSubdivision.values)
               RdChoiceChip(
                 label: _subdivisionName(l10n, sub),
-                selected: sub == s.subdivision,
-                onTap: () => _change(s.copyWith(subdivision: sub)),
+                selected: sub == settings.subdivision,
+                onTap: () => _changeSettings(settings.copyWith(subdivision: sub)),
               ),
           ],
         ),
@@ -273,12 +304,20 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
             RdListRow(
               leading: const RdRowIcon(Icons.music_note_outlined),
               title: l10n.practiceSound,
-              value: metronomeSoundName(l10n, s.sound),
+              value: metronomeSoundName(l10n, settings.sound),
               onTap: _pickSound,
             ),
-            RdSwitchRow(title: l10n.practiceAccent, value: s.accent, onChanged: (v) => _change(s.copyWith(accent: v))),
+            RdSwitchRow(
+              title: l10n.practiceAccent,
+              value: settings.accent,
+              onChanged: (v) => _changeSettings(settings.copyWith(accent: v)),
+            ),
           ],
         ),
+        if (song != null) ...[
+          const SizedBox(height: 12),
+          Text(l10n.practiceSongSessionHint, style: RdType.meta(p)),
+        ],
         const SizedBox(height: 24),
         Row(
           children: [
@@ -299,15 +338,73 @@ class _MetronomePageState extends ConsumerState<MetronomePage> with SingleTicker
               flex: 3,
               child: RdPrimaryButton(
                 key: const ValueKey('metronome-start'),
-                label: _running ? l10n.practiceStop : l10n.practiceStart,
-                icon: _running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                label: m.running ? l10n.practiceStop : l10n.practiceStart,
+                icon: m.running ? Icons.stop_rounded : Icons.play_arrow_rounded,
                 height: 56,
-                onPressed: _running ? _stop : _start,
+                onPressed: _toggle,
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// "Werktempo 92 BPM · 4/4" with "Zurück zu 92" after a change, and
+/// "Langsamer üben" in steps of the Werk's tempo.
+class _SongTempoCard extends StatelessWidget {
+  const _SongTempoCard({super.key, required this.song, required this.state, required this.onPercent, required this.onReset});
+
+  static const percents = [60, 75, 90, 100];
+
+  final MetronomeSongTempo song;
+  final MetronomeState state;
+  final ValueChanged<int> onPercent;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final l10n = context.l10n;
+    return RdCard(
+      padding: const EdgeInsets.fromLTRB(16, 10, 12, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.practiceSongTempo(metronomeTempoLabel(l10n, song.bpm, song.meter, song.beat)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.text),
+                ),
+              ),
+              if (state.changedFromSong)
+                RdTextLink(label: l10n.practiceBackToSongTempo(song.bpm), onTap: onReset)
+              else
+                const SizedBox(height: 44),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.practiceSlowerPractice, style: RdType.meta(p, size: 12)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final percent in percents)
+                RdChoiceChip(
+                  label: '$percent %',
+                  selected:
+                      state.meter == song.meter &&
+                      state.bpm == clampBpm(song.bpm * percent / 100),
+                  onTap: () => onPercent(percent),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -335,48 +432,6 @@ class _RoundButton extends StatelessWidget {
             height: 52,
             child: Icon(icon, color: onPressed == null ? p.text2 : p.softText, semanticLabel: label),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One dot per beat; the first one larger when it is accented. The dot of
-/// the sounding beat fills.
-class _BeatDots extends StatelessWidget {
-  const _BeatDots({required this.count, required this.current, required this.accent});
-
-  final int count;
-  final int current;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.rd;
-    final l10n = context.l10n;
-    return Semantics(
-      label: current >= 0 ? l10n.practiceBeatOf(current + 1, count) : null,
-      liveRegion: false,
-      child: SizedBox(
-        height: 28,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < count; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 60),
-                  width: i == 0 && accent ? 24 : 18,
-                  height: i == 0 && accent ? 24 : 18,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i == current ? p.primary : p.surface,
-                    border: Border.all(color: i == 0 && accent ? p.primary : p.line, width: 2),
-                  ),
-                ),
-              ),
-          ],
         ),
       ),
     );

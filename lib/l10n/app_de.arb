@@ -13876,6 +13876,25 @@
   "@practiceAccent": {
     "description": "practice.accent"
   },
+  "practiceBackToSongTempo": "Zurück zu {bpm}",
+  "@practiceBackToSongTempo": {
+    "description": "practice.backToSongTempo",
+    "placeholders": {
+      "bpm": {}
+    }
+  },
+  "practiceBeatDottedQuarter": "Punktierte Viertel",
+  "@practiceBeatDottedQuarter": {
+    "description": "practice.beatDottedQuarter"
+  },
+  "practiceBeatEighth": "Achtel",
+  "@practiceBeatEighth": {
+    "description": "practice.beatEighth"
+  },
+  "practiceBeatHalf": "Halbe",
+  "@practiceBeatHalf": {
+    "description": "practice.beatHalf"
+  },
   "practiceBeatOf": "Schlag {beat} von {count}",
   "@practiceBeatOf": {
     "description": "practice.beatOf",
@@ -13884,9 +13903,45 @@
       "count": {}
     }
   },
+  "practiceBeatQuarter": "Viertel",
+  "@practiceBeatQuarter": {
+    "description": "practice.beatQuarter"
+  },
+  "practiceBeatUnit": "Zählzeit",
+  "@practiceBeatUnit": {
+    "description": "practice.beatUnit"
+  },
   "practiceBpm": "BPM",
   "@practiceBpm": {
     "description": "practice.bpm"
+  },
+  "practiceEditBeatReference": "Tempo bezieht sich auf",
+  "@practiceEditBeatReference": {
+    "description": "practice.editBeatReference"
+  },
+  "practiceEditBpmHint": "z. B. 92",
+  "@practiceEditBpmHint": {
+    "description": "practice.editBpmHint"
+  },
+  "practiceEditBpmRange": "Tempo zwischen {min} und {max} BPM",
+  "@practiceEditBpmRange": {
+    "description": "practice.editBpmRange",
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
+  "practiceEditHint": "Mitglieder sehen das Tempo am Werk und können dort das Metronom starten. Leer lassen, wenn es kein festes Tempo gibt.",
+  "@practiceEditHint": {
+    "description": "practice.editHint"
+  },
+  "practiceEditListen": "Probehören",
+  "@practiceEditListen": {
+    "description": "practice.editListen"
+  },
+  "practiceEditSection": "Tempo & Taktart",
+  "@practiceEditSection": {
+    "description": "practice.editSection"
   },
   "practiceFaster": "Schneller",
   "@practiceFaster": {
@@ -13895,6 +13950,10 @@
   "practiceMeter": "Takt",
   "@practiceMeter": {
     "description": "practice.meter"
+  },
+  "practiceMeterNone": "Keine",
+  "@practiceMeterNone": {
+    "description": "practice.meterNone"
   },
   "practiceMetronome": "Metronom",
   "@practiceMetronome": {
@@ -13947,6 +14006,37 @@
   "practiceSlower": "Langsamer",
   "@practiceSlower": {
     "description": "practice.slower"
+  },
+  "practiceSlowerPractice": "Langsamer üben",
+  "@practiceSlowerPractice": {
+    "description": "practice.slowerPractice"
+  },
+  "practiceSongBackToWork": "Werk",
+  "@practiceSongBackToWork": {
+    "description": "practice.songBackToWork"
+  },
+  "practiceSongOpenLarge": "Metronom groß öffnen",
+  "@practiceSongOpenLarge": {
+    "description": "practice.songOpenLarge"
+  },
+  "practiceSongSessionHint": "Vom Werk geöffnet: Änderungen gelten nur jetzt. Dein eigenes Metronom unter „Mehr“ behält seine Einstellung.",
+  "@practiceSongSessionHint": {
+    "description": "practice.songSessionHint"
+  },
+  "practiceSongStart": "Metronom mit Werktempo starten",
+  "@practiceSongStart": {
+    "description": "practice.songStart"
+  },
+  "practiceSongStop": "Metronom stoppen",
+  "@practiceSongStop": {
+    "description": "practice.songStop"
+  },
+  "practiceSongTempo": "Werktempo {tempo}",
+  "@practiceSongTempo": {
+    "description": "practice.songTempo",
+    "placeholders": {
+      "tempo": {}
+    }
   },
   "practiceSound": "Klang",
   "@practiceSound": {
@@ -14007,6 +14097,42 @@
   "practiceTempo": "Tempo",
   "@practiceTempo": {
     "description": "practice.tempo"
+  },
+  "practiceTempoLabel": "{bpm} BPM · {meter}",
+  "@practiceTempoLabel": {
+    "description": "practice.tempoLabel",
+    "placeholders": {
+      "bpm": {},
+      "meter": {}
+    }
+  },
+  "practiceTempoLabelBeat": "{bpm} BPM ({beat}) · {meter}",
+  "@practiceTempoLabelBeat": {
+    "description": "practice.tempoLabelBeat",
+    "placeholders": {
+      "bpm": {},
+      "beat": {},
+      "meter": {}
+    }
+  },
+  "practiceTempoOnly": "{bpm} BPM",
+  "@practiceTempoOnly": {
+    "description": "practice.tempoOnly",
+    "placeholders": {
+      "bpm": {}
+    }
+  },
+  "practiceTempoOnlyBeat": "{bpm} BPM ({beat})",
+  "@practiceTempoOnlyBeat": {
+    "description": "practice.tempoOnlyBeat",
+    "placeholders": {
+      "bpm": {},
+      "beat": {}
+    }
+  },
+  "practiceTimeSignature": "Taktart",
+  "@practiceTimeSignature": {
+    "description": "practice.timeSignature"
   },
   "practiceTuner": "Stimmgerät",
   "@practiceTuner": {

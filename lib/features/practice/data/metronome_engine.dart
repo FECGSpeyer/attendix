@@ -11,21 +11,94 @@ const int metronomeDefaultBpm = 92;
 
 int clampBpm(num bpm) => bpm.round().clamp(metronomeMinBpm, metronomeMaxBpm);
 
-/// Time signatures offered on the page. [beats] clicks per bar; in 6/8 the
-/// tempo counts eighths and the fourth click is a secondary accent.
+/// Time signatures. [beats] counts the notes of the denominator per bar
+/// (6/8: six eighths). [common] are offered on the own metronome; a Werk
+/// may use any of them.
 enum MetronomeMeter {
+  twoTwo('2/2', 2),
   twoFour('2/4', 2),
   threeFour('3/4', 3),
   fourFour('4/4', 4),
   fiveFour('5/4', 5),
-  sixEight('6/8', 6);
+  sixFour('6/4', 6),
+  threeEight('3/8', 3),
+  sixEight('6/8', 6),
+  sevenEight('7/8', 7),
+  nineEight('9/8', 9),
+  twelveEight('12/8', 12);
 
   const MetronomeMeter(this.label, this.beats);
   final String label;
   final int beats;
 
-  static MetronomeMeter fromKey(String? key) =>
-      values.firstWhere((m) => m.label == key, orElse: () => fourFour);
+  /// The time signatures of the own metronome (Ich › Metronom).
+  static const common = [twoFour, threeFour, fourFour, fiveFour, sixEight];
+
+  static MetronomeMeter fromKey(String? key) => tryParse(key) ?? fourFour;
+
+  /// The time signature with this label (`6/8`), else null.
+  static MetronomeMeter? tryParse(String? key) => values.where((m) => m.label == key).firstOrNull;
+
+  /// Compound time: the tempo may count dotted quarters or eighths.
+  bool get isCompound => this == sixEight || this == nineEight || this == twelveEight;
+
+  /// The notes the tempo of this time signature may count (first =
+  /// suggestion); empty when there is no choice.
+  List<MetronomeBeat> get beatOptions => switch (this) {
+    twoTwo => const [MetronomeBeat.half, MetronomeBeat.quarter],
+    sixEight || nineEight || twelveEight => const [MetronomeBeat.dottedQuarter, MetronomeBeat.eighth],
+    _ => const [],
+  };
+
+  /// The note counted when none is chosen: alla breve counts halves, the
+  /// other ones their denominator (6/8 counts eighths, as before).
+  MetronomeBeat get defaultBeat => switch (this) {
+    twoTwo => MetronomeBeat.half,
+    threeEight || sixEight || sevenEight || nineEight || twelveEight => MetronomeBeat.eighth,
+    _ => MetronomeBeat.quarter,
+  };
+}
+
+/// The note one tempo beat stands for (`songs.tempo_beat`).
+enum MetronomeBeat {
+  half('half', 2),
+  quarter('quarter', 1),
+  dottedQuarter('dotted_quarter', 1.5),
+  eighth('eighth', 0.5);
+
+  const MetronomeBeat(this.key, this.quarters);
+
+  /// Value stored in the database.
+  final String key;
+
+  /// Length in quarter notes.
+  final double quarters;
+
+  static MetronomeBeat? tryParse(String? key) => values.where((b) => b.key == key).firstOrNull;
+}
+
+/// What sounds in one bar: [beats] clicks (the counted notes) and the
+/// beats with a secondary accent (6/8 counted in eighths: the fourth).
+class MetronomePulse {
+  const MetronomePulse(this.beats, this.secondary);
+
+  final int beats;
+  final Set<int> secondary;
+}
+
+/// The pulse of [meter] when the tempo counts [beat] (null = its default).
+/// A beat the time signature does not offer falls back to the default.
+MetronomePulse metronomePulse(MetronomeMeter meter, [MetronomeBeat? beat]) {
+  final counted = beat != null && meter.beatOptions.contains(beat) ? beat : meter.defaultBeat;
+  if (meter == MetronomeMeter.twoTwo) {
+    return counted == MetronomeBeat.quarter ? const MetronomePulse(4, {2}) : const MetronomePulse(2, {});
+  }
+  if (meter.isCompound) {
+    if (counted == MetronomeBeat.dottedQuarter) return MetronomePulse(meter.beats ~/ 3, const {});
+    return MetronomePulse(meter.beats, {for (var i = 3; i < meter.beats; i += 3) i});
+  }
+  if (meter == MetronomeMeter.sixFour) return const MetronomePulse(6, {3});
+  return MetronomePulse(meter.beats, const {});
 }
 
 /// Clicks per beat: Viertel, Achtel, Triole, Sechzehntel.
@@ -51,8 +124,10 @@ enum MetronomeSound {
       values.firstWhere((s) => s.name == key, orElse: () => wood);
 }
 
-/// Italian tempo marking (the same word in every language).
-String tempoMarking(int bpm) {
+/// Italian tempo marking (the same word in every language). [beat] is the
+/// counted note: the marking goes by the speed of the quarter notes.
+String tempoMarking(int bpm, [MetronomeBeat? beat]) {
+  if (beat != null) bpm = (bpm * beat.quarters).round();
   if (bpm < 60) return 'Largo';
   if (bpm < 76) return 'Adagio';
   if (bpm < 108) return 'Andante';
@@ -85,20 +160,21 @@ class TapTempo {
 }
 
 /// Loudness of each click in a bar: 1.0 on the one (when [accent]), 0.75 on
-/// the secondary accent of 6/8, 0.6 on other beats, 0.35 on subdivisions.
+/// the secondary accents of [pulse], 0.6 on other beats, 0.35 on
+/// subdivisions.
 List<double> clickLevels(
-  MetronomeMeter meter,
+  MetronomePulse pulse,
   MetronomeSubdivision subdivision, {
   required bool accent,
 }) {
   final levels = <double>[];
-  for (var beat = 0; beat < meter.beats; beat++) {
+  for (var beat = 0; beat < pulse.beats; beat++) {
     for (var sub = 0; sub < subdivision.clicks; sub++) {
       if (sub > 0) {
         levels.add(0.35);
       } else if (beat == 0 && accent) {
         levels.add(1.0);
-      } else if (accent && meter == MetronomeMeter.sixEight && beat == 3) {
+      } else if (accent && pulse.secondary.contains(beat)) {
         levels.add(0.75);
       } else {
         levels.add(0.6);
@@ -138,6 +214,7 @@ class MetronomeLoop {
 MetronomeLoop buildMetronomeLoop({
   required int bpm,
   required MetronomeMeter meter,
+  MetronomeBeat? beat,
   MetronomeSubdivision subdivision = MetronomeSubdivision.quarter,
   bool accent = true,
   MetronomeSound sound = MetronomeSound.wood,
@@ -147,12 +224,13 @@ MetronomeLoop buildMetronomeLoop({
   final tempo = clampBpm(bpm);
   final samplesPerBeat = (sampleRate * 60 / tempo).round();
   final samplesPerClick = samplesPerBeat / subdivision.clicks;
-  final samplesPerBar = samplesPerBeat * meter.beats;
+  final pulse = metronomePulse(meter, beat);
+  final samplesPerBar = samplesPerBeat * pulse.beats;
   final minSamples = sampleRate * minLength.inMilliseconds ~/ 1000;
   final bars = math.max(1, (minSamples / samplesPerBar).ceil());
   final total = samplesPerBar * bars;
   final samples = Float64List(total);
-  final levels = clickLevels(meter, subdivision, accent: accent);
+  final levels = clickLevels(pulse, subdivision, accent: accent);
 
   for (var bar = 0; bar < bars; bar++) {
     for (var i = 0; i < levels.length; i++) {
@@ -167,7 +245,7 @@ MetronomeLoop buildMetronomeLoop({
   return MetronomeLoop(
     wav: encodeWav16(samples, sampleRate),
     bars: bars,
-    beatsPerBar: meter.beats,
+    beatsPerBar: pulse.beats,
     beatDuration: Duration(microseconds: (samplesPerBeat * 1000000 / sampleRate).round()),
   );
 }

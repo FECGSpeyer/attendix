@@ -171,7 +171,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Instrumente pflegen | L-46 |
 | Kalender | M-28 |
 | Konto löschen | M-34 |
-| Metronom | M-37, M-38, M-40 |
+| Metronom | M-37, M-38, M-40, M-41 |
 | Mitteilung schreiben | L-40 |
 | Noten hochladen | L-30, L-34 |
 | Noten öffnen | M-17, M-20, M-21 |
@@ -187,6 +187,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Sprache | M-30 |
 | Stimmführer | S-01 bis S-03 |
 | Stimmgerät | M-39, M-38, M-40 |
+| Taktart, Tempo am Werk | L-74, M-41 |
 | Tastatur | H-09 |
 | Termin anlegen | H-10, L-04 |
 | Termin löschen | L-12 |

@@ -11282,18 +11282,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceAccent => 'Erste Zählzeit betonen';
 
   @override
+  String practiceBackToSongTempo(Object bpm) {
+    return 'Zurück zu $bpm';
+  }
+
+  @override
+  String get practiceBeatDottedQuarter => 'Punktierte Viertel';
+
+  @override
+  String get practiceBeatEighth => 'Achtel';
+
+  @override
+  String get practiceBeatHalf => 'Halbe';
+
+  @override
   String practiceBeatOf(Object beat, Object count) {
     return 'Schlag $beat von $count';
   }
 
   @override
+  String get practiceBeatQuarter => 'Viertel';
+
+  @override
+  String get practiceBeatUnit => 'Zählzeit';
+
+  @override
   String get practiceBpm => 'BPM';
+
+  @override
+  String get practiceEditBeatReference => 'Tempo bezieht sich auf';
+
+  @override
+  String get practiceEditBpmHint => 'z. B. 92';
+
+  @override
+  String practiceEditBpmRange(Object min, Object max) {
+    return 'Tempo zwischen $min und $max BPM';
+  }
+
+  @override
+  String get practiceEditHint =>
+      'Mitglieder sehen das Tempo am Werk und können dort das Metronom starten. Leer lassen, wenn es kein festes Tempo gibt.';
+
+  @override
+  String get practiceEditListen => 'Probehören';
+
+  @override
+  String get practiceEditSection => 'Tempo & Taktart';
 
   @override
   String get practiceFaster => 'Schneller';
 
   @override
   String get practiceMeter => 'Takt';
+
+  @override
+  String get practiceMeterNone => 'Keine';
 
   @override
   String get practiceMetronome => 'Metronom';
@@ -11336,6 +11380,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get practiceSlower => 'Langsamer';
+
+  @override
+  String get practiceSlowerPractice => 'Langsamer üben';
+
+  @override
+  String get practiceSongBackToWork => 'Werk';
+
+  @override
+  String get practiceSongOpenLarge => 'Metronom groß öffnen';
+
+  @override
+  String get practiceSongSessionHint =>
+      'Vom Werk geöffnet: Änderungen gelten nur jetzt. Dein eigenes Metronom unter „Mehr“ behält seine Einstellung.';
+
+  @override
+  String get practiceSongStart => 'Metronom mit Werktempo starten';
+
+  @override
+  String get practiceSongStop => 'Metronom stoppen';
+
+  @override
+  String practiceSongTempo(Object tempo) {
+    return 'Werktempo $tempo';
+  }
 
   @override
   String get practiceSound => 'Klang';
@@ -11381,6 +11449,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get practiceTempo => 'Tempo';
+
+  @override
+  String practiceTempoLabel(Object bpm, Object meter) {
+    return '$bpm BPM · $meter';
+  }
+
+  @override
+  String practiceTempoLabelBeat(Object bpm, Object beat, Object meter) {
+    return '$bpm BPM ($beat) · $meter';
+  }
+
+  @override
+  String practiceTempoOnly(Object bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String practiceTempoOnlyBeat(Object bpm, Object beat) {
+    return '$bpm BPM ($beat)';
+  }
+
+  @override
+  String get practiceTimeSignature => 'Taktart';
 
   @override
   String get practiceTuner => 'Stimmgerät';

@@ -213,6 +213,18 @@ extension _RdWorkEditForm on _RdWorkEditPageState {
           ],
         ),
         hint(l10n.redesignWorkEditPlanMinutesHint(PlanSongHelper.betaMinutes)),
+        const SizedBox(height: 20),
+        RdGroupLabel(l10n.practiceEditSection),
+        SongTempoEditor(
+          key: const Key('rd-work-edit-tempo'),
+          songId: _songId,
+          songName: data.song.name,
+          bpm: data.song.tempoBpm == null ? null : clampBpm(data.song.tempoBpm!),
+          meter: MetronomeMeter.tryParse(data.song.timeSignature),
+          beat: MetronomeBeat.tryParse(data.song.tempoBeat),
+          onChanged: _tempoChanged,
+        ),
+        hint(l10n.practiceEditHint),
         if (data.additionalFields.isNotEmpty) ...[
           const SizedBox(height: 20),
           RdGroupLabel(l10n.redesignWorkEditFields),

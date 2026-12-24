@@ -646,6 +646,21 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
 - **Gut zu wissen:** Eine Nummer, die schon vergeben ist, wird nicht
   gespeichert.
 
+### L-74 Tempo und Taktart eines Werks eintragen
+
+- **Wo:** Werke › ein Werk › „Bearbeiten“ › „Tempo & Taktart“
+- **Schritte:**
+  1. Trag das Tempo in BPM ein, mit Minus und Plus, oder tippe mehrmals im
+     Tempo auf „Tippen“.
+  2. Wähle die „Taktart“ (oder „Keine“).
+  3. Bei 2/2, 6/8, 9/8 und 12/8 wählst du unter „Tempo bezieht sich auf“, welche
+     Note das Tempo zählt, z. B. „Punktierte Viertel“.
+  4. Mit „Probehören“ hörst du das Tempo zur Probe.
+- **Ergebnis:** Das Tempo wird gespeichert. Am Werk steht es unter „Über das
+  Werk“, und alle können dort das Metronom im Werktempo starten (M-41).
+- **Gut zu wissen:** Ohne Tempo bleibt das Werk wie bisher. Erlaubt sind 30
+  bis 240 BPM.
+
 ### L-34 Einen ganzen Notenbestand importieren
 
 - **Wo:** Werke › Plus › „Noten importieren“

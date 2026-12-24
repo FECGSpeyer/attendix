@@ -527,7 +527,11 @@ const Map<String, Set<String>> kDbColumns = {
     'number',
     'prefix',
     'removed_files',
+    // Flutter migration 202612241010_song_tempo (Tempo & Taktart).
+    'tempo_beat',
+    'tempo_bpm',
     'tenantId',
+    'time_signature',
     'withChoir',
     'withOrchestra',
     'withSolo',

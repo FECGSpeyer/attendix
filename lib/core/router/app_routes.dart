@@ -69,6 +69,9 @@ class RedesignRoutes {
   /// "Werk bearbeiten" of the new design (replaces the old song page).
   static String workEdit(int id) => '$works/$id/bearbeiten';
 
+  /// The metronome with the Werk's tempo (Werk › Metronom).
+  static String workMetronome(int id) => '$works/$id/metronom';
+
   /// "Neues Werk" of the new design (title and number, then the Noten).
   static const String newWork = '$works/neu';
 

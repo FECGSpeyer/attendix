@@ -20,6 +20,7 @@ import '../../../../core/utils/toast_helper.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../../shared/widgets/common/escape_to_close.dart';
+import '../../../practice/presentation/widgets/metronome_floating_bar.dart';
 
 /// How the PDF viewer shows the pages (remembered on the device; until
 /// switched, tablets start page by page and phones scroll).
@@ -358,19 +359,25 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
       body: Stack(
         children: [
           Positioned.fill(child: _buildContent()),
-          if (!_isLoading && _error == null && _totalPages > 1)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: AppDimensions.paddingM),
-                  child: Center(child: _buildPagePill()),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppDimensions.paddingM),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // The metronome started on the Werk keeps playing here.
+                    const MetronomeFloatingBar(),
+                    if (!_isLoading && _error == null && _totalPages > 1) Center(child: _buildPagePill()),
+                  ],
                 ),
               ),
             ),
+          ),
         ],
       ),
     );

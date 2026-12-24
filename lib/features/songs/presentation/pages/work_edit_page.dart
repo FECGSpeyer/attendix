@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +26,8 @@ import '../../../attendance/presentation/widgets/event/form_widgets.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
 import '../widgets/works/collections_ui.dart';
+import '../../../practice/data/metronome_engine.dart' show MetronomeBeat, MetronomeMeter, clampBpm;
+import '../../../practice/presentation/widgets/song_tempo_editor.dart';
 
 part 'work_edit_form.dart';
 
@@ -68,6 +72,12 @@ class _RdWorkEditPageState extends ConsumerState<RdWorkEditPage> {
   bool _withSolo = false;
   int? _difficulty;
   List<String> _categoryIds = [];
+
+  /// "Tempo & Taktart" as last written (`tempo_bpm`, `time_signature`,
+  /// `tempo_beat`) and as changed here but not written yet.
+  ({int? bpm, String? meter, String? beat})? _storedTempo;
+  ({int? bpm, String? meter, String? beat})? _pendingTempo;
+  Timer? _tempoTimer;
 
   /// Zusatzfelder as typed or picked, and as last written.
   Map<String, dynamic> _additional = {};
@@ -122,6 +132,7 @@ class _RdWorkEditPageState extends ConsumerState<RdWorkEditPage> {
     _saveNumber();
     _saveLink();
     _saveFieldTexts();
+    _saveTempo();
     for (final c in [_name, _prefix, _number, _link, _minutes, ..._fieldControllers.values]) {
       c.dispose();
     }
@@ -147,6 +158,7 @@ class _RdWorkEditPageState extends ConsumerState<RdWorkEditPage> {
     _withSolo = song.withSolo;
     _difficulty = song.difficulty;
     _categoryIds = [...?song.categoryIds];
+    _storedTempo = (bpm: song.tempoBpm, meter: song.timeSignature, beat: song.tempoBeat);
     _storedControls = (_difficulty, _withChoir, _withSolo, _categoryIds);
     // Like the old page: empty fields start with their default.
     _additional = {...?song.additionalFields};
@@ -279,6 +291,25 @@ class _RdWorkEditPageState extends ConsumerState<RdWorkEditPage> {
     _enqueue(() async {
       if (mapEquals(next, _storedAdditional)) return;
       if (await _store({'additional_fields': next})) _storedAdditional = next;
+    });
+  }
+
+  /// Tempo changes are written shortly after the last one (a row of −/+
+  /// taps writes once), and when the page closes.
+  void _tempoChanged(int? bpm, MetronomeMeter? meter, MetronomeBeat? beat) {
+    _pendingTempo = (bpm: bpm, meter: meter?.label, beat: beat?.key);
+    _tempoTimer?.cancel();
+    _tempoTimer = Timer(const Duration(milliseconds: 700), _saveTempo);
+  }
+
+  void _saveTempo() {
+    _tempoTimer?.cancel();
+    final next = _pendingTempo;
+    if (next == null) return;
+    _enqueue(() async {
+      if (_storedTempo == null || next == _storedTempo) return;
+      final written = await _store({'tempo_bpm': next.bpm, 'time_signature': next.meter, 'tempo_beat': next.beat});
+      if (written) _storedTempo = next;
     });
   }
 

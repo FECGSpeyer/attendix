@@ -51,6 +51,20 @@ extension _RdWorkPageActions on RdWorkPage {
           },
           showChevron: false,
         ),
+      if (song.tempoBpm != null)
+        RdListRow(
+          key: const ValueKey('rd-work-tempo-row'),
+          title: l10n.practiceTempo,
+          value: metronomeTempoLabel(
+            l10n,
+            clampBpm(song.tempoBpm!),
+            MetronomeMeter.tryParse(song.timeSignature),
+            MetronomeBeat.tryParse(song.tempoBeat),
+          ),
+          showChevron: false,
+        )
+      else if (MetronomeMeter.tryParse(song.timeSignature) case final meter?)
+        RdListRow(title: l10n.practiceTimeSignature, value: meter.label, showChevron: false),
       if (song.withChoir)
         RdListRow(
           title: data.isOrchestra ? l10n.redesignWorkWithChoir : l10n.redesignWorkWithOrchestra,

@@ -18,7 +18,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 | [Gruppe und Mitglieder](#gruppe-und-mitglieder) | M-22 bis M-24 |
 | [Meine Daten und Benachrichtigungen](#meine-daten-und-benachrichtigungen) | M-25 bis M-28 |
 | [App und Konto](#app-und-konto) | M-29 bis M-34 |
-| [Üben](#üben) | M-37 bis M-40 |
+| [Üben](#üben) | M-37 bis M-41 |
 
 ---
 
@@ -588,3 +588,25 @@ Nicht in allgemeinen Gruppen.
     Kacheln von Attendix hineinziehen.
 - **Ergebnis:** Die App öffnet sich direkt im Stimmgerät bzw. Metronom.
 - **Gut zu wissen:** Wer nicht angemeldet ist, landet zuerst bei der Anmeldung.
+
+### M-41 Ein Werk im richtigen Tempo üben
+
+- **Wo:** Werke › ein Werk, in der Karte mit deiner Stimme (oder bei den
+  Aufnahmen) die Zeile „Metronom“
+- **Voraussetzung:** Die Leitung hat beim Werk ein Tempo eingetragen (L-74).
+  Bei „Ausblenden“ (M-38) fehlt die Zeile.
+- **Schritte:**
+  1. Tippe in der Zeile „Metronom“ auf den Start-Knopf. Sie zeigt Tempo,
+     Takt und Tempobezeichnung, z. B. 92 BPM · 4/4 · Andante.
+  2. Mit Minus und Plus änderst du das Tempo, während es läuft.
+  3. Öffne die Noten deiner Stimme: Das Metronom läuft weiter, unten steuert
+     eine Leiste Tempo und „Metronom stoppen“.
+  4. Für mehr Möglichkeiten tippe auf „Metronom groß öffnen“. Unter
+     „Langsamer üben“ wählst du 60, 75 oder 90 % des Werktempos, „Zurück zu
+     …“ stellt das Werktempo wieder ein.
+- **Ergebnis:** Das Metronom schlägt im Tempo des Werks.
+- **Gut zu wissen:** Tempo und Takt, die du hier änderst, gelten nur, solange
+  das Werk offen ist. Dein eigenes Metronom unter „Mehr“ (M-37) behält sein
+  Tempo. „Unterteilung“, „Klang“ und „Erste Zählzeit betonen“ gelten für
+  beide. Gehst du zur
+  Werkliste zurück, hört das Metronom auf.
