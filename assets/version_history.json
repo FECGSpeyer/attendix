@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.204.1",
+      "date": "24.12.2026",
+      "changes": [
+        "💄 Termine, Mitglieder, Werke und Mehr öffnen wieder mit dem Titel oben, die Gruppenauswahl erscheint beim leichten Herunterwischen"
+      ]
+    },
+    {
       "version": "0.204.0",
       "date": "24.12.2026",
       "changes": [
