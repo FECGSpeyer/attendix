@@ -40,6 +40,12 @@ mit der Flutter-Version aus `.github/workflows/ci.yml` auf (überschreibbar per
 `SHOREBIRD_FLUTTER_VERSION`). Weitere Argumente und Dart-Defines werden nach
 `--` an `flutter build` durchgereicht.
 
+Vorher prüft es mit `tool/check_app_env.sh` die gebündelte `.env.app`: Zeigt
+`SUPABASE_URL` noch auf ein altes `*.supabase.co`-Projekt, bricht der Build ab.
+Die Adresse steckt als Asset in der App, ein Patch kann sie später nicht mehr
+ändern. Lokal kommt `.env.app` aus der `.env`, die `tool/write_app_env.sh`
+liest; dort muss `SUPABASE_URL=https://api.attendix.de` stehen.
+
 ```bash
 # Android → AAB (build/app/outputs/bundle/release/app-release.aab)
 scripts/store_build.sh appbundle <Dart-Defines …>

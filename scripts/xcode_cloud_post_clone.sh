@@ -137,6 +137,7 @@ if any("SERVICE_ROLE" in k for k in keys):
     sys.exit("[xcode-cloud] ERROR: .env.app must never contain SERVICE_ROLE keys.")
 print(f"[xcode-cloud] Verified .env.app keys: {', '.join(sorted(keys))}")
 PY
+bash tool/check_app_env.sh .env.app || fail "SUPABASE_URL in .env.app points at the old supabase.co project. Set SUPABASE_URL=https://api.attendix.de in the Xcode Cloud workflow (or remove it)."
 
 # 4. Decode GoogleService-Info.plist if provided via Xcode Cloud secret.
 #    Both iOS and macOS copy phases read ios/Runner/GoogleService-Info.plist.
