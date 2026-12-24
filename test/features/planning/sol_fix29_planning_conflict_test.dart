@@ -9,6 +9,7 @@
 //    sequence number (never marks a stale copy as current).
 import 'dart:convert';
 
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart' show welcomeTourOffKey;
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/branding_providers.dart';
@@ -208,7 +209,7 @@ void main() {
   }
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({welcomeTourOffKey: true});
     PlanningWriteSync.reset();
   });
 

@@ -50,6 +50,7 @@ import '../../../../shared/widgets/components/components.dart';
 import '../../../songs/presentation/widgets/work/work_files.dart' show rdWorkFilesMinWidth, showRdWorkFilesShortcuts;
 import '../../../practice/data/practice_settings.dart' show practiceSettingsProvider;
 import '../../../practice/presentation/widgets/practice_section.dart';
+import '../../../welcome/presentation/pages/welcome_tour_page.dart' show showWelcomeTour;
 import 'appearance_page.dart' show rdModeName, rdWorldName;
 
 part 'me_page_attendance.dart';
@@ -234,6 +235,15 @@ class RdMePage extends ConsumerWidget {
               title: l10n.settingsHelp,
               onTap: () => context.push('/settings/help'),
             ),
+            // WELCOME_TOUR: the tour from the first start, again on demand.
+            if (!role.isApplicant)
+              RdListRow(
+                key: const Key('me-welcome-tour'),
+                leading: const RdRowIcon(Icons.explore_outlined),
+                title: l10n.welcomeTourReopen,
+                subtitle: l10n.welcomeTourReopenHint,
+                onTap: () => showWelcomeTour(context),
+              ),
             // Keys of the Werk file table: editors on devices with a
             // keyboard (desktop, web); the table shows once the Werk column
             // is wide enough. Kept here, off the main UI.

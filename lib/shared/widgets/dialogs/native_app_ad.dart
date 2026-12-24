@@ -13,6 +13,9 @@ import '../adaptive/adaptive.dart';
 /// SIGNED_IN → `showNativeAppAd`); consumed once the app shell is visible.
 final nativeAppAdPendingProvider = StateProvider<bool>((ref) => false);
 
+/// True while the ad is on screen; the welcome tour waits for it.
+final nativeAppAdShowingProvider = StateProvider<bool>((ref) => false);
+
 /// Store target of the ad, chosen by the user agent like Ionic.
 @immutable
 class NativeAppAdStore {
@@ -80,10 +83,12 @@ class _NativeAppAdGateState extends ConsumerState<NativeAppAdGate> {
     ref.read(nativeAppAdPendingProvider.notifier).state = false;
     if (nativeAppAdWasShown()) return;
     markNativeAppAdShown();
+    final showing = ref.read(nativeAppAdShowingProvider.notifier);
+    showing.state = true;
     showNativeAppAdDialog(
       context,
       NativeAppAdStore.forUserAgent(isIos: isIosUserAgent()),
-    );
+    ).whenComplete(() => showing.state = false);
   }
 
   @override

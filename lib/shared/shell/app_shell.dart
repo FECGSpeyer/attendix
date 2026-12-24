@@ -17,6 +17,7 @@ import '../widgets/dialogs/native_app_ad.dart';
 import '../widgets/layout/root_back_button_scope.dart';
 import '../widgets/layout/route_leave_guard.dart';
 import '../../features/songs/data/import/import_controller.dart';
+import '../../features/welcome/presentation/widgets/welcome_tour_gate.dart';
 import '../../features/songs/presentation/widgets/import/import_widgets.dart' show rdImportTimeLeftText;
 import '../../features/settings/presentation/widgets/manage/manage_entries.dart';
 import '../widgets/components/desktop.dart';
@@ -83,7 +84,7 @@ class RdShell extends ConsumerWidget {
     final pending = ref.watch(rdManagePendingProvider).length;
     final badges = {RdTab.members: pending};
     final width = MediaQuery.sizeOf(context).width;
-    final page = NativeAppAdGate(child: child);
+    final page = WelcomeTourGate(child: NativeAppAdGate(child: child));
     final p = context.rd;
 
     void onSelect(int index) =>

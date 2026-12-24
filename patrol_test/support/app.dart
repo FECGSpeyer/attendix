@@ -1,6 +1,8 @@
 import 'package:attendix/core/providers/locale_provider.dart'
     show appLanguageStorageKey;
 import 'package:attendix/features/auth/presentation/pages/login_page.dart';
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart'
+    show welcomeTourOffKey;
 import 'package:attendix/main.dart' as app;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -14,10 +16,12 @@ const e2ePassword = 'attendix-e2e';
 
 /// Starts the real app and waits for the login page.
 ///
-/// The app language is forced to German, whatever the device says.
+/// The app language is forced to German, whatever the device says, and the
+/// welcome tour of the first start stays closed (N-09 is not a flow yet).
 Future<void> startApp(PatrolIntegrationTester $) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(appLanguageStorageKey, 'de');
+  await prefs.setBool(welcomeTourOffKey, true);
   app.main();
   await $(LoginPage).waitUntilVisible(timeout: const Duration(seconds: 90));
 }

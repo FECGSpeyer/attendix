@@ -494,8 +494,8 @@ Nicht in allgemeinen Gruppen.
   2. Unter „Nachschlagen“ erklärt das „Glossar“ die Begriffe der App.
 - **Ergebnis:** Du findest den passenden Artikel. Begriffe aus dem Glossar
   lassen sich im Text antippen.
-- **Gut zu wissen:** Unter „Mehr“ gibt es außerdem „Feedback geben“ und „Neu in
-  dieser Version“.
+- **Gut zu wissen:** Unter „Mehr“ gibt es außerdem „Rundgang durch die App“
+  (N-09), „Feedback geben“ und „Neu in dieser Version“.
 
 ### M-33 Mein Passwort ändern oder mich ausloggen
 

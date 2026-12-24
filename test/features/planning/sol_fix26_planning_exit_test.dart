@@ -3,6 +3,7 @@
 // that fails keeps the edit as a local draft that is restored on reopening.
 import 'dart:async';
 
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart' show welcomeTourOffKey;
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/features/planning/data/planning_write_sync.dart';
@@ -182,7 +183,7 @@ void main() {
       (await SharedPreferences.getInstance()).getKeys().where((k) => k.startsWith('planning_draft_')).toList();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({welcomeTourOffKey: true});
     PlanningWriteSync.reset();
   });
 
@@ -288,6 +289,7 @@ void main() {
 
   testWidgets('item 3: a draft equal to the stored plan is dropped silently', (tester) async {
     SharedPreferences.setMockInitialValues({
+      welcomeTourOffKey: true,
       'planning_draft_u1_1_7_i0':
           '{"time":"18:00","title":"Probe","fields":[{"id":"a","name":"Einspielen","time":"30"}]}',
     });
@@ -300,6 +302,7 @@ void main() {
 
   testWidgets('item 3: drafts are tenant-scoped', (tester) async {
     SharedPreferences.setMockInitialValues({
+      welcomeTourOffKey: true,
       'planning_draft_u1_2_7_i0': '{"time":"18:00","title":"Fremd","fields":[]}',
     });
     await openInShell(tester);

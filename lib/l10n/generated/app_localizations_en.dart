@@ -27496,4 +27496,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceLeaderUpcomingAbsences => 'Upcoming absences:';
+
+  @override
+  String get welcomeTourBack => 'Back';
+
+  @override
+  String get welcomeTourDoneBody => 'Enjoy the new app!';
+
+  @override
+  String get welcomeTourDoneTipFeedback =>
+      'Missing something? “Send feedback” reaches us directly.';
+
+  @override
+  String get welcomeTourDoneTipHelp =>
+      'Answers to your questions are under “More” › “Help”.';
+
+  @override
+  String get welcomeTourDoneTipReopen =>
+      'You can find the tour again at any time under “More” › “Tour of the app”.';
+
+  @override
+  String get welcomeTourDoneTitle => 'All set';
+
+  @override
+  String get welcomeTourEventsBody =>
+      '“My events” and “Events” are now one. Under “Events” you find “Upcoming” and “Past” and answer right in the list.';
+
+  @override
+  String get welcomeTourEventsBodyLead =>
+      'Under “Events” you find “Upcoming” and “Past”. This is where you create new events, and inside an event you take attendance.';
+
+  @override
+  String get welcomeTourEventsBodyParent =>
+      'Under “Events” you see your children’s events and sign them in or out there.';
+
+  @override
+  String get welcomeTourEventsTipAbsence =>
+      'Away for longer? Enter it once under “More” › “Report absence”.';
+
+  @override
+  String get welcomeTourEventsTipPlans =>
+      'Run sheets without an event are there too, under “Run sheets”.';
+
+  @override
+  String get welcomeTourEventsTitle => 'All events in one tab';
+
+  @override
+  String get welcomeTourFinish => 'Let’s go';
+
+  @override
+  String get welcomeTourFreshBody =>
+      'In one minute we’ll show you where to find things.';
+
+  @override
+  String get welcomeTourFreshEyebrow => 'Welcome to Attendix';
+
+  @override
+  String get welcomeTourFreshTitle => 'Great to have you here';
+
+  @override
+  String get welcomeTourGroupsBody =>
+      'Tap the group name at the top of every main page. Everything the app shows always belongs to the group currently selected.';
+
+  @override
+  String get welcomeTourGroupsTitle => 'Switch groups with one tap';
+
+  @override
+  String get welcomeTourManageBody =>
+      'You find it under “More” and, on the phone, via the slider icon at the top right of “Today”. Its search finds every setting.';
+
+  @override
+  String get welcomeTourManageTip =>
+      'Some things now sit where you need them: approvals in the “Members” tab, export and certificates in “Insights”.';
+
+  @override
+  String welcomeTourManageTitle(Object name) {
+    return 'Administration is now called “$name”';
+  }
+
+  @override
+  String get welcomeTourMoreAbsence => 'Report absence';
+
+  @override
+  String get welcomeTourMoreAppearance => 'Colour themes and dark mode';
+
+  @override
+  String get welcomeTourMoreAssistant => 'Chat assistant: just ask';
+
+  @override
+  String get welcomeTourMoreBody =>
+      'This is where everything that only concerns you lives, for example:';
+
+  @override
+  String get welcomeTourMoreCalendar => 'Subscribe to events in your calendar';
+
+  @override
+  String get welcomeTourMoreNotifications => 'Notifications per group';
+
+  @override
+  String get welcomeTourMorePractice => 'Metronome and tuner';
+
+  @override
+  String get welcomeTourMoreTitle => 'There’s new stuff under “More”';
+
+  @override
+  String get welcomeTourMovedBody =>
+      'Faster, tidier and the same on every device. Everything important is still there, some things have a new place.';
+
+  @override
+  String get welcomeTourMovedEyebrow => 'Welcome to the new app';
+
+  @override
+  String get welcomeTourMovedPointData =>
+      'Your groups, events, pieces and data have moved with you. You don’t need to do anything.';
+
+  @override
+  String get welcomeTourMovedPointDevices =>
+      'The app runs on iPhone, iPad, Android and Mac and in the browser.';
+
+  @override
+  String get welcomeTourMovedPointTour =>
+      'In one minute we’ll show you what has changed the most.';
+
+  @override
+  String get welcomeTourMovedTitle => 'Attendix has been completely rebuilt';
+
+  @override
+  String get welcomeTourNext => 'Next';
+
+  @override
+  String welcomeTourProgress(Object current, Object total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get welcomeTourReopen => 'Tour of the app';
+
+  @override
+  String get welcomeTourReopenHint => 'The biggest changes in one minute';
+
+  @override
+  String get welcomeTourSkip => 'Skip';
+
+  @override
+  String get welcomeTourStart => 'Start the tour';
+
+  @override
+  String get welcomeTourTodayBody =>
+      'Instead of the dashboard you see your next event right away and accept or decline it with one tap.';
+
+  @override
+  String get welcomeTourTodayBodyLead =>
+      'Instead of the dashboard you see the next event, who has accepted and what needs your attention right now.';
+
+  @override
+  String get welcomeTourTodayTipBell =>
+      'The bell at the top right holds your notifications.';
+
+  @override
+  String get welcomeTourTodayTipCustomize =>
+      'At the very bottom, “Customize Today” lets you choose what you see on “Today”.';
+
+  @override
+  String get welcomeTourTodayTitle => '“Today” is your start page';
 }

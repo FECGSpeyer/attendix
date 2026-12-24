@@ -43251,6 +43251,282 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Anstehende Abwesenheiten:'**
   String get voiceLeaderUpcomingAbsences;
+
+  /// welcomeTour.back
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get welcomeTourBack;
+
+  /// welcomeTour.doneBody
+  ///
+  /// In de, this message translates to:
+  /// **'Viel Freude mit der neuen App!'**
+  String get welcomeTourDoneBody;
+
+  /// welcomeTour.doneTipFeedback
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlt dir etwas? Über „Feedback geben“ erreichst du uns direkt.'**
+  String get welcomeTourDoneTipFeedback;
+
+  /// welcomeTour.doneTipHelp
+  ///
+  /// In de, this message translates to:
+  /// **'Antworten auf deine Fragen gibt es unter „Mehr“ › „Hilfe“.'**
+  String get welcomeTourDoneTipHelp;
+
+  /// welcomeTour.doneTipReopen
+  ///
+  /// In de, this message translates to:
+  /// **'Den Rundgang findest du jederzeit unter „Mehr“ › „Rundgang durch die App“.'**
+  String get welcomeTourDoneTipReopen;
+
+  /// welcomeTour.doneTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Alles bereit'**
+  String get welcomeTourDoneTitle;
+
+  /// welcomeTour.eventsBody
+  ///
+  /// In de, this message translates to:
+  /// **'„Meine Termine“ und „Termine“ sind jetzt eins. Unter „Termine“ findest du „Kommend“ und „Vergangen“ und antwortest direkt in der Liste.'**
+  String get welcomeTourEventsBody;
+
+  /// welcomeTour.eventsBodyLead
+  ///
+  /// In de, this message translates to:
+  /// **'Unter „Termine“ findest du „Kommend“ und „Vergangen“. Hier legst du neue Termine an, und im Termin erfasst du die Anwesenheit.'**
+  String get welcomeTourEventsBodyLead;
+
+  /// welcomeTour.eventsBodyParent
+  ///
+  /// In de, this message translates to:
+  /// **'Unter „Termine“ siehst du die Termine deiner Kinder und meldest sie dort an oder ab.'**
+  String get welcomeTourEventsBodyParent;
+
+  /// welcomeTour.eventsTipAbsence
+  ///
+  /// In de, this message translates to:
+  /// **'Länger weg? Trag es einmal unter „Mehr“ › „Abwesenheit eintragen“ ein.'**
+  String get welcomeTourEventsTipAbsence;
+
+  /// welcomeTour.eventsTipPlans
+  ///
+  /// In de, this message translates to:
+  /// **'Ablaufpläne ohne Termin liegen dort unter „Ablaufpläne“.'**
+  String get welcomeTourEventsTipPlans;
+
+  /// welcomeTour.eventsTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Termine in einem Reiter'**
+  String get welcomeTourEventsTitle;
+
+  /// welcomeTour.finish
+  ///
+  /// In de, this message translates to:
+  /// **'Los geht’s'**
+  String get welcomeTourFinish;
+
+  /// welcomeTour.freshBody
+  ///
+  /// In de, this message translates to:
+  /// **'In einer Minute zeigen wir dir, wo du was findest.'**
+  String get welcomeTourFreshBody;
+
+  /// welcomeTour.freshEyebrow
+  ///
+  /// In de, this message translates to:
+  /// **'Willkommen bei Attendix'**
+  String get welcomeTourFreshEyebrow;
+
+  /// welcomeTour.freshTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Schön, dass du da bist'**
+  String get welcomeTourFreshTitle;
+
+  /// welcomeTour.groupsBody
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe oben auf jeder Hauptseite auf den Namen der Gruppe. Alles, was die App zeigt, gehört immer zur gerade gewählten Gruppe.'**
+  String get welcomeTourGroupsBody;
+
+  /// welcomeTour.groupsTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe wechseln mit einem Tipp'**
+  String get welcomeTourGroupsTitle;
+
+  /// welcomeTour.manageBody
+  ///
+  /// In de, this message translates to:
+  /// **'Du findest sie unter „Mehr“ und auf dem Handy über das Regler-Symbol oben rechts auf „Heute“. Die Suche dort findet jede Einstellung.'**
+  String get welcomeTourManageBody;
+
+  /// welcomeTour.manageTip
+  ///
+  /// In de, this message translates to:
+  /// **'Manches sitzt jetzt dort, wo du es brauchst: Freigaben im Reiter „Mitglieder“, Export und Urkunden in der „Auswertung“.'**
+  String get welcomeTourManageTip;
+
+  /// welcomeTour.manageTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Die Verwaltung heißt jetzt „{name}“'**
+  String welcomeTourManageTitle(Object name);
+
+  /// welcomeTour.moreAbsence
+  ///
+  /// In de, this message translates to:
+  /// **'Abwesenheit eintragen'**
+  String get welcomeTourMoreAbsence;
+
+  /// welcomeTour.moreAppearance
+  ///
+  /// In de, this message translates to:
+  /// **'Farbwelten und Dunkelmodus'**
+  String get welcomeTourMoreAppearance;
+
+  /// welcomeTour.moreAssistant
+  ///
+  /// In de, this message translates to:
+  /// **'Chat-Assistent: einfach fragen'**
+  String get welcomeTourMoreAssistant;
+
+  /// welcomeTour.moreBody
+  ///
+  /// In de, this message translates to:
+  /// **'Hier liegt alles, was nur dich betrifft, zum Beispiel:'**
+  String get welcomeTourMoreBody;
+
+  /// welcomeTour.moreCalendar
+  ///
+  /// In de, this message translates to:
+  /// **'Termine im Kalender abonnieren'**
+  String get welcomeTourMoreCalendar;
+
+  /// welcomeTour.moreNotifications
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen je Gruppe'**
+  String get welcomeTourMoreNotifications;
+
+  /// welcomeTour.morePractice
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom und Stimmgerät'**
+  String get welcomeTourMorePractice;
+
+  /// welcomeTour.moreTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Unter „Mehr“ gibt es Neues'**
+  String get welcomeTourMoreTitle;
+
+  /// welcomeTour.movedBody
+  ///
+  /// In de, this message translates to:
+  /// **'Schneller, aufgeräumter und auf jedem Gerät gleich. Alles Wichtige ist noch da, manches sitzt an einem neuen Platz.'**
+  String get welcomeTourMovedBody;
+
+  /// welcomeTour.movedEyebrow
+  ///
+  /// In de, this message translates to:
+  /// **'Willkommen in der neuen App'**
+  String get welcomeTourMovedEyebrow;
+
+  /// welcomeTour.movedPointData
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Gruppen, Termine, Werke und Daten sind mit umgezogen. Du musst nichts tun.'**
+  String get welcomeTourMovedPointData;
+
+  /// welcomeTour.movedPointDevices
+  ///
+  /// In de, this message translates to:
+  /// **'Die App läuft auf iPhone, iPad, Android und Mac und im Browser.'**
+  String get welcomeTourMovedPointDevices;
+
+  /// welcomeTour.movedPointTour
+  ///
+  /// In de, this message translates to:
+  /// **'In einer Minute zeigen wir dir, was sich am meisten geändert hat.'**
+  String get welcomeTourMovedPointTour;
+
+  /// welcomeTour.movedTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Attendix ist komplett neu gebaut'**
+  String get welcomeTourMovedTitle;
+
+  /// welcomeTour.next
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get welcomeTourNext;
+
+  /// welcomeTour.progress
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {current} von {total}'**
+  String welcomeTourProgress(Object current, Object total);
+
+  /// welcomeTour.reopen
+  ///
+  /// In de, this message translates to:
+  /// **'Rundgang durch die App'**
+  String get welcomeTourReopen;
+
+  /// welcomeTour.reopenHint
+  ///
+  /// In de, this message translates to:
+  /// **'Die wichtigsten Neuerungen in einer Minute'**
+  String get welcomeTourReopenHint;
+
+  /// welcomeTour.skip
+  ///
+  /// In de, this message translates to:
+  /// **'Überspringen'**
+  String get welcomeTourSkip;
+
+  /// welcomeTour.start
+  ///
+  /// In de, this message translates to:
+  /// **'Rundgang starten'**
+  String get welcomeTourStart;
+
+  /// welcomeTour.todayBody
+  ///
+  /// In de, this message translates to:
+  /// **'Statt des Dashboards siehst du hier gleich deinen nächsten Termin und sagst mit einem Tipp zu oder ab.'**
+  String get welcomeTourTodayBody;
+
+  /// welcomeTour.todayBodyLead
+  ///
+  /// In de, this message translates to:
+  /// **'Statt des Dashboards siehst du hier den nächsten Termin, wer zugesagt hat und was gerade deine Aufmerksamkeit braucht.'**
+  String get welcomeTourTodayBodyLead;
+
+  /// welcomeTour.todayTipBell
+  ///
+  /// In de, this message translates to:
+  /// **'Oben rechts liegt die Glocke mit deinen Benachrichtigungen.'**
+  String get welcomeTourTodayTipBell;
+
+  /// welcomeTour.todayTipCustomize
+  ///
+  /// In de, this message translates to:
+  /// **'Ganz unten bestimmst du über „Heute anpassen“, was du auf „Heute“ siehst.'**
+  String get welcomeTourTodayTipCustomize;
+
+  /// welcomeTour.todayTitle
+  ///
+  /// In de, this message translates to:
+  /// **'„Heute“ ist deine Startseite'**
+  String get welcomeTourTodayTitle;
 }
 
 class _AppLocalizationsDelegate

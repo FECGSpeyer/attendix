@@ -1,5 +1,6 @@
 // Renders a page the way main.dart shows it and compares it with its golden
 // image. See test/golden/README.md.
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart' show welcomeTourOffKey;
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/providers/account_switch_providers.dart';
 import 'package:attendix/core/providers/connectivity_provider.dart';
@@ -55,7 +56,7 @@ Future<void> pumpGolden(
   TextScaler? textScaler,
   TargetPlatform platform = TargetPlatform.iOS,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({welcomeTourOffKey: true});
   tester.view.physicalSize = size * pixelRatio;
   tester.view.devicePixelRatio = pixelRatio;
   addTearDown(tester.view.reset);

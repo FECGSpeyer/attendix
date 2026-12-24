@@ -27756,4 +27756,168 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get voiceLeaderUpcomingAbsences => 'Anstehende Abwesenheiten:';
+
+  @override
+  String get welcomeTourBack => 'Zurück';
+
+  @override
+  String get welcomeTourDoneBody => 'Viel Freude mit der neuen App!';
+
+  @override
+  String get welcomeTourDoneTipFeedback =>
+      'Fehlt dir etwas? Über „Feedback geben“ erreichst du uns direkt.';
+
+  @override
+  String get welcomeTourDoneTipHelp =>
+      'Antworten auf deine Fragen gibt es unter „Mehr“ › „Hilfe“.';
+
+  @override
+  String get welcomeTourDoneTipReopen =>
+      'Den Rundgang findest du jederzeit unter „Mehr“ › „Rundgang durch die App“.';
+
+  @override
+  String get welcomeTourDoneTitle => 'Alles bereit';
+
+  @override
+  String get welcomeTourEventsBody =>
+      '„Meine Termine“ und „Termine“ sind jetzt eins. Unter „Termine“ findest du „Kommend“ und „Vergangen“ und antwortest direkt in der Liste.';
+
+  @override
+  String get welcomeTourEventsBodyLead =>
+      'Unter „Termine“ findest du „Kommend“ und „Vergangen“. Hier legst du neue Termine an, und im Termin erfasst du die Anwesenheit.';
+
+  @override
+  String get welcomeTourEventsBodyParent =>
+      'Unter „Termine“ siehst du die Termine deiner Kinder und meldest sie dort an oder ab.';
+
+  @override
+  String get welcomeTourEventsTipAbsence =>
+      'Länger weg? Trag es einmal unter „Mehr“ › „Abwesenheit eintragen“ ein.';
+
+  @override
+  String get welcomeTourEventsTipPlans =>
+      'Ablaufpläne ohne Termin liegen dort unter „Ablaufpläne“.';
+
+  @override
+  String get welcomeTourEventsTitle => 'Alle Termine in einem Reiter';
+
+  @override
+  String get welcomeTourFinish => 'Los geht’s';
+
+  @override
+  String get welcomeTourFreshBody =>
+      'In einer Minute zeigen wir dir, wo du was findest.';
+
+  @override
+  String get welcomeTourFreshEyebrow => 'Willkommen bei Attendix';
+
+  @override
+  String get welcomeTourFreshTitle => 'Schön, dass du da bist';
+
+  @override
+  String get welcomeTourGroupsBody =>
+      'Tippe oben auf jeder Hauptseite auf den Namen der Gruppe. Alles, was die App zeigt, gehört immer zur gerade gewählten Gruppe.';
+
+  @override
+  String get welcomeTourGroupsTitle => 'Gruppe wechseln mit einem Tipp';
+
+  @override
+  String get welcomeTourManageBody =>
+      'Du findest sie unter „Mehr“ und auf dem Handy über das Regler-Symbol oben rechts auf „Heute“. Die Suche dort findet jede Einstellung.';
+
+  @override
+  String get welcomeTourManageTip =>
+      'Manches sitzt jetzt dort, wo du es brauchst: Freigaben im Reiter „Mitglieder“, Export und Urkunden in der „Auswertung“.';
+
+  @override
+  String welcomeTourManageTitle(Object name) {
+    return 'Die Verwaltung heißt jetzt „$name“';
+  }
+
+  @override
+  String get welcomeTourMoreAbsence => 'Abwesenheit eintragen';
+
+  @override
+  String get welcomeTourMoreAppearance => 'Farbwelten und Dunkelmodus';
+
+  @override
+  String get welcomeTourMoreAssistant => 'Chat-Assistent: einfach fragen';
+
+  @override
+  String get welcomeTourMoreBody =>
+      'Hier liegt alles, was nur dich betrifft, zum Beispiel:';
+
+  @override
+  String get welcomeTourMoreCalendar => 'Termine im Kalender abonnieren';
+
+  @override
+  String get welcomeTourMoreNotifications => 'Benachrichtigungen je Gruppe';
+
+  @override
+  String get welcomeTourMorePractice => 'Metronom und Stimmgerät';
+
+  @override
+  String get welcomeTourMoreTitle => 'Unter „Mehr“ gibt es Neues';
+
+  @override
+  String get welcomeTourMovedBody =>
+      'Schneller, aufgeräumter und auf jedem Gerät gleich. Alles Wichtige ist noch da, manches sitzt an einem neuen Platz.';
+
+  @override
+  String get welcomeTourMovedEyebrow => 'Willkommen in der neuen App';
+
+  @override
+  String get welcomeTourMovedPointData =>
+      'Deine Gruppen, Termine, Werke und Daten sind mit umgezogen. Du musst nichts tun.';
+
+  @override
+  String get welcomeTourMovedPointDevices =>
+      'Die App läuft auf iPhone, iPad, Android und Mac und im Browser.';
+
+  @override
+  String get welcomeTourMovedPointTour =>
+      'In einer Minute zeigen wir dir, was sich am meisten geändert hat.';
+
+  @override
+  String get welcomeTourMovedTitle => 'Attendix ist komplett neu gebaut';
+
+  @override
+  String get welcomeTourNext => 'Weiter';
+
+  @override
+  String welcomeTourProgress(Object current, Object total) {
+    return 'Schritt $current von $total';
+  }
+
+  @override
+  String get welcomeTourReopen => 'Rundgang durch die App';
+
+  @override
+  String get welcomeTourReopenHint =>
+      'Die wichtigsten Neuerungen in einer Minute';
+
+  @override
+  String get welcomeTourSkip => 'Überspringen';
+
+  @override
+  String get welcomeTourStart => 'Rundgang starten';
+
+  @override
+  String get welcomeTourTodayBody =>
+      'Statt des Dashboards siehst du hier gleich deinen nächsten Termin und sagst mit einem Tipp zu oder ab.';
+
+  @override
+  String get welcomeTourTodayBodyLead =>
+      'Statt des Dashboards siehst du hier den nächsten Termin, wer zugesagt hat und was gerade deine Aufmerksamkeit braucht.';
+
+  @override
+  String get welcomeTourTodayTipBell =>
+      'Oben rechts liegt die Glocke mit deinen Benachrichtigungen.';
+
+  @override
+  String get welcomeTourTodayTipCustomize =>
+      'Ganz unten bestimmst du über „Heute anpassen“, was du auf „Heute“ siehst.';
+
+  @override
+  String get welcomeTourTodayTitle => '„Heute“ ist deine Startseite';
 }
