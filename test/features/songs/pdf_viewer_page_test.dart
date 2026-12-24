@@ -7,6 +7,7 @@ import 'package:attendix/features/songs/presentation/widgets/pdf_viewer_page.dar
 import 'package:attendix/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:pdfx/pdfx.dart';
@@ -107,7 +108,7 @@ void main() {
     }
   }
 
-  Widget app() => MaterialApp(
+  Widget app() => ProviderScope(child: MaterialApp(
         locale: const Locale('de'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -125,7 +126,7 @@ void main() {
             ),
           ),
         ),
-      );
+      ));
 
   testWidgets('opens as a full-screen page, not as a bottom sheet', (tester) async {
     await tester.pumpWidget(app());
@@ -365,11 +366,13 @@ void main() {
       PdfViewerPage.debugIsWebOverride = true;
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       await _withPdf(() async {
-        await tester.pumpWidget(MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const PdfViewerPage(url: 'https://example.invalid/x', fileName: ' '),
+        await tester.pumpWidget(ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const PdfViewerPage(url: 'https://example.invalid/x', fileName: ' '),
+          ),
         ));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
         await settle(tester);

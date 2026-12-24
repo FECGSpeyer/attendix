@@ -84,6 +84,19 @@ mixin _$Song {
   @JsonKey(name: 'collection_id', includeToJson: false)
   int? get collectionId => throw _privateConstructorUsedError;
 
+  /// Tempo in beats per minute (`songs.tempo_bpm`), see [tempoBeat].
+  @JsonKey(name: 'tempo_bpm')
+  int? get tempoBpm => throw _privateConstructorUsedError;
+
+  /// Time signature such as `4/4` or `6/8` (`songs.time_signature`).
+  @JsonKey(name: 'time_signature')
+  String? get timeSignature => throw _privateConstructorUsedError;
+
+  /// Note the tempo counts (`songs.tempo_beat`): half, quarter,
+  /// dotted_quarter or eighth; null = default of the time signature.
+  @JsonKey(name: 'tempo_beat')
+  String? get tempoBeat => throw _privateConstructorUsedError;
+
   /// Serializes this Song to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
@@ -129,6 +142,9 @@ abstract class $SongCopyWith<$Res> {
     )
     SongCopiedFrom? copiedFrom,
     @JsonKey(name: 'collection_id', includeToJson: false) int? collectionId,
+    @JsonKey(name: 'tempo_bpm') int? tempoBpm,
+    @JsonKey(name: 'time_signature') String? timeSignature,
+    @JsonKey(name: 'tempo_beat') String? tempoBeat,
   });
 
   $BeamerFileCopyWith<$Res>? get beamerFile;
@@ -173,6 +189,9 @@ class _$SongCopyWithImpl<$Res, $Val extends Song>
     Object? beamerFile = freezed,
     Object? copiedFrom = freezed,
     Object? collectionId = freezed,
+    Object? tempoBpm = freezed,
+    Object? timeSignature = freezed,
+    Object? tempoBeat = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -291,6 +310,21 @@ class _$SongCopyWithImpl<$Res, $Val extends Song>
                     ? _value.collectionId
                     : collectionId // ignore: cast_nullable_to_non_nullable
                         as int?,
+            tempoBpm:
+                freezed == tempoBpm
+                    ? _value.tempoBpm
+                    : tempoBpm // ignore: cast_nullable_to_non_nullable
+                        as int?,
+            timeSignature:
+                freezed == timeSignature
+                    ? _value.timeSignature
+                    : timeSignature // ignore: cast_nullable_to_non_nullable
+                        as String?,
+            tempoBeat:
+                freezed == tempoBeat
+                    ? _value.tempoBeat
+                    : tempoBeat // ignore: cast_nullable_to_non_nullable
+                        as String?,
           )
           as $Val,
     );
@@ -364,6 +398,9 @@ abstract class _$$SongImplCopyWith<$Res> implements $SongCopyWith<$Res> {
     )
     SongCopiedFrom? copiedFrom,
     @JsonKey(name: 'collection_id', includeToJson: false) int? collectionId,
+    @JsonKey(name: 'tempo_bpm') int? tempoBpm,
+    @JsonKey(name: 'time_signature') String? timeSignature,
+    @JsonKey(name: 'tempo_beat') String? tempoBeat,
   });
 
   @override
@@ -407,6 +444,9 @@ class __$$SongImplCopyWithImpl<$Res>
     Object? beamerFile = freezed,
     Object? copiedFrom = freezed,
     Object? collectionId = freezed,
+    Object? tempoBpm = freezed,
+    Object? timeSignature = freezed,
+    Object? tempoBeat = freezed,
   }) {
     return _then(
       _$SongImpl(
@@ -525,6 +565,21 @@ class __$$SongImplCopyWithImpl<$Res>
                 ? _value.collectionId
                 : collectionId // ignore: cast_nullable_to_non_nullable
                     as int?,
+        tempoBpm:
+            freezed == tempoBpm
+                ? _value.tempoBpm
+                : tempoBpm // ignore: cast_nullable_to_non_nullable
+                    as int?,
+        timeSignature:
+            freezed == timeSignature
+                ? _value.timeSignature
+                : timeSignature // ignore: cast_nullable_to_non_nullable
+                    as String?,
+        tempoBeat:
+            freezed == tempoBeat
+                ? _value.tempoBeat
+                : tempoBeat // ignore: cast_nullable_to_non_nullable
+                    as String?,
       ),
     );
   }
@@ -565,6 +620,9 @@ class _$SongImpl implements _Song {
     )
     this.copiedFrom,
     @JsonKey(name: 'collection_id', includeToJson: false) this.collectionId,
+    @JsonKey(name: 'tempo_bpm') this.tempoBpm,
+    @JsonKey(name: 'time_signature') this.timeSignature,
+    @JsonKey(name: 'tempo_beat') this.tempoBeat,
   }) : _instrumentIds = instrumentIds,
        _files = files,
        _categoryIds = categoryIds,
@@ -695,9 +753,25 @@ class _$SongImpl implements _Song {
   @JsonKey(name: 'collection_id', includeToJson: false)
   final int? collectionId;
 
+  /// Tempo in beats per minute (`songs.tempo_bpm`), see [tempoBeat].
+  @override
+  @JsonKey(name: 'tempo_bpm')
+  final int? tempoBpm;
+
+  /// Time signature such as `4/4` or `6/8` (`songs.time_signature`).
+  @override
+  @JsonKey(name: 'time_signature')
+  final String? timeSignature;
+
+  /// Note the tempo counts (`songs.tempo_beat`): half, quarter,
+  /// dotted_quarter or eighth; null = default of the time signature.
+  @override
+  @JsonKey(name: 'tempo_beat')
+  final String? tempoBeat;
+
   @override
   String toString() {
-    return 'Song(id: $id, tenantId: $tenantId, name: $name, number: $number, prefix: $prefix, withChoir: $withChoir, withSolo: $withSolo, lastSung: $lastSung, nextPlanned: $nextPlanned, link: $link, conductor: $conductor, composer: $composer, legacyId: $legacyId, instrumentIds: $instrumentIds, files: $files, difficulty: $difficulty, category: $category, categoryIds: $categoryIds, additionalFields: $additionalFields, createdAt: $createdAt, beamerFile: $beamerFile, copiedFrom: $copiedFrom, collectionId: $collectionId)';
+    return 'Song(id: $id, tenantId: $tenantId, name: $name, number: $number, prefix: $prefix, withChoir: $withChoir, withSolo: $withSolo, lastSung: $lastSung, nextPlanned: $nextPlanned, link: $link, conductor: $conductor, composer: $composer, legacyId: $legacyId, instrumentIds: $instrumentIds, files: $files, difficulty: $difficulty, category: $category, categoryIds: $categoryIds, additionalFields: $additionalFields, createdAt: $createdAt, beamerFile: $beamerFile, copiedFrom: $copiedFrom, collectionId: $collectionId, tempoBpm: $tempoBpm, timeSignature: $timeSignature, tempoBeat: $tempoBeat)';
   }
 
   @override
@@ -750,7 +824,13 @@ class _$SongImpl implements _Song {
             (identical(other.copiedFrom, copiedFrom) ||
                 other.copiedFrom == copiedFrom) &&
             (identical(other.collectionId, collectionId) ||
-                other.collectionId == collectionId));
+                other.collectionId == collectionId) &&
+            (identical(other.tempoBpm, tempoBpm) ||
+                other.tempoBpm == tempoBpm) &&
+            (identical(other.timeSignature, timeSignature) ||
+                other.timeSignature == timeSignature) &&
+            (identical(other.tempoBeat, tempoBeat) ||
+                other.tempoBeat == tempoBeat));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -780,6 +860,9 @@ class _$SongImpl implements _Song {
     beamerFile,
     copiedFrom,
     collectionId,
+    tempoBpm,
+    timeSignature,
+    tempoBeat,
   ]);
 
   /// Create a copy of Song
@@ -830,6 +913,9 @@ abstract class _Song implements Song {
     final SongCopiedFrom? copiedFrom,
     @JsonKey(name: 'collection_id', includeToJson: false)
     final int? collectionId,
+    @JsonKey(name: 'tempo_bpm') final int? tempoBpm,
+    @JsonKey(name: 'time_signature') final String? timeSignature,
+    @JsonKey(name: 'tempo_beat') final String? tempoBeat,
   }) = _$SongImpl;
 
   factory _Song.fromJson(Map<String, dynamic> json) = _$SongImpl.fromJson;
@@ -918,6 +1004,22 @@ abstract class _Song implements Song {
   @override
   @JsonKey(name: 'collection_id', includeToJson: false)
   int? get collectionId;
+
+  /// Tempo in beats per minute (`songs.tempo_bpm`), see [tempoBeat].
+  @override
+  @JsonKey(name: 'tempo_bpm')
+  int? get tempoBpm;
+
+  /// Time signature such as `4/4` or `6/8` (`songs.time_signature`).
+  @override
+  @JsonKey(name: 'time_signature')
+  String? get timeSignature;
+
+  /// Note the tempo counts (`songs.tempo_beat`): half, quarter,
+  /// dotted_quarter or eighth; null = default of the time signature.
+  @override
+  @JsonKey(name: 'tempo_beat')
+  String? get tempoBeat;
 
   /// Create a copy of Song
   /// with the given fields replaced by the non-null parameter values.

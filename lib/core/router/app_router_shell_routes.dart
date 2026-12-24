@@ -256,6 +256,16 @@ List<RouteBase> _redesignShellRoutes(Ref ref) => [
           }
           return MaterialPage<void>(key: state.pageKey, child: detail ?? const RdWorksPage());
         },
+        routes: [
+          GoRoute(
+            path: 'metronom',
+            name: 'redesignWorkMetronome',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              return MetronomePage(key: ValueKey('rd-work-metronome-$id'), songId: id);
+            },
+          ),
+        ],
       ),
     ],
   ),

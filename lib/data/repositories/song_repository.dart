@@ -256,6 +256,9 @@ abstract class _SongRepositoryCore extends BaseRepository
           'additional_fields': song.additionalFields,
         // Only set when the database has Sammlungen (never sent otherwise).
         if (song.collectionId != null) 'collection_id': song.collectionId,
+        if (song.tempoBpm != null) 'tempo_bpm': song.tempoBpm,
+        if (song.timeSignature != null) 'time_signature': song.timeSignature,
+        if (song.tempoBeat != null) 'tempo_beat': song.tempoBeat,
       };
       // Set tenant ID (effective song tenant)
       data['tenantId'] = songTenantId;

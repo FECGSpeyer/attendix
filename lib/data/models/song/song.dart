@@ -46,6 +46,13 @@ class Song with _$Song {
     /// Written only by [SongRepository.moveSongToCollection] and on create,
     /// never by Song updates (the column may not exist yet).
     @JsonKey(name: 'collection_id', includeToJson: false) int? collectionId,
+    /// Tempo in beats per minute (`songs.tempo_bpm`), see [tempoBeat].
+    @JsonKey(name: 'tempo_bpm') int? tempoBpm,
+    /// Time signature such as `4/4` or `6/8` (`songs.time_signature`).
+    @JsonKey(name: 'time_signature') String? timeSignature,
+    /// Note the tempo counts (`songs.tempo_beat`): half, quarter,
+    /// dotted_quarter or eighth; null = default of the time signature.
+    @JsonKey(name: 'tempo_beat') String? tempoBeat,
   }) = _Song;
 
   factory Song.fromJson(Map<String, dynamic> json) => _$SongFromJson(json);

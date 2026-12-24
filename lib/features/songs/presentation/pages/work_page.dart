@@ -38,6 +38,10 @@ import '../../../../shared/widgets/components/split_view.dart';
 import '../../../../shared/widgets/audio_player/audio_player_widget.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart' show RdInfoCard;
+import '../../../practice/data/metronome_engine.dart' show MetronomeBeat, MetronomeMeter, clampBpm;
+import '../../../practice/data/practice_settings.dart' show practiceSettingsProvider;
+import '../../../practice/presentation/widgets/metronome_labels.dart' show metronomeTempoLabel;
+import '../../../practice/presentation/widgets/song_metronome_row.dart';
 import '../../../../core/services/song_file_removed.dart';
 import '../../data/removed_files.dart';
 import '../widgets/work/work_file_actions.dart';
@@ -70,7 +74,11 @@ class RdWorkPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The real width of this page (window minus side bar and split list).
-    return LayoutBuilder(builder: (context, constraints) => _content(context, ref, constraints.maxWidth));
+    // The metronome of this Werk stops when the page closes.
+    return SongMetronomeScope(
+      songId: songId,
+      child: LayoutBuilder(builder: (context, constraints) => _content(context, ref, constraints.maxWidth)),
+    );
   }
 
   Widget _content(BuildContext context, WidgetRef ref, double width) {
@@ -203,6 +211,10 @@ class RdWorkPage extends ConsumerWidget {
         ),
       if (recording != null)
         _RecordingRow(song: song, file: recording, onMore: (button) => cardMore(button, recording)),
+      // Werk tempo: start the metronome right here (Mehr › Metronom keeps
+      // its own setting).
+      if (!data.isPublic && showSongMetronome(song, ref.watch(practiceSettingsProvider.select((s) => s.mode))))
+        SongMetronomeRow(song: song),
     ];
     Future<void> pick() => _pickFiles(context, ref, data);
     // Mac app: a file opened in Sibelius or Word through Attendix opens

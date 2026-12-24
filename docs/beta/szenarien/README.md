@@ -8,11 +8,11 @@ Szenario aufgebaut ist und welche Regeln gelten, steht in der
 
 | Rolle | Kürzel | Datei | Szenarien |
 |-------|:------:|-------|:---------:|
-| Mitglied | `M` | [mitglied.md](mitglied.md) | 33 |
+| Mitglied | `M` | [mitglied.md](mitglied.md) | 34 |
 | Stimmführer | `S` | [stimmfuehrer.md](stimmfuehrer.md) | 3 |
 | Helfer | `H` | [helfer.md](helfer.md) | 15 |
 | Beobachter | `B` | [beobachter.md](beobachter.md) | 5 |
-| Leitung (Verantwortlicher und Administrator) | `L` | [leitung.md](leitung.md) | 66 |
+| Leitung (Verantwortlicher und Administrator) | `L` | [leitung.md](leitung.md) | 67 |
 | nur Administrator | `A` | [admin.md](admin.md) | 10 |
 | Elternteil | `E` | [eltern.md](eltern.md) | 11 |
 | Neu dabei (Registrieren, Beitreten, Bewerber) | `N` | [neu-dabei.md](neu-dabei.md) | 7 |

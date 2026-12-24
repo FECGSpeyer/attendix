@@ -11165,18 +11165,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceAccent => 'Accent the first beat';
 
   @override
+  String practiceBackToSongTempo(Object bpm) {
+    return 'Back to $bpm';
+  }
+
+  @override
+  String get practiceBeatDottedQuarter => 'Dotted quarter';
+
+  @override
+  String get practiceBeatEighth => 'Eighth note';
+
+  @override
+  String get practiceBeatHalf => 'Half note';
+
+  @override
   String practiceBeatOf(Object beat, Object count) {
     return 'Beat $beat of $count';
   }
 
   @override
+  String get practiceBeatQuarter => 'Quarter note';
+
+  @override
+  String get practiceBeatUnit => 'Beat';
+
+  @override
   String get practiceBpm => 'BPM';
+
+  @override
+  String get practiceEditBeatReference => 'Tempo counts';
+
+  @override
+  String get practiceEditBpmHint => 'e.g. 92';
+
+  @override
+  String practiceEditBpmRange(Object min, Object max) {
+    return 'Tempo between $min and $max BPM';
+  }
+
+  @override
+  String get practiceEditHint =>
+      'Members see the tempo on the piece and can start the metronome there. Leave empty if there is no fixed tempo.';
+
+  @override
+  String get practiceEditListen => 'Listen';
+
+  @override
+  String get practiceEditSection => 'Tempo & time signature';
 
   @override
   String get practiceFaster => 'Faster';
 
   @override
   String get practiceMeter => 'Time signature';
+
+  @override
+  String get practiceMeterNone => 'None';
 
   @override
   String get practiceMetronome => 'Metronome';
@@ -11219,6 +11263,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceSlower => 'Slower';
+
+  @override
+  String get practiceSlowerPractice => 'Practise slower';
+
+  @override
+  String get practiceSongBackToWork => 'Piece';
+
+  @override
+  String get practiceSongOpenLarge => 'Open large metronome';
+
+  @override
+  String get practiceSongSessionHint =>
+      'Opened from the piece: changes apply only now. Your own metronome under “More” keeps its setting.';
+
+  @override
+  String get practiceSongStart => 'Start metronome at the piece\'s tempo';
+
+  @override
+  String get practiceSongStop => 'Stop metronome';
+
+  @override
+  String practiceSongTempo(Object tempo) {
+    return 'Piece tempo $tempo';
+  }
 
   @override
   String get practiceSound => 'Sound';
@@ -11264,6 +11332,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceTempo => 'Tempo';
+
+  @override
+  String practiceTempoLabel(Object bpm, Object meter) {
+    return '$bpm BPM · $meter';
+  }
+
+  @override
+  String practiceTempoLabelBeat(Object bpm, Object beat, Object meter) {
+    return '$bpm BPM ($beat) · $meter';
+  }
+
+  @override
+  String practiceTempoOnly(Object bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String practiceTempoOnlyBeat(Object bpm, Object beat) {
+    return '$bpm BPM ($beat)';
+  }
+
+  @override
+  String get practiceTimeSignature => 'Time signature';
 
   @override
   String get practiceTuner => 'Tuner';

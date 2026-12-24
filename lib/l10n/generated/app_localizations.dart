@@ -18091,17 +18091,89 @@ abstract class AppLocalizations {
   /// **'Erste Zählzeit betonen'**
   String get practiceAccent;
 
+  /// practice.backToSongTempo
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zu {bpm}'**
+  String practiceBackToSongTempo(Object bpm);
+
+  /// practice.beatDottedQuarter
+  ///
+  /// In de, this message translates to:
+  /// **'Punktierte Viertel'**
+  String get practiceBeatDottedQuarter;
+
+  /// practice.beatEighth
+  ///
+  /// In de, this message translates to:
+  /// **'Achtel'**
+  String get practiceBeatEighth;
+
+  /// practice.beatHalf
+  ///
+  /// In de, this message translates to:
+  /// **'Halbe'**
+  String get practiceBeatHalf;
+
   /// practice.beatOf
   ///
   /// In de, this message translates to:
   /// **'Schlag {beat} von {count}'**
   String practiceBeatOf(Object beat, Object count);
 
+  /// practice.beatQuarter
+  ///
+  /// In de, this message translates to:
+  /// **'Viertel'**
+  String get practiceBeatQuarter;
+
+  /// practice.beatUnit
+  ///
+  /// In de, this message translates to:
+  /// **'Zählzeit'**
+  String get practiceBeatUnit;
+
   /// practice.bpm
   ///
   /// In de, this message translates to:
   /// **'BPM'**
   String get practiceBpm;
+
+  /// practice.editBeatReference
+  ///
+  /// In de, this message translates to:
+  /// **'Tempo bezieht sich auf'**
+  String get practiceEditBeatReference;
+
+  /// practice.editBpmHint
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 92'**
+  String get practiceEditBpmHint;
+
+  /// practice.editBpmRange
+  ///
+  /// In de, this message translates to:
+  /// **'Tempo zwischen {min} und {max} BPM'**
+  String practiceEditBpmRange(Object min, Object max);
+
+  /// practice.editHint
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder sehen das Tempo am Werk und können dort das Metronom starten. Leer lassen, wenn es kein festes Tempo gibt.'**
+  String get practiceEditHint;
+
+  /// practice.editListen
+  ///
+  /// In de, this message translates to:
+  /// **'Probehören'**
+  String get practiceEditListen;
+
+  /// practice.editSection
+  ///
+  /// In de, this message translates to:
+  /// **'Tempo & Taktart'**
+  String get practiceEditSection;
 
   /// practice.faster
   ///
@@ -18114,6 +18186,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Takt'**
   String get practiceMeter;
+
+  /// practice.meterNone
+  ///
+  /// In de, this message translates to:
+  /// **'Keine'**
+  String get practiceMeterNone;
 
   /// practice.metronome
   ///
@@ -18186,6 +18264,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Langsamer'**
   String get practiceSlower;
+
+  /// practice.slowerPractice
+  ///
+  /// In de, this message translates to:
+  /// **'Langsamer üben'**
+  String get practiceSlowerPractice;
+
+  /// practice.songBackToWork
+  ///
+  /// In de, this message translates to:
+  /// **'Werk'**
+  String get practiceSongBackToWork;
+
+  /// practice.songOpenLarge
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom groß öffnen'**
+  String get practiceSongOpenLarge;
+
+  /// practice.songSessionHint
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Werk geöffnet: Änderungen gelten nur jetzt. Dein eigenes Metronom unter „Mehr“ behält seine Einstellung.'**
+  String get practiceSongSessionHint;
+
+  /// practice.songStart
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom mit Werktempo starten'**
+  String get practiceSongStart;
+
+  /// practice.songStop
+  ///
+  /// In de, this message translates to:
+  /// **'Metronom stoppen'**
+  String get practiceSongStop;
+
+  /// practice.songTempo
+  ///
+  /// In de, this message translates to:
+  /// **'Werktempo {tempo}'**
+  String practiceSongTempo(Object tempo);
 
   /// practice.sound
   ///
@@ -18276,6 +18396,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Tempo'**
   String get practiceTempo;
+
+  /// practice.tempoLabel
+  ///
+  /// In de, this message translates to:
+  /// **'{bpm} BPM · {meter}'**
+  String practiceTempoLabel(Object bpm, Object meter);
+
+  /// practice.tempoLabelBeat
+  ///
+  /// In de, this message translates to:
+  /// **'{bpm} BPM ({beat}) · {meter}'**
+  String practiceTempoLabelBeat(Object bpm, Object beat, Object meter);
+
+  /// practice.tempoOnly
+  ///
+  /// In de, this message translates to:
+  /// **'{bpm} BPM'**
+  String practiceTempoOnly(Object bpm);
+
+  /// practice.tempoOnlyBeat
+  ///
+  /// In de, this message translates to:
+  /// **'{bpm} BPM ({beat})'**
+  String practiceTempoOnlyBeat(Object bpm, Object beat);
+
+  /// practice.timeSignature
+  ///
+  /// In de, this message translates to:
+  /// **'Taktart'**
+  String get practiceTimeSignature;
 
   /// practice.tuner
   ///

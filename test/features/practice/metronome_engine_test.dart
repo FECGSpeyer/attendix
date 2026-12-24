@@ -36,10 +36,55 @@ void main() {
 
   group('Metronom: Takt', () {
     test('accent on the one, secondary accent in 6/8, quiet subdivisions', () {
-      expect(clickLevels(MetronomeMeter.threeFour, MetronomeSubdivision.quarter, accent: true), [1.0, 0.6, 0.6]);
-      expect(clickLevels(MetronomeMeter.twoFour, MetronomeSubdivision.eighth, accent: true), [1.0, 0.35, 0.6, 0.35]);
-      expect(clickLevels(MetronomeMeter.sixEight, MetronomeSubdivision.quarter, accent: true)[3], 0.75);
-      expect(clickLevels(MetronomeMeter.fourFour, MetronomeSubdivision.quarter, accent: false), [0.6, 0.6, 0.6, 0.6]);
+      MetronomePulse pulse(MetronomeMeter m) => metronomePulse(m);
+      expect(clickLevels(pulse(MetronomeMeter.threeFour), MetronomeSubdivision.quarter, accent: true), [1.0, 0.6, 0.6]);
+      expect(
+        clickLevels(pulse(MetronomeMeter.twoFour), MetronomeSubdivision.eighth, accent: true),
+        [1.0, 0.35, 0.6, 0.35],
+      );
+      expect(clickLevels(pulse(MetronomeMeter.sixEight), MetronomeSubdivision.quarter, accent: true)[3], 0.75);
+      expect(
+        clickLevels(pulse(MetronomeMeter.fourFour), MetronomeSubdivision.quarter, accent: false),
+        [0.6, 0.6, 0.6, 0.6],
+      );
+    });
+
+    test('Werk time signatures: the counted note sets the clicks per bar', () {
+      // 6/8 counts eighths unless the Werk counts dotted quarters.
+      expect(metronomePulse(MetronomeMeter.sixEight).beats, 6);
+      expect(metronomePulse(MetronomeMeter.sixEight, MetronomeBeat.dottedQuarter).beats, 2);
+      expect(metronomePulse(MetronomeMeter.nineEight, MetronomeBeat.dottedQuarter).beats, 3);
+      expect(metronomePulse(MetronomeMeter.twelveEight, MetronomeBeat.dottedQuarter).beats, 4);
+      expect(metronomePulse(MetronomeMeter.twelveEight).secondary, {3, 6, 9});
+      // Alla breve counts halves, or quarters on request.
+      expect(metronomePulse(MetronomeMeter.twoTwo).beats, 2);
+      expect(metronomePulse(MetronomeMeter.twoTwo, MetronomeBeat.quarter).beats, 4);
+      expect(metronomePulse(MetronomeMeter.sevenEight).beats, 7);
+      expect(metronomePulse(MetronomeMeter.sixFour).secondary, {3});
+      // A note the time signature does not offer falls back to its default.
+      expect(metronomePulse(MetronomeMeter.fourFour, MetronomeBeat.dottedQuarter).beats, 4);
+      expect(MetronomeMeter.fourFour.beatOptions, isEmpty);
+      expect(MetronomeMeter.sixEight.beatOptions.first, MetronomeBeat.dottedQuarter);
+    });
+
+    test('tempo marking goes by the speed of the quarters', () {
+      expect(tempoMarking(92), 'Andante');
+      // ♩. = 60 is as fast as ♩ = 90.
+      expect(tempoMarking(60, MetronomeBeat.dottedQuarter), 'Andante');
+      expect(tempoMarking(60), 'Adagio');
+      expect(tempoMarking(184, MetronomeBeat.eighth), 'Andante');
+    });
+
+    test('a 6/8 loop in dotted quarters has two beats per bar', () {
+      final loop = buildMetronomeLoop(
+        bpm: 60,
+        meter: MetronomeMeter.sixEight,
+        beat: MetronomeBeat.dottedQuarter,
+        sampleRate: 1000,
+        minLength: const Duration(seconds: 2),
+      );
+      expect(loop.beatsPerBar, 2);
+      expect(loop.beatDuration, const Duration(seconds: 1));
     });
 
     test('settings survive a round trip of their keys', () {
@@ -50,6 +95,10 @@ void main() {
         expect(MetronomeSubdivision.fromKey(s.name), s);
       }
       expect(MetronomeMeter.fromKey('7/9'), MetronomeMeter.fourFour);
+      expect(MetronomeMeter.tryParse('7/9'), isNull);
+      for (final b in MetronomeBeat.values) {
+        expect(MetronomeBeat.tryParse(b.key), b);
+      }
       expect(MetronomeSound.fromKey(null), MetronomeSound.wood);
     });
   });

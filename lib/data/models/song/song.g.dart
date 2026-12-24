@@ -42,6 +42,9 @@ _$SongImpl _$$SongImplFromJson(Map<String, dynamic> json) => _$SongImpl(
   beamerFile: const BeamerFileConverter().fromJson(json['beamer_file']),
   copiedFrom: songCopiedFromOrNull(json['copied_from']),
   collectionId: (json['collection_id'] as num?)?.toInt(),
+  tempoBpm: (json['tempo_bpm'] as num?)?.toInt(),
+  timeSignature: json['time_signature'] as String?,
+  tempoBeat: json['tempo_beat'] as String?,
 );
 
 Map<String, dynamic> _$$SongImplToJson(_$SongImpl instance) =>
@@ -63,6 +66,9 @@ Map<String, dynamic> _$$SongImplToJson(_$SongImpl instance) =>
       'category_ids': instance.categoryIds,
       'additional_fields': instance.additionalFields,
       'created_at': instance.createdAt?.toIso8601String(),
+      'tempo_bpm': instance.tempoBpm,
+      'time_signature': instance.timeSignature,
+      'tempo_beat': instance.tempoBeat,
     };
 
 _$SongCopiedFromImpl _$$SongCopiedFromImplFromJson(Map<String, dynamic> json) =>
