@@ -24,6 +24,9 @@ extension _RdWorkPageActions on RdWorkPage {
       given: data.isOrchestra ? rdGivenGroups(song, groups) : const [],
     );
     final beamer = !data.isPublic && PlanBeamer.active(ref.watch(currentOrganisationProvider).valueOrNull, true);
+    // The leads (who see the Verlauf) can add a date it was played, like in
+    // "Gespielte Werke"; general groups keep no Werkhistorie.
+    final canAddPlayed = !data.readOnly && !data.isPublic && data.tenantType != 'general';
     return [
       if (song.nextPlanned != null)
         RdListRow(title: l10n.redesignWorkNext, value: SongUtils.formatDate(song.nextPlanned), showChevron: false),
@@ -36,9 +39,15 @@ extension _RdWorkPageActions on RdWorkPage {
                   SongUtils.formatDate(song.lastSung),
                   if ((song.conductor ?? '').isNotEmpty) song.conductor!,
                 ].join(' · '),
-        showChevron: data.history.isNotEmpty,
-        // The whole history (loaded for the leads, like the old page).
-        onTap: data.history.isEmpty ? null : () => _showHistory(context, data),
+        showChevron: data.history.isNotEmpty || canAddPlayed,
+        // The whole history (loaded for the leads, like the old page); with
+        // none yet the leads go straight to "Datum nachtragen".
+        onTap:
+            data.history.isNotEmpty
+                ? () => _showHistory(context, ref, data, canAdd: canAddPlayed)
+                : canAddPlayed
+                ? () => _addPlayed(context, ref, data)
+                : null,
       ),
       if (instrumentation != null) instrumentation,
       if ((song.difficulty ?? 0) >= 1 && (song.difficulty ?? 0) <= 3)
@@ -108,7 +117,15 @@ extension _RdWorkPageActions on RdWorkPage {
   }
 
   /// "Verlauf": every Termin the Werk was played in, newest first.
-  Future<void> _showHistory(BuildContext context, SongDetailData data) {
+  /// "Datum nachtragen": when the Werk was played, with this Werk ticked.
+  Future<bool> _addPlayed(BuildContext context, WidgetRef ref, SongDetailData data) => rdAddPlayedWorks(
+    context,
+    ref,
+    initialSongIds: {if (data.song.id != null) data.song.id!},
+    title: context.l10n.redesignWorkHistoryAdd,
+  );
+
+  Future<void> _showHistory(BuildContext context, WidgetRef ref, SongDetailData data, {required bool canAdd}) {
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -154,6 +171,18 @@ extension _RdWorkPageActions on RdWorkPage {
                         ),
                     ],
                   ),
+                  if (canAdd) ...[
+                    const SizedBox(height: 16),
+                    RdOutlineButton(
+                      key: const ValueKey('rd-work-history-add'),
+                      label: sheet.l10n.redesignWorkHistoryAdd,
+                      icon: Icons.add,
+                      onPressed: () {
+                        Navigator.of(sheet).pop();
+                        _addPlayed(context, ref, data);
+                      },
+                    ),
+                  ],
                 ],
               ),
         );

@@ -12,6 +12,8 @@ import 'package:attendix/core/providers/role_permission_providers.dart' show can
 import 'package:attendix/core/providers/appearance_providers.dart';
 import 'package:attendix/core/providers/self_service_providers.dart';
 import 'package:attendix/core/providers/song_providers.dart';
+import 'package:attendix/core/providers/history_providers.dart' show planSongsProviderHistory;
+import 'package:attendix/core/providers/conductor_providers.dart' show conductorsProvider;
 import 'package:attendix/core/providers/tenant_providers.dart';
 import 'package:attendix/core/router/app_routes.dart';
 import 'package:attendix/core/services/audio_player/audio_player_service.dart';
@@ -318,6 +320,7 @@ Widget _workApp(
   Song? song,
   int? instrument = 11,
   _FakePlayer? player,
+  List<SongHistory> history = const [],
   List<Override> overrides = const [],
 }) {
   final router = GoRouter(
@@ -346,7 +349,7 @@ Widget _workApp(
               instruments: _groups,
               categories: const [_konzert, _kirche],
               additionalFields: const [],
-              history: const [],
+              history: history,
               readOnly: readOnly,
               songSharingId: 'abc',
             )),
@@ -1033,6 +1036,59 @@ void main() {
       // Players read only.
       expect(find.text('Bearbeiten'), findsNothing);
       expect(find.text('Hinzufügen'), findsNothing);
+    });
+
+    group('Zuletzt gespielt nachtragen', () {
+      final pickOverrides = <Override>[
+        planSongsProviderHistory.overrideWith((ref) async => [_ouverture, _ave]),
+        conductorsProvider.overrideWith((ref) async => const []),
+      ];
+
+      testWidgets('leads without a Verlauf: the row opens "Datum nachtragen" with this Werk ticked', (tester) async {
+        _phone(tester);
+        await tester.pumpWidget(_workApp(Role.admin, song: _ouverture, instrument: 13, overrides: pickOverrides));
+        await _settle(tester);
+        await tester.ensureVisible(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        await tester.tap(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        expect(find.text('Datum nachtragen'), findsOneWidget);
+        expect(find.text('1 Werk ausgewählt: Festliche Ouvertüre'), findsOneWidget);
+        expect(find.text('Hinzufügen'), findsWidgets);
+      });
+
+      testWidgets('leads with a Verlauf: "Datum nachtragen" below the entries', (tester) async {
+        _phone(tester);
+        await tester.pumpWidget(_workApp(
+          Role.admin,
+          song: _ouverture,
+          instrument: 13,
+          history: const [SongHistory(songId: 5, date: '2026-10-20', conductorName: 'Lea Berg')],
+          overrides: pickOverrides,
+        ));
+        await _settle(tester);
+        await tester.ensureVisible(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        await tester.tap(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        expect(find.text('Verlauf'), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const ValueKey('rd-work-history-add')));
+        await tester.tap(find.byKey(const ValueKey('rd-work-history-add')));
+        await _settle(tester);
+        expect(find.text('Verlauf'), findsNothing);
+        expect(find.text('1 Werk ausgewählt: Festliche Ouvertüre'), findsOneWidget);
+      });
+
+      testWidgets('players cannot add a date', (tester) async {
+        _phone(tester);
+        await tester.pumpWidget(_workApp(Role.player, song: _ouverture, overrides: pickOverrides));
+        await _settle(tester);
+        await tester.ensureVisible(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        await tester.tap(find.text('Zuletzt gespielt'));
+        await _settle(tester);
+        expect(find.text('Datum nachtragen'), findsNothing);
+      });
     });
 
     testWidgets('small phone with large text: Deine Stimme keeps its layout', (tester) async {

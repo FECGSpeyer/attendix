@@ -33940,6 +33940,12 @@ abstract class AppLocalizations {
   /// **'Verlauf'**
   String get redesignWorkHistory;
 
+  /// redesign.work.historyAdd
+  ///
+  /// In de, this message translates to:
+  /// **'Datum nachtragen'**
+  String get redesignWorkHistoryAdd;
+
   /// redesign.work.historyCount
   ///
   /// In de, this message translates to:

@@ -576,8 +576,8 @@ const List<HelpArticle> helpArticles = [
     id: "other-history",
     title: "Historie",
     categoryId: "other",
-    keywords: ["gespielte werke", "aufführungshistorie"],
-    body: "Die [[Historie]] listet chronologisch, welches [[Werk]] bei welchem Termin unter welcher Leitung gespielt wurde. Nützlich, um zu sehen, wann ein Stück zuletzt geprobt wurde.",
+    keywords: ["gespielte werke", "aufführungshistorie", "nachtragen", "zuletzt gespielt"],
+    body: "Die [[Historie]] listet chronologisch, welches [[Werk]] bei welchem Termin unter welcher Leitung gespielt wurde. Nützlich, um zu sehen, wann ein Stück zuletzt geprobt wurde.\n\nFehlt ein Termin, trägst du ihn als Dirigent oder Verantwortliche(r) nach: im Reiter **Werke** über ••• → **Gespielte Werke**, oder direkt auf der Seite des Werks über **Zuletzt gespielt** → **Datum nachtragen**.",
   ),
   HelpArticle(
     id: "other-export",

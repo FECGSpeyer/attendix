@@ -841,7 +841,8 @@
         "practice": "Übe-Aufnahme · {name}",
         "noFilesYet": "Zu diesem Werk gibt es noch keine Noten.",
         "history": "Verlauf",
-        "historyCount": "{count, plural, one {1 Termin} other {{count} Termine}}"
+        "historyCount": "{count, plural, one {1 Termin} other {{count} Termine}}",
+        "historyAdd": "Datum nachtragen"
       },
       "workEdit": {
         "title": "Werk bearbeiten",
@@ -2721,7 +2722,8 @@
         "practice": "Practice recording · {name}",
         "noFilesYet": "There is no sheet music for this work yet.",
         "history": "History",
-        "historyCount": "{count, plural, one {1 event} other {{count} events}}"
+        "historyCount": "{count, plural, one {1 event} other {{count} events}}",
+        "historyAdd": "Add a date"
       },
       "workEdit": {
         "title": "Edit work",

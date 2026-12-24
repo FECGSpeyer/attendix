@@ -91,7 +91,7 @@ findet sie und nennt den Ort.
 |---------|------------|----------|
 | „Freigaben“ | Reiter „Mitglieder“ › „Wartet“ | L-17 |
 | „Mehrere auswählen“ | Reiter „Mitglieder“ › Person gedrückt halten | L-26 |
-| „Gespielte Werke“ | Reiter „Werke“ › ••• | L-38, H-14 |
+| „Gespielte Werke“ | Reiter „Werke“ › ••• (ein Werk: „Zuletzt gespielt“ am Werk) | L-38, H-14 |
 | „Werk-Kategorien“ | Reiter „Werke“ › ••• | L-36 |
 | „Dateiablage“ | Reiter „Werke“ › •••, ohne Reiter „Werke“ unter „Mehr“ | H-15 |
 | „Werke öffentlich teilen“ | Reiter „Werke“ › ••• | L-37 |

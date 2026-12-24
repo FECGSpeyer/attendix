@@ -717,8 +717,12 @@ steht das oben in der Liste, und ändern kann sie nur die Leitung dort.
   1. Tippe auf „Werk(e) hinzufügen“.
   2. Wähle die Werke, den Dirigenten und das Datum und tippe auf „Hinzufügen“.
   3. Zum Entfernen tippst du auf einen Eintrag.
-- **Ergebnis:** In der Werkliste steht bei jedem Werk, wann es zuletzt gespielt
-  wurde.
+- **Für ein einzelnes Werk:** Öffne das Werk und tippe unter „Über das Werk“ auf
+  „Zuletzt gespielt“ (im Chor „Zuletzt gesungen“). Gibt es schon Einträge, steht
+  darunter „Datum nachtragen“. Das Werk ist schon ausgewählt, du wählst nur noch
+  Dirigent und Datum und tippst auf „Hinzufügen“.
+- **Ergebnis:** In der Werkliste und auf der Seite des Werks steht, wann es
+  zuletzt gespielt wurde.
 
 ### L-39 Ein Werk aus einer anderen Gruppe übernehmen
 

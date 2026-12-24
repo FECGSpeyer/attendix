@@ -376,8 +376,8 @@ const Map<String, HelpArticleTranslation> helpArticlesEn = {
   ),
   "other-history": HelpArticleTranslation(
     title: "History",
-    keywords: ["pieces played", "performance history"],
-    body: "The [[History|history]] lists chronologically which [[Piece|piece]] was played at which event under whose lead. Useful to see when a piece was last rehearsed.",
+    keywords: ["pieces played", "performance history", "add date", "last played"],
+    body: "The [[History|history]] lists chronologically which [[Piece|piece]] was played at which event under whose lead. Useful to see when a piece was last rehearsed.\n\nIf a date is missing, conductors and responsibles add it: in the **Works** tab via ••• → **Played works**, or right on the piece's page via **Last played** → **Add a date**.",
   ),
   "other-export": HelpArticleTranslation(
     title: "Export",

@@ -26677,6 +26677,10 @@
   "@redesignWorkHistory": {
     "description": "redesign.work.history"
   },
+  "redesignWorkHistoryAdd": "Datum nachtragen",
+  "@redesignWorkHistoryAdd": {
+    "description": "redesign.work.historyAdd"
+  },
   "redesignWorkHistoryCount": "{count, plural, one {1 Termin} other {{count} Termine}}",
   "@redesignWorkHistoryCount": {
     "description": "redesign.work.historyCount",
