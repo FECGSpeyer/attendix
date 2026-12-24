@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.209.0",
+      "date": "24.12.2026",
+      "changes": [
+        "🪟 Windows-App: eigener Installer bei jedem Release, Fenster merkt Größe und Position, nur eine Instanz, Attendix-Symbol, Audio-Wiedergabe und „Update installieren“ bei neuer Version",
+        "💡 Hilfe-Artikel „Attendix auf dem Computer: Mac- und Windows-App“"
+      ]
+    },
+    {
       "version": "0.208.0",
       "date": "24.12.2026",
       "changes": [
