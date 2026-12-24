@@ -104,15 +104,24 @@ Finder _pageWidget(Finder finder) => find.descendant(
   matching: finder,
 );
 
-/// Main pages show the group chip above their title on phones (as "Heute");
-/// with the sidebar (>= 840) the group sits there instead.
-void _expectGroupHead(WidgetTester tester, Size size, Finder heading) {
+/// Main pages carry the group chip above their title on phones (as "Heute"),
+/// but open scrolled just past it so the title is on top; a short swipe down
+/// shows it. With the sidebar (>= 840) the group sits there instead.
+Future<void> _expectGroupHead(WidgetTester tester, Size size, Finder heading) async {
   final chip = _pageWidget(find.byType(RdGroupChip));
   if (size.width >= 840) {
     expect(chip, findsNothing);
     return;
   }
   expect(chip, findsOneWidget);
+  final list = find.descendant(of: find.byType(RdPage), matching: find.byType(Scrollable)).first;
+  final top = tester.getRect(list).top;
+  expect(tester.getRect(chip).bottom, lessThanOrEqualTo(top + 1), reason: 'the page opens with the chip scrolled away');
+  expect(tester.getRect(heading).top, lessThan(top + 40), reason: 'the title is on top');
+
+  // A swipe down by just the tucked height (no pull to refresh).
+  await tester.drag(list, Offset(0, tester.state<ScrollableState>(list).position.pixels));
+  await settleUi(tester, steps: 5);
   expectWithinViewport(tester, chip, size);
   expectNoOverlaps(tester, [chip, heading]);
   expect(tester.getRect(chip).bottom, lessThanOrEqualTo(tester.getRect(heading).top));
@@ -184,7 +193,7 @@ void main() {
             ],
           );
           final heading = _pageHeading('Termine');
-          _expectGroupHead(tester, profile.size, heading);
+          await _expectGroupHead(tester, profile.size, heading);
           final searchBtn = _pageWidget(find.byIcon(Icons.search));
           expectWithinViewport(tester, heading, profile.size);
           expectWithinViewport(tester, searchBtn, profile.size);
@@ -251,7 +260,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Mitglieder');
-          _expectGroupHead(tester, profile.size, heading);
+          await _expectGroupHead(tester, profile.size, heading);
           final more = find.byKey(const Key('rd-members-more'));
           final filter = find.byKey(const Key('rd-members-filter'));
           expectWithinViewport(tester, heading, profile.size);
@@ -273,7 +282,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Werke');
-          _expectGroupHead(tester, profile.size, heading);
+          await _expectGroupHead(tester, profile.size, heading);
           final more = _pageWidget(find.byIcon(Icons.more_horiz));
           expectWithinViewport(tester, heading, profile.size);
           expectWithinViewport(tester, more, profile.size);
@@ -294,7 +303,7 @@ void main() {
             overrides: _leaderOverrides(),
           );
           final heading = _pageHeading('Mehr');
-          _expectGroupHead(tester, profile.size, heading);
+          await _expectGroupHead(tester, profile.size, heading);
           expectWithinViewport(tester, heading, profile.size);
         });
       });

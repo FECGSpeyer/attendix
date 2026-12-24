@@ -362,7 +362,6 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
     ];
 
     final children = <Widget>[
-      const RdTabGroupHead(),
       Row(
         children: [
           Expanded(
@@ -665,6 +664,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
               ),
             )
           : null,
+      head: const RdTabGroupHead(),
       children: children,
     );
     // Always the same Stack, so the list keeps its scroll position when the

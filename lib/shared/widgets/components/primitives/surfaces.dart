@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/design_theme.dart';
+import '../desktop.dart' show rdSidebarBreakpoint;
 
 /// Design-system surface and container primitives: cards, grouped lists,
 /// list rows, switches, hint boxes, and the standard [RdPage] frame.
@@ -274,10 +275,15 @@ class RdHintBox extends StatelessWidget {
 
 /// Page frame of the new design: page background, safe area, pull to
 /// refresh and a scrolling column with the large title.
-class RdPage extends StatelessWidget {
+///
+/// [head] sits above [children] (the group chip of the main tabs). On phones
+/// the page opens scrolled just past it, so the title is on top as before;
+/// a short swipe down brings it into view. With the sidebar it simply shows.
+class RdPage extends StatefulWidget {
   const RdPage({
     super.key,
     required this.children,
+    this.head,
     this.onRefresh,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 32),
     this.maxWidth = 720,
@@ -288,6 +294,10 @@ class RdPage extends StatelessWidget {
   });
 
   final List<Widget> children;
+
+  /// Tucked away above the title on narrow screens until the user pulls down.
+  final Widget? head;
+
   final Future<void> Function()? onRefresh;
   final EdgeInsets padding;
 
@@ -307,38 +317,100 @@ class RdPage extends StatelessWidget {
   final double maxWidth;
 
   @override
+  State<RdPage> createState() => _RdPageState();
+}
+
+class _RdPageState extends State<RdPage> {
+  final _headKey = GlobalKey();
+  ScrollController? _own;
+
+  /// Height the page starts scrolled by (the head and its gap); 0 when the
+  /// head shows from the start.
+  double _tucked = 0;
+
+  bool get _tucks =>
+      widget.head != null && widget.controller == null && MediaQuery.sizeOf(context).width < rdSidebarBreakpoint;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_own != null || !_tucks) return;
+    // First guess before layout (chip 40 + gap 14, more with large text);
+    // corrected to the measured height right after the first frame.
+    final chip = 16 + MediaQuery.textScalerOf(context).scale(14) * 1.3;
+    _tucked = (chip < 40 ? 40.0 : chip) + 14;
+    _own = ScrollController(initialScrollOffset: _tucked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+  }
+
+  void _measure() {
+    if (!mounted) return;
+    final box = _headKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final height = box.size.height;
+    if ((height - _tucked).abs() < 0.5) return;
+    final c = _own!;
+    final untouched = c.hasClients && (c.offset - _tucked).abs() < 0.5;
+    setState(() => _tucked = height);
+    if (untouched) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && c.hasClients) c.jumpTo(height.clamp(0, c.position.maxScrollExtent));
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.rd;
-    Widget list = ListView(
-      controller: controller,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: padding,
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
-          ),
+    final tucks = _own != null && _tucks;
+    Widget content(double minHeight) => Center(
+      child: ConstrainedBox(
+        // Enough room to scroll the head away even on a short page.
+        constraints: BoxConstraints(maxWidth: widget.maxWidth, minHeight: minHeight),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.head != null) KeyedSubtree(key: _headKey, child: widget.head!),
+            ...widget.children,
+          ],
         ),
-      ],
+      ),
     );
-    if (onRefresh != null) {
+    Widget list = LayoutBuilder(
+      builder: (context, constraints) => ListView(
+        controller: widget.controller ?? (tucks ? _own : null),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: widget.padding,
+        children: [
+          content(
+            tucks && constraints.hasBoundedHeight
+                ? (constraints.maxHeight - widget.padding.vertical + _tucked).clamp(0, double.infinity)
+                : 0,
+          ),
+        ],
+      ),
+    );
+    if (widget.onRefresh != null) {
       list = RefreshIndicator(
         color: p.primary,
         backgroundColor: p.surface,
-        onRefresh: onRefresh!,
+        onRefresh: widget.onRefresh!,
         child: list,
       );
     }
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(bottom: false, child: list),
-      floatingActionButton: floatingActionButton,
-      floatingActionButtonLocation: floatingActionButtonLocation,
-      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: widget.floatingActionButton,
+      floatingActionButtonLocation: widget.floatingActionButtonLocation,
+      bottomNavigationBar: widget.bottomNavigationBar,
     );
   }
 }

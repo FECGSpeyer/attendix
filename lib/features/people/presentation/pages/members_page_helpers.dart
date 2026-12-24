@@ -244,8 +244,8 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
         ref.invalidate(realtimePlayersProvider);
         ref.invalidate(personExtraFieldsProvider);
       },
+      head: const RdTabGroupHead(),
       children: [
-        const RdTabGroupHead(),
         Semantics(
           header: true,
           child: Text(l10n.redesignTabMembers, style: RdType.largeTitle(p)),

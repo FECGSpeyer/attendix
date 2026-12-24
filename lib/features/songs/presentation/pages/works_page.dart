@@ -130,7 +130,6 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
     final inSplit = RdSplitScope.of(context) != null;
 
     final header = <Widget>[
-      const RdTabGroupHead(),
       Row(
         children: [
           Expanded(child: Semantics(header: true, child: Text(l10n.redesignTabWorks, style: RdType.largeTitle(p)))),
@@ -208,6 +207,7 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
       return RdPage(
         onRefresh: _refresh,
         floatingActionButton: fab,
+        head: const RdTabGroupHead(),
         children: [
           ...header,
           loadFailed
@@ -295,6 +295,7 @@ class _RdWorksPageState extends ConsumerState<RdWorksPage> {
     return RdPage(
       onRefresh: _refresh,
       floatingActionButton: fab,
+      head: const RdTabGroupHead(),
       children: [
         ...header,
         // Not before the name is known (no text that changes a moment later).

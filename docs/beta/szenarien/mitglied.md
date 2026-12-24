@@ -374,7 +374,8 @@ Nicht in allgemeinen Gruppen.
 ### M-23 Zwischen meinen Gruppen wechseln
 
 - **Wo:** Name der Gruppe oben auf jeder Hauptseite (Heute, Termine, Mitglieder,
-  Werke, Mehr) oder Mehr › „Meine Gruppen“. Am Computer steht er oben in der
+  Werke, Mehr) oder Mehr › „Meine Gruppen“. Außer auf Heute steht er über dem
+  Titel: Wische dafür leicht nach unten. Am Computer steht er oben in der
   Seitenleiste.
 - **Voraussetzung:** Dein Konto gehört zu mehreren Gruppen.
 - **Schritte:**
