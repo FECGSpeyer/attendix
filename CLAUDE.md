@@ -41,7 +41,7 @@ Namens- & Clean-Code-Konventionen:
 
 Top-Level-Ordner außerhalb von `lib/`:
 - `test/`, `patrol_test/` – Unit-, Widget-, Security- und E2E-Tests (`test/helpers/source_reader.dart` folgt `part`-Dateien automatisch)
-- `supabase/`, `functions/`, `deploy/` – **alle** Edge Functions (auch die aus der alten App, seit 23.12.2026 hier), SQL-Migrationen, Cloudflare Pages Function & VPS-Deployment (Web: `deploy/vps/web/`, Functions: `deploy/vps/functions/README.md`). Bis zum Umschalten deployt das alte Repo die meisten Functions noch selbst: Änderungen an diesen Functions bis dahin in beiden Repos machen oder am Umstiegstag mit `tool/functions/sync_from_legacy.sh` übernehmen.
+- `supabase/`, `functions/`, `deploy/` – **alle** Edge Functions (auch die aus der alten App, seit 23.12.2026 hier), SQL-Migrationen, Cloudflare Pages Function & VPS-Deployment (Web: `deploy/vps/web/`, Functions: `deploy/vps/functions/README.md`). Seit 24.12.2026 deployt nur noch dieses Repo die Functions (nach grüner CI auf `master`), das alte Repo nicht mehr: Function-Änderungen nur hier.
 - `teams/` – Microsoft-Teams-App (Manifest, Icons, Azure-AD-Einrichtung)
 - `tool/` – Entwickler- & CI-Werkzeuge (i18n, Help-Build, Service-Worker, Release-Versionierung, App-Text-Check)
 - `scripts/` – Build- & Store-Skripte (inkl. Xcode Cloud `scripts/xcode_cloud_post_clone.sh`)
