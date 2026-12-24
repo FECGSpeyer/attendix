@@ -222,7 +222,6 @@ class _MetronomePageState extends ConsumerState<MetronomePage> {
                                 : l10n.practiceBpm,
                             tempoMarking(bpm, m.beat),
                           ].join(' · '),
-                          textAlign: TextAlign.center,
                           style: RdType.meta(p),
                         ),
                       ],
