@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.209.1",
+      "date": "24.12.2026",
+      "changes": [
+        "🪟 Neuigkeiten und Willkommens-Hinweis nennen die neue Windows-App",
+        "🪟 Im Browser unter Windows: Hinweis auf die Windows-App und „Mehr“ › „Windows-App herunterladen“ mit direktem Download"
+      ]
+    },
+    {
       "version": "0.209.0",
       "date": "24.12.2026",
       "changes": [
