@@ -10,6 +10,11 @@ set(BINARY_NAME "Attendix")
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+# WINDOWS_APP: the Firebase C++ SDK (firebase_core) still declares
+# cmake_minimum_required < 3.5, which CMake 4 (Visual Studio 2026, GitHub
+# runners) refuses. Lets its subdirectory configure anyway.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(IS_MULTICONFIG)
