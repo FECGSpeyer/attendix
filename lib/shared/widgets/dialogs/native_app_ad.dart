@@ -29,6 +29,48 @@ class NativeAppAdStore {
   final String url;
 }
 
+/// WINDOWS_APP: installer of the newest Windows release (docs/windows.md);
+/// GitHub sends the browser straight to the download.
+const windowsAppDownloadUrl =
+    'https://github.com/FECGSpeyer/attendix/releases/latest/download/Attendix-Setup.exe';
+
+/// WINDOWS_APP: the web app runs in a browser on a Windows PC; there "Mehr"
+/// offers the Windows app and the hint below replaces the store hint.
+bool get isWindowsBrowser => kIsWeb && isWindowsUserAgent();
+
+/// Starts the download of the Windows installer in the browser.
+Future<void> downloadWindowsApp() async {
+  try {
+    await launchUrl(Uri.parse(windowsAppDownloadUrl),
+        mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
+
+/// WINDOWS_APP: hint on the Windows app with a direct download, shown once
+/// in the browser on a Windows PC.
+Future<void> showWindowsAppAdDialog(BuildContext context) {
+  return showAppDialog<void>(
+    context: context,
+    builder: (dialogContext) => AppAlertDialog(
+      title: Text(dialogContext.l10n.windowsAppAdTitle),
+      content: Text(dialogContext.l10n.windowsAppAdMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(dialogContext.l10n.svcLater),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            downloadWindowsApp();
+          },
+          child: Text(dialogContext.l10n.windowsAppAdDownload),
+        ),
+      ],
+    ),
+  );
+}
+
 /// The Ionic alert "Attendix als App verfügbar!" (de.json `app.nativeAd`).
 Future<void> showNativeAppAdDialog(
   BuildContext context,
@@ -60,7 +102,9 @@ Future<void> showNativeAppAdDialog(
 }
 
 /// Wraps the app shell and shows the native app ad once after the first web
-/// sign-in (Ionic: web only, `localStorage native_app_ad_shown`).
+/// sign-in (Ionic: web only, `localStorage native_app_ad_shown`). In a
+/// browser on Windows the hint on the Windows app comes instead, once and
+/// also for people who are already signed in (WINDOWS_APP).
 class NativeAppAdGate extends ConsumerStatefulWidget {
   const NativeAppAdGate({super.key, required this.child});
 
@@ -79,6 +123,10 @@ class _NativeAppAdGateState extends ConsumerState<NativeAppAdGate> {
 
   void _maybeShow() {
     if (!mounted || !kIsWeb) return;
+    if (isWindowsUserAgent()) {
+      _maybeShowWindows();
+      return;
+    }
     if (!ref.read(nativeAppAdPendingProvider)) return;
     ref.read(nativeAppAdPendingProvider.notifier).state = false;
     if (nativeAppAdWasShown()) return;
@@ -89,6 +137,15 @@ class _NativeAppAdGateState extends ConsumerState<NativeAppAdGate> {
       context,
       NativeAppAdStore.forUserAgent(isIos: isIosUserAgent()),
     ).whenComplete(() => showing.state = false);
+  }
+
+  void _maybeShowWindows() {
+    ref.read(nativeAppAdPendingProvider.notifier).state = false;
+    if (windowsAppAdWasShown()) return;
+    markWindowsAppAdShown();
+    final showing = ref.read(nativeAppAdShowingProvider.notifier);
+    showing.state = true;
+    showWindowsAppAdDialog(context).whenComplete(() => showing.state = false);
   }
 
   @override

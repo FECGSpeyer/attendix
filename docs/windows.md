@@ -60,7 +60,12 @@ Build dauert deshalb beim ersten Mal länger.
   `v<Version>` an (`Attendix-Setup.exe`, `Attendix-Windows.zip`). Es bleiben
   die neuesten 10. Der Job läuft neben dem Web-Deploy; scheitert er, geht das
   Web trotzdem raus („Re-run failed jobs“ holt ihn nach).
-- **Download für Nutzer:** <https://github.com/FECGSpeyer/attendix/releases/latest>
+- **Download für Nutzer:** <https://github.com/FECGSpeyer/attendix/releases/latest>,
+  direkt: `…/releases/latest/download/Attendix-Setup.exe`. Die Web-App bietet
+  ihn im Browser unter Windows an (`native_app_ad.dart`): einmal den Hinweis
+  „Attendix gibt es jetzt für Windows“ statt des Store-Hinweises (eigener
+  Merker `windows_app_ad_shown`, auch für schon Angemeldete) und dauerhaft
+  „Mehr“ › „Windows-App herunterladen“.
 - **Installer** (`windows/installer/attendix.iss`, Inno Setup): installiert pro
   Benutzer ohne Adminrechte nach `%LOCALAPPDATA%\Programs\Attendix`, legt die
   Visual-C++-Laufzeit neben die App, schließt eine laufende Attendix vor dem

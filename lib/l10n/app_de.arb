@@ -33832,7 +33832,7 @@
   "@welcomeTourMovedPointData": {
     "description": "welcomeTour.movedPointData"
   },
-  "welcomeTourMovedPointDevices": "Die App läuft auf iPhone, iPad, Android, Mac und Windows und im Browser.",
+  "welcomeTourMovedPointDevices": "Neu: Attendix gibt es jetzt auch als Windows-App. Daneben läuft die App auf iPhone, iPad, Android, Mac und im Browser.",
   "@welcomeTourMovedPointDevices": {
     "description": "welcomeTour.movedPointDevices"
   },
@@ -33891,5 +33891,21 @@
   "welcomeTourTodayTitle": "„Heute“ ist deine Startseite",
   "@welcomeTourTodayTitle": {
     "description": "welcomeTour.todayTitle"
+  },
+  "windowsAppAdDownload": "Jetzt herunterladen",
+  "@windowsAppAdDownload": {
+    "description": "windowsApp.adDownload"
+  },
+  "windowsAppAdMessage": "Hol dir die Windows-App: eigenes Fenster mit Eintrag im Startmenü, und Noten öffnest du direkt in Sibelius oder Word. Der Installer braucht keine Administratorrechte.",
+  "@windowsAppAdMessage": {
+    "description": "windowsApp.adMessage"
+  },
+  "windowsAppAdTitle": "Attendix gibt es jetzt für Windows",
+  "@windowsAppAdTitle": {
+    "description": "windowsApp.adTitle"
+  },
+  "windowsAppMeDownload": "Windows-App herunterladen",
+  "@windowsAppMeDownload": {
+    "description": "windowsApp.meDownload"
   }
 }

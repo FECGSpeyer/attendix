@@ -37,4 +37,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Attendix als App verfügbar!'), findsNothing);
   });
+
+  test('Windows download points at the installer of the newest release', () {
+    expect(windowsAppDownloadUrl,
+        'https://github.com/FECGSpeyer/attendix/releases/latest/download/Attendix-Setup.exe');
+    // Outside the browser (tests, apps) never a Windows browser.
+    expect(isWindowsBrowser, isFalse);
+  });
+
+  testWidgets('Windows hint offers the download and closes with "Später"',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showWindowsAppAdDialog(context),
+          child: const Text('open'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Attendix gibt es jetzt für Windows'), findsOneWidget);
+    expect(find.textContaining('Sibelius oder Word'), findsOneWidget);
+    expect(find.text('Jetzt herunterladen'), findsOneWidget);
+
+    await tester.tap(find.text('Später'));
+    await tester.pumpAndSettle();
+    expect(find.text('Attendix gibt es jetzt für Windows'), findsNothing);
+  });
 }

@@ -27975,7 +27975,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get welcomeTourMovedPointDevices =>
-      'Die App läuft auf iPhone, iPad, Android, Mac und Windows und im Browser.';
+      'Neu: Attendix gibt es jetzt auch als Windows-App. Daneben läuft die App auf iPhone, iPad, Android, Mac und im Browser.';
 
   @override
   String get welcomeTourMovedPointTour =>
@@ -28023,4 +28023,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get welcomeTourTodayTitle => '„Heute“ ist deine Startseite';
+
+  @override
+  String get windowsAppAdDownload => 'Jetzt herunterladen';
+
+  @override
+  String get windowsAppAdMessage =>
+      'Hol dir die Windows-App: eigenes Fenster mit Eintrag im Startmenü, und Noten öffnest du direkt in Sibelius oder Word. Der Installer braucht keine Administratorrechte.';
+
+  @override
+  String get windowsAppAdTitle => 'Attendix gibt es jetzt für Windows';
+
+  @override
+  String get windowsAppMeDownload => 'Windows-App herunterladen';
 }

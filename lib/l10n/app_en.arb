@@ -7245,7 +7245,7 @@
   "welcomeTourMovedBody": "Faster, tidier and the same on every device. Everything important is still there, some things have a new place.",
   "welcomeTourMovedEyebrow": "Welcome to the new app",
   "welcomeTourMovedPointData": "Your groups, events, pieces and data have moved with you. You don’t need to do anything.",
-  "welcomeTourMovedPointDevices": "The app runs on iPhone, iPad, Android, Mac and Windows and in the browser.",
+  "welcomeTourMovedPointDevices": "New: Attendix is now also available as a Windows app. The app also runs on iPhone, iPad, Android, Mac and in the browser.",
   "welcomeTourMovedPointTour": "In one minute we’ll show you what has changed the most.",
   "welcomeTourMovedTitle": "Attendix has been completely rebuilt",
   "welcomeTourNext": "Next",
@@ -7258,5 +7258,9 @@
   "welcomeTourTodayBodyLead": "Instead of the dashboard you see the next event, who has accepted and what needs your attention right now.",
   "welcomeTourTodayTipBell": "The bell at the top right holds your notifications.",
   "welcomeTourTodayTipCustomize": "At the very bottom, “Customize Today” lets you choose what you see on “Today”.",
-  "welcomeTourTodayTitle": "“Today” is your start page"
+  "welcomeTourTodayTitle": "“Today” is your start page",
+  "windowsAppAdDownload": "Download now",
+  "windowsAppAdMessage": "Get the Windows app: its own window with an entry in the Start menu, and you open scores directly in Sibelius or Word. The installer needs no administrator rights.",
+  "windowsAppAdTitle": "Attendix is now available for Windows",
+  "windowsAppMeDownload": "Download Windows app"
 }
