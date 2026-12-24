@@ -102,8 +102,8 @@ class RdMePage extends ConsumerWidget {
         : '${rdWorldName(l10n, settings.world)} · ${rdModeName(l10n, settings.mode)}';
 
     return RdPage(
+      head: const RdTabGroupHead(orElse: SizedBox(height: 8)),
       children: [
-        const RdTabGroupHead(orElse: SizedBox(height: 8)),
         Semantics(
           header: true,
           child: Text(l10n.redesignTabMe, style: RdType.largeTitle(p)),

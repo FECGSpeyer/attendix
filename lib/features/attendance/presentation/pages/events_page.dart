@@ -144,8 +144,8 @@ class _RdEventsPageState extends ConsumerState<RdEventsPage> {
           : canCreate
           ? const RdEventCreateMenu()
           : null,
+      head: const RdTabGroupHead(),
       children: [
-        const RdTabGroupHead(),
         _buildHeader(
           context,
           canReportAbsence: canReportAbsence,

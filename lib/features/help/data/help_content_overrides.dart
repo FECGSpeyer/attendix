@@ -30,7 +30,7 @@ const Map<String, HelpArticleTranslation> redesignHelpArticles = {
   "gs-switch-instance": HelpArticleTranslation(
     title: "Zwischen mehreren Gruppen wechseln",
     keywords: ["instanz wechseln", "gruppe wechseln", "verein wechseln", "mehrere vereine", "mehrere gruppen", "meine gruppen", "gruppenauswahl", "gruppenname oben"],
-    body: "Wenn dein Konto zu mehreren [[Instanz|Gruppen]] gehört (z. B. weil du in mehreren Vereinen aktiv bist), tippst du auf dem Handy oben auf jeder Hauptseite (Heute, Termine, Mitglieder, Werke, Mehr) auf den Namen der Gruppe und wählst eine andere aus. Das geht auch unter „Mehr“ › „Meine Gruppen“: Tippe auf die Gruppe, die du öffnen möchtest. Am Computer geht das auch oben in der Seitenleiste: Tippe auf den Namen der Gruppe und wähle eine andere aus.\n\nAlle angezeigten Daten (Personen, Termine, Werke) gehören immer nur zur aktuell gewählten Gruppe.",
+    body: "Wenn dein Konto zu mehreren [[Instanz|Gruppen]] gehört (z. B. weil du in mehreren Vereinen aktiv bist), tippst du auf dem Handy oben auf jeder Hauptseite (Heute, Termine, Mitglieder, Werke, Mehr) auf den Namen der Gruppe und wählst eine andere aus. Außer auf „Heute“ steht er über dem Titel: Wische leicht nach unten, dann erscheint er. Das geht auch unter „Mehr“ › „Meine Gruppen“: Tippe auf die Gruppe, die du öffnen möchtest. Am Computer geht das auch oben in der Seitenleiste: Tippe auf den Namen der Gruppe und wähle eine andere aus.\n\nAlle angezeigten Daten (Personen, Termine, Werke) gehören immer nur zur aktuell gewählten Gruppe.",
   ),
   "settings-switch-instance": HelpArticleTranslation(
     title: "Gruppe wechseln, favorisieren oder löschen",
@@ -69,7 +69,7 @@ const Map<String, HelpArticleTranslation> redesignHelpArticlesEn = {
   "gs-switch-instance": HelpArticleTranslation(
     title: "Switching between several groups",
     keywords: ["switch instance", "switch group", "several clubs", "several groups", "my groups"],
-    body: "If your account belongs to several [[Instanz|groups]] (e.g. because you are active in several clubs), tap the group's name at the top of any main page on the phone (Today, Events, Members, Works, More) and choose another one. You can also switch under “More” › “My groups”: tap the group you want to open. On a computer you can also do this at the top of the sidebar: tap the group's name and choose another one.\n\nAll data shown (people, events, works) always belongs to the currently selected group only.",
+    body: "If your account belongs to several [[Instanz|groups]] (e.g. because you are active in several clubs), tap the group's name at the top of any main page on the phone (Today, Events, Members, Works, More) and choose another one. Except on “Today” it sits above the title: swipe down slightly and it appears. You can also switch under “More” › “My groups”: tap the group you want to open. On a computer you can also do this at the top of the sidebar: tap the group's name and choose another one.\n\nAll data shown (people, events, works) always belongs to the currently selected group only.",
   ),
   "settings-switch-instance": HelpArticleTranslation(
     title: "Switch, favourite or delete a group",
