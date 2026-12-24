@@ -27762,4 +27762,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeTourTodayTitle => '“Today” is your start page';
+
+  @override
+  String get windowsAppAdDownload => 'Download now';
+
+  @override
+  String get windowsAppAdMessage =>
+      'Get the Windows app: its own window with an entry in the Start menu, and you open scores directly in Sibelius or Word. The installer needs no administrator rights.';
+
+  @override
+  String get windowsAppAdTitle => 'Attendix is now available for Windows';
+
+  @override
+  String get windowsAppMeDownload => 'Download Windows app';
 }

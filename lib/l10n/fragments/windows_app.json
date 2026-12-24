@@ -1,0 +1,18 @@
+{
+  "de": {
+    "windowsApp": {
+      "adTitle": "Attendix gibt es jetzt für Windows",
+      "adMessage": "Hol dir die Windows-App: eigenes Fenster mit Eintrag im Startmenü, und Noten öffnest du direkt in Sibelius oder Word. Der Installer braucht keine Administratorrechte.",
+      "adDownload": "Jetzt herunterladen",
+      "meDownload": "Windows-App herunterladen"
+    }
+  },
+  "en": {
+    "windowsApp": {
+      "adTitle": "Attendix is now available for Windows",
+      "adMessage": "Get the Windows app: its own window with an entry in the Start menu, and you open scores directly in Sibelius or Word. The installer needs no administrator rights.",
+      "adDownload": "Download now",
+      "meDownload": "Download Windows app"
+    }
+  }
+}

@@ -27,6 +27,7 @@ import '../../../../core/services/app_update_service.dart';
 import '../../../../core/theme/app_palette.dart' show RdPalette;
 import '../../../../core/theme/design_theme.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/dialogs/native_app_ad.dart' show downloadWindowsApp, isWindowsBrowser;
 import '../../../../shared/widgets/display/avatar.dart';
 import '../../../../shared/widgets/sheets/feedback_sheet.dart';
 import '../../../../shared/widgets/sheets/version_history_sheet.dart';
@@ -266,6 +267,14 @@ class RdMePage extends ConsumerWidget {
               value: ref.watch(appVersionLabelProvider),
               onTap: () => showVersionHistorySheet(context),
             ),
+            // WINDOWS_APP: in a browser on a Windows PC, the Windows app.
+            if (isWindowsBrowser)
+              RdListRow(
+                leading: const RdRowIcon(Icons.desktop_windows_outlined),
+                title: l10n.windowsAppMeDownload,
+                showChevron: false,
+                onTap: downloadWindowsApp,
+              ),
             // Like the old settings: "Update installieren" while a new web
             // version is waiting, "Administration" for developers.
             if (ref.watch(appUpdateAvailableProvider))

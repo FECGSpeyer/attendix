@@ -43701,6 +43701,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'„Heute“ ist deine Startseite'**
   String get welcomeTourTodayTitle;
+
+  /// windowsApp.adDownload
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt herunterladen'**
+  String get windowsAppAdDownload;
+
+  /// windowsApp.adMessage
+  ///
+  /// In de, this message translates to:
+  /// **'Hol dir die Windows-App: eigenes Fenster mit Eintrag im Startmenü, und Noten öffnest du direkt in Sibelius oder Word. Der Installer braucht keine Administratorrechte.'**
+  String get windowsAppAdMessage;
+
+  /// windowsApp.adTitle
+  ///
+  /// In de, this message translates to:
+  /// **'Attendix gibt es jetzt für Windows'**
+  String get windowsAppAdTitle;
+
+  /// windowsApp.meDownload
+  ///
+  /// In de, this message translates to:
+  /// **'Windows-App herunterladen'**
+  String get windowsAppMeDownload;
 }
 
 class _AppLocalizationsDelegate
