@@ -33558,5 +33558,196 @@
   "voiceLeaderUpcomingAbsences": "Anstehende Abwesenheiten:",
   "@voiceLeaderUpcomingAbsences": {
     "description": "voiceLeader.upcomingAbsences"
+  },
+  "welcomeTourBack": "Zurück",
+  "@welcomeTourBack": {
+    "description": "welcomeTour.back"
+  },
+  "welcomeTourDoneBody": "Viel Freude mit der neuen App!",
+  "@welcomeTourDoneBody": {
+    "description": "welcomeTour.doneBody"
+  },
+  "welcomeTourDoneTipFeedback": "Fehlt dir etwas? Über „Feedback geben“ erreichst du uns direkt.",
+  "@welcomeTourDoneTipFeedback": {
+    "description": "welcomeTour.doneTipFeedback"
+  },
+  "welcomeTourDoneTipHelp": "Antworten auf deine Fragen gibt es unter „Mehr“ › „Hilfe“.",
+  "@welcomeTourDoneTipHelp": {
+    "description": "welcomeTour.doneTipHelp"
+  },
+  "welcomeTourDoneTipReopen": "Den Rundgang findest du jederzeit unter „Mehr“ › „Rundgang durch die App“.",
+  "@welcomeTourDoneTipReopen": {
+    "description": "welcomeTour.doneTipReopen"
+  },
+  "welcomeTourDoneTitle": "Alles bereit",
+  "@welcomeTourDoneTitle": {
+    "description": "welcomeTour.doneTitle"
+  },
+  "welcomeTourEventsBody": "„Meine Termine“ und „Termine“ sind jetzt eins. Unter „Termine“ findest du „Kommend“ und „Vergangen“ und antwortest direkt in der Liste.",
+  "@welcomeTourEventsBody": {
+    "description": "welcomeTour.eventsBody"
+  },
+  "welcomeTourEventsBodyLead": "Unter „Termine“ findest du „Kommend“ und „Vergangen“. Hier legst du neue Termine an, und im Termin erfasst du die Anwesenheit.",
+  "@welcomeTourEventsBodyLead": {
+    "description": "welcomeTour.eventsBodyLead"
+  },
+  "welcomeTourEventsBodyParent": "Unter „Termine“ siehst du die Termine deiner Kinder und meldest sie dort an oder ab.",
+  "@welcomeTourEventsBodyParent": {
+    "description": "welcomeTour.eventsBodyParent"
+  },
+  "welcomeTourEventsTipAbsence": "Länger weg? Trag es einmal unter „Mehr“ › „Abwesenheit eintragen“ ein.",
+  "@welcomeTourEventsTipAbsence": {
+    "description": "welcomeTour.eventsTipAbsence"
+  },
+  "welcomeTourEventsTipPlans": "Ablaufpläne ohne Termin liegen dort unter „Ablaufpläne“.",
+  "@welcomeTourEventsTipPlans": {
+    "description": "welcomeTour.eventsTipPlans"
+  },
+  "welcomeTourEventsTitle": "Alle Termine in einem Reiter",
+  "@welcomeTourEventsTitle": {
+    "description": "welcomeTour.eventsTitle"
+  },
+  "welcomeTourFinish": "Los geht’s",
+  "@welcomeTourFinish": {
+    "description": "welcomeTour.finish"
+  },
+  "welcomeTourFreshBody": "In einer Minute zeigen wir dir, wo du was findest.",
+  "@welcomeTourFreshBody": {
+    "description": "welcomeTour.freshBody"
+  },
+  "welcomeTourFreshEyebrow": "Willkommen bei Attendix",
+  "@welcomeTourFreshEyebrow": {
+    "description": "welcomeTour.freshEyebrow"
+  },
+  "welcomeTourFreshTitle": "Schön, dass du da bist",
+  "@welcomeTourFreshTitle": {
+    "description": "welcomeTour.freshTitle"
+  },
+  "welcomeTourGroupsBody": "Tippe oben auf jeder Hauptseite auf den Namen der Gruppe. Alles, was die App zeigt, gehört immer zur gerade gewählten Gruppe.",
+  "@welcomeTourGroupsBody": {
+    "description": "welcomeTour.groupsBody"
+  },
+  "welcomeTourGroupsTitle": "Gruppe wechseln mit einem Tipp",
+  "@welcomeTourGroupsTitle": {
+    "description": "welcomeTour.groupsTitle"
+  },
+  "welcomeTourManageBody": "Du findest sie unter „Mehr“ und auf dem Handy über das Regler-Symbol oben rechts auf „Heute“. Die Suche dort findet jede Einstellung.",
+  "@welcomeTourManageBody": {
+    "description": "welcomeTour.manageBody"
+  },
+  "welcomeTourManageTip": "Manches sitzt jetzt dort, wo du es brauchst: Freigaben im Reiter „Mitglieder“, Export und Urkunden in der „Auswertung“.",
+  "@welcomeTourManageTip": {
+    "description": "welcomeTour.manageTip"
+  },
+  "welcomeTourManageTitle": "Die Verwaltung heißt jetzt „{name}“",
+  "@welcomeTourManageTitle": {
+    "description": "welcomeTour.manageTitle",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "welcomeTourMoreAbsence": "Abwesenheit eintragen",
+  "@welcomeTourMoreAbsence": {
+    "description": "welcomeTour.moreAbsence"
+  },
+  "welcomeTourMoreAppearance": "Farbwelten und Dunkelmodus",
+  "@welcomeTourMoreAppearance": {
+    "description": "welcomeTour.moreAppearance"
+  },
+  "welcomeTourMoreAssistant": "Chat-Assistent: einfach fragen",
+  "@welcomeTourMoreAssistant": {
+    "description": "welcomeTour.moreAssistant"
+  },
+  "welcomeTourMoreBody": "Hier liegt alles, was nur dich betrifft, zum Beispiel:",
+  "@welcomeTourMoreBody": {
+    "description": "welcomeTour.moreBody"
+  },
+  "welcomeTourMoreCalendar": "Termine im Kalender abonnieren",
+  "@welcomeTourMoreCalendar": {
+    "description": "welcomeTour.moreCalendar"
+  },
+  "welcomeTourMoreNotifications": "Benachrichtigungen je Gruppe",
+  "@welcomeTourMoreNotifications": {
+    "description": "welcomeTour.moreNotifications"
+  },
+  "welcomeTourMorePractice": "Metronom und Stimmgerät",
+  "@welcomeTourMorePractice": {
+    "description": "welcomeTour.morePractice"
+  },
+  "welcomeTourMoreTitle": "Unter „Mehr“ gibt es Neues",
+  "@welcomeTourMoreTitle": {
+    "description": "welcomeTour.moreTitle"
+  },
+  "welcomeTourMovedBody": "Schneller, aufgeräumter und auf jedem Gerät gleich. Alles Wichtige ist noch da, manches sitzt an einem neuen Platz.",
+  "@welcomeTourMovedBody": {
+    "description": "welcomeTour.movedBody"
+  },
+  "welcomeTourMovedEyebrow": "Willkommen in der neuen App",
+  "@welcomeTourMovedEyebrow": {
+    "description": "welcomeTour.movedEyebrow"
+  },
+  "welcomeTourMovedPointData": "Deine Gruppen, Termine, Werke und Daten sind mit umgezogen. Du musst nichts tun.",
+  "@welcomeTourMovedPointData": {
+    "description": "welcomeTour.movedPointData"
+  },
+  "welcomeTourMovedPointDevices": "Die App läuft auf iPhone, iPad, Android und Mac und im Browser.",
+  "@welcomeTourMovedPointDevices": {
+    "description": "welcomeTour.movedPointDevices"
+  },
+  "welcomeTourMovedPointTour": "In einer Minute zeigen wir dir, was sich am meisten geändert hat.",
+  "@welcomeTourMovedPointTour": {
+    "description": "welcomeTour.movedPointTour"
+  },
+  "welcomeTourMovedTitle": "Attendix ist komplett neu gebaut",
+  "@welcomeTourMovedTitle": {
+    "description": "welcomeTour.movedTitle"
+  },
+  "welcomeTourNext": "Weiter",
+  "@welcomeTourNext": {
+    "description": "welcomeTour.next"
+  },
+  "welcomeTourProgress": "Schritt {current} von {total}",
+  "@welcomeTourProgress": {
+    "description": "welcomeTour.progress",
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "welcomeTourReopen": "Rundgang durch die App",
+  "@welcomeTourReopen": {
+    "description": "welcomeTour.reopen"
+  },
+  "welcomeTourReopenHint": "Die wichtigsten Neuerungen in einer Minute",
+  "@welcomeTourReopenHint": {
+    "description": "welcomeTour.reopenHint"
+  },
+  "welcomeTourSkip": "Überspringen",
+  "@welcomeTourSkip": {
+    "description": "welcomeTour.skip"
+  },
+  "welcomeTourStart": "Rundgang starten",
+  "@welcomeTourStart": {
+    "description": "welcomeTour.start"
+  },
+  "welcomeTourTodayBody": "Statt des Dashboards siehst du hier gleich deinen nächsten Termin und sagst mit einem Tipp zu oder ab.",
+  "@welcomeTourTodayBody": {
+    "description": "welcomeTour.todayBody"
+  },
+  "welcomeTourTodayBodyLead": "Statt des Dashboards siehst du hier den nächsten Termin, wer zugesagt hat und was gerade deine Aufmerksamkeit braucht.",
+  "@welcomeTourTodayBodyLead": {
+    "description": "welcomeTour.todayBodyLead"
+  },
+  "welcomeTourTodayTipBell": "Oben rechts liegt die Glocke mit deinen Benachrichtigungen.",
+  "@welcomeTourTodayTipBell": {
+    "description": "welcomeTour.todayTipBell"
+  },
+  "welcomeTourTodayTipCustomize": "Ganz unten bestimmst du über „Heute anpassen“, was du auf „Heute“ siehst.",
+  "@welcomeTourTodayTipCustomize": {
+    "description": "welcomeTour.todayTipCustomize"
+  },
+  "welcomeTourTodayTitle": "„Heute“ ist deine Startseite",
+  "@welcomeTourTodayTitle": {
+    "description": "welcomeTour.todayTitle"
   }
 }

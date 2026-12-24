@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart' show welcomeTourOffKey;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../golden/support/golden_backend.dart';
@@ -197,7 +198,8 @@ Future<void> pumpUiApp(
   String? location,
   RdFarbwelt world = RdFarbwelt.petrol,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  // The welcome tour of the first start would cover the page under test.
+  SharedPreferences.setMockInitialValues({welcomeTourOffKey: true});
   if (!dotenv.isInitialized) {
     dotenv.testLoad(
       fileInput: 'SUPABASE_URL=http://localhost:54321\nSUPABASE_ANON_KEY=test-anon-key\n',

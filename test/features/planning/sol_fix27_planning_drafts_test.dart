@@ -4,6 +4,7 @@
 // that was left can never overwrite what a later editor stored.
 import 'dart:async';
 
+import 'package:attendix/features/welcome/data/welcome_tour_logic.dart' show welcomeTourOffKey;
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
 import 'package:attendix/core/providers/branding_providers.dart';
@@ -194,7 +195,7 @@ void main() {
   }
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({welcomeTourOffKey: true});
     PlanningWriteSync.reset();
   });
 
@@ -248,6 +249,7 @@ void main() {
 
     testWidgets('without a signed-in user no draft is written or restored', (tester) async {
       SharedPreferences.setMockInitialValues({
+        welcomeTourOffKey: true,
         'planning_draft__1_7_i0': '{"time":"18:00","title":"Fremd","fields":[]}',
       });
       await openInShell(tester);

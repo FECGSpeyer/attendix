@@ -2,14 +2,14 @@
 
 [Zurück zu den Szenarien](README.md) · [Rollen](../rollen.md)
 
-Für alle, die noch kein Konto haben, noch in keiner Gruppe sind oder auf ihre
-Freigabe warten.
+Für alle, die noch kein Konto haben, noch in keiner Gruppe sind, auf ihre
+Freigabe warten oder aus der alten App umsteigen.
 
 | Bereich | Szenarien |
 |---------|-----------|
 | [Konto und Anmelden](#konto-und-anmelden) | N-01 bis N-03 |
 | [Einer Gruppe beitreten](#einer-gruppe-beitreten) | N-04 bis N-06 |
-| [Erste Schritte](#erste-schritte) | N-08 |
+| [Erste Schritte](#erste-schritte) | N-08, N-09 |
 
 ---
 
@@ -127,3 +127,26 @@ Freigabe warten.
   bestehen. „Später einrichten“ fragt nach, bevor es eine Auswahl verwirft.
   Scheitert nur die Übernahme der Auswahl, bleibt die neue Gruppe angelegt.
   Ergänze die Instrumente oder Stimmen dann über die Verwaltung (L-46).
+
+### N-09 Mich mit dem Rundgang in der neuen App zurechtfinden
+
+- **Wo:** öffnet sich beim ersten Start von selbst, später unter „Mehr“ ›
+  „Rundgang durch die App“
+- **Voraussetzung:** Du bist angemeldet und Mitglied einer Gruppe (nicht mehr
+  in der Warteschleife).
+- **Schritte:**
+  1. Lies die erste Seite. Wer schon ein Konto hatte, sieht „Willkommen in der
+     neuen App“ mit den Hinweisen zum Umzug, neue Konten sehen „Willkommen bei
+     Attendix“.
+  2. Tippe auf „Rundgang starten“ und dann auf „Weiter“, um die Seiten
+     durchzugehen, oder auf „Zurück“.
+  3. Auf der letzten Seite tippst du auf „Los geht’s“. „Überspringen“ schließt
+     den Rundgang jederzeit.
+- **Ergebnis:** Du kennst die größten Änderungen: „Heute“ statt Dashboard, alle
+  Termine in einem Reiter, „Mein Orchester“ statt Verwaltung (nur für
+  Admins und Verantwortliche), Gruppe wechseln (nur mit mehreren Gruppen) und
+  was unter „Mehr“ liegt.
+- **Gut zu wissen:** Der Rundgang öffnet sich pro Konto und Gerät nur einmal
+  von selbst, auch wenn du ihn abbrichst. Was er zeigt, richtet sich nach
+  deiner Rolle und deiner Gruppe. Unter „Hilfe“ fasst ein Artikel bei den
+  ersten Schritten dasselbe zum Nachlesen zusammen.
