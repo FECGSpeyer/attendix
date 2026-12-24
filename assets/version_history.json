@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.207.0",
+      "date": "24.12.2026",
+      "changes": [
+        "✨ Werk: „Noten & Dateien“ trennt PDF-Dateien, Audiodateien und weitere Dateien, jede Gruppe lässt sich einzeln einklappen (z. B. die Übe-Aufnahmen aller Stimmen)"
+      ]
+    },
+    {
       "version": "0.206.0",
       "date": "24.12.2026",
       "changes": [
