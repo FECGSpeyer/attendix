@@ -43621,7 +43621,7 @@ abstract class AppLocalizations {
   /// welcomeTour.movedPointDevices
   ///
   /// In de, this message translates to:
-  /// **'Die App läuft auf iPhone, iPad, Android, Mac und Windows und im Browser.'**
+  /// **'Neu: Attendix gibt es jetzt auch als Windows-App. Daneben läuft die App auf iPhone, iPad, Android, Mac und im Browser.'**
   String get welcomeTourMovedPointDevices;
 
   /// welcomeTour.movedPointTour

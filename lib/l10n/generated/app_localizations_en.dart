@@ -27715,7 +27715,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeTourMovedPointDevices =>
-      'The app runs on iPhone, iPad, Android, Mac and Windows and in the browser.';
+      'New: Attendix is now also available as a Windows app. The app also runs on iPhone, iPad, Android, Mac and in the browser.';
 
   @override
   String get welcomeTourMovedPointTour =>
