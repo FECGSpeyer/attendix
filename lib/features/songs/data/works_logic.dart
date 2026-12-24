@@ -209,6 +209,45 @@ List<Group> rdMissingGroups(List<SongFile> files, List<Group> groups, Map<int, i
   return (shown: shown, others: others);
 }
 
+/// The kinds the list „Noten & Dateien“ groups its files by.
+enum RdFileGroup {
+  /// PDF files (Noten, Partitur, Liedtext as PDF).
+  pdf,
+
+  /// Audio files (Aufnahme, practice recordings of each voice).
+  audio,
+
+  /// Everything else (Sibelius, Word, MusicXML, pictures).
+  other,
+}
+
+/// The group [file] belongs to in „Noten & Dateien“.
+RdFileGroup rdFileGroup(SongFile file) {
+  if (SongUtils.isAudio(file)) return RdFileGroup.audio;
+  if (SongUtils.isPdf(file)) return RdFileGroup.pdf;
+  return RdFileGroup.other;
+}
+
+/// [files] (in list order) split into PDF, audio and other files, each
+/// keeping its order. Groups without files are left out, so a Werk with only
+/// PDFs gets a single group.
+List<({RdFileGroup group, List<SongFile> files})> rdGroupFiles(List<SongFile> files) {
+  final byGroup = <RdFileGroup, List<SongFile>>{};
+  for (final f in files) {
+    byGroup.putIfAbsent(rdFileGroup(f), () => []).add(f);
+  }
+  return [
+    for (final g in RdFileGroup.values)
+      if (byGroup[g] case final list?) (group: g, files: list),
+  ];
+}
+
+/// [files] in list order with PDFs first, then audio, then the rest (the
+/// order of the groups of [rdGroupFiles]).
+List<SongFile> rdFilesInGroupOrder(List<SongFile> files) => [
+  for (final g in rdGroupFiles(files)) ...g.files,
+];
+
 /// "Werk bearbeiten": the other Werk that already has [prefix] [number]
 /// (prefix compared without case and spaces), or null when the number is
 /// free or empty.

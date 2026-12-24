@@ -527,6 +527,41 @@ class RdWorkPage extends ConsumerWidget {
       selection.state = next.isEmpty ? null : next;
     }
 
+    Widget fileRow(SongFile f) => _FileRow(
+      file: f,
+      label: SongUtils.fileLabel(f, groups),
+      detail: _fileDetail(context, f, rows, groups, canEdit: canEdit, groupId: groupId),
+      checked: selecting ? picked.contains(f) : null,
+      onOpen: selecting ? () => toggle(f) : () => rdOpenWorkFile(context, ref, song, f, editable: canEdit ? data : null),
+      onLongPress: () => toggle(f),
+      onMore: (button) => more(button, f),
+      openCopy: canEdit ? rdWatchOpenCopy(ref, songId, f) : null,
+    );
+    final othersRow =
+        member == null || member.others.isEmpty
+            ? null
+            : IgnorePointer(
+              ignoring: selecting,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 120),
+                opacity: selecting ? 0.45 : 1,
+                child: RdListRow(
+                  leading: RdRowIcon(Icons.library_music_outlined, color: context.rd.softText, background: context.rd.soft),
+                  title: l10n.redesignWorkAllParts,
+                  subtitle: {for (final f in member.others) SongUtils.fileLabel(f, groups)}.join(', '),
+                  value: '${member.others.length}',
+                  onTap: () => _showParts(context, ref, song, groups, groupId),
+                ),
+              ),
+            );
+    // PDF, audio and other files under their own label once there is more
+    // than one kind (one audio per voice no longer mixes into the Noten).
+    // Each group folds by its label; while selecting all stay open.
+    final kinds = rdGroupFiles(rows);
+    final foldedGroups = ref.watch(rdWorkFileGroupsCollapsedProvider);
+    final groupFold = ref.read(rdWorkFileGroupsCollapsedProvider.notifier);
+    bool groupFolded(RdFileGroup g) => !selecting && foldedGroups.contains(g.name);
+
     return [
       RdSectionHeader(
         files.isEmpty ? l10n.redesignWorkFiles : '${l10n.redesignWorkFiles} · ${files.length}',
@@ -549,6 +584,7 @@ class RdWorkPage extends ConsumerWidget {
                   // The new files show in the list: open it again.
                   onTap: () {
                     fold.set(false);
+                    groupFold.openAll();
                     pick();
                   },
                 )
@@ -574,43 +610,21 @@ class RdWorkPage extends ConsumerWidget {
           Align(alignment: Alignment.centerLeft, child: _MissingPill(missing: missing)),
           const SizedBox(height: 10),
         ],
-        RdGroupedList(
-          children: [
-            for (final f in rows)
-              _FileRow(
-                file: f,
-                label: SongUtils.fileLabel(f, groups),
-                detail: _fileDetail(context, f, rows, groups, canEdit: canEdit, groupId: groupId),
-                checked: selecting ? picked.contains(f) : null,
-                onOpen:
-                    selecting
-                        ? () => toggle(f)
-                        : () => rdOpenWorkFile(context, ref, song, f, editable: canEdit ? data : null),
-                onLongPress: () => toggle(f),
-                onMore: (button) => more(button, f),
-                openCopy: canEdit ? rdWatchOpenCopy(ref, songId, f) : null,
-              ),
-            if (member != null && member.others.isNotEmpty)
-              IgnorePointer(
-                ignoring: selecting,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 120),
-                  opacity: selecting ? 0.45 : 1,
-                  child: RdListRow(
-                    leading: RdRowIcon(
-                      Icons.library_music_outlined,
-                      color: context.rd.softText,
-                      background: context.rd.soft,
-                    ),
-                    title: l10n.redesignWorkAllParts,
-                    subtitle: {for (final f in member.others) SongUtils.fileLabel(f, groups)}.join(', '),
-                    value: '${member.others.length}',
-                    onTap: () => _showParts(context, ref, song, groups, groupId),
-                  ),
-                ),
-              ),
+        if (kinds.length < 2)
+          RdGroupedList(children: [for (final f in rows) fileRow(f), if (othersRow != null) othersRow])
+        else ...[
+          for (final (i, kind) in kinds.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _FileGroupLabel(
+              group: kind.group,
+              count: kind.files.length,
+              collapsed: groupFolded(kind.group),
+              onToggle: selecting ? null : () => groupFold.toggle(kind.group.name),
+            ),
+            if (!groupFolded(kind.group)) RdGroupedList(children: [for (final f in kind.files) fileRow(f)]),
           ],
-        ),
+          if (othersRow != null) ...[const SizedBox(height: 16), RdGroupedList(children: [othersRow])],
+        ],
       ],
     ];
   }

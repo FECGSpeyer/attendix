@@ -26661,6 +26661,18 @@
   "@redesignWorkForConductors": {
     "description": "redesign.work.forConductors"
   },
+  "redesignWorkGroupAudio": "Audiodateien",
+  "@redesignWorkGroupAudio": {
+    "description": "redesign.work.groupAudio"
+  },
+  "redesignWorkGroupOther": "Weitere Dateien",
+  "@redesignWorkGroupOther": {
+    "description": "redesign.work.groupOther"
+  },
+  "redesignWorkGroupPdf": "PDF-Dateien",
+  "@redesignWorkGroupPdf": {
+    "description": "redesign.work.groupPdf"
+  },
   "redesignWorkHistory": "Verlauf",
   "@redesignWorkHistory": {
     "description": "redesign.work.history"

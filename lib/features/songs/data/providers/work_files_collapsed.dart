@@ -47,3 +47,59 @@ class RdWorkFilesCollapsedNotifier extends StateNotifier<bool> {
     }
   }
 }
+
+/// Stored on the device: the groups of „Noten & Dateien“ that are folded.
+const rdWorkFileGroupsCollapsedPrefsKey = 'rdWorkFileGroupsCollapsed';
+
+/// The groups of „Noten & Dateien“ (PDF, Audio, Weitere, by
+/// `RdFileGroup.name`) folded by a tap on their label. Like the whole list
+/// one choice for all Werke, kept on the device: who folds the many practice
+/// recordings away once finds them folded on the next Werk too. All open by
+/// default.
+final rdWorkFileGroupsCollapsedProvider = StateNotifierProvider<RdWorkFileGroupsCollapsedNotifier, Set<String>>(
+  (ref) => RdWorkFileGroupsCollapsedNotifier(),
+);
+
+class RdWorkFileGroupsCollapsedNotifier extends StateNotifier<Set<String>> {
+  RdWorkFileGroupsCollapsedNotifier({bool loadPersisted = true}) : super(const {}) {
+    if (loadPersisted) _load();
+  }
+
+  /// A tap before the stored value arrived wins over it.
+  bool _touched = false;
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getStringList(rdWorkFileGroupsCollapsedPrefsKey);
+      if (stored != null && mounted && !_touched) state = stored.toSet();
+    } catch (_) {
+      // All open as before.
+    }
+  }
+
+  void toggle(String group) {
+    _touched = true;
+    final next = {...state};
+    if (!next.remove(group)) next.add(group);
+    state = next;
+    _save(next);
+  }
+
+  /// Opens every group (new files are about to show).
+  void openAll() {
+    _touched = true;
+    if (state.isEmpty) return;
+    state = const {};
+    _save(state);
+  }
+
+  Future<void> _save(Set<String> groups) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(rdWorkFileGroupsCollapsedPrefsKey, groups.toList()..sort());
+    } catch (_) {
+      // Only this session then.
+    }
+  }
+}

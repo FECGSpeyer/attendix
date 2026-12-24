@@ -33916,6 +33916,24 @@ abstract class AppLocalizations {
   /// **'Für die Leitung'**
   String get redesignWorkForConductors;
 
+  /// redesign.work.groupAudio
+  ///
+  /// In de, this message translates to:
+  /// **'Audiodateien'**
+  String get redesignWorkGroupAudio;
+
+  /// redesign.work.groupOther
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Dateien'**
+  String get redesignWorkGroupOther;
+
+  /// redesign.work.groupPdf
+  ///
+  /// In de, this message translates to:
+  /// **'PDF-Dateien'**
+  String get redesignWorkGroupPdf;
+
   /// redesign.work.history
   ///
   /// In de, this message translates to:

@@ -578,3 +578,52 @@ class _RecordingRow extends ConsumerWidget {
     );
   }
 }
+
+/// Label over one group of „Noten & Dateien“ ("PDF-DATEIEN · 3"): a tap
+/// folds the group, the chevron shows its state. Without [onToggle] (while
+/// selecting) a plain label.
+class _FileGroupLabel extends StatelessWidget {
+  const _FileGroupLabel({required this.group, required this.count, required this.collapsed, this.onToggle});
+
+  final RdFileGroup group;
+  final int count;
+  final bool collapsed;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.rd;
+    final label = rdFileGroupLabel(context, group);
+    final text = RdEyebrow('$label · $count');
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Semantics(
+        header: true,
+        button: onToggle != null,
+        expanded: onToggle == null ? null : !collapsed,
+        child: InkWell(
+          key: Key('rd-work-file-group-${group.name}'),
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: text),
+                if (onToggle != null) ...[
+                  const SizedBox(width: 2),
+                  AnimatedRotation(
+                    turns: collapsed ? -0.25 : 0,
+                    duration: const Duration(milliseconds: 160),
+                    child: Icon(Icons.expand_more_rounded, size: 18, color: p.softText),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

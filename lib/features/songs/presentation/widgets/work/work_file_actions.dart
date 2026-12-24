@@ -27,6 +27,7 @@ import '../../../../../data/models/tenant/tenant.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../data/song_print_service.dart';
+import '../../../data/works_logic.dart' show RdFileGroup;
 import '../../utils/song_utils.dart';
 import '../copy_to_tenant_sheet.dart';
 import '../saved_to_downloads_toast.dart';
@@ -47,6 +48,14 @@ import 'new_part_group.dart';
 /// REDESIGN: what a tap and "•••" do with the files of a Werk on the
 /// phone (canvas "Werke neu gedacht", boards 5 and 6). A tap opens the file
 /// right away, "•••" next to it holds everything else.
+
+/// Label of a group of „Noten & Dateien“: "PDF-Dateien", "Audiodateien",
+/// "Weitere Dateien".
+String rdFileGroupLabel(BuildContext context, RdFileGroup group) => switch (group) {
+  RdFileGroup.pdf => context.l10n.redesignWorkGroupPdf,
+  RdFileGroup.audio => context.l10n.redesignWorkGroupAudio,
+  RdFileGroup.other => context.l10n.redesignWorkGroupOther,
+};
 
 bool rdIsAudioFile(SongFile file) => SongUtils.isAudio(file) || AudioPlayerService.isAudioFile(file.fileName);
 
