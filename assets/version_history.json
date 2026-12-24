@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.205.0",
+      "date": "24.12.2026",
+      "changes": [
+        "✨ Willkommen in der neuen App: Beim ersten Start erklärt ein kurzer Rundgang die größten Änderungen (Heute, Termine, Mein Orchester, Gruppe wechseln, Mehr), angepasst an die Rolle; jederzeit wieder unter „Mehr“ › „Rundgang durch die App“"
+      ]
+    },
+    {
       "version": "0.204.1",
       "date": "24.12.2026",
       "changes": [
