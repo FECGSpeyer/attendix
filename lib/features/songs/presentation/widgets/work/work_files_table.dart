@@ -64,6 +64,28 @@ const double _partWidthCompact = 140;
 const double _typeWidth = 64;
 const double _menuWidth = 44;
 
+/// Label row in the file table where a kind of files starts
+/// ("PDF-DATEIEN · 3", "AUDIODATEIEN · 8").
+class _GroupLabelRow extends StatelessWidget {
+  const _GroupLabelRow({required this.group, required this.count});
+
+  final RdFileGroup group;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = rdFileGroupLabel(context, group);
+    return Semantics(
+      header: true,
+      child: Padding(
+        key: Key('rd-files-group-${group.name}'),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+        child: RdEyebrow('$label · $count'),
+      ),
+    );
+  }
+}
+
 class _HeaderRow extends StatelessWidget {
   const _HeaderRow({
     required this.compact,

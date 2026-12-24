@@ -261,6 +261,10 @@ Nicht in allgemeinen Gruppen.
   Ein Tipp auf die Überschrift „Noten & Dateien“ klappt die Liste der
   Dateien ein und wieder auf. Die App merkt sich das auf deinem Gerät für
   alle Werke.
+  Hat ein Werk PDF- und Audiodateien, stehen sie getrennt unter
+  „PDF-Dateien“ und „Audiodateien“ (andere Dateien unter „Weitere Dateien“).
+  Ein Tipp auf so eine Zwischenüberschrift klappt nur diese Gruppe ein, etwa
+  die vielen Übe-Aufnahmen. Auch das merkt sich die App für alle Werke.
   Eine Sibelius-Datei (.sib) öffnen die Mac- und die Windows-App in
   Sibelius, immer aus demselben Ordner Downloads › Attendix Noten: Öffnest du
   sie später wieder, kommt dieselbe Datei mit deinen Änderungen, keine neue
