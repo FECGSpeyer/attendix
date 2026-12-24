@@ -22030,6 +22030,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignWorkHistory => 'History';
 
   @override
+  String get redesignWorkHistoryAdd => 'Add a date';
+
+  @override
   String redesignWorkHistoryCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

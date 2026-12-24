@@ -5629,6 +5629,7 @@
   "redesignWorkFiles": "Sheet music & files",
   "redesignWorkForConductors": "For conductors",
   "redesignWorkHistory": "History",
+  "redesignWorkHistoryAdd": "Add a date",
   "redesignWorkHistoryCount": "{count, plural, one {1 event} other {{count} events}}",
   "redesignWorkInstrumentation": "Instrumentation",
   "redesignWorkInstrumentationHint": "from the sheet music: {names}",

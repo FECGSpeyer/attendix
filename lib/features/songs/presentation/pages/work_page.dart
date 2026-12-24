@@ -51,6 +51,7 @@ import '../widgets/work/sibelius_actions.dart' show RdSibeliusPluginHintRow, rdW
 import '../../data/sibelius/sibelius_logic.dart' show RdSibeliusCheckout, rdIsWordFile;
 import '../../../../core/providers/debug_providers.dart' show effectiveRoleProvider;
 import '../widgets/works/collections_ui.dart';
+import '../widgets/history/played_works_sheet.dart';
 
 part 'work_page_actions.dart';
 part 'work_page_cards.dart';
