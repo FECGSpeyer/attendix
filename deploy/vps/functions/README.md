@@ -19,6 +19,9 @@ Der Workflow läuft erst, wenn die Repository-Variable `FUNCTIONS_DEPLOY` auf
 
 ## Wem gehören die Functions?
 
+Seit dem 24.12.2026 steht auf dem VPS `attendix`: Dieses Repo deployt alle
+Functions, der Workflow im alten Repo ist abgeschaltet.
+
 Bis zum Umstieg deployt das alte Repo `FECGSpeyer/attendance` die meisten
 Functions. Welches Repo alles deployen darf, steht auf dem VPS in
 `/etc/attendix-functions-owner` (`attendance` oder `attendix`; fehlt die Datei,
