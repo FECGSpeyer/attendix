@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.209.2",
+      "date": "27.12.2026",
+      "changes": [
+        "🐛 Termine: Bei älteren Termin-Arten stand statt der Uhrzeit „2025--2025-“ auf der Karte, jetzt wieder die Uhrzeit"
+      ]
+    },
+    {
       "version": "0.209.1",
       "date": "24.12.2026",
       "changes": [
