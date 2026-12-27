@@ -12,6 +12,7 @@ import {
   EditField,
   EditPlan,
   freshFields,
+  movedPlanRow,
   planEnd,
   PlanConflict,
   PlanOp,
@@ -50,6 +51,11 @@ import { GRUPPEN_ACTIONS, handleGruppen } from './gruppen.ts';
 // POST { action: 'plan_create', date, time, title?, fields?, unpublished? }
 //                                                 a free ORG plan (shared_plans) of the organisation; `fields`
 //                                                 from a template or a copy get fresh ids. Answers { ok, plan }.
+// POST { action: 'plan_move', plan, date }        moves the plan to another day (2026-12-27). A free plan just
+//                                                 gets the new date; an ORG plan of a Termin leaves the Termin
+//                                                 (which stays as it is) and becomes a free ORG plan on that day,
+//                                                 so it gets a new uid. Plans of a single ensemble stay at their
+//                                                 Termin (400 group_plan). Answers { ok, uid, plan } (plan with date).
 // POST { action: 'plan_delete', plan }            removes the plan (the Termin itself stays).
 // POST { action: 'plan_make_org', plan }          turns the plans of a single ensemble's Termin into ORG plans
 //                                                 (attendance.is_org_plan, 2026-12-20). Answers { ok: true }.
@@ -271,6 +277,7 @@ async function handleWrite(req: Request, org: Org): Promise<Response> {
   if (body.action === 'create_person') { return handleCreatePerson(org, body); }
   if (body.action === 'plan_edit') { return handlePlanEdit(org, body); }
   if (body.action === 'plan_create') { return handlePlanCreate(org, body); }
+  if (body.action === 'plan_move') { return handlePlanMove(org, body); }
   if (body.action === 'plan_delete') { return handlePlanDelete(org, body); }
   if (body.action === 'plan_make_org') { return handlePlanMakeOrg(org, body); }
   if (body.action === 'live_skip') { return handleLiveSkip(org, body); }
@@ -347,7 +354,10 @@ async function handleWrite(req: Request, org: Org): Promise<Response> {
 const CAS_TRIES = 4;
 
 type PlanRef =
-  | { kind: 'attendance'; id: number; index: number; tenantId: number; list: Plan[]; plan: Plan }
+  | {
+    kind: 'attendance'; id: number; index: number; tenantId: number; list: Plan[]; plan: Plan;
+    orgPlan: boolean; typeInfo: string | null; eventStart: string | null;
+  }
   | { kind: 'adhoc'; id: string; plan: Plan };
 
 /** The plan as Attendix holds it right now, or null when it is not an ORG plan of this org. */
@@ -357,7 +367,7 @@ async function loadPlanRef(org: Org, uid: string): Promise<PlanRef | null> {
     const tenantIds = await orgTenantIds(org.id);
     const { data: row } = await supabase
       .from('attendance')
-      .select('id, tenantId, is_org_plan, plan, extra_plans')
+      .select('id, tenantId, is_org_plan, plan, extra_plans, typeInfo, start_time')
       .eq('id', Number(att[1]))
       .maybeSingle();
     // ORG plans and plans of a single ensemble of the org (the Gemeinde App lets only that
@@ -366,7 +376,10 @@ async function loadPlanRef(org: Org, uid: string): Promise<PlanRef | null> {
     const list = [row.plan, ...(Array.isArray(row.extra_plans) ? row.extra_plans : [])].filter(Boolean) as Plan[];
     const index = Number(att[2]);
     if (!list[index]) { return null; }
-    return { kind: 'attendance', id: row.id, index, tenantId: row.tenantId, list, plan: list[index] };
+    return {
+      kind: 'attendance', id: row.id, index, tenantId: row.tenantId, list, plan: list[index],
+      orgPlan: row.is_org_plan === true, typeInfo: row.typeInfo ?? null, eventStart: row.start_time ?? null,
+    };
   }
   if (uid.startsWith('adhoc-')) {
     const { data: row } = await supabase
@@ -482,6 +495,59 @@ async function handlePlanCreate(org: Org, body: Record<string, unknown>): Promis
   }
   const plan = { title, date, time, end, fields, unpublished: body.unpublished === true } as Plan;
   return json({ ok: true, plan: { ...(await planOut(org, `adhoc-${id}`, plan)), date } });
+}
+
+async function handlePlanMove(org: Org, body: Record<string, unknown>): Promise<Response> {
+  const uid = String(body.plan ?? '');
+  const date = String(body.date ?? '');
+  if (!validDate(date)) { return json({ error: 'invalid_date' }, 400); }
+  for (let attempt = 0; attempt < CAS_TRIES; attempt++) {
+    const ref = await loadPlanRef(org, uid);
+    if (!ref) { return json({ error: 'not_found' }, 404); }
+    let copyId: string | null = null;
+    try {
+      if (ref.kind === 'adhoc') {
+        const next = { ...ref.plan, date } as Plan;
+        if (await casPlan(org, ref, next)) {
+          return json({ ok: true, uid, plan: { ...(await planOut(org, uid, next)), date } });
+        }
+        continue;
+      }
+      if (!ref.orgPlan) { return json({ error: 'group_plan' }, 400); }
+      // Insert the free plan first, then take it from the Termin; when someone saved the
+      // Termin's plans meanwhile, the copy goes again and the next attempt starts over.
+      const row = movedPlanRow(ref.plan as EditPlan, date, { fallbackTitle: ref.typeInfo, eventStart: ref.eventStart });
+      const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      const { error } = await supabase.from('shared_plans').insert({
+        id,
+        edit_key: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+        org_id: org.id,
+        ...row,
+      });
+      if (error) { throw error; }
+      copyId = id;
+      const newUid = `adhoc-${id}`;
+      // The insert trigger keeps Beamer files only through the compare-and-swap path.
+      if (row.fields.some(f => f.beamerFile)) {
+        const copy = await loadPlanRef(org, newUid);
+        if (!copy || !(await casPlan(org, copy, { ...copy.plan, fields: row.fields } as Plan))) {
+          throw new Error('beamer files not kept');
+        }
+      }
+      if (await casPlan(org, ref, null)) {
+        const plan = { title: row.plan_title, time: row.time, end: row.end_time, fields: row.fields, unpublished: row.unpublished } as Plan;
+        copyId = null;
+        return json({ ok: true, uid: newUid, plan: { ...(await planOut(org, newUid, plan)), date } });
+      }
+    } catch (e) {
+      console.error('fecg-bridge plan_move failed', e);
+      return json({ error: 'write_failed' }, 500);
+    } finally {
+      // Never leave the plan twice: a copy whose original could not be taken back goes again.
+      if (copyId) { await supabase.from('shared_plans').delete().eq('id', copyId).eq('org_id', org.id); }
+    }
+  }
+  return json({ error: 'busy' }, 409);
 }
 
 async function handlePlanDelete(org: Org, body: Record<string, unknown>): Promise<Response> {
