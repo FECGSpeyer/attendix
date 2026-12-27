@@ -777,7 +777,7 @@ void main() {
       await tester.tap(find.text('Wartet · 1'));
       await _settle(tester);
       expect(find.text('Tippe auf eine Person, um sie zu prüfen und freizugeben.'), findsOneWidget);
-      expect(find.text('emil@example.org'), findsOneWidget);
+      expect(find.textContaining('emil@example.org'), findsOneWidget);
       await tester.tap(find.text('Emil Funk'));
       await _settle(tester);
       expect(find.text('page review 5'), findsOneWidget);

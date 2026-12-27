@@ -173,6 +173,18 @@ class DateHelper {
   }
 
   /// "19:00" from a DB time like "19:00:00" (shorter values unchanged).
-  static String hhmm(String time) =>
-      time.length >= 5 ? time.substring(0, 5) : time;
+  ///
+  /// Older Termin types store their times as a whole timestamp, e.g.
+  /// "2025-11-25T18:30:00" (Ionic wrote ISO strings): the time of day is
+  /// taken from it, converted to local time when it carries a zone.
+  static String hhmm(String time) {
+    if (time.contains('T') || RegExp(r'^\d{4}-\d{2}-\d{2} ').hasMatch(time)) {
+      final parsed = DateTime.tryParse(time);
+      if (parsed != null) {
+        final t = parsed.isUtc ? parsed.toLocal() : parsed;
+        return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+      }
+    }
+    return time.length >= 5 ? time.substring(0, 5) : time;
+  }
 }
