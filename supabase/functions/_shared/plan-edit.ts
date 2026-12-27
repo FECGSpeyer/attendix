@@ -372,3 +372,36 @@ export function freshFields(fields: unknown): EditField[] {
   }
   return normalizeGroups(result);
 }
+
+export interface MovedPlanRow {
+  plan_title: string | null;
+  date: string;
+  time: string;
+  end_time: string;
+  fields: EditField[];
+  unpublished: boolean;
+}
+
+/**
+ * A plan moved to another day (fecg-bridge `plan_move`, 2026-12-27) as the row of a
+ * free ORG plan (shared_plans). Points, their uids and Beamer files stay; the start
+ * comes from the plan, else from its Termin, else 10:00. `fallbackTitle` is the
+ * Termin's name, which the Gemeinde App showed for plans without a title.
+ */
+export function movedPlanRow(
+  plan: EditPlan,
+  date: string,
+  opts: { fallbackTitle?: string | null; eventStart?: string | null } = {},
+): MovedPlanRow {
+  const time = startHHmm(plan.time) ?? startHHmm(opts.eventStart ?? undefined) ?? '10:00';
+  const fields = withUids(Array.isArray(plan.fields) ? plan.fields : []);
+  const title = text(plan.title || opts.fallbackTitle || '', MAX_NAME).trim() || null;
+  return {
+    plan_title: title,
+    date,
+    time,
+    end_time: planEnd({ time, fields }) ?? time,
+    fields,
+    unpublished: plan.unpublished === true,
+  };
+}
