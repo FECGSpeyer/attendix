@@ -1,3 +1,4 @@
+import 'package:attendix/core/utils/event_list_utils.dart';
 import 'package:attendix/core/utils/date_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,6 +24,25 @@ void main() {
 
     test('unparsable value → null', () {
       expect(DateHelper.localDayStartUtcIso('kein Datum'), isNull);
+    });
+  });
+
+  group('DateHelper.hhmm', () {
+    test('DB time → HH:mm', () {
+      expect(DateHelper.hhmm('19:00:00'), '19:00');
+      expect(DateHelper.hhmm('9:00'), '9:00');
+    });
+
+    test('old Termin types store a whole timestamp: the time of day is used', () {
+      expect(DateHelper.hhmm('2025-11-25T18:30:00'), '18:30');
+      expect(DateHelper.hhmm('2025-11-25 07:05:00'), '07:05');
+      expect(EventListUtils.timeRange('2025-11-25T18:30:00', '2025-11-25T20:00:00'), '18:30–20:00');
+    });
+
+    test('timestamp with zone → local time', () {
+      final utc = DateTime.utc(2025, 11, 25, 17, 30).toLocal();
+      final expected = '${utc.hour.toString().padLeft(2, '0')}:${utc.minute.toString().padLeft(2, '0')}';
+      expect(DateHelper.hhmm('2025-11-25T17:30:00Z'), expected);
     });
   });
 }
