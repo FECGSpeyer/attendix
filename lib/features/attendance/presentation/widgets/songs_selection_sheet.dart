@@ -13,6 +13,7 @@ import '../../../../core/utils/error_message.dart';
 import '../../../../shared/widgets/adaptive/adaptive.dart';
 import '../../../planning/presentation/widgets/plan_widgets.dart';
 import '../../../songs/data/collections_logic.dart';
+import '../../../songs/data/song_search_index.dart';
 import '../../../../shared/widgets/components/components.dart';
 import '../../../today/presentation/widgets/today_common.dart';
 

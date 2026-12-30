@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -206,9 +207,12 @@ abstract class _SongRepositoryCore extends BaseRepository
   ) async {
     if (key == null) return;
     try {
+      // Encoded off the UI thread (native): with long Werke lists the JSON
+      // runs into megabytes and froze the list that had just loaded.
+      final encoded = await compute(_encodeSongRows, rows);
       final prefs = await SharedPreferences.getInstance();
       if (!guard.isCurrent) return;
-      await prefs.setString(key, jsonEncode(rows));
+      await prefs.setString(key, encoded);
     } catch (_) {
       // Cache is best effort (quota, private mode).
     }
@@ -488,3 +492,6 @@ class SongRepository extends _SongRepositoryCore
       const {'42P01', 'PGRST205', '42703', 'PGRST204', 'PGRST200'}
           .contains(e.code);
 }
+
+/// Top-level for [compute]: the raw `songs` rows as JSON.
+String _encodeSongRows(List<dynamic> rows) => jsonEncode(rows);

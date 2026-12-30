@@ -153,13 +153,14 @@ final songsProvider = FutureProvider<List<Song>>((ref) async {
 
   if (!repo.hasTenantId) return [];
 
+  // Werke and history at the same time, not one after the other (with long
+  // Werke lists both take a while).
+  final historyFuture = repo.getHistory().then<List<SongHistory>>(
+    (h) => h,
+    onError: (Object _) => const <SongHistory>[],
+  );
   final songs = await repo.getSongs();
-  List<SongHistory> history;
-  try {
-    history = await repo.getHistory();
-  } catch (_) {
-    history = const [];
-  }
+  final history = await historyFuture;
   // Pickers and lists show them in number order: without prefix first,
   // then per prefix (P1, P2 … at the end), Werke without number last.
   return enrichSongsWithHistory(songs, history)..sort(compareSongsByNumber);

@@ -6,6 +6,7 @@ import 'package:attendix/data/models/person/person.dart';
 import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/features/attendance/presentation/widgets/songs_selection_sheet.dart';
 import 'package:attendix/l10n/generated/app_localizations.dart';
+import 'package:attendix/shared/widgets/components/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,10 +57,34 @@ void main() {
     expect(find.text('1 Ode an die Freude'), findsOneWidget);
     expect(find.text('1 Werk ausgewählt: Restwert'), findsOneWidget);
   });
+
+  testWidgets('Werke auswählen: lange Liste baut nur die sichtbaren Werke', (tester) async {
+    final many = [for (var i = 1; i <= 3000; i++) Song(id: i, number: i, name: 'Werk $i')];
+    await _openSheet(tester, (_) {}, songs: many);
+
+    expect(find.text('1 Werk 1'), findsOneWidget);
+    // Lazy list: far fewer rows than Werke exist.
+    expect(find.byType(RdListRow).evaluate().length, lessThan(60));
+    expect(find.text('3000 Werk 3000'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('rd-songs-picker-search')), 'werk 2999');
+    await tester.pump();
+    expect(find.text('2999 Werk 2999'), findsOneWidget);
+    await tester.tap(find.text('2999 Werk 2999'));
+    await tester.pump();
+    expect(find.text('1 Werk ausgewählt: Werk 2999'), findsOneWidget);
+  });
 }
 
 /// Opens the sheet on the "Werke auswählen" step.
-Future<void> _openSheet(WidgetTester tester, void Function(List<SongHistoryEntry>?) onResult) async {
+Future<void> _openSheet(
+  WidgetTester tester,
+  void Function(List<SongHistoryEntry>?) onResult, {
+  List<Song> songs = const [
+    Song(id: 1, number: 1, name: 'Ode an die Freude'),
+    Song(id: 2, number: 2, name: 'Restwert'),
+  ],
+}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -72,12 +97,7 @@ Future<void> _openSheet(WidgetTester tester, void Function(List<SongHistoryEntry
             Person(id: 2, firstName: 'Vera', lastName: 'Verantwortlich'),
           ],
         ),
-        songsProvider.overrideWith(
-          (_) async => const [
-            Song(id: 1, number: 1, name: 'Ode an die Freude'),
-            Song(id: 2, number: 2, name: 'Restwert'),
-          ],
-        ),
+        songsProvider.overrideWith((_) async => songs),
         songCollectionsProvider.overrideWith((_) async => null),
       ],
       child: MaterialApp(

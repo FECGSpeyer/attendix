@@ -202,29 +202,48 @@ class _RdSongMultiPickerState extends ConsumerState<_RdSongMultiPicker> {
     _search = '';
   }
 
+  /// Search over the plannable Werke, rebuilt only when the Werke or the
+  /// Sammlungen change (not on every keystroke or tap).
+  SongSearchIndex? _index;
+  List<Song>? _indexSongs;
+  List<SongCollection>? _indexCollections;
+  bool? _indexWithCollections;
+  Map<int, String> _collectionNames = const {};
+
+  SongSearchIndex _indexFor(List<Song> allSongs, AsyncValue<List<SongCollection>?> collectionsAsync) {
+    final collections = collectionsAsync.valueOrNull;
+    final withCollections = collectionsAsync.hasValue;
+    if (_index == null ||
+        !identical(_indexSongs, allSongs) ||
+        !identical(_indexCollections, collections) ||
+        _indexWithCollections != withCollections) {
+      // Fail closed: ohne geladene Sammlungen nur das Repertoire anbieten.
+      final songs = withCollections ? rdPlannableWorks(allSongs, collections) : rdWorksIn(allSongs, null);
+      _index = SongSearchIndex(songs);
+      _indexSongs = allSongs;
+      _indexCollections = collections;
+      _indexWithCollections = withCollections;
+      _collectionNames = {
+        for (final c in collections ?? const <SongCollection>[])
+          if (c.id != null) c.id!: c.name,
+      };
+    }
+    return _index!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
     final songsAsync = ref.watch(songsProvider);
     final collectionsAsync = ref.watch(songCollectionsProvider);
-    final collections = collectionsAsync.valueOrNull;
     final allSongs = songsAsync.valueOrNull ?? const <Song>[];
-    // Fail closed: ohne geladene Sammlungen nur das Repertoire anbieten.
-    final songs = collectionsAsync.hasValue ? rdPlannableWorks(allSongs, collections) : rdWorksIn(allSongs, null);
     final collectionsLoading = !collectionsAsync.hasValue && !collectionsAsync.hasError;
-    final filtered =
-        _search.isEmpty
-            ? songs
-            : songs
-                .where(
-                  (s) => '${s.prefix ?? ''}${s.number ?? ''} ${s.name} ${s.composer ?? ''}'.toLowerCase().contains(
-                    _search,
-                  ),
-                )
-                .toList();
-    return RdPage(
-      children: [
+    final filtered = _indexFor(allSongs, collectionsAsync).filter(_search);
+    final loading = (songsAsync.isLoading && allSongs.isEmpty) || collectionsLoading;
+    final failed = !loading && songsAsync.hasError && allSongs.isEmpty;
+    return RdSliverPage(
+      header: [
         Row(
           children: [
             Expanded(child: RdBackLink(label: l10n.commonCancel, onTap: () => Navigator.of(context).pop())),
@@ -298,44 +317,49 @@ class _RdSongMultiPickerState extends ConsumerState<_RdSongMultiPicker> {
           ),
         ),
         const SizedBox(height: 16),
-        if ((songsAsync.isLoading && allSongs.isEmpty) || collectionsLoading)
+        if (loading)
           const Padding(padding: EdgeInsets.all(24), child: Center(child: AppSpinner()))
-        else if (songsAsync.hasError && allSongs.isEmpty)
+        else if (failed)
           RdInfoCard(text: l10n.attendanceFlutterErrorWith(friendlyErrorMessage(songsAsync.error!)))
         else if (filtered.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(l10n.attListNoSongsFound, textAlign: TextAlign.center, style: RdType.meta(p, size: 15)),
-          )
-        else
-          RdGroupedList(
-            children: [
-              for (final song in filtered)
-                RdListRow(
-                  title: '${song.prefix ?? ''}${song.number ?? ''} ${song.name}'.trim(),
-                  subtitle: switch ([
-                    if (rdCollectionById(collections ?? const [], song.collectionId) case final c?) c.name,
-                    if (song.composer?.isNotEmpty ?? false) song.composer!,
-                  ]) {
-                    final parts when parts.isNotEmpty => parts.join(' · '),
-                    _ => null,
-                  },
-                  selected: song.id != null && _selected.contains(song.id),
-                  trailing: RdSheetCheck(song.id != null && _selected.contains(song.id)),
-                  showChevron: false,
-                  onTap:
-                      song.id == null
-                          ? null
-                          : () => setState(() {
-                            if (_selected.remove(song.id)) return;
-                            _selected.add(song.id!);
-                            // Picked from the results: empty the search for the next Werk.
-                            _clearSearch();
-                          }),
-                ),
-            ],
           ),
-        const SizedBox(height: 20),
+      ],
+      slivers: [
+        if (!loading && !failed)
+          // Lazy: only the Werke on screen are built (long Werke lists).
+          RdSliverGroupedList(
+            itemCount: filtered.length,
+            itemBuilder: (context, i) {
+              final song = filtered[i];
+              final isSelected = song.id != null && _selected.contains(song.id);
+              final collection = song.collectionId == null ? null : _collectionNames[song.collectionId];
+              final parts = [
+                if (collection != null) collection,
+                if (song.composer?.isNotEmpty ?? false) song.composer!,
+              ];
+              return RdListRow(
+                key: ValueKey('rd-songs-picker-row-${song.id}'),
+                title: songPickerTitle(song),
+                subtitle: parts.isEmpty ? null : parts.join(' · '),
+                selected: isSelected,
+                trailing: RdSheetCheck(isSelected),
+                showChevron: false,
+                onTap:
+                    song.id == null
+                        ? null
+                        : () => setState(() {
+                          if (_selected.remove(song.id)) return;
+                          _selected.add(song.id!);
+                          // Picked from the results: empty the search for the next Werk.
+                          _clearSearch();
+                        }),
+              );
+            },
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 20)),
       ],
     );
   }

@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["⚡ Werke auswählen bei Terminen und im Ablaufplan öffnet und reagiert auch bei sehr langen Werklisten sofort (nur sichtbare Werke werden gezeichnet, Suche schneller, Werke und Verlauf laden gleichzeitig)"]}
