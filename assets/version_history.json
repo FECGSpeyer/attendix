@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.209.6",
+      "date": "30.12.2026",
+      "changes": [
+        "🚗 Live-Aktivität des Ablaufplans in CarPlay und auf der Apple Watch aufgeräumt: aktueller Punkt, Restzeit und Fortschritt statt abgeschnittener Kurzansicht"
+      ]
+    },
+    {
       "version": "0.209.5",
       "date": "30.12.2026",
       "changes": [
