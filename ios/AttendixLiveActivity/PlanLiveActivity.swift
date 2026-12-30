@@ -9,51 +9,95 @@ import WidgetKit
 /// app/server only sends an update when the current item changes.
 @available(iOS 16.1, *)
 struct PlanLiveActivity: Widget {
+    var body: some WidgetConfiguration { planActivityConfiguration() }
+}
+
+/// From iOS 18 the activity also offers the small family. CarPlay (iOS 26) and the
+/// Apple Watch Smart Stack show that one; without it CarPlay squeezes the compact
+/// Dynamic Island views (cut-off title + countdown) into its tile.
+/// Registered instead of `PlanLiveActivity`, never next to it (see the bundle).
+@available(iOS 18.0, *)
+struct PlanLiveActivityWithSmall: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: PlanActivityAttributes.self) { context in
-            LockScreenView(context: context)
-                .activityBackgroundTint(Color.black.opacity(0.8))
-                .activitySystemActionForegroundColor(.white)
-                .widgetURL(deepLink(context.attributes))
-        } dynamicIsland: { context in
-            DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 6) {
-                        StatusDot(state: shownState(context))
-                        Text(islandTitle(shownState(context)))
-                            .font(.headline)
-                            .lineLimit(1)
-                    }
-                    .padding(.leading, 6)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    CountdownText(state: shownState(context))
-                        .font(.title3.monospacedDigit().weight(.bold))
-                        .padding(.trailing, 6)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        TimelineBar(state: shownState(context))
-                            .frame(height: 4)
-                        NextItemsView(state: shownState(context), limit: 1)
-                    }
-                    .padding(.horizontal, 6)
-                }
-            } compactLeading: {
-                Text(islandTitle(shownState(context)))
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .frame(maxWidth: 84, alignment: .leading)
-            } compactTrailing: {
-                CountdownText(state: shownState(context))
-                    .font(.caption.monospacedDigit().weight(.bold))
-                    .frame(maxWidth: 48)
-            } minimal: {
-                ProgressRing(state: shownState(context))
-                    .frame(width: 20, height: 20)
-            }
+        planActivityConfiguration()
+            .supplementalActivityFamilies([.small])
+    }
+}
+
+@available(iOS 16.1, *)
+private func planActivityConfiguration() -> ActivityConfiguration<PlanActivityAttributes> {
+    ActivityConfiguration(for: PlanActivityAttributes.self) { context in
+        PlanActivityContent(context: context)
+            .activityBackgroundTint(Color.black.opacity(0.8))
+            .activitySystemActionForegroundColor(.white)
             .widgetURL(deepLink(context.attributes))
-            .keylineTint(context.state.accent)
+    } dynamicIsland: { context in
+        DynamicIsland {
+            DynamicIslandExpandedRegion(.leading) {
+                HStack(spacing: 6) {
+                    StatusDot(state: shownState(context))
+                    Text(islandTitle(shownState(context)))
+                        .font(.headline)
+                        .lineLimit(1)
+                }
+                .padding(.leading, 6)
+            }
+            DynamicIslandExpandedRegion(.trailing) {
+                CountdownText(state: shownState(context))
+                    .font(.title3.monospacedDigit().weight(.bold))
+                    .padding(.trailing, 6)
+            }
+            DynamicIslandExpandedRegion(.bottom) {
+                VStack(alignment: .leading, spacing: 8) {
+                    TimelineBar(state: shownState(context))
+                        .frame(height: 4)
+                    NextItemsView(state: shownState(context), limit: 1)
+                }
+                .padding(.horizontal, 6)
+            }
+        } compactLeading: {
+            Text(islandTitle(shownState(context)))
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .frame(maxWidth: 84, alignment: .leading)
+        } compactTrailing: {
+            CountdownText(state: shownState(context))
+                .font(.caption.monospacedDigit().weight(.bold))
+                .frame(maxWidth: 48)
+        } minimal: {
+            ProgressRing(state: shownState(context))
+                .frame(width: 20, height: 20)
+        }
+        .widgetURL(deepLink(context.attributes))
+        .keylineTint(context.state.accent)
+    }
+}
+
+/// Lock screen banner, or the small tile in CarPlay / on the Apple Watch.
+@available(iOS 16.1, *)
+private struct PlanActivityContent: View {
+    let context: ActivityViewContext<PlanActivityAttributes>
+
+    var body: some View {
+        if #available(iOS 18.0, *) {
+            FamilyAwareContent(context: context)
+        } else {
+            LockScreenView(context: context)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct FamilyAwareContent: View {
+    let context: ActivityViewContext<PlanActivityAttributes>
+    @Environment(\.activityFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .small:
+            SmallPlanView(context: context)
+        default:
+            LockScreenView(context: context)
         }
     }
 }
@@ -419,6 +463,58 @@ struct LockScreenView: View {
         case "running": return "Punkt \(state.index) von \(state.total)"
         case "ended": return "Beendet"
         default: return "\(clock(state.planStartDate)) – \(clock(state.planEndDate))"
+        }
+    }
+}
+
+/// Small tile (CarPlay, Apple Watch Smart Stack): only what matters at a glance,
+/// in three calm rows. The current item, the time left, the plan's progress.
+@available(iOS 16.1, *)
+struct SmallPlanView: View {
+    let context: ActivityViewContext<PlanActivityAttributes>
+
+    var body: some View {
+        let state = shownState(context)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                StatusDot(state: state)
+                Text(headline(state))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(detail(state))
+                    .font(.caption)
+                    .foregroundStyle(LiveColors.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                CountdownText(state: state)
+                    .font(.title3.monospacedDigit().weight(.bold))
+                    .lineLimit(1)
+                    .frame(maxWidth: 90, alignment: .trailing)
+            }
+            TimelineBar(state: state)
+                .frame(height: 4)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .foregroundStyle(.white)
+    }
+
+    private func headline(_ state: PlanActivityAttributes.ContentState) -> String {
+        switch state.phase {
+        case "before": return context.attributes.title
+        case "ended": return "Ablaufplan beendet"
+        default: return state.title
+        }
+    }
+
+    private func detail(_ state: PlanActivityAttributes.ContentState) -> String {
+        switch state.phase {
+        case "before": return "Beginnt \(clock(state.planStartDate))"
+        case "ended": return "\(clock(state.planStartDate)) – \(clock(state.planEndDate))"
+        default: return "\(state.index) von \(state.total)"
         }
     }
 }
