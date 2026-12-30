@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.209.5",
+      "date": "30.12.2026",
+      "changes": [
+        "🐛 Noten hochladen: Im Dialog „Zuordnung prüfen“ sind auf dem Handy Dateiname und gewähltes Instrument jetzt ganz lesbar (Auswahl steht unter dem Dateinamen)"
+      ]
+    },
+    {
       "version": "0.209.4",
       "date": "30.12.2026",
       "changes": [
