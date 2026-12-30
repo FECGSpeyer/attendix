@@ -22,9 +22,16 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
     final current = _userRole ?? Role.player;
     // Mitglied, Verantwortlicher, Helfer; Stimmführer is the switch at the
     // person (a Zusatz): for them Mitglied and Helfer become the Stimmführer
-    // roles. Another current role stays visible.
+    // roles. Admins may also make the person an Admin (like "+" in
+    // Verwaltung › Admins, which only Admins have). Another current role
+    // stays visible.
     final leader = person.isLeader && !_general;
-    final roles = <Role>[Role.player, Role.responsible, Role.helper];
+    final roles = <Role>[
+      Role.player,
+      Role.responsible,
+      Role.helper,
+      if (ref.read(currentRoleProvider).isAdmin) Role.admin,
+    ];
     final shown = rdBaseRole(current);
     if (!roles.contains(shown)) roles.add(shown);
     final picked = await showAppActionSheet<Role>(
@@ -61,6 +68,8 @@ extension _RdPersonEditActions on _RdPersonEditPageState {
     try {
       await repo.updateTenantUserRole(person.appId!, role);
       _container.invalidate(tenantUsersProvider);
+      // Verwaltung › Admins lists the Admins by their own provider.
+      if (role == Role.admin || current == Role.admin) _container.invalidate(adminsProvider);
       if (!mounted) return;
       _update(() => _userRole = role);
       ToastHelper.showSuccess(context, context.l10n.personRoleUpdated);

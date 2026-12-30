@@ -58,19 +58,16 @@ extension _RdRolePermissionsMatrix on _RdRolePermissionsPageState {
     const SizedBox(height: 22),
   ];
 
-  /// "Personen": the accounts with this role, each opens its person.
+  /// "Personen": the accounts with this role, each opens its person;
+  /// accounts without a person in the group are named by their e-mail.
   /// Nothing while the accounts load (the switches do not wait for them).
-  /// [personsOnly]: accounts without a person in the group are counted, not
-  /// named (their e-mail is for those who manage the accounts).
-  List<Widget> _people({String? note, bool baseRole = false, bool personsOnly = false}) {
+  List<Widget> _people({String? note, bool baseRole = false}) {
     final l10n = context.l10n;
     final accounts = ref.watch(rdRoleAccountsProvider);
     if (accounts == null) return [if (note != null) RdListNote(note)];
     final players = playersOfCurrentTenant(ref.watch(playersProvider), ref.watch(currentTenantIdProvider));
     final groups = {for (final g in ref.watch(groupsProvider).valueOrNull ?? const []) g.id: g.name};
-    final all = rdRolePeople(rdRoleAccounts(accounts, widget.view), players);
-    final people = personsOnly ? [for (final r in all) if (r.person != null) r] : all;
-    final hidden = all.length - people.length;
+    final people = rdRolePeople(rdRoleAccounts(accounts, widget.view), players);
     String? subtitle(RdRolePerson r) {
       final parts = [
         if (groups[r.person?.instrument] case final String name when name.isNotEmpty) name,
@@ -84,7 +81,7 @@ extension _RdRolePermissionsMatrix on _RdRolePermissionsPageState {
       RdGroupLabel(l10n.rdRolesPeople),
       if (people.isEmpty)
         RdInfoCard(
-          text: hidden > 0 ? l10n.rdRolesOtherAccounts(hidden) : l10n.rdRolesNoPeople,
+          text: l10n.rdRolesNoPeople,
           icon: Icons.person_outline,
         )
       else
@@ -100,7 +97,6 @@ extension _RdRolePermissionsMatrix on _RdRolePermissionsPageState {
               ),
           ],
         ),
-      if (people.isNotEmpty && hidden > 0) RdListNote(l10n.rdRolesOtherAccounts(hidden)),
       if (note != null) RdListNote(note),
     ];
   }
@@ -247,8 +243,9 @@ extension _RdRolePermissionsMatrix on _RdRolePermissionsPageState {
     if (widget.view == RdRoleView.admin) {
       return [
         ..._group(l10n.rdRolesAlways, [_fixed(l10n.rdRolesFixedAll, hint: l10n.rdRolesFixedAllHint)]),
-        // Who reads this page does not manage the Admins.
-        ..._people(personsOnly: true),
+        // Who reads this page does not manage the Admins, but sees all of
+        // them: members by name, the others by their e-mail.
+        ..._people(),
       ];
     }
     return [

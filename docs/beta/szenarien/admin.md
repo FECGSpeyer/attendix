@@ -25,9 +25,9 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
   2. Gib die „E-Mail-Adresse“ der Person ein und tippe auf „Hinzufügen“.
 - **Ergebnis:** Die Person steht in der Liste und hat alle Rechte in dieser
   Gruppe.
-- **Gut zu wissen:** Administratoren können die Gruppe auch löschen. Über
-  „Rolle“ bei einer Person (L-21) lässt sich niemand zum Administrator machen,
-  das geht nur hier.
+- **Gut zu wissen:** Administratoren können die Gruppe auch löschen. Ein
+  Administrator muss kein Mitglied der Gruppe sein. Hat ein Mitglied schon
+  einen Zugang zur App, geht es auch über „Rolle“ bei der Person (L-21).
 
 ### A-02 Einen Administrator entfernen
 
@@ -38,7 +38,7 @@ ernennen, die Gruppe mit einer Organisation verbinden und die Gruppe löschen.
 - **Ergebnis:** Die Person ist kein Administrator dieser Gruppe mehr.
 - **Gut zu wissen:** Dich selbst kannst du nicht entfernen. Dein Eintrag trägt
   den Hinweis „Das bist du“. Verantwortliche sehen unter „Admin“ nur, wer
-  Administrator ist.
+  Administrator ist: Mitglieder mit Namen, alle anderen mit ihrer E-Mail.
 
 ---
 

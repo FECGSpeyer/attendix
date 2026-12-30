@@ -79,6 +79,7 @@ Future<MockPlayerRepository> _pump(
   Person? person,
   Person? stored,
   UserRegistrationRepository? registrations,
+  Role role = Role.admin,
 }) async {
   tester.view.physicalSize = const Size(430, 3000);
   tester.view.devicePixelRatio = 1;
@@ -114,8 +115,8 @@ Future<MockPlayerRepository> _pump(
       currentOrganisationProvider.overrideWith((ref) async => null),
       hasDutyTypesProvider.overrideWithValue(false),
       playerAbsencesByPersonIdProvider(1).overrideWith((ref) async => const []),
-      currentRoleProvider.overrideWithValue(Role.admin),
-      effectiveRoleProvider.overrideWithValue(Role.admin),
+      currentRoleProvider.overrideWithValue(role),
+      effectiveRoleProvider.overrideWithValue(role),
       personProvider(1).overrideWith((ref) async => loaded),
       crossTenantPersonRepositoryWithTenantProvider.overrideWithValue(crossTenant),
       linkedTenantIdsProvider.overrideWith((ref) async => const <int>[]),
@@ -181,6 +182,43 @@ void main() {
 
     verify(() => repo.updatePlayerFields(1, {'phone': '0176 999'})).called(1);
     expect(find.text('Gespeichert ✓'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  Future<void> openRolePicker(WidgetTester tester) async {
+    final account = find.byKey(const Key('rd-person-account'));
+    await tester.ensureVisible(account);
+    await tester.tap(account);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rolle'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Person bearbeiten: an Admin can make a member an Admin', (tester) async {
+    final registrations = _MockRegistrations();
+    when(() => registrations.hasTenantId).thenReturn(true);
+    when(() => registrations.getTenantUserRole('u1')).thenAnswer((_) async => Role.player);
+    when(() => registrations.updateTenantUserRole(any(), any())).thenAnswer((_) async {});
+    await _pump(tester, const RdPersonEditPage(personId: 1),
+        person: _person.copyWith(appId: 'u1'), registrations: registrations);
+    await openRolePicker(tester);
+
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    verify(() => registrations.updateTenantUserRole('u1', Role.admin)).called(1);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('Person bearbeiten: Verantwortliche get no "Admin" in the role picker', (tester) async {
+    final registrations = _MockRegistrations();
+    when(() => registrations.hasTenantId).thenReturn(true);
+    when(() => registrations.getTenantUserRole('u1')).thenAnswer((_) async => Role.player);
+    await _pump(tester, const RdPersonEditPage(personId: 1),
+        person: _person.copyWith(appId: 'u1'), registrations: registrations, role: Role.responsible);
+    await openRolePicker(tester);
+
+    expect(find.text('Verantwortlicher'), findsWidgets);
+    expect(find.text('Admin'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
   });
 

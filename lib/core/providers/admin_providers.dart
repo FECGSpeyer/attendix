@@ -100,6 +100,8 @@ class AdminNotifier extends Notifier<AsyncValue<void>> {
       final informed = await bound.createAdmin(email);
       state = const AsyncValue.data(null);
       ref.invalidate(adminsProvider);
+      // Rollen und Rechte › Admin and the role picker read all accounts.
+      ref.invalidate(tenantUsersProvider);
       return informed;
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -115,6 +117,7 @@ class AdminNotifier extends Notifier<AsyncValue<void>> {
       await bound.removeAdmin(userId);
       state = const AsyncValue.data(null);
       ref.invalidate(adminsProvider);
+      ref.invalidate(tenantUsersProvider);
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
       rethrow;
