@@ -29740,11 +29740,11 @@ abstract class AppLocalizations {
   /// **'Geburtstag morgen'**
   String get redesignMembersBirthdayTomorrow;
 
-  /// redesign.members.byGroupChip
+  /// redesign.members.byCategoryChip
   ///
   /// In de, this message translates to:
-  /// **'Nach {kind, select, orchestra{Instrument} choir{Stimme} other{Untergruppe}}'**
-  String redesignMembersByGroupChip(String kind);
+  /// **'Nach {kind, select, orchestra{Register} choir{Kategorie} other{Kategorie}}'**
+  String redesignMembersByCategoryChip(String kind);
 
   /// redesign.members.critical
   ///

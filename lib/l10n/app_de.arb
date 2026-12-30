@@ -23388,9 +23388,9 @@
   "@redesignMembersBirthdayTomorrow": {
     "description": "redesign.members.birthdayTomorrow"
   },
-  "redesignMembersByGroupChip": "Nach {kind, select, orchestra{Instrument} choir{Stimme} other{Untergruppe}}",
-  "@redesignMembersByGroupChip": {
-    "description": "redesign.members.byGroupChip",
+  "redesignMembersByCategoryChip": "Nach {kind, select, orchestra{Register} choir{Kategorie} other{Kategorie}}",
+  "@redesignMembersByCategoryChip": {
+    "description": "redesign.members.byCategoryChip",
     "placeholders": {
       "kind": {}
     }

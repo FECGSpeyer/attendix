@@ -35,10 +35,10 @@ final rdMembersListFilterProvider = StateProvider<RdMembersListFilter>((ref) {
 });
 
 /// REDESIGN: "Gliedern nach" of the Mitglieder tab: true = by category
-/// (Holzbläser, Sonstiges …), false = by register (Akkordeon, Violine 1 …).
-/// Remembered per group on this device, unlike the filters: it is how the
-/// group wants to read its list, e.g. a mixed orchestra with many registers
-/// under one category.
+/// (Holzbläser, Streicher …), false = by group (Klarinette, Violine 2 …),
+/// the default: a single instrument is found at a glance. Remembered per
+/// group on this device, unlike the filters: it is how the group wants to
+/// read its list.
 final rdMembersByCategoryProvider = NotifierProvider<RdMembersByCategoryNotifier, bool>(
   RdMembersByCategoryNotifier.new,
 );
@@ -54,7 +54,7 @@ class RdMembersByCategoryNotifier extends Notifier<bool> {
     _tenantId = ref.watch(currentTenantIdProvider);
     _chosen = false;
     _load(_tenantId);
-    return true;
+    return false;
   }
 
   Future<void> _load(int? tenantId) async {
@@ -65,7 +65,7 @@ class RdMembersByCategoryNotifier extends Notifier<bool> {
       // A choice made meanwhile, or another group, wins.
       if (value != null && !_chosen && tenantId == _tenantId) state = value;
     } catch (_) {
-      // Not stored: by category.
+      // Not stored: by group.
     }
   }
 
@@ -77,9 +77,9 @@ class RdMembersByCategoryNotifier extends Notifier<bool> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (byCategory) {
-        await prefs.remove(_key(tenantId));
+        await prefs.setBool(_key(tenantId), true);
       } else {
-        await prefs.setBool(_key(tenantId), false);
+        await prefs.remove(_key(tenantId));
       }
     } catch (_) {
       // Only for this session then.

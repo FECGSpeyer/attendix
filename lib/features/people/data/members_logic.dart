@@ -33,15 +33,15 @@ class RdMemberSection {
   final bool isRegister;
 }
 
-/// Persons in group order, split into registers (group categories) or,
-/// without categories or with [byCategory] off, groups. Inside a register
+/// Persons in group order, split into groups or, with [byCategory] and
+/// where there are categories, registers (group categories). Inside a register
 /// the groups stay together; leaders come first within their own group.
 List<RdMemberSection> rdMemberSections(
   List<Person> persons, {
   required List<Group> groups,
   required Map<int, int> percentages,
   required String noGroupLabel,
-  bool byCategory = true,
+  bool byCategory = false,
 }) {
   final byId = {for (final g in groups) g.id: g};
   final sorted = sortPersonsByGroup(
