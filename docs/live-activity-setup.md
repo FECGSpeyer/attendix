@@ -70,6 +70,10 @@ FCM → APNs (`apns.live_activity_token`). That needs push on the **app** target
 5. Tap the activity: the app opens the plan viewer in live mode.
 6. Push-to-start (iOS 17.2+, app closed) needs step 2 above. Check `live_activity_tokens`
    for a `start` row of your user.
+7. CarPlay (iOS 26) and the Apple Watch Smart Stack show the small family
+   (`SmallPlanView`, iOS 18+): current item, time left, timeline bar. Without it CarPlay
+   would fall back to the compact Dynamic Island views. Test in the CarPlay simulator
+   (Xcode → Open Developer Tool → Simulator, I/O → External Displays → CarPlay).
 
 ## Android
 

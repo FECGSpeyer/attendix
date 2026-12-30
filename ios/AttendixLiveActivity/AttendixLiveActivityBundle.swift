@@ -4,7 +4,11 @@ import WidgetKit
 @main
 struct AttendixLiveActivityBundle: WidgetBundle {
     var body: some Widget {
-        if #available(iOS 16.1, *) {
+        // Ablaufplan: from iOS 18 with the small family for CarPlay and the Watch.
+        // Only one of the two may be registered for the same attributes.
+        if #available(iOS 18.0, *) {
+            PlanLiveActivityWithSmall()
+        } else {
             PlanLiveActivity()
         }
         // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
