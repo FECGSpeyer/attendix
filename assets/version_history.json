@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.210.0",
+      "date": "30.12.2026",
+      "changes": [
+        "✨ Admins können ein Mitglied über „Rolle“ direkt zum Admin machen",
+        "🐛 Verantwortliche sehen unter „Admin“ alle Admins, auch die ohne Person in der Gruppe"
+      ]
+    },
+    {
       "version": "0.209.7",
       "date": "30.12.2026",
       "changes": [
