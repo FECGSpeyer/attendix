@@ -22,7 +22,10 @@ import 'package:attendix/core/logic/words.dart';
 import 'package:attendix/features/songs/data/work_files_controller.dart';
 import 'package:attendix/features/songs/data/work_files_logic.dart';
 import 'package:attendix/features/songs/presentation/pages/work_page.dart';
-import 'package:attendix/features/songs/presentation/widgets/work/work_files.dart' show rdVisionBudget;
+import 'package:attendix/features/songs/presentation/widgets/work/work_files.dart'
+    show rdReviewStackedBelow, rdVisionBudget;
+import 'package:attendix/features/songs/data/import/import_logic.dart' show RdImportCategory;
+import 'package:attendix/shared/widgets/adaptive/app_select.dart' show AppDropdownButton;
 import 'package:attendix/l10n/l10n.dart';
 import 'dart:math' as math;
 import 'dart:ui' show Tristate;
@@ -845,6 +848,33 @@ void main() {
       await tester.tap(find.text('Hochladen').last);
       await _settle(tester);
       expect(service.calls, ['pick', 'upload Scan_0815.pdf null -']);
+    });
+
+    testWidgets('on a phone the review shows the whole file name and the choice below it', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const name = 'Schau hin nach Golgatha SoS Scan 0815 Altsaxophon Es.pdf';
+      final service = _FakeFiles()..picked = [_file(name)];
+      await tester.pumpWidget(_app(Role.admin, service, song: const Song(id: 5, name: 'Leer')));
+      await _settle(tester);
+      await tester.tap(find.text('Noten hinzufügen'));
+      await _settle(tester);
+      expect(find.text('Zuordnung prüfen'), findsOneWidget);
+      final title = find.text(name);
+      expect(title, findsOneWidget);
+      // Never cut: the part is at the end of the name.
+      final text = tester.widget<Text>(title);
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+      // The choice sits under the name, as wide as the dialog.
+      final choice = find.byType(AppDropdownButton<RdImportCategory>);
+      expect(tester.getTopLeft(choice).dy, greaterThan(tester.getBottomLeft(title).dy));
+      expect(tester.getSize(choice).width, greaterThan(rdReviewStackedBelow / 2));
+      // A long choice wraps instead of being cut after a few letters.
+      final shown = tester.widgetList<Text>(find.descendant(of: choice, matching: find.byType(Text)));
+      expect(shown.any((t) => t.maxLines == 2), isTrue);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('an unsure part can be confirmed and remembered as it is', (tester) async {
