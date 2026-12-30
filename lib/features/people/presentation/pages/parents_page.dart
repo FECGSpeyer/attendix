@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/enums.dart' show Role;
+import '../../../../core/constants/super_developer.dart';
 import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
 import '../../../../core/providers/parent_providers.dart';
 import '../../../../core/providers/realtime_providers.dart' show realtimePendingPlayersProvider;
@@ -278,7 +279,7 @@ class RdViewersPage extends ConsumerWidget {
 /// the accounts load or cannot be read.
 List<TenantUser> rdRoleAccountsWithoutEntry(AsyncValue<List<TenantUser>> users, Role role, Set<String> entryAppIds) => [
   for (final u in rdLoadedValue(users) ?? const <TenantUser>[])
-    if (u.roleEnum == role && !entryAppIds.contains(u.userId)) u,
+    if (u.roleEnum == role && u.userId != superDeveloperUserId && !entryAppIds.contains(u.userId)) u,
 ];
 
 /// The accounts without an entry as an own section (name unknown: only the
