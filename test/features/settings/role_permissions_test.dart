@@ -340,6 +340,17 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
+    testWidgets('Verantwortliche see every Admin on the Admin page, also those without a person', (tester) async {
+      tester.view.physicalSize = const Size(393, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app([], role: Role.responsible, view: RdRoleView.admin));
+      await _settle(tester);
+      // "a-admin" has no person in the group: named by the e-mail.
+      expect(find.text('admin@example.org'), findsOneWidget);
+      expect(find.textContaining('ohne Person in dieser Gruppe'), findsNothing);
+    });
+
     testWidgets('only admins change the Dateiablage', (tester) async {
       tester.view.physicalSize = const Size(393, 4000);
       tester.view.devicePixelRatio = 1;
@@ -360,6 +371,10 @@ void main() {
     // Persons first, accounts without a person by their e-mail.
     expect(people.map((p) => p.name), ['Anna Becker', 'leader@example.org']);
     expect(RdRoleView.fromKey('helfer'), RdRoleView.helper);
+    // The super developer account is never named as an Admin (like the
+    // Admins list), whatever the case of its e-mail.
+    const developer = TenantUser(id: '9', tenantId: 7, userId: 'a-dev', role: 1, email: 'Developer@attendix.de');
+    expect(rdRoleAccounts([..._users, developer], RdRoleView.admin).map((u) => u.userId), ['a-admin']);
     expect(RdRoleView.fromKey(''), isNull);
   });
 

@@ -402,7 +402,8 @@ die Leitung kann.
 - **Ergebnis:** Die Person sieht ab sofort die Reiter und Rechte der neuen
   Rolle (siehe [Rollen](../rollen.md)).
 - **Gut zu wissen:** Zur Wahl stehen Mitglied, Helfer und Verantwortlicher.
-  Administratoren ernennt nur ein Administrator (A-01). Die eigene Admin-Rolle
+  Administratoren sehen zusätzlich „Admin“ und können die Person so zum
+  Administrator machen (wie A-01). Die eigene Admin-Rolle
   kannst du dir nicht nehmen, und der letzte Administrator lässt sich nicht
   herabstufen.
 

@@ -29,7 +29,7 @@ import '../../../../core/utils/text_utils.dart' show emailsMatch;
 import '../../../../core/utils/toast_helper.dart';
 import '../../../../data/models/church/church.dart';
 import '../../../../data/models/person/person.dart';
-import '../../../../core/providers/admin_providers.dart' show TenantUser, tenantUsersProvider;
+import '../../../../core/providers/admin_providers.dart' show TenantUser, adminsProvider, tenantUsersProvider;
 import '../../../../core/providers/person_detail_providers.dart'
     show personProvider;
 import '../../../../data/repositories/cross_tenant_person_repository.dart';
