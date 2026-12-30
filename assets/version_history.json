@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.209.7",
+      "date": "30.12.2026",
+      "changes": [
+        "⚡ Werke auswählen bei Terminen und im Ablaufplan öffnet und reagiert auch bei sehr langen Werklisten sofort (nur sichtbare Werke werden gezeichnet, Suche schneller, Werke und Verlauf laden gleichzeitig)"
+      ]
+    },
+    {
       "version": "0.209.6",
       "date": "30.12.2026",
       "changes": [
