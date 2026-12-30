@@ -288,6 +288,11 @@ class _SibeliusPartsDialogState extends State<_SibeliusPartsDialog> {
 /// Picked "Neues Instrument anlegen …" in the part menu of [_ReviewDialog].
 const _newGroupImport = RdImportCategory(note: '\u0000newGroup');
 
+/// Below this width the review dialog puts the part choice under the
+/// file name instead of beside it (phones).
+@visibleForTesting
+const double rdReviewStackedBelow = 440;
+
 typedef _ReviewResult = ({Map<PlatformFile, RdImportCategory> categories, Map<int, List<String>> terms});
 
 /// "Zuordnung prüfen": the dropped files whose part was not recognised for
@@ -448,50 +453,64 @@ class _ReviewDialogState extends State<_ReviewDialog> {
               Text(l10n.songsFlutterReviewHint),
               const SizedBox(height: 12),
               for (final i in widget.items) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            i.file.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    // The part is usually at the end of the name ("… Altsax.pdf"),
+                    // so the name is never cut. On a phone the choice gets its
+                    // own full-width line so "Neues Instrument: …" stays readable.
+                    final info = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(i.file.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                        Text(
+                          _status(context, i.proposal),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                i.proposal.sure || i.proposal.knownName
+                                    ? p.present
+                                    : i.proposal.category != RdImportCategory.other
+                                    ? p.late
+                                    : p.absent,
                           ),
-                          Text(
-                            _status(context, i.proposal),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color:
-                                  i.proposal.sure || i.proposal.knownName
-                                      ? p.present
-                                      : i.proposal.category != RdImportCategory.other
-                                      ? p.late
-                                      : p.absent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 180,
-                      child: AppDropdownButton<RdImportCategory>(
-                        value: _chosen[i.file],
-                        items: menu,
-                        isExpanded: true,
-                        onChanged: (c) {
-                          if (c == _newGroupImport) {
-                            _newGroup(i.file);
-                          } else if (c != null) {
-                            _choose(i.file, c);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
+                        ),
+                      ],
+                    );
+                    final choice = AppDropdownButton<RdImportCategory>(
+                      value: _chosen[i.file],
+                      items: menu,
+                      // The chosen part may take two lines ("Neues Instrument: Altsaxophon").
+                      selectedItemBuilder:
+                          (_) => [
+                            for (final m in menu)
+                              m.child is Text
+                                  ? Text(
+                                    (m.child as Text).data ?? '',
+                                    style: (m.child as Text).style,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                  : m.child,
+                          ],
+                      isExpanded: true,
+                      onChanged: (c) {
+                        if (c == _newGroupImport) {
+                          _newGroup(i.file);
+                        } else if (c != null) {
+                          _choose(i.file, c);
+                        }
+                      },
+                    );
+                    if (box.maxWidth < rdReviewStackedBelow) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [info, const SizedBox(height: 6), choice],
+                      );
+                    }
+                    return Row(
+                      children: [Expanded(child: info), const SizedBox(width: 12), SizedBox(width: 220, child: choice)],
+                    );
+                  },
                 ),
                 if (_terms[i.file] != null && _chosen[i.file]?.instrumentId != null)
                   CheckboxListTile(
