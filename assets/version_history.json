@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.209.3",
+      "date": "30.12.2026",
+      "changes": [
+        "🐛 Tippfehler in der Mitglieder-Historie korrigiert: „Wieder aktiv seit …“"
+      ]
+    },
+    {
       "version": "0.209.2",
       "date": "27.12.2026",
       "changes": [
