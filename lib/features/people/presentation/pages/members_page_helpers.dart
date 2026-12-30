@@ -5,7 +5,7 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
   List<Widget> _activeChips(
     BuildContext context, {
     required RdMembersListFilter listFilter,
-    required bool byGroup,
+    required bool byCategory,
     required bool criticalOnly,
     required List<Group> groups,
     required List<ExtraField> fields,
@@ -27,13 +27,13 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
           semanticLabel: l10n.redesignWorksSortRemove(rdMembersSortLabel(l10n, listFilter.sort, kind)),
           onRemove: () => set(listFilter.copyWith(sort: RdMembersSort.group)),
         ),
-      // Split by group instead of category (a view, so not counted).
-      if (byGroup && listFilter.sort == RdMembersSort.group)
+      // Split by category instead of group (a view, so not counted).
+      if (byCategory && listFilter.sort == RdMembersSort.group)
         RdRemovableChip(
-          key: const Key('rd-members-by-register-chip'),
-          label: l10n.redesignMembersByGroupChip(kind),
-          semanticLabel: l10n.redesignWorksSortRemove(l10n.redesignMembersByGroupChip(kind)),
-          onRemove: () => ref.read(rdMembersByCategoryProvider.notifier).set(true),
+          key: const Key('rd-members-by-category-chip'),
+          label: l10n.redesignMembersByCategoryChip(kind),
+          semanticLabel: l10n.redesignWorksSortRemove(l10n.redesignMembersByCategoryChip(kind)),
+          onRemove: () => ref.read(rdMembersByCategoryProvider.notifier).set(false),
         ),
       if (criticalOnly)
         chip(l10n.redesignMembersFilterCritical, () => ref.read(rdMembersCriticalOnlyProvider.notifier).state = false),
@@ -190,13 +190,26 @@ extension _RdMembersPageHelpers on _RdMembersPageState {
     final values = ['', ...options];
 
     final shown = einteilung.isEmpty ? people : people.where((x) => rdEinteilungOf(x) == einteilung).toList();
-    final sections = rdMemberSections(shown, groups: groups, percentages: const {}, noGroupLabel: l10n.rdWordsNoGroup(ref.watch(rdGroupKindProvider)));
+    final noGroupLabel = l10n.rdWordsNoGroup(ref.watch(rdGroupKindProvider));
+    final sections = rdMemberSections(shown, groups: groups, percentages: const {}, noGroupLabel: noGroupLabel);
+    // The search still finds "Streicher", although the list is split by group.
+    final registerOf = <int?, String>{
+      for (final s in rdMemberSections(
+        shown,
+        groups: groups,
+        percentages: const {},
+        noGroupLabel: noGroupLabel,
+        byCategory: true,
+      ))
+        for (final x in s.people) x.id: s.title,
+    };
+    bool matches(Person x) => rdPersonMatches(x, _query, register: registerOf[x.id]);
     final filtered = [
       for (final s in sections)
-        if (s.people.any((x) => rdPersonMatches(x, _query, register: s.title)))
+        if (s.people.any(matches))
           RdMemberSection(
             title: s.title,
-            people: s.people.where((x) => rdPersonMatches(x, _query, register: s.title)).toList(),
+            people: s.people.where(matches).toList(),
             isRegister: s.isRegister,
           ),
     ];

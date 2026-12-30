@@ -135,6 +135,7 @@ Widget _membersApp(
   List<Tenant> linkedTenants = const [],
   void Function(Object? extra)? onHandoverPush,
   List<ExtraField>? extraFields,
+  List<Group>? groups,
 }) {
   final router = GoRouter(
     initialLocation: '/mitglieder',
@@ -185,7 +186,7 @@ Widget _membersApp(
       listAttendancePercentagesProvider.overrideWith((ref) async => ref.watch(attendanceRateFilterProvider).isDefault
           ? const {1: 90, 2: 40, 3: 80, 4: 70}
           : const {1: 55, 2: 40, 3: 80}),
-      groupsProvider.overrideWith((ref) async => _groups),
+      groupsProvider.overrideWith((ref) async => groups ?? _groups),
       playerAbsencesProvider.overrideWith((ref) async => [
             PlayerAbsence(personId: 3, fromDate: _day(-1), untilDate: _day(3), reason: 'Urlaub'),
           ]),
@@ -341,6 +342,7 @@ void main() {
         [_anna, _ben, _clara],
         groups: groups,
         percentages: const {},
+        byCategory: true,
         noGroupLabel: 'Ohne',
       );
       expect(sections.map((s) => s.title), ['Streicher', 'Holz']);
@@ -359,6 +361,7 @@ void main() {
         [_ben, _clara, fluteLeader, _anna],
         groups: groups,
         percentages: const {},
+        byCategory: true,
         noGroupLabel: 'Ohne',
       );
       expect(sections, hasLength(1));
@@ -366,7 +369,7 @@ void main() {
       expect(sections.first.people.map((p) => p.id), [1, 2, 6, 3]);
     });
 
-    test('byCategory off: one section per group despite categories', () {
+    test('default: one section per group despite categories', () {
       const other = GroupCategory(id: 9, name: 'Sonstiges');
       final groups = [for (final g in _groups) g.copyWith(categoryData: other)];
       final sections = rdMemberSections(
@@ -374,10 +377,59 @@ void main() {
         groups: groups,
         percentages: const {},
         noGroupLabel: 'Ohne',
-        byCategory: false,
       );
       expect(sections.map((s) => s.title), ['Violine', 'Flöte']);
       expect(sections.first.isRegister, isFalse);
+    });
+  });
+
+  group('Gliedern nach', () {
+    const strings = GroupCategory(id: 9, name: 'Streicher');
+    final groups = [
+      TestFactories.createGroup(id: 1, name: 'Violine 1', index: 0).copyWith(sortOrder: 1, categoryData: strings),
+      TestFactories.createGroup(id: 2, name: 'Violine 2', index: 1).copyWith(sortOrder: 2, categoryData: strings),
+    ];
+    final people = [
+      _anna.copyWith(groupName: 'Violine 1'),
+      _clara.copyWith(groupName: 'Violine 2'),
+    ];
+
+    testWidgets('by instrument from the start, by Register when chosen', (tester) async {
+      await tester.pumpWidget(_membersApp(Role.admin, _repo(), people: people, groups: groups));
+      await _settle(tester);
+      expect(find.textContaining('VIOLINE 1'), findsOneWidget);
+      expect(find.textContaining('VIOLINE 2'), findsOneWidget);
+      expect(find.textContaining('STREICHER'), findsNothing);
+      expect(find.byKey(const Key('rd-members-by-category-chip')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rd-members-filter')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('rd-members-split')));
+      await _settle(tester);
+      await tester.tap(find.text('Register').last);
+      await _settle(tester);
+      await _sheetScrollTo(tester, find.byKey(const Key('rd-members-filter-show')));
+      await tester.tap(find.byKey(const Key('rd-members-filter-show')));
+      await _settle(tester);
+      expect(find.textContaining('STREICHER'), findsOneWidget);
+      expect(find.textContaining('VIOLINE 2'), findsNothing);
+
+      // The chip leads back to the instruments.
+      final chip = tester.widget<RdRemovableChip>(find.byKey(const Key('rd-members-by-category-chip')));
+      chip.onRemove();
+      await _settle(tester);
+      expect(find.textContaining('VIOLINE 2'), findsOneWidget);
+    });
+
+    testWidgets('read-only list: by instrument, the search still finds the Register', (tester) async {
+      await tester.pumpWidget(_membersApp(Role.player, _repo(), people: people, groups: groups));
+      await _settle(tester);
+      expect(find.textContaining('VIOLINE 2'), findsOneWidget);
+      expect(find.textContaining('STREICHER'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'streich');
+      await _settle(tester);
+      expect(find.text('Anna Berg'), findsOneWidget);
+      expect(find.text('Clara Dorn'), findsOneWidget);
     });
   });
 

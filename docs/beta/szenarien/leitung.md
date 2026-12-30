@@ -285,10 +285,11 @@ die Leitung kann.
 - **Schritte:**
   1. Oben wählst du „Aktiv“, „Pausiert“ oder „Wartet“. Jeder Knopf zeigt seine
      Zahl.
-  2. Suche nach Name, Instrument oder Register.
-  3. „Filter“ öffnet „Sortieren & Filtern“: gliedern, sortieren (zum Beispiel
-     nach Anwesenheit oder nächstem Geburtstag) und nur bestimmte Personen
-     zeigen.
+  2. Suche nach Name, Instrument oder Register. Die Liste ist nach
+     Instrumenten gegliedert, im Chor nach Stimmen.
+  3. „Filter“ öffnet „Sortieren & Filtern“: gliedern (unter „Gliedern nach“
+     auch nach Registern), sortieren (zum Beispiel nach Anwesenheit oder
+     nächstem Geburtstag) und nur bestimmte Personen zeigen.
 - **Ergebnis:** Die Liste zeigt je Person die Anwesenheit in Prozent und
   Hinweise wie „Geburtstag morgen“, „pausiert bis …“ oder „neu“.
 - **Gut zu wissen:** Unter „Anwesenheit zählen“ legst du fest, auf welchen

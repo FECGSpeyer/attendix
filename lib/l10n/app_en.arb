@@ -4932,7 +4932,7 @@
   "redesignMembersBirthdayIn": "Birthday in {count} days",
   "redesignMembersBirthdayToday": "Birthday today",
   "redesignMembersBirthdayTomorrow": "Birthday tomorrow",
-  "redesignMembersByGroupChip": "By {kind, select, orchestra{instrument} choir{voice} other{subgroup}}",
+  "redesignMembersByCategoryChip": "By {kind, select, orchestra{section} choir{category} other{category}}",
   "redesignMembersCritical": "Problem cases · {count}",
   "redesignMembersEmpty": "No members yet.",
   "redesignMembersEmptyPaused": "Nobody is paused.",

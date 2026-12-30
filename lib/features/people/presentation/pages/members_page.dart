@@ -285,6 +285,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
         groups: groups,
         percentages: const {},
         noGroupLabel: l10n.rdWordsNoGroup(ref.watch(rdGroupKindProvider)),
+        byCategory: true,
       ))
         for (final x in s.people) x.id: s.title,
     };
@@ -438,7 +439,7 @@ class _RdMembersPageState extends ConsumerState<RdMembersPage> with RdMemberBulk
                   for (final chip in _activeChips(
                     context,
                     listFilter: listFilter,
-                    byGroup: hasCategories && !byCategory,
+                    byCategory: hasCategories && byCategory,
                     criticalOnly: criticalOnly,
                     groups: groups,
                     fields: fields,

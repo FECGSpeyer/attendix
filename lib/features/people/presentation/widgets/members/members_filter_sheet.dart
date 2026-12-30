@@ -241,7 +241,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
               onTap: () {
                 _set(const RdMembersListFilter());
                 ref.read(attendanceRateFilterProvider.notifier).state = const AttendanceRateFilter();
-                ref.read(rdMembersByCategoryProvider.notifier).set(true);
+                ref.read(rdMembersByCategoryProvider.notifier).set(false);
                 ref.read(rdMembersCriticalOnlyProvider.notifier).state = false;
                 ref.read(rdMembersShownFieldsProvider.notifier).clear();
                 for (final c in _numbers.values) {
@@ -254,8 +254,8 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
         const SizedBox(height: 12),
         RdGroupedList(
           children: [
-            // Mixed ensembles: many instruments under one category
-            // ("Sonstiges") read better split by instrument.
+            // By instrument unless chosen otherwise; by category for the
+            // overview of whole registers.
             if (widget.withCategories && filter.sort == RdMembersSort.group)
               RdListRow(
                 key: const Key('rd-members-split'),
@@ -267,14 +267,14 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     title: l10n.redesignMembersSplitBy,
                     actions: [
                       AppActionSheetAction(
-                        value: true,
-                        icon: byCategory ? Icons.check : null,
-                        label: l10n.rdWordsCategory(kind),
-                      ),
-                      AppActionSheetAction(
                         value: false,
                         icon: byCategory ? null : Icons.check,
                         label: l10n.rdWordsGroup(kind),
+                      ),
+                      AppActionSheetAction(
+                        value: true,
+                        icon: byCategory ? Icons.check : null,
+                        label: l10n.rdWordsCategory(kind),
                       ),
                     ],
                   );

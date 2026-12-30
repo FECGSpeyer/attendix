@@ -19358,11 +19358,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignMembersBirthdayTomorrow => 'Birthday tomorrow';
 
   @override
-  String redesignMembersByGroupChip(String kind) {
+  String redesignMembersByCategoryChip(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'orchestra': 'instrument',
-      'choir': 'voice',
-      'other': 'subgroup',
+      'orchestra': 'section',
+      'choir': 'category',
+      'other': 'category',
     });
     return 'By $_temp0';
   }
