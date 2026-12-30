@@ -1346,7 +1346,7 @@
     "talkedToAt": "Mit Person gesprochen ({date})",
     "noteChangedAt": "Notiz geändert am {date}",
     "pausedAt": "Pausiert am {date}",
-    "activeSince": "Wieder aktiv seid {date}",
+    "activeSince": "Wieder aktiv seit {date}",
     "archivedAt": "Archiviert am {date}",
     "reactivatedAt": "Reaktiviert am {date}",
     "transferredAt": "Übertragen am {date}",

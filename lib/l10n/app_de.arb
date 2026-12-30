@@ -11821,7 +11821,7 @@
   "@personActions": {
     "description": "person.actions"
   },
-  "personActiveSince": "Wieder aktiv seid {date}",
+  "personActiveSince": "Wieder aktiv seit {date}",
   "@personActiveSince": {
     "description": "person.activeSince",
     "placeholders": {
