@@ -9686,7 +9686,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String personActiveSince(Object date) {
-    return 'Wieder aktiv seid $date';
+    return 'Wieder aktiv seit $date';
   }
 
   @override

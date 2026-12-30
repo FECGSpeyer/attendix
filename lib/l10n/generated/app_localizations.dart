@@ -15340,7 +15340,7 @@ abstract class AppLocalizations {
   /// person.activeSince
   ///
   /// In de, this message translates to:
-  /// **'Wieder aktiv seid {date}'**
+  /// **'Wieder aktiv seit {date}'**
   String personActiveSince(Object date);
 
   /// person.addAbsence
