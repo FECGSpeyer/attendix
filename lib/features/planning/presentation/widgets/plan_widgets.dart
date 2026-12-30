@@ -8,7 +8,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../attendance/presentation/widgets/event/form_widgets.dart' show RdFieldRow, rdInputDecoration;
 import '../../../../shared/widgets/components/components.dart';
 import '../../../../data/models/song/song.dart';
-import '../../../songs/data/collections_logic.dart';
+import '../../../songs/data/song_search_index.dart';
 import 'plan_export_actions.dart';
 import 'plan_field_dialogs.dart';
 

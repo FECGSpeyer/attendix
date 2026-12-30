@@ -77,6 +77,45 @@ class RdGroupedList extends StatelessWidget {
   }
 }
 
+/// [RdGroupedList] as a sliver for long lists (some thousand Werke): only
+/// the rows on screen are built, so opening, scrolling and every tap stay
+/// fast however long the list is. Same look as [RdGroupedList].
+class RdSliverGroupedList extends StatelessWidget {
+  const RdSliverGroupedList({super.key, required this.itemCount, required this.itemBuilder});
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    if (itemCount == 0) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    final p = context.rd;
+    final r = Radius.circular(p.listRadius);
+    return DecoratedSliver(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.all(r),
+        boxShadow: p.cardShadow,
+      ),
+      sliver: SliverList.separated(
+        itemCount: itemCount,
+        separatorBuilder: (_, _) => Divider(height: 1, thickness: 1, color: p.line),
+        itemBuilder: (context, i) {
+          final first = i == 0;
+          final last = i == itemCount - 1;
+          // Only the outer rows are clipped (ink splash in the corners).
+          return Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
+            clipBehavior: first || last ? Clip.antiAlias : Clip.none,
+            child: itemBuilder(context, i),
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// One row of a [RdGroupedList]: at least 44 px high.
 class RdListRow extends StatelessWidget {
   const RdListRow({
@@ -318,6 +357,59 @@ class RdPage extends StatefulWidget {
 
   @override
   State<RdPage> createState() => _RdPageState();
+}
+
+/// [RdPage] for a long list: [header] on top like the children of
+/// [RdPage], then [slivers] (e.g. a [RdSliverGroupedList]) that are only
+/// built where they are on screen.
+class RdSliverPage extends StatelessWidget {
+  const RdSliverPage({
+    super.key,
+    required this.header,
+    required this.slivers,
+    this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 32),
+    this.maxWidth = 720,
+  });
+
+  final List<Widget> header;
+  final List<Widget> slivers;
+  final EdgeInsets padding;
+
+  /// Content width on tablets and desktops.
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.rd.bg,
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Centered at [maxWidth] like [RdPage].
+            final inner = constraints.maxWidth - padding.horizontal;
+            final extra = inner > maxWidth ? (inner - maxWidth) / 2 : 0.0;
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: padding.copyWith(left: padding.left + extra, right: padding.right + extra),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: header),
+                      ),
+                      ...slivers,
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 class _RdPageState extends State<RdPage> {

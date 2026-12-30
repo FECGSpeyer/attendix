@@ -62,32 +62,48 @@ class _RdSongPicker extends StatefulWidget {
 class _RdSongPickerState extends State<_RdSongPicker> {
   String _query = '';
 
+  /// Built once per Werke list (long lists: no new search text per Werk on
+  /// every keystroke).
+  late SongSearchIndex _index = SongSearchIndex(widget.songs);
+  late Map<int, String> _collectionNames = _namesOf(widget.collections);
+
+  static Map<int, String> _namesOf(List<SongCollection>? collections) => {
+    for (final c in collections ?? const <SongCollection>[])
+      if (c.id != null) c.id!: c.name,
+  };
+
+  @override
+  void didUpdateWidget(covariant _RdSongPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.songs, widget.songs)) _index = SongSearchIndex(widget.songs);
+    if (!identical(oldWidget.collections, widget.collections)) _collectionNames = _namesOf(widget.collections);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.rd;
     final l10n = context.l10n;
     final q = _query.trim().toLowerCase();
-    final filtered =
-        widget.songs.where((s) {
-          if (q.isEmpty) return true;
-          final label = '${s.prefix ?? ''}${s.number ?? ''} ${s.name} ${s.composer ?? ''}'.toLowerCase();
-          return label.contains(q);
-        }).toList();
-    final current = filtered.where((s) => widget.currentIds.contains(s.id)).toList();
-    final rest = filtered.where((s) => !widget.currentIds.contains(s.id)).toList();
+    final filtered = _index.filter(q);
+    final current = <Song>[];
+    final rest = <Song>[];
+    for (final s in filtered) {
+      (widget.currentIds.contains(s.id) ? current : rest).add(s);
+    }
     // All current Werke at once: only before searching, and only for more than one.
     final allCurrent = widget.offerAllCurrent && q.isEmpty && current.length > 1;
 
     Widget row(Song s) {
       final inPlan = widget.inPlanIds.contains(s.id);
       final composer = (s.composer ?? '').trim();
+      final collection = s.collectionId == null ? null : _collectionNames[s.collectionId];
       final subtitle = [
-        if (rdCollectionById(widget.collections ?? const [], s.collectionId) case final c?) c.name,
+        if (collection != null) collection,
         if (composer.isNotEmpty) composer,
       ].join(' · ');
       return RdListRow(
         leading: RdRowIcon(Icons.music_note_outlined),
-        title: '${s.prefix ?? ''}${s.number ?? ''} ${s.name}'.trim(),
+        title: songPickerTitle(s),
         subtitle: subtitle.isEmpty ? null : subtitle,
         showChevron: false,
         trailing:
@@ -96,45 +112,65 @@ class _RdSongPickerState extends State<_RdSongPicker> {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      children: [
-        Semantics(header: true, child: Text(l10n.planningChooseSong, style: RdType.cardTitle(p))),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('rd-plan-song-search'),
-          style: TextStyle(fontSize: 17, color: p.text),
-          decoration: rdInputDecoration(p, l10n.attListSearchSong).copyWith(prefixIcon: Icon(Icons.search, color: p.text2)),
-          onChanged: (v) => setState(() => _query = v),
-        ),
-        const SizedBox(height: 16),
-        if (filtered.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(l10n.attListNoSongsFound, textAlign: TextAlign.center, style: RdType.meta(p, size: 15)),
-          ),
-        if (current.isNotEmpty) ...[
-          RdGroupLabel(l10n.songsCurrent),
-          RdGroupedList(
-            children: [
-              if (allCurrent)
-                RdListRow(
-                  key: const Key('rd-plan-song-all-current'),
-                  leading: RdRowIcon(Icons.library_music_outlined),
-                  title: l10n.redesignPlanAllCurrent,
-                  showChevron: false,
-                  trailing: Icon(Icons.add_circle_outline, color: p.link),
-                  onTap: () => Navigator.of(context).pop((song: null, allCurrent: true)),
+    final currentCount = current.length + (allCurrent ? 1 : 0);
+    // Lazy slivers: only the Werke on screen are built (long Werke lists).
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(header: true, child: Text(l10n.planningChooseSong, style: RdType.cardTitle(p))),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const Key('rd-plan-song-search'),
+                      style: TextStyle(fontSize: 17, color: p.text),
+                      decoration: rdInputDecoration(
+                        p,
+                        l10n.attListSearchSong,
+                      ).copyWith(prefixIcon: Icon(Icons.search, color: p.text2)),
+                      onChanged: (v) => setState(() => _query = v),
+                    ),
+                    const SizedBox(height: 16),
+                    if (filtered.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Text(l10n.attListNoSongsFound, textAlign: TextAlign.center, style: RdType.meta(p, size: 15)),
+                      ),
+                    if (current.isNotEmpty) RdGroupLabel(l10n.songsCurrent),
+                  ],
                 ),
-              for (final s in current) row(s),
+              ),
+              if (current.isNotEmpty) ...[
+                RdSliverGroupedList(
+                  itemCount: currentCount,
+                  itemBuilder: (context, i) {
+                    if (allCurrent && i == 0) {
+                      return RdListRow(
+                        key: const Key('rd-plan-song-all-current'),
+                        leading: RdRowIcon(Icons.library_music_outlined),
+                        title: l10n.redesignPlanAllCurrent,
+                        showChevron: false,
+                        trailing: Icon(Icons.add_circle_outline, color: p.link),
+                        onTap: () => Navigator.of(context).pop((song: null, allCurrent: true)),
+                      );
+                    }
+                    return row(current[allCurrent ? i - 1 : i]);
+                  },
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              ],
+              if (rest.isNotEmpty) ...[
+                if (current.isNotEmpty) SliverToBoxAdapter(child: RdGroupLabel(l10n.songsAllSongs)),
+                RdSliverGroupedList(itemCount: rest.length, itemBuilder: (context, i) => row(rest[i])),
+              ],
             ],
           ),
-          const SizedBox(height: 16),
-        ],
-        if (rest.isNotEmpty) ...[
-          if (current.isNotEmpty) RdGroupLabel(l10n.songsAllSongs),
-          RdGroupedList(children: [for (final s in rest) row(s)]),
-        ],
+        ),
       ],
     );
   }
