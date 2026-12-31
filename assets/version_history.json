@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "0.210.1",
+      "date": "31.12.2026",
+      "changes": [
+        "🐛 Rollen und Rechte: Das Entwicklerkonto erscheint in keiner Rolle mehr",
+        "🐛 Ablaufplan und Registerprobenplan: PDF und Bild haben jetzt immer einen weißen Hintergrund, auch im Dunkelmodus"
+      ]
+    },
+    {
       "version": "0.210.0",
       "date": "30.12.2026",
       "changes": [
