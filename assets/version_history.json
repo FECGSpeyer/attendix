@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.211.0",
+      "date": "31.12.2026",
+      "changes": [
+        "🖨️ Ablaufplan als echtes A5-PDF exportieren und drucken, mit größerer Schrift als ein verkleinertes A4"
+      ]
+    },
+    {
       "version": "0.210.1",
       "date": "31.12.2026",
       "changes": [
