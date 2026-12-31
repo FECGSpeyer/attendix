@@ -82,6 +82,31 @@ void main() {
       }
       expect(branded.length, greaterThan(plain.length));
     });
+
+    test('A5 is a real A5 page with a larger font than a scaled-down A4', () async {
+      const service = PlanExportService();
+      final a5 = await service.buildPdf([page], a5: true);
+      expect(String.fromCharCodes(a5.take(5)), '%PDF-');
+      final text = String.fromCharCodes(a5);
+      // A5 portrait: 148 x 210 mm = 419.5 x 595.3 pt.
+      expect(RegExp(r'/MediaBox\s*\[\s*0\s+0\s+419\.').hasMatch(text), isTrue);
+      final style = await service.fitA5Style(page);
+      expect(style.fontSize, PlanExportService.a5FitSteps.first.fontSize);
+      // A4 at 11 pt printed on A5 shrinks to ~7.8 pt.
+      expect(style.fontSize, greaterThan(PlanExportService.a4FitSteps.first.fontSize * 148 / 210));
+    });
+
+    test('A5 shrinks long plans step by step', () async {
+      const service = PlanExportService();
+      final long = PlanExportPage(
+        title: 'Freizeit',
+        subtitle: 'Samstag, 18.10.2025',
+        time: '09:00',
+        fields: [for (var i = 0; i < 28; i++) PlanField(id: '$i', name: 'Programmpunkt $i', time: '5')],
+      );
+      final style = await service.fitA5Style(long);
+      expect(style.fontSize, lessThan(PlanExportService.a5FitSteps.first.fontSize));
+    });
   });
 
   group('Tracking events wire names', () {

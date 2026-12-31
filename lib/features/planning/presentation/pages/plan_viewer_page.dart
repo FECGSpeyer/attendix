@@ -200,6 +200,7 @@ class _PlanViewerPageState extends ConsumerState<PlanViewerPage> {
       fileName: _fileName(type),
       pdfLabel: context.l10n.planningExportPdf,
       pdf2xLabel: context.l10n.planningExportPdfA5,
+      pdfA5Label: context.l10n.planningFlutterExportPdfA5,
       withImage: false,
       withPrint: true,
     );

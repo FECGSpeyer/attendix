@@ -352,7 +352,7 @@ Nicht in allgemeinen Gruppen.
   2. Wähle den Drucker. Mit dem Stern merkst du dir deinen Lieblingsdrucker,
      er ist beim nächsten Mal schon gewählt.
   3. Stelle bei Bedarf „Anzahl“, „Doppelseitig“, „Farbe“, „Seiten“ und
-     „Papierfach“ ein, beim Ablaufplan auch A4 oder zweimal A5.
+     „Papierfach“ ein, beim Ablaufplan auch A4, A5 oder zweimal A5.
   4. Tippe auf den Knopf mit dem Namen des Druckers.
 - **Ergebnis:** Der Auftrag geht an den Drucker.
 - **Gut zu wissen:** Steht beim Drucker „Nur vor Ort“, druckt er nur im WLAN

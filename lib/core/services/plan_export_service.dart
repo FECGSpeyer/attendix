@@ -41,7 +41,7 @@ class PlanExportPage {
 ///
 /// Supports notes (full width, italic), Programmblöcke (bold head with the
 /// summed duration, indented Unterpunkte), info lines and the
-/// "2x A5 auf A4 quer" layout.
+/// "2x A5 auf A4 quer" layout, plus a real A5 page for printers with A5 paper.
 class PlanExportService {
   const PlanExportService();
 
@@ -49,6 +49,16 @@ class PlanExportService {
   /// (`createPlanExport` probe1-3: 11 → 9 → 8 → 7).
   static const List<PlanExportStyle> a4FitSteps = [
     PlanExportStyle(11, 3.5),
+    PlanExportStyle(9, 2),
+    PlanExportStyle(8, 1.5),
+    PlanExportStyle(7, 1),
+  ];
+
+  /// Font size / padding steps of the real A5 page. A4 scaled down to A5
+  /// prints at ~71 % (11 pt → 7.8 pt), so A5 starts larger and only shrinks
+  /// when the plan does not fit.
+  static const List<PlanExportStyle> a5FitSteps = [
+    PlanExportStyle(10, 2.5),
     PlanExportStyle(9, 2),
     PlanExportStyle(8, 1.5),
     PlanExportStyle(7, 1),
@@ -62,8 +72,10 @@ class PlanExportService {
   /// [branding] (logo + text) is drawn in the letterhead of every page
   /// (Ionic `Utils.addBrandingHeader`); without it only title/subtitle/rule.
   /// A4 plans shrink font and padding step by step until they fit on one
-  /// page, like Ionic `createPlanExport`.
-  Future<Uint8List> buildPdf(List<PlanExportPage> pages, {bool sideBySide = false, PdfBranding? branding}) async {
+  /// page, like Ionic `createPlanExport`. [a5] makes each plan a real A5
+  /// portrait page (same auto-fit with [a5FitSteps]) instead of A4.
+  Future<Uint8List> buildPdf(List<PlanExportPage> pages,
+      {bool sideBySide = false, bool a5 = false, PdfBranding? branding}) async {
     final doc = await PdfFonts.document();
     for (final page in pages) {
       if (sideBySide) {
@@ -83,6 +95,9 @@ class PlanExportService {
             ],
           ),
         ));
+      } else if (a5) {
+        final style = await fitA5Style(page, branding: branding);
+        _addA5Page(doc, page, branding, style);
       } else {
         final style = await fitA4Style(page, branding: branding);
         _addA4Page(doc, page, branding, style);
@@ -108,6 +123,37 @@ class PlanExportService {
     return probe.document.pdfPageList.pages.length;
   }
 
+  /// Like [fitA4Style] for the A5 page.
+  Future<PlanExportStyle> fitA5Style(PlanExportPage page, {PdfBranding? branding}) async {
+    for (var i = 0; i < a5FitSteps.length - 1; i++) {
+      if (await a5PageCount(page, a5FitSteps[i], branding: branding) <= 1) return a5FitSteps[i];
+    }
+    return a5FitSteps.last;
+  }
+
+  /// Number of A5 pages [page] takes with [style] (probe render).
+  Future<int> a5PageCount(PlanExportPage page, PlanExportStyle style, {PdfBranding? branding}) async {
+    final probe = await PdfFonts.document();
+    _addA5Page(probe, page, branding, style);
+    await probe.save();
+    return probe.document.pdfPageList.pages.length;
+  }
+
+  /// A5 portrait: narrower margins and the compact letterhead of the
+  /// "2x A5" half (same width), but its own, larger auto-fit font.
+  void _addA5Page(pw.Document doc, PlanExportPage page, PdfBranding? branding, PlanExportStyle style) {
+    doc.addPage(pw.MultiPage(
+      pageTheme: whitePageTheme(PdfPageFormat.a5, const pw.EdgeInsets.fromLTRB(24, 20, 24, 24)),
+      header: (_) => buildPdfBrandingHeader(
+        branding: branding,
+        title: page.title,
+        subtitle: page.subtitle,
+        compact: true,
+      ),
+      build: (_) => [_planContent(page, style: style, small: true)],
+    ));
+  }
+
   void _addA4Page(pw.Document doc, PlanExportPage page, PdfBranding? branding, PlanExportStyle style) {
     doc.addPage(pw.MultiPage(
       pageTheme: whitePageTheme(PdfPageFormat.a4, const pw.EdgeInsets.fromLTRB(36, 28, 36, 36)),
@@ -131,11 +177,13 @@ class PlanExportService {
 
   /// Saves the PDF like Ionic `Utils.downloadFileNative`: browser download /
   /// share sheet on the web, cache dir + system viewer in the native app.
-  /// File name `{fileName}.pdf`, `{fileName}_2x.pdf` for "2x A5".
+  /// File name `{fileName}.pdf`, `{fileName}_2x.pdf` for "2x A5",
+  /// `{fileName}_A5.pdf` for the A5 page.
   Future<void> savePdf(List<PlanExportPage> pages,
-      {bool sideBySide = false, required String fileName, PdfBranding? branding}) async {
-    final bytes = await buildPdf(pages, sideBySide: sideBySide, branding: branding);
-    await NativeFileService.saveBytes(bytes, '$fileName${sideBySide ? '_2x' : ''}.pdf');
+      {bool sideBySide = false, bool a5 = false, required String fileName, PdfBranding? branding}) async {
+    final bytes = await buildPdf(pages, sideBySide: sideBySide, a5: a5, branding: branding);
+    final suffix = sideBySide ? '_2x' : (a5 ? '_A5' : '');
+    await NativeFileService.saveBytes(bytes, '$fileName$suffix.pdf');
   }
 
   /// Saves the PNG via the share sheet / download.

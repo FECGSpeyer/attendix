@@ -13159,12 +13159,20 @@
       "error": {}
     }
   },
+  "planningFlutterExportA5": "Exportieren (PDF A5)",
+  "@planningFlutterExportA5": {
+    "description": "planning.flutter.exportA5"
+  },
   "planningFlutterExportFailed": "Fehler beim Export: {error}",
   "@planningFlutterExportFailed": {
     "description": "planning.flutter.exportFailed",
     "placeholders": {
       "error": {}
     }
+  },
+  "planningFlutterExportPdfA5": "PDF exportieren (A5)",
+  "@planningFlutterExportPdfA5": {
+    "description": "planning.flutter.exportPdfA5"
   },
   "planningFlutterExportTechInfo": "Info für Technik mit ausgeben",
   "@planningFlutterExportTechInfo": {
@@ -13217,6 +13225,10 @@
   "planningFlutterPdfA4": "PDF (A4)",
   "@planningFlutterPdfA4": {
     "description": "planning.flutter.pdfA4"
+  },
+  "planningFlutterPdfA5": "PDF (A5)",
+  "@planningFlutterPdfA5": {
+    "description": "planning.flutter.pdfA5"
   },
   "planningFlutterPlanChanged": "Plan wurde inzwischen geändert",
   "@planningFlutterPlanChanged": {
@@ -24862,6 +24874,14 @@
   "@redesignPlanSharePdf2xHint": {
     "description": "redesign.plan.sharePdf2xHint"
   },
+  "redesignPlanSharePdfA5": "A5",
+  "@redesignPlanSharePdfA5": {
+    "description": "redesign.plan.sharePdfA5"
+  },
+  "redesignPlanSharePdfA5Hint": "Ein Ablauf auf einem A5-Blatt",
+  "@redesignPlanSharePdfA5Hint": {
+    "description": "redesign.plan.sharePdfA5Hint"
+  },
   "redesignPlanSharePdfAll": "Alle Pläne",
   "@redesignPlanSharePdfAll": {
     "description": "redesign.plan.sharePdfAll"
@@ -24870,11 +24890,11 @@
   "@redesignPlanSharePdfAllHint": {
     "description": "redesign.plan.sharePdfAllHint"
   },
-  "redesignPlanSharePdfHint": "Normal oder 2x A5",
+  "redesignPlanSharePdfHint": "Normal, A5 oder 2x A5",
   "@redesignPlanSharePdfHint": {
     "description": "redesign.plan.sharePdfHint"
   },
-  "redesignPlanSharePdfHintAll": "Normal, 2x A5 oder alle Pläne",
+  "redesignPlanSharePdfHintAll": "Normal, A5, 2x A5 oder alle Pläne",
   "@redesignPlanSharePdfHintAll": {
     "description": "redesign.plan.sharePdfHintAll"
   },
