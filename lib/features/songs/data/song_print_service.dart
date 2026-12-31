@@ -15,6 +15,7 @@ import 'pdf_page_merger.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/services/native/native_file_service.dart';
 import '../../../core/services/pdf_fonts.dart';
+import '../../../core/services/pdf_raster_png.dart';
 
 /// One file to print (optionally several copies)
 class SongPrintEntry {
@@ -74,7 +75,7 @@ class SongPrintService {
   static Future<Uint8List> _rasterize(Uint8List bytes) async {
     final doc = pw.Document();
     await for (final page in Printing.raster(bytes, dpi: 150)) {
-      final image = pw.MemoryImage(await page.toPng());
+      final image = pw.MemoryImage(await rasterToPng(page));
       doc.addPage(pw.Page(
         pageFormat: PdfPageFormat(page.width * 72 / 150, page.height * 72 / 150),
         margin: pw.EdgeInsets.zero,

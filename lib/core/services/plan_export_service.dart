@@ -10,6 +10,7 @@ import '../utils/plan_utils.dart';
 import 'pdf_branding.dart';
 import 'pdf_fonts.dart';
 import '../../l10n/l10n.dart';
+import 'pdf_raster_png.dart';
 import 'native/native_file_service.dart';
 
 /// One plan page of an export.
@@ -125,7 +126,7 @@ class PlanExportService {
   Future<Uint8List> buildImage(List<PlanExportPage> pages, {bool sideBySide = false, PdfBranding? branding}) async {
     final pdf = await buildPdf(pages, sideBySide: sideBySide, branding: branding);
     await for (final page in Printing.raster(pdf, pages: const [0], dpi: 150)) {
-      return page.toPng();
+      return rasterToPng(page);
     }
     throw StateError(l10nWithoutContext.coreFlutterExportPdfRenderFailed);
   }

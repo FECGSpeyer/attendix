@@ -29,6 +29,7 @@ import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/services/pdf_fonts.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../core/services/pdf_raster_png.dart';
 
 /// Opens the Registerprobenplan modal (Ionic `isPlanModalOpen`, a sheet with
 /// breakpoints `[0, 1]`, i.e. full height).
@@ -468,7 +469,7 @@ Future<bool> exportRegisterPlan(
       var bytes = pdf;
       if (asImage) {
         await for (final page in Printing.raster(pdf, pages: const [0], dpi: 150)) {
-          bytes = await page.toPng();
+          bytes = await rasterToPng(page);
           break;
         }
       }
@@ -490,7 +491,7 @@ Future<bool> exportRegisterPlan(
     } else if (asImage) {
       Uint8List? png;
       await for (final page in Printing.raster(pdf, pages: const [0], dpi: 150)) {
-        png = await page.toPng();
+        png = await rasterToPng(page);
         break;
       }
       if (png == null) throw StateError('no page');
