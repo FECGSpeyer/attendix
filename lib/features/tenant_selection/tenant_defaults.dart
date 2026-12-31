@@ -3,6 +3,7 @@
 library;
 
 import '../../core/constants/enums.dart';
+import '../../core/constants/super_developer.dart';
 import '../../l10n/l10n.dart';
 
 /// Fallback IANA timezone. The tenant creation uses the device zone
@@ -12,9 +13,6 @@ const String defaultTenantTimezone = 'Europe/Berlin';
 
 /// Ionic `SUPER_DEVELOPER_EMAIL`.
 const String _superDeveloperEmail = 'developer@attendix.de';
-
-/// Auth user id of the super developer (Ionic db.service createInstance).
-const String superDeveloperUserId = '665fe2b4-d53f-4f17-a66b-46c0949af99a';
 
 /// `tenantUsers` rows of a new tenant (Ionic createInstance `usersToAdd`):
 /// the super developer is always added as ADMIN; the creator is added as

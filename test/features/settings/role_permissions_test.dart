@@ -1,5 +1,6 @@
 import 'package:attendix/core/config/supabase_config.dart';
 import 'package:attendix/core/constants/enums.dart';
+import 'package:attendix/core/constants/super_developer.dart';
 import 'package:attendix/core/providers/debug_providers.dart';
 import 'package:attendix/core/providers/duty_providers.dart';
 import 'package:attendix/core/providers/group_providers.dart';
@@ -371,10 +372,14 @@ void main() {
     // Persons first, accounts without a person by their e-mail.
     expect(people.map((p) => p.name), ['Anna Becker', 'leader@example.org']);
     expect(RdRoleView.fromKey('helfer'), RdRoleView.helper);
-    // The super developer account is never named as an Admin (like the
-    // Admins list), whatever the case of its e-mail.
-    const developer = TenantUser(id: '9', tenantId: 7, userId: 'a-dev', role: 1, email: 'Developer@attendix.de');
-    expect(rdRoleAccounts([..._users, developer], RdRoleView.admin).map((u) => u.userId), ['a-admin']);
+    // The super developer account is never named (like in the Admins list),
+    // whatever its role in the group.
+    for (final view in RdRoleView.values) {
+      for (final role in view.roles) {
+        final developer = TenantUser(id: '9', tenantId: 7, userId: superDeveloperUserId, role: role.value);
+        expect(rdRoleAccounts([..._users, developer], view), rdRoleAccounts(_users, view), reason: '$view $role');
+      }
+    }
     expect(RdRoleView.fromKey(''), isNull);
   });
 

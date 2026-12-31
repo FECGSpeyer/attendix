@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/enums.dart';
+import '../../core/constants/super_developer.dart';
 import '../../core/utils/string_utils.dart';
 import 'base_repository.dart';
 import '../../l10n/l10n.dart';
@@ -52,7 +53,7 @@ class AdminRepository extends BaseRepository with TenantAwareRepository {
 
       return (response as List)
           .map((e) => TenantAdmin.fromJson(e as Map<String, dynamic>))
-          .where((a) => a.email != _superDeveloperEmail)
+          .where((a) => a.userId != superDeveloperUserId && a.email != _superDeveloperEmail)
           .toList();
     } catch (e, stack) {
       handleError(e, stack, 'getAdmins');

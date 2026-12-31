@@ -8,6 +8,7 @@ import 'package:attendix/data/models/song/song.dart';
 import 'package:attendix/features/songs/presentation/widgets/copy_to_tenant_sheet.dart';
 import 'package:attendix/features/team_organization/presentation/widgets/quick_create_attendance.dart';
 import 'package:attendix/features/tenant_selection/tenant_defaults.dart';
+import 'package:attendix/core/constants/super_developer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/source_reader.dart';
 

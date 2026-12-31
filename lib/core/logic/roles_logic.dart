@@ -3,8 +3,8 @@
 // opens its own page. Same roles and rights as before, only sorted by role.
 
 import '../constants/enums.dart';
+import '../constants/super_developer.dart';
 import '../providers/admin_providers.dart' show TenantUser;
-import '../providers/dashboard_providers.dart' show superDeveloperEmail;
 import '../../data/models/person/person.dart';
 
 /// What `RdRolePermissionsPage` shows: the list of roles or one role.
@@ -41,16 +41,14 @@ enum RdRoleView {
       this == RdRoleView.list || this == RdRoleView.helper || this == RdRoleView.leader || this == RdRoleView.member;
 }
 
-/// The accounts of [users] with a role of [view]. Like the Admins list
-/// (Ionic `getAdmins`), the super developer account is never named as an
-/// Admin: it is an Admin of every group it was set up in.
+/// The accounts of [users] with a role of [view]. Like in the Admins list
+/// (Ionic `getAdmins`), the super developer account is never named or
+/// counted, whatever its role in the group.
 List<TenantUser> rdRoleAccounts(Iterable<TenantUser> users, RdRoleView view) {
   final roles = view.roles;
   return [
     for (final u in users)
-      if (roles.contains(u.roleEnum) &&
-          !(view == RdRoleView.admin && u.email?.trim().toLowerCase() == superDeveloperEmail))
-        u,
+      if (roles.contains(u.roleEnum) && u.userId != superDeveloperUserId) u,
   ];
 }
 
