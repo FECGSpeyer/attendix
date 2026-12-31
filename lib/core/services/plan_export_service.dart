@@ -11,6 +11,7 @@ import 'pdf_branding.dart';
 import 'pdf_fonts.dart';
 import '../../l10n/l10n.dart';
 import 'native/native_file_service.dart';
+import 'pdf_white_page.dart';
 
 /// One plan page of an export.
 class PlanExportPage {
@@ -67,8 +68,7 @@ class PlanExportService {
     for (final page in pages) {
       if (sideBySide) {
         doc.addPage(pw.Page(
-          pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.all(20),
+          pageTheme: whitePageTheme(PdfPageFormat.a4.landscape, const pw.EdgeInsets.all(20)),
           build: (_) => pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
@@ -110,8 +110,7 @@ class PlanExportService {
 
   void _addA4Page(pw.Document doc, PlanExportPage page, PdfBranding? branding, PlanExportStyle style) {
     doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(36, 28, 36, 36),
+      pageTheme: whitePageTheme(PdfPageFormat.a4, const pw.EdgeInsets.fromLTRB(36, 28, 36, 36)),
       header: (_) => buildPdfBrandingHeader(
         branding: branding,
         title: page.title,
