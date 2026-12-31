@@ -25,7 +25,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../core/utils/error_message.dart';
 
 /// Export formats of an Ablaufplan.
-enum PlanExportAction { pdf, pdf2x, image, telegram, telegram2x, telegramImage, print }
+enum PlanExportAction { pdf, pdfA5, pdf2x, image, telegram, telegram2x, telegramImage, print }
 
 /// The user has a church printer in the Gemeinde App. Pages with a plan export
 /// watch [gemeindeAppPrintersProvider], so the answer is there on the tap.
@@ -40,7 +40,7 @@ String? planTelegramChatId(WidgetRef ref) {
   return (id == null || id.isEmpty) ? null : id;
 }
 
-/// Shows the export sheet (PDF, 2x A5, Bild, Telegram) and runs the chosen export.
+/// Shows the export sheet (PDF, A5, 2x A5, Bild, Telegram) and runs the chosen export.
 ///
 /// [pages] builds the pages to export (allows "alle Pläne").
 Future<void> showPlanExportSheet(
@@ -57,6 +57,7 @@ Future<void> showPlanExportSheet(
   bool Function()? beforeExport,
   String? pdfLabel,
   String? pdf2xLabel,
+  String? pdfA5Label,
   bool withTelegram = true,
   bool withPrint = false,
   bool alwaysTelegram = false,
@@ -85,6 +86,7 @@ Future<void> showPlanExportSheet(
       if (showExports) ...[
         PlanSheetAction('pdf', pdfLabel ?? l10n.planningFlutterPdfA4, icon: AppIcons.pictureAsPdfOutlined),
         ...afterPdfActions,
+        PlanSheetAction('pdfA5', pdfA5Label ?? l10n.planningFlutterPdfA5, icon: AppIcons.pictureAsPdfOutlined),
         PlanSheetAction('pdf2x', pdf2xLabel ?? l10n.planningFlutterPdf2xA5, icon: AppIcons.contentCopyOutlined),
         if (withPrint && planChurchPrinters(ref))
           PlanSheetAction('print', l10n.gemeindeAppPrintAction, icon: AppIcons.printOutlined),
@@ -151,10 +153,14 @@ Future<void> runPlanExport(
             : await resolvePdfBranding(ref);
     switch (action) {
       case PlanExportAction.pdf:
+      case PlanExportAction.pdfA5:
       case PlanExportAction.pdf2x:
-        // Ionic downloadFileNative: saved, `_2x` added by savePdf.
+        // Ionic downloadFileNative: saved, `_2x` / `_A5` added by savePdf.
         await service.savePdf(pages,
-            sideBySide: sideBySide, fileName: pdfFileName ?? fileName, branding: resolved);
+            sideBySide: sideBySide,
+            a5: action == PlanExportAction.pdfA5,
+            fileName: pdfFileName ?? fileName,
+            branding: resolved);
       case PlanExportAction.image:
         await service.shareImage(pages, fileName: imageFileName ?? fileName, branding: resolved);
       case PlanExportAction.telegram:
@@ -185,6 +191,7 @@ Future<void> runPlanExport(
           title: fileName,
           options: [
             (label: 'A4', build: () => service.buildPdf(pages, branding: resolved)),
+            (label: 'A5', build: () => service.buildPdf(pages, a5: true, branding: resolved)),
             (label: '2 × A5', build: () => service.buildPdf(pages, sideBySide: true, branding: resolved)),
           ],
         );

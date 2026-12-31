@@ -510,6 +510,7 @@ class _RdShareBodyState extends State<_RdShareBody> {
         RdGroupedList(
           children: [
             option(Icons.description_outlined, l10n.attendanceExportPdf, PlanExportAction.pdf),
+            option(Icons.description_outlined, l10n.planningFlutterExportA5, PlanExportAction.pdfA5),
             option(Icons.file_copy_outlined, l10n.attendanceExportPdfA5, PlanExportAction.pdf2x),
           ],
         ),

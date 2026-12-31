@@ -17107,11 +17107,23 @@ abstract class AppLocalizations {
   /// **'Fehler: {error}'**
   String planningFlutterErrorWith(Object error);
 
+  /// planning.flutter.exportA5
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren (PDF A5)'**
+  String get planningFlutterExportA5;
+
   /// planning.flutter.exportFailed
   ///
   /// In de, this message translates to:
   /// **'Fehler beim Export: {error}'**
   String planningFlutterExportFailed(Object error);
+
+  /// planning.flutter.exportPdfA5
+  ///
+  /// In de, this message translates to:
+  /// **'PDF exportieren (A5)'**
+  String get planningFlutterExportPdfA5;
 
   /// planning.flutter.exportTechInfo
   ///
@@ -17184,6 +17196,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'PDF (A4)'**
   String get planningFlutterPdfA4;
+
+  /// planning.flutter.pdfA5
+  ///
+  /// In de, this message translates to:
+  /// **'PDF (A5)'**
+  String get planningFlutterPdfA5;
 
   /// planning.flutter.planChanged
   ///
@@ -31630,6 +31648,18 @@ abstract class AppLocalizations {
   /// **'Zweimal nebeneinander auf einem Blatt'**
   String get redesignPlanSharePdf2xHint;
 
+  /// redesign.plan.sharePdfA5
+  ///
+  /// In de, this message translates to:
+  /// **'A5'**
+  String get redesignPlanSharePdfA5;
+
+  /// redesign.plan.sharePdfA5Hint
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Ablauf auf einem A5-Blatt'**
+  String get redesignPlanSharePdfA5Hint;
+
   /// redesign.plan.sharePdfAll
   ///
   /// In de, this message translates to:
@@ -31645,13 +31675,13 @@ abstract class AppLocalizations {
   /// redesign.plan.sharePdfHint
   ///
   /// In de, this message translates to:
-  /// **'Normal oder 2x A5'**
+  /// **'Normal, A5 oder 2x A5'**
   String get redesignPlanSharePdfHint;
 
   /// redesign.plan.sharePdfHintAll
   ///
   /// In de, this message translates to:
-  /// **'Normal, 2x A5 oder alle Pläne'**
+  /// **'Normal, A5, 2x A5 oder alle Pläne'**
   String get redesignPlanSharePdfHintAll;
 
   /// redesign.plan.sharePdfNormal

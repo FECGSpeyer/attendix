@@ -120,6 +120,13 @@ extension _PlanningEditor on _PlanningPageState {
                     key: const Key('rd-plan-pdf-normal'),
                   ),
                   _rdSheetRow(
+                    Icons.description_outlined,
+                    l10n.redesignPlanSharePdfA5,
+                    l10n.redesignPlanSharePdfA5Hint,
+                    () => pop('pdfA5'),
+                    key: const Key('rd-plan-pdf-a5'),
+                  ),
+                  _rdSheetRow(
                     Icons.content_copy_outlined,
                     l10n.redesignPlanSharePdf2x,
                     l10n.redesignPlanSharePdf2xHint,

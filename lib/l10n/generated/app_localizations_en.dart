@@ -10610,9 +10610,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get planningFlutterExportA5 => 'Export (PDF A5)';
+
+  @override
   String planningFlutterExportFailed(Object error) {
     return 'Export failed: $error';
   }
+
+  @override
+  String get planningFlutterExportPdfA5 => 'Export PDF (A5)';
 
   @override
   String get planningFlutterExportTechInfo => 'Include info for tech team';
@@ -10652,6 +10658,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planningFlutterPdfA4 => 'PDF (A4)';
+
+  @override
+  String get planningFlutterPdfA5 => 'PDF (A5)';
 
   @override
   String get planningFlutterPlanChanged =>
@@ -20544,6 +20553,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redesignPlanSharePdf2xHint => 'Twice side by side on one sheet';
 
   @override
+  String get redesignPlanSharePdfA5 => 'A5';
+
+  @override
+  String get redesignPlanSharePdfA5Hint => 'One schedule on an A5 sheet';
+
+  @override
   String get redesignPlanSharePdfAll => 'All plans';
 
   @override
@@ -20551,10 +20566,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'All plans of this event in one PDF';
 
   @override
-  String get redesignPlanSharePdfHint => 'Normal or 2x A5';
+  String get redesignPlanSharePdfHint => 'Normal, A5 or 2x A5';
 
   @override
-  String get redesignPlanSharePdfHintAll => 'Normal, 2x A5 or all plans';
+  String get redesignPlanSharePdfHintAll => 'Normal, A5, 2x A5 or all plans';
 
   @override
   String get redesignPlanSharePdfNormal => 'Normal';
