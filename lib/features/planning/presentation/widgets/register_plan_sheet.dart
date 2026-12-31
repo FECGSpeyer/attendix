@@ -29,6 +29,7 @@ import '../../../../core/services/native/native_file_service.dart';
 import '../../../../core/services/pdf_fonts.dart';
 import '../../../../core/theme/design_theme.dart';
 import '../../../../shared/widgets/components/components.dart';
+import '../../../../core/services/pdf_white_page.dart';
 
 /// Opens the Registerprobenplan modal (Ionic `isPlanModalOpen`, a sheet with
 /// breakpoints `[0, 1]`, i.e. full height).
@@ -531,8 +532,7 @@ Future<Uint8List> buildRegisterPlanPdf(
 
   final doc = await PdfFonts.document();
   doc.addPage(pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.fromLTRB(14 * mm, 10 * mm, 14 * mm, 14 * mm),
+    pageTheme: whitePageTheme(PdfPageFormat.a4, const pw.EdgeInsets.fromLTRB(14 * mm, 10 * mm, 14 * mm, 14 * mm)),
     header: (_) => buildPdfBrandingHeader(branding: branding, title: title, subtitle: subtitle),
     build: (_) => [
       pw.Table(
