@@ -8,7 +8,7 @@ struct AttendixLiveActivityBundle: WidgetBundle {
         // Only one of the two may be registered for the same attributes.
         // WidgetBundleBuilder has no buildEither and accepts an if only as an
         // availability check (a plain runtime if does not compile), so one
-        // #available and one #unavailable instead of if/else.
+        // #available and one #unavailable instead of one if with two branches.
         if #available(iOS 18.0, *) {
             PlanLiveActivityWithSmall()
         }

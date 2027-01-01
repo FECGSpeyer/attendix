@@ -25,7 +25,8 @@ void main() {
     });
 
     test('every if in the body is an availability check (no runtime if)', () {
-      for (final m in RegExp(r'\bif\s+(\S+)').allMatches(body)) {
+      final code = body.split('\n').where((l) => !l.trim().startsWith('//')).join('\n');
+      for (final m in RegExp(r'\bif\s+(\S+)').allMatches(code)) {
         expect(m.group(1), anyOf(startsWith('#available'), startsWith('#unavailable')));
       }
     });
