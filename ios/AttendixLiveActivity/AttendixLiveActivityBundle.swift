@@ -13,6 +13,8 @@ struct AttendixLiveActivityBundle: WidgetBundle {
         if !supportsSmallActivityFamily {
             PlanLiveActivity()
         }
+        // NEXT_EVENT: Nächster Termin, also in CarPlay (NextEventWidget.swift).
+        NextEventWidget()
         // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
         PracticeTunerWidget()
         PracticeMetronomeWidget()

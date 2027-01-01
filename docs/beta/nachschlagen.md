@@ -154,6 +154,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Benachrichtigungen | M-26, M-27 |
 | Beobachter einladen | L-55 |
 | Besprechung | L-61, L-62 |
+| CarPlay | M-42 |
 | Dateiablage | H-15, A-03 |
 | Dienste | M-15, M-16, L-64 |
 | Drucken auf einem Drucker der Gemeinde | M-36 |
@@ -192,7 +193,7 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Termin anlegen | H-10, L-04 |
 | Termin löschen | L-12 |
 | Terminarten | L-50 |
-| Widget, Kontrollzentrum | M-40 |
+| Widget, Kontrollzentrum | M-40, M-42 |
 | Übergeben an andere Gruppe | L-28, L-59 |
 | Vorbereitung | L-07 |
 | Werk anlegen | L-29, L-35 |

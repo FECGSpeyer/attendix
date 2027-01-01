@@ -11,6 +11,11 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1A2EA9A3BAAEF57479A8D4BB /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B57D2F97F286D597C2D305C /* Pods_Runner.framework */; };
 		27D730E5D1C01F98F5DE13A5 /* PlanLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ECA7FDF0CF45283BA8ED85C /* PlanLiveActivity.swift */; };
+		C4E7E0DE0000000000000001 /* NextEventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E7E0DE0000000000000011 /* NextEventStore.swift */; };
+		C4E7E0DE0000000000000002 /* NextEventModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E7E0DE0000000000000012 /* NextEventModel.swift */; };
+		C4E7E0DE0000000000000003 /* NextEventWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E7E0DE0000000000000013 /* NextEventWidget.swift */; };
+		C4E7E0DE0000000000000004 /* NextEventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E7E0DE0000000000000014 /* NextEventStore.swift */; };
+		C4E7E0DE0000000000000005 /* NextEventWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E7E0DE0000000000000015 /* NextEventWidgetPlugin.swift */; };
 		B7A1C0DE0000000000000201 /* PracticeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A1C0DE0000000000000202 /* PracticeWidgets.swift */; };
 		2ADAC40B12F2C6C5FB9C7BC8 /* AttendixLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E3F65BF0F9CABA9BBB983A /* AttendixLiveActivityBundle.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
@@ -88,6 +93,12 @@
 		84E3F65BF0F9CABA9BBB983A /* AttendixLiveActivityBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AttendixLiveActivityBundle.swift; sourceTree = "<group>"; };
 		8A679EC61325FE177720720C /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		8ECA7FDF0CF45283BA8ED85C /* PlanLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlanLiveActivity.swift; sourceTree = "<group>"; };
+		C4E7E0DE0000000000000011 /* NextEventStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextEventStore.swift; sourceTree = "<group>"; };
+		C4E7E0DE0000000000000012 /* NextEventModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextEventModel.swift; sourceTree = "<group>"; };
+		C4E7E0DE0000000000000013 /* NextEventWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextEventWidget.swift; sourceTree = "<group>"; };
+		C4E7E0DE0000000000000014 /* NextEventStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NextEventStore.swift; path = AttendixLiveActivity/NextEventStore.swift; sourceTree = SOURCE_ROOT; };
+		C4E7E0DE0000000000000015 /* NextEventWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextEventWidgetPlugin.swift; sourceTree = "<group>"; };
+		C4E7E0DE0000000000000016 /* AttendixLiveActivity.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AttendixLiveActivity.entitlements; sourceTree = "<group>"; };
 		B7A1C0DE0000000000000202 /* PracticeWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PracticeWidgets.swift; sourceTree = "<group>"; };
 		94A93F3B43FE4ED44BC1546C /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -184,6 +195,10 @@
 				84E3F65BF0F9CABA9BBB983A /* AttendixLiveActivityBundle.swift */,
 				8ECA7FDF0CF45283BA8ED85C /* PlanLiveActivity.swift */,
 				B7A1C0DE0000000000000202 /* PracticeWidgets.swift */,
+				C4E7E0DE0000000000000011 /* NextEventStore.swift */,
+				C4E7E0DE0000000000000012 /* NextEventModel.swift */,
+				C4E7E0DE0000000000000013 /* NextEventWidget.swift */,
+				C4E7E0DE0000000000000016 /* AttendixLiveActivity.entitlements */,
 				BB5B8E93FA49BF89150A27AC /* Info.plist */,
 			);
 			name = AttendixLiveActivity;
@@ -238,6 +253,8 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				A1F0C0DE0000000000000111 /* LiveActivityPlugin.swift */,
 				A1F0C0DE0000000000000112 /* PlanActivityAttributes.swift */,
+				C4E7E0DE0000000000000015 /* NextEventWidgetPlugin.swift */,
+				C4E7E0DE0000000000000014 /* NextEventStore.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -510,6 +527,9 @@
 				27D730E5D1C01F98F5DE13A5 /* PlanLiveActivity.swift in Sources */,
 				D2DBD526F4D7BC237D0D856A /* PlanActivityAttributes.swift in Sources */,
 				B7A1C0DE0000000000000201 /* PracticeWidgets.swift in Sources */,
+				C4E7E0DE0000000000000001 /* NextEventStore.swift in Sources */,
+				C4E7E0DE0000000000000002 /* NextEventModel.swift in Sources */,
+				C4E7E0DE0000000000000003 /* NextEventWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -521,6 +541,8 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				A1F0C0DE0000000000000101 /* LiveActivityPlugin.swift in Sources */,
 				A1F0C0DE0000000000000102 /* PlanActivityAttributes.swift in Sources */,
+				C4E7E0DE0000000000000004 /* NextEventStore.swift in Sources */,
+				C4E7E0DE0000000000000005 /* NextEventWidgetPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -691,6 +713,7 @@
 			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = AttendixLiveActivity/AttendixLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = MXM3YWAKPL;
@@ -878,6 +901,7 @@
 			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = AttendixLiveActivity/AttendixLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = MXM3YWAKPL;
@@ -904,6 +928,7 @@
 			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = AttendixLiveActivity/AttendixLiveActivity.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = MXM3YWAKPL;

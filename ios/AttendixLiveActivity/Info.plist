@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- NEXT_EVENT: keychain group of the widget "Nächster Termin" (NextEventStore.swift) -->
+	<key>AttendixSharedKeychainGroup</key>
+	<string>MXM3YWAKPL.io.stephanus.attendix.shared</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

@@ -42,11 +42,15 @@ function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Wall clock when the Termin is over: its end (or start), else the end of its last day. */
+/**
+ * Wall clock when the Termin is over: its end (or start), else the end of its last day.
+ * An end before the start (20:00-00:30) is on the next day.
+ */
 export function endWallClock(date: string, start: string | null, end: string | null, days: number | null): string {
   const lastDay = addDays(date, Math.max(1, days ?? 1) - 1);
   const time = /^\d{2}:\d{2}/.exec(end || '')?.[0] ?? /^\d{2}:\d{2}/.exec(start || '')?.[0];
-  return time && (days ?? 1) <= 1 ? `${date}T${time}` : `${lastDay}T23:59`;
+  const overnight = !!start && !!end && end.slice(0, 5) < start.slice(0, 5);
+  return time && (days ?? 1) <= 1 ? `${overnight ? addDays(date, 1) : date}T${time}` : `${lastDay}T23:59`;
 }
 
 export interface CardRules {

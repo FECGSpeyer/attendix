@@ -15,5 +15,15 @@
 		<!-- AUTOFILL: password suggestions for attendix.de (AASA "webcredentials"). -->
 		<string>webcredentials:attendix.de</string>
 	</array>
+	<!-- NEXT_EVENT: keychain group shared with the widget extension. The app's
+	     own group stays first: it is the default for new keychain items
+	     (flutter_secure_storage), which the widget must not read. The team ID
+	     is written out: $(AppIdentifierPrefix) can be empty in an archive that
+	     is only signed on export (Xcode Cloud). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>MXM3YWAKPL.io.stephanus.attendix</string>
+		<string>MXM3YWAKPL.io.stephanus.attendix.shared</string>
+	</array>
 </dict>
 </plist>

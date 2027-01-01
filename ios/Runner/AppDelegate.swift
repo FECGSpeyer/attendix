@@ -23,6 +23,10 @@ import WebKit
     }
     LiveActivityTokenReporter.shared.start()
     // LIVE_ACTIVITY end
+    // NEXT_EVENT: access and reload of the widget "Nächster Termin"
+    if let registrar = flutterEngine.registrar(forPlugin: "NextEventWidgetPlugin") {
+      NextEventWidgetPlugin.register(with: registrar)
+    }
     // APP_ICON: home screen icon in the Farbwelt of the new design
     if let registrar = flutterEngine.registrar(forPlugin: "AppIconPlugin") {
       AppIconPlugin.register(with: registrar)

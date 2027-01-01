@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/legacy_routes.dart' show startupLinkUri;
 import '../../../core/services/offline_queue_service.dart'
     show rootScaffoldMessengerKey;
+import '../../../core/services/next_event_widget_service.dart' show nextEventWidgetLocation;
 import '../../../core/theme/app_colors.dart';
 import '../../practice/data/practice_shortcuts.dart' show practiceToolLocation;
 import '../presentation/widgets/password_recovery_alert.dart';
@@ -96,6 +97,12 @@ Future<void> handleAppLink(WidgetRef ref, GoRouter router, Uri uri) async {
   final tool = practiceToolLocation(uri);
   if (tool != null) {
     router.go(tool);
+    return;
+  }
+  // NEXT_EVENT: tap on the widget "Nächster Termin".
+  final event = nextEventWidgetLocation(uri);
+  if (event != null) {
+    router.go(event);
     return;
   }
   final location = appLinkLocation(uri);
