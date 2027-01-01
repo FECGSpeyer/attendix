@@ -1,0 +1,26 @@
+{
+  "de": {
+    "carplay": {
+      "next": "Nächster Termin",
+      "works": "Werke",
+      "groups": "Gruppen",
+      "noNext": "Kein kommender Termin mit Aufnahmen",
+      "noWorks": "Keine Werke mit Aufnahme",
+      "chooseGroup": "Wähle eine Gruppe",
+      "signIn": "Melde dich in der Attendix-App an",
+      "currentGroup": "Aktuelle Gruppe"
+    }
+  },
+  "en": {
+    "carplay": {
+      "next": "Next event",
+      "works": "Pieces",
+      "groups": "Groups",
+      "noNext": "No upcoming event with recordings",
+      "noWorks": "No pieces with a recording",
+      "chooseGroup": "Choose a group",
+      "signIn": "Sign in to the Attendix app",
+      "currentGroup": "Current group"
+    }
+  }
+}

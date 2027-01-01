@@ -56,6 +56,17 @@
 		<false/>
 		<key>UISceneConfigurations</key>
 		<dict>
+			<!-- CARPLAY_AUDIO: CarPlay audio app, needs the entitlement
+			     com.apple.developer.carplay-audio (see AppDelegate.swift). -->
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>CarPlay Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+				</dict>
+			</array>
 			<key>UIWindowSceneSessionRoleApplication</key>
 			<array>
 				<dict>

@@ -1,3 +1,4 @@
+import CarPlay
 import Flutter
 import UIKit
 import WebKit
@@ -146,6 +147,138 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
 }
 // SCENE end
+
+// CARPLAY_AUDIO: the CarPlay audio app (practice recordings by Werk and for
+// the next Termin). Dart decides what is shown and plays the audio
+// (lib/features/carplay/data/carplay_bridge.dart, channel de.attendix/carplay);
+// this delegate only renders the tabs Dart sends with the standard list
+// templates and shows the system Now Playing template, which reads the
+// playback info audio_service already publishes for the lock screen.
+// iOS connects this scene only with the entitlement
+// com.apple.developer.carplay-audio (Runner.entitlements), granted by Apple
+// and enabled on the App ID.
+class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+  private var interfaceController: CPInterfaceController?
+  private var channel: FlutterMethodChannel?
+  private var tabBar: CPTabBarTemplate?
+  private var retries = 0
+
+  func templateApplicationScene(
+    _ templateApplicationScene: CPTemplateApplicationScene,
+    didConnect interfaceController: CPInterfaceController
+  ) {
+    self.interfaceController = interfaceController
+    let loading = CPListTemplate(title: "Attendix", sections: [])
+    interfaceController.setRootTemplate(loading, animated: false, completion: nil)
+    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+    let channel = FlutterMethodChannel(
+      name: "de.attendix/carplay", binaryMessenger: appDelegate.flutterEngine.binaryMessenger)
+    self.channel = channel
+    channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "changed" {
+        self?.load("library")
+      }
+      result(nil)
+    }
+    load("connect")
+  }
+
+  func templateApplicationScene(
+    _ templateApplicationScene: CPTemplateApplicationScene,
+    didDisconnectInterfaceController interfaceController: CPInterfaceController
+  ) {
+    channel?.invokeMethod("disconnect", arguments: nil)
+    channel?.setMethodCallHandler(nil)
+    channel = nil
+    tabBar = nil
+    self.interfaceController = nil
+  }
+
+  // Dart may still be starting (CarPlay can launch the app): retry until
+  // the handler answers with the library.
+  private func load(_ method: String) {
+    guard let channel = channel else { return }
+    channel.invokeMethod(method, arguments: nil) { [weak self] value in
+      DispatchQueue.main.async {
+        guard let self = self, self.channel != nil else { return }
+        if let data = value as? [String: Any] {
+          self.retries = 0
+          self.show(data)
+        } else if self.retries < 20 {
+          self.retries += 1
+          DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.load(method)
+          }
+        }
+      }
+    }
+  }
+
+  private func show(_ data: [String: Any]) {
+    guard let interfaceController = interfaceController else { return }
+    let tabs = (data["tabs"] as? [[String: Any]]) ?? []
+    let templates: [CPTemplate] = tabs.map { listTemplate($0) }
+    // Same tabs as before: update in place, so an open Now Playing screen
+    // stays on top.
+    if let tabBar = tabBar, tabBar.templates.count == templates.count {
+      tabBar.updateTemplates(templates)
+      return
+    }
+    let newTabBar = CPTabBarTemplate(templates: templates)
+    tabBar = newTabBar
+    interfaceController.setRootTemplate(newTabBar, animated: false, completion: nil)
+  }
+
+  private func listTemplate(_ tab: [String: Any]) -> CPListTemplate {
+    let title = (tab["title"] as? String) ?? ""
+    let rawItems = (tab["items"] as? [[String: Any]]) ?? []
+    var items: [CPListTemplateItem] = []
+    // Cars limit the length of lists; more items than allowed are dropped.
+    for raw in rawItems.prefix(CPListTemplate.maximumItemCount) {
+      items.append(listItem(raw))
+    }
+    let section = CPListSection(
+      items: items, header: tab["header"] as? String, sectionIndexTitle: nil)
+    let template = CPListTemplate(title: title, sections: [section])
+    if let empty = tab["empty"] as? String {
+      template.emptyViewTitleVariants = [empty]
+    }
+    template.tabTitle = title
+    if let icon = tab["icon"] as? String {
+      template.tabImage = UIImage(systemName: icon)
+    }
+    return template
+  }
+
+  private func listItem(_ raw: [String: Any]) -> CPListItem {
+    let item = CPListItem(text: raw["title"] as? String, detailText: raw["subtitle"] as? String)
+    let action = raw["action"] as? String
+    let args = raw["args"]
+    item.handler = { [weak self] _, completion in
+      guard let self = self, let channel = self.channel, let action = action else {
+        completion()
+        return
+      }
+      channel.invokeMethod(action, arguments: args) { [weak self] value in
+        DispatchQueue.main.async {
+          completion()
+          if action == "play", (value as? Bool) == true {
+            self?.showNowPlaying()
+          }
+        }
+      }
+    }
+    return item
+  }
+
+  private func showNowPlaying() {
+    guard let interfaceController = interfaceController else { return }
+    if interfaceController.topTemplate is CPNowPlayingTemplate { return }
+    interfaceController.pushTemplate(
+      CPNowPlayingTemplate.shared, animated: true, completion: nil)
+  }
+}
+// CARPLAY_AUDIO end
 
 
 // IONIC_SESSION: one-time takeover of the Ionic login after the store update

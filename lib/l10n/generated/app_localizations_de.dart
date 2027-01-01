@@ -3173,6 +3173,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brandingTextPh => 'z.B. Verbandsname';
 
   @override
+  String get carplayChooseGroup => 'Wähle eine Gruppe';
+
+  @override
+  String get carplayCurrentGroup => 'Aktuelle Gruppe';
+
+  @override
+  String get carplayGroups => 'Gruppen';
+
+  @override
+  String get carplayNext => 'Nächster Termin';
+
+  @override
+  String get carplayNoNext => 'Kein kommender Termin mit Aufnahmen';
+
+  @override
+  String get carplayNoWorks => 'Keine Werke mit Aufnahme';
+
+  @override
+  String get carplaySignIn => 'Melde dich in der Attendix-App an';
+
+  @override
+  String get carplayWorks => 'Werke';
+
+  @override
   String catalogAddCount(String kind, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

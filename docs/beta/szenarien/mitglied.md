@@ -637,3 +637,20 @@ Nicht in allgemeinen Gruppen.
   Tempo. „Unterteilung“, „Klang“ und „Erste Zählzeit betonen“ gelten für
   beide. Gehst du zur
   Werkliste zurück, hört das Metronom auf.
+
+### M-42 Aufnahmen im Auto anhören (CarPlay)
+
+- **Wo:** im Auto mit CarPlay, App Attendix auf dem Auto-Bildschirm
+- **Voraussetzung:** iPhone mit der App-Version aus dem Store, die CarPlay
+  enthält, und angemeldet. Es erscheinen nur Werke mit einer Aufnahme (M-19).
+- **Schritte:**
+  1. Öffne Attendix auf dem Bildschirm im Auto.
+  2. Unter „Nächster Termin“ stehen die Werke deines nächsten Termins mit
+     Aufnahme, unter „Werke“ alle Werke deiner Gruppe mit Aufnahme.
+  3. Tippe auf ein Werk. Die Aufnahme startet, danach laufen die weiteren
+     Werke der Liste. Die Wiedergabe-Ansicht des Autos zeigt Titel, Pause und
+     Vor/Zurück.
+  4. Bist du in mehreren Gruppen, wechselst du sie unter „Gruppen“.
+- **Ergebnis:** Du übst auf dem Weg zur Probe mit den Aufnahmen.
+- **Gut zu wissen:** Es gilt die Gruppe, die in der App gewählt ist. Ein
+  Wechsel unter „Gruppen“ wechselt die Gruppe auch in der App.
