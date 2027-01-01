@@ -71,6 +71,12 @@ test("safeEqual", () => {
   assert.equal(safeEqual("", ""), true);
 });
 
+test("berlinDay: a birthday stored as midnight German time is that German day", () => {
+  assert.equal(berlinDay(new Date("1999-12-31T23:00:00Z")), "2000-01-01");
+  assert.equal(berlinDay(new Date("2000-07-14T22:00:00Z")), "2000-07-15");
+  assert.equal(berlinDay(new Date("2000-01-05T00:00:00Z")), "2000-01-05");
+});
+
 test("berlinDay uses the Berlin calendar day", () => {
   // 23:30 UTC on 31 Dec is already 1 Jan in Berlin (UTC+1).
   assert.equal(berlinDay(new Date("2026-12-31T23:30:00Z")), "2027-01-01");

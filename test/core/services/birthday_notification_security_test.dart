@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Source checks of the Edge Function birthday-sync: the birthday list of a
-/// tenant only goes to active Admins/Verantwortliche of exactly that tenant,
+/// tenant only goes to active members of exactly that tenant (no Beobachter,
+/// no applicants),
 /// only the cron job / service role may run it, once per day, and no personal
 /// data lands in logs or responses. The behaviour itself is covered by
 /// `supabase/functions/birthday-sync/recipients.test.ts`, `guard.test.ts` and
@@ -25,20 +26,21 @@ void main() {
     test('the recipients come from recipients.ts, not from tenant membership alone', () {
       expect(fn, contains("from './recipients.ts'"));
       expect(fn, contains('birthdayRecipients({'));
-      expect(fn, contains('for (const recipient of recipients)'));
+      expect(fn, contains('await inPool(recipients, SEND_CONCURRENCY, sendOne);'));
       // The old filter (every member of the tenant) is gone.
       expect(fn, isNot(contains('tenantUserIds.includes(nd.id)')));
       expect(fn, isNot(contains('.neq("role", 3)')));
     });
 
-    test('only leads are loaded for the list, members only for their own wish', () {
-      expect(fn, contains('const LEAD_ROLES = [1, 5];'));
-      expect(fn, contains(".in('role', LEAD_ROLES)"));
+    test('only list roles are loaded for the list, other roles only for their own wish', () {
+      expect(fn, contains('const LIST_ROLES = [1, 2, 4, 5, 6, 8, 9];'));
+      expect(fn, contains(".in('role', LIST_ROLES)"));
       expect(fn, contains(".in('userId', chunk)"));
     });
 
-    test('only Admin and Verantwortliche get the list, others only their own wish', () {
-      expect(recipients, contains('BIRTHDAY_LIST_ROLES = [1, 5]'));
+    test('members get the list (not Beobachter, applicants, none), birthday persons only their own wish', () {
+      // Same roles in index.ts (loading) and recipients.ts (deciding).
+      expect(recipients, contains('export const BIRTHDAY_LIST_ROLES = [1, 2, 4, 5, 6, 8, 9];'));
       // Own wish by allowlist: Beobachter, Eltern, applicants, unknown roles get none.
       expect(recipients, contains('export const WISH_ROLES = [1, 2, 4, 5, 8, 9];'));
       expect(recipients, contains('if (WISH_ROLES.includes(role) && birthdayByAppId.has(userId)) wishes.add(userId);'));
@@ -46,7 +48,7 @@ void main() {
       expect(recipients, contains('if (Number(tu.tenantId) !== tenant) continue;'));
       expect(recipients, contains('Number(b.tenantId) === tenant && b.pending !== true'));
       expect(recipients, contains('if (BIRTHDAY_LIST_ROLES.includes(role)) leads.add(userId);'));
-      expect(recipients, contains('} else if (leads.has(userId) && birthdays.length > 0) {'));
+      expect(recipients, contains('} else if (leads.has(userId) && !birthdayByAppId.has(userId) && birthdays.length > 0) {'));
     });
 
     test('archived (handed over) members of the tenant are left out', () {
@@ -91,7 +93,7 @@ void main() {
 
     test('only the recipients of recipients.ts are sent to', () {
       // One send path each, inside the loop over the recipients, after the claim.
-      final loop = fn.indexOf('for (const recipient of recipients)');
+      final loop = fn.indexOf('const sendOne = async (recipient');
       final claim = fn.indexOf('.from(SENT_TABLE)', loop);
       expect(claim, greaterThan(loop));
       for (final send in ['sendPushToUser(supabase', 'telegram.sendMessage(', 'logNotification(supabase']) {

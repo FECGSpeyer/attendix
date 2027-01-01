@@ -232,7 +232,7 @@ class _RdPersonMoreFieldsState extends ConsumerState<RdPersonMoreFields> {
   }
 
   String _date(String? iso) {
-    final d = DateTime.tryParse(iso ?? '');
+    final d = DateTime.tryParse(iso ?? '')?.toLocal();
     return d == null ? context.l10n.redesignPersonFormNotSet : DateFormat.yMMMd(currentIntlLocale()).format(d);
   }
 

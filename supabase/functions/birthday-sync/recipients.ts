@@ -49,9 +49,12 @@ export function wantsBirthdays(config: BirthdayNotificationConfig, tenantId: num
   return typeof value === 'boolean' ? value : general;
 }
 
-/// Only Admins and Verantwortliche see the birthdays of a tenant (Heute in
-/// Attendix, the Ionic dashboard), so only they get its birthday list.
-export const BIRTHDAY_LIST_ROLES = [1, 5]; // ADMIN, RESPONSIBLE
+/// Who gets the list of today's birthdays of a tenant, as in the old app:
+/// every member who has the "Geburtstage" switch on (the switch is the
+/// opt-in), i.e. Admin (1), Spieler (2), Helfer (4), Verantwortliche (5),
+/// Eltern (6), Stimmführer (8) and its Helfer (9). Beobachter (3),
+/// applicants (7), none (99) and any unknown role get no list.
+export const BIRTHDAY_LIST_ROLES = [1, 2, 4, 5, 6, 8, 9];
 
 /// Only members get their own birthday wish (allowlist): Admin (1), Spieler
 /// (2), Helfer (4), Verantwortliche (5), Stimmführer (8) and its Helfer (9).
@@ -123,8 +126,8 @@ export function archivedAccounts(players: BirthdayPlayerLink[], tenantId: number
   return archived;
 }
 
-/// What one recipient gets: `list` = today's birthdays of the tenant (only
-/// Admins/Verantwortliche), `self` = only the own birthday wish. [entry] is
+/// What one recipient gets: `list` = today's birthdays of the tenant (members
+/// in BIRTHDAY_LIST_ROLES), `self` = only the own birthday wish. [entry] is
 /// null when several of today's birthday persons share the account (the
 /// wish then names no age).
 export type BirthdayRecipient<T, B> =
@@ -133,7 +136,7 @@ export type BirthdayRecipient<T, B> =
 
 export interface BirthdayRecipientInput<T, B> {
   tenantId: number;
-  /// tenantUsers rows of the tenant(s): the leads plus the birthday persons.
+  /// tenantUsers rows of the tenant(s): the members of BIRTHDAY_LIST_ROLES plus the birthday persons.
   tenantUsers: BirthdayTenantUser[];
   /// Today's birthdays (all tenants are fine, filtered here).
   birthdays: B[];
@@ -144,9 +147,9 @@ export interface BirthdayRecipientInput<T, B> {
 
 /// The recipients of the birthday notification of [tenantId]: the user must
 /// be a member of exactly this tenant, not archived there, and either
-/// Admin/Verantwortliche there (the list of today's birthdays) or one of
+/// in BIRTHDAY_LIST_ROLES there (the list of today's birthdays) or one of
 /// today's birthday persons of this tenant (only the own birthday wish – also
-/// for an Admin/Verantwortliche, as before). A role in another tenant never
+/// for a list role, as before). A role in another tenant never
 /// counts. A recipient needs a channel and this tenant in `enabled_tenants`
 /// (see tenantEnabled). Rows without a usable user id are skipped.
 export function birthdayRecipients<
@@ -192,7 +195,9 @@ export function birthdayRecipients<
     if (wishes.has(userId)) {
       seen.add(userId);
       result.push({ config, kind: 'self', entry: birthdayByAppId.get(userId) ?? null });
-    } else if (leads.has(userId) && birthdays.length > 0) {
+    } else if (leads.has(userId) && !birthdayByAppId.has(userId) && birthdays.length > 0) {
+      // A birthday person never gets the list (also an Elternteil, who gets
+      // no own wish either).
       seen.add(userId);
       result.push({ config, kind: 'list' });
     }

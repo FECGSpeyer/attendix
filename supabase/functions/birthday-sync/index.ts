@@ -1,8 +1,9 @@
 // birthday-sync: daily birthday notification (cron 08:00 Europe/Berlin).
 // Taken over from FECGSpeyer/attendance (state 7236367) and hardened:
-//   - recipients.ts: the list of a tenant's birthdays only goes to its active
-//     (not archived) Admins/Verantwortliche; a birthday person only gets the
-//     own wish; unconfirmed applicants appear nowhere.
+//   - recipients.ts: the list of a tenant's birthdays goes to its active
+//     (not archived) members with the switch on, except Beobachter and
+//     applicants (as in the old app); a birthday person only gets the own
+//     wish; unconfirmed applicants appear nowhere.
 //   - guard.ts: POST only, with the cron secret header (x-cron-secret =
 //     Function secret BIRTHDAY_CRON_SECRET) or the service role key; one
 //     notification per tenant, recipient and day (birthday_notifications_sent,
@@ -64,7 +65,8 @@ const supabase = SUPABASE_URL && SERVICE_ROLE_KEY
   : null;
 if (!supabase) console.error('[birthday-sync] SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing');
 
-const LEAD_ROLES = [1, 5]; // ADMIN, RESPONSIBLE – the only roles that get the list
+// The roles that get the list (recipients.ts BIRTHDAY_LIST_ROLES, kept equal by a test).
+const LIST_ROLES = [1, 2, 4, 5, 6, 8, 9];
 const SENT_TABLE = 'birthday_notifications_sent';
 
 /// A failed step; the message is only the step name (no DB details leave).
@@ -93,6 +95,18 @@ const allRows = async <R extends { id: number | string }>(
 /// Lists of ids in chunks: a single `.in(...)` over hundreds of UUIDs pushes
 /// the PostgREST GET URL past its size limit ("error sending request").
 const ID_CHUNK = 100;
+
+/// Recipients of one tenant that are sent to at the same time.
+const SEND_CONCURRENCY = 6;
+
+/// Runs [worker] for every item, at most [limit] at a time.
+const inPool = async <T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> => {
+  let next = 0;
+  const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) await worker(items[next++]);
+  });
+  await Promise.all(lanes);
+};
 const chunked = <T>(list: T[]): T[][] => {
   const out: T[][] = [];
   for (let i = 0; i < list.length; i += ID_CHUNK) out.push(list.slice(i, i + ID_CHUNK));
@@ -170,12 +184,12 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   const tenantIds: number[] = [...new Set(todaysBirthdays.map((b) => Number(b.tenantId)))];
   stats.tenants = tenantIds.length;
 
-  // Only the leads of these tenants (the list) …
+  // The members of these tenants that may get the list …
   const leadRows = await allRows<TenantUserRow>('leads', (afterId) => supabase
     .from('tenantUsers')
     .select('id, userId, tenantId, role')
     .in('tenantId', tenantIds)
-    .in('role', LEAD_ROLES)
+    .in('role', LIST_ROLES)
     .gt('id', afterId)
     .order('id')
     .limit(PAGE_SIZE));
@@ -255,9 +269,10 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   const getAge = (birthday: string): number | null => {
     const d = new Date(birthday);
     if (isNaN(d.getTime())) return null;
-    const birthMonth = d.getUTCMonth() + 1;
-    const birthDay = d.getUTCDate();
-    let age = todayYear - d.getUTCFullYear();
+    // The calendar day in Europe/Berlin, like the RPC and the app ("Heute"):
+    // some birthdays are stored as midnight German time (23:00 UTC the day before).
+    const [birthYear, birthMonth, birthDay] = berlinDay(d).split('-').map(Number);
+    let age = todayYear - birthYear;
     if (todayMonth < birthMonth || (todayMonth === birthMonth && todayDay < birthDay)) age--;
     return age;
   };
@@ -277,8 +292,8 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   for (const tenantId of tenantIds) {
     const tenantBirthdays = birthdaysOfTenant(todaysBirthdays, tenantId);
 
-    // Only active Admins/Verantwortliche of exactly this tenant get its list;
-    // other members only their own birthday wish (see recipients.ts).
+    // Only active members of exactly this tenant in a list role get its
+    // list; a birthday person only the own wish (see recipients.ts).
     const recipients = birthdayRecipients({
       tenantId,
       tenantUsers,
@@ -295,10 +310,12 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
       day,
     });
 
-    for (const recipient of recipients) {
+    // Several recipients at once (SEND_CONCURRENCY): one after the other, a
+    // tenant with many members could outlast the cron call's 60 s timeout.
+    const sendOne = async (recipient: (typeof recipients)[number]): Promise<void> => {
       // Claim (tenant, user, day) right before sending: an existing row was
       // sent earlier today and is skipped (a second call never sends again;
-      // a run that dies midway only loses the one being sent).
+      // a run that dies midway only loses the ones being sent).
       const claim = claimOf(recipient);
       const { data: inserted, error: claimError } = await supabase
         .from(SENT_TABLE)
@@ -307,11 +324,11 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
       if (claimError) fail('claim', claimError);
       if (claimedOnly([recipient], claimOf, (inserted ?? []) as SentClaim[]).length === 0) {
         stats.alreadySent++;
-        continue;
+        return;
       }
 
       const user = recipient.config;
-      // A birthday person gets a personalized wish, only Admins/Verantwortliche the list
+      // A birthday person gets a personalized wish, the others the list
       const lang = normalizeLang(user.language);
       const title = t(lang, 'birthday.title');
       let userMessage: string;
@@ -374,7 +391,8 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
           .eq('day', claim.day);
         if (error) console.error(`[birthday-sync] release claim failed code=${error.code ?? 'unknown'}`);
       }
-    }
+    };
+    await inPool(recipients, SEND_CONCURRENCY, sendOne);
   }
 
   console.log(`[birthday-sync] done birthdays=${stats.birthdays} tenants=${stats.tenants} recipients=${stats.recipients} alreadySent=${stats.alreadySent} sent=${stats.sent} failed=${stats.failed} elapsedMs=${Date.now() - startedAt}`);

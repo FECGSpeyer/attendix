@@ -23,7 +23,9 @@ class _LeftDetails extends ConsumerWidget {
 
     String? text(String? s) => (s ?? '').trim().isEmpty ? null : s!.trim();
     String? date(String? s) {
-      final d = DateTime.tryParse(s ?? '');
+      // Local calendar day, like "Heute": some dates are stored as midnight
+      // German time (23:00 UTC the day before).
+      final d = DateTime.tryParse(s ?? '')?.toLocal();
       return d == null ? null : long.format(d);
     }
 
@@ -194,7 +196,7 @@ class _InfoList extends ConsumerWidget {
 
     // A placeholder birthday (correctBirthday false) is not shown. With the
     // year, like "Dabei seit" (only the leads open this page).
-    final birthday = person.correctBirthday ? DateTime.tryParse(person.birthday ?? '') : null;
+    final birthday = person.correctBirthday ? DateTime.tryParse(person.birthday ?? '')?.toLocal() : null;
     if (birthday != null) {
       final days = rdDaysToBirthday(person.birthday);
       final when = switch (days) {
