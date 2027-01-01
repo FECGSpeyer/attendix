@@ -1,0 +1,1 @@
+{"bump": "patch", "changes": ["🐛 iOS-Build repariert, damit die neue CarPlay-Ansicht der Live-Aktivität in TestFlight ankommt"]}
