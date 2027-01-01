@@ -28,6 +28,7 @@ import 'core/services/public_plan_draft_storage.dart'
     show clearPublicPlanDrafts;
 import 'core/services/planning_draft_store.dart' show clearPlanningDrafts;
 import 'core/services/live_activity_service.dart';
+import 'core/services/next_event_widget_service.dart' show nextEventWidgetBootstrapProvider;
 import 'core/services/native/ionic_offline_queue_takeover.dart';
 import 'core/services/native/ionic_session_takeover.dart';
 import 'core/services/native/shorebird_patch_service.dart';
@@ -199,6 +200,8 @@ class _AttendixAppState extends ConsumerState<AttendixApp> {
       if (mounted) initPracticeShortcuts(ref, ref.read(routerProvider));
       // LIVE_ACTIVITY: iOS Live Activity for running Ablaufpläne (no-op elsewhere)
       if (mounted) ref.read(liveActivityBootstrapProvider);
+      // NEXT_EVENT: access of the iOS widget "Nächster Termin" (no-op elsewhere)
+      if (mounted) ref.read(nextEventWidgetBootstrapProvider);
       // REDESIGN: scores open in Sibelius keep in step (Mac app only)
       if (mounted) rdStartSibeliusSync(ref, ref.read(routerProvider));
       // REDESIGN: home screen icon of the Farbwelt (iOS; native skips a no-op)

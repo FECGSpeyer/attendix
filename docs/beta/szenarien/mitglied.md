@@ -10,7 +10,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 | Bereich | Szenarien |
 |---------|-----------|
-| [Zusagen und absagen](#zusagen-und-absagen) | M-01 bis M-06 |
+| [Zusagen und absagen](#zusagen-und-absagen) | M-01 bis M-06, M-43 |
 | [Termine ansehen](#termine-ansehen) | M-07 bis M-11 |
 | [Länger abwesend](#länger-abwesend) | M-12 bis M-14 |
 | [Dienste](#dienste) | M-15, M-16 |
@@ -99,6 +99,29 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
   2. Tippe unter deiner Antwort auf „Notiz an die Leitung“.
   3. Schreibe die Notiz und speichere.
 - **Ergebnis:** Die Leitung sieht die Notiz bei deinem Namen im Termin.
+
+### M-43 Im Widget oder in CarPlay antworten
+
+- **Wo:** außerhalb der App, auf dem iPhone (Home-Bildschirm, Sperrbildschirm)
+  und in CarPlay
+- **Voraussetzung:** die App-Version aus dem Store, die das Widget enthält. Du
+  hast sie nach dem Update einmal geöffnet und bist angemeldet. Antworten geht
+  ab iOS 17, in CarPlay ab iOS 26 und nur mit Touchscreen im Auto.
+- **Schritte:**
+  1. Füge auf dem Home-Bildschirm das Widget „Nächster Termin“ von Attendix
+     hinzu. In CarPlay wählst du es auf dem iPhone in den Einstellungen unter
+     Allgemein › CarPlay › dein Auto.
+  2. Tippe auf den Haken zum Zusagen, auf die Uhr, wenn du später kommst, oder
+     auf das Kreuz zum Absagen.
+  3. Kommst du später oder sagst du ab, wähle einen Grund. Es sind die Gründe
+     deiner Gruppe. Gibt es mehr als vier, blättern die drei Punkte weiter.
+- **Ergebnis:** Das Widget zeigt deinen neuen Status, die Leitung wird
+  benachrichtigt wie bei einer Antwort in der App.
+- **Gut zu wissen:** Das Widget zeigt den nächsten Termin aus allen deinen
+  Gruppen und geht danach von selbst zum folgenden weiter. Einen eigenen Text
+  als Grund gibst du in der App ein. Termine mit Anmeldefeldern und Dienste
+  beantwortest du ebenfalls in der App, ein Tipp auf das Widget öffnet sie. Nach
+  dem Abmelden zeigt das Widget keine Termine mehr.
 
 ---
 

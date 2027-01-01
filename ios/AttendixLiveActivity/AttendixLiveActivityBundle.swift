@@ -21,6 +21,8 @@ enum AttendixWidgets {
 struct AttendixWidgetBundle: WidgetBundle {
     var body: some Widget {
         PlanLiveActivityWithSmall()
+        // NEXT_EVENT: Nächster Termin, also in CarPlay (NextEventWidget.swift).
+        NextEventWidget()
         // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
         PracticeTunerWidget()
         PracticeMetronomeWidget()
@@ -33,6 +35,7 @@ struct AttendixWidgetBundle: WidgetBundle {
 struct AttendixWidgetBundleBeforeIOS18: WidgetBundle {
     var body: some Widget {
         PlanLiveActivity()
+        NextEventWidget()
         PracticeTunerWidget()
         PracticeMetronomeWidget()
         PracticeBothWidget()
