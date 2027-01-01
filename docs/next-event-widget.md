@@ -12,7 +12,7 @@ touchscreens only.
 | Channel `de.attendix/next_event_widget` | `ios/Runner/NextEventWidgetPlugin.swift` |
 | Access per account, reload | `lib/core/services/next_event_widget_service.dart` |
 | Edge Function (rules in `widget.ts`) | `supabase/functions/next-event-widget/` |
-| Table `widget_tokens` | `supabase/migrations/202701011100_widget_tokens.sql` |
+| Table `widget_tokens` | `supabase/migrations/202701011200_widget_tokens.sql` |
 
 ## How it works
 
