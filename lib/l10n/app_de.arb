@@ -3881,6 +3881,38 @@
   "@brandingTextPh": {
     "description": "branding.textPh"
   },
+  "carplayChooseGroup": "Wähle eine Gruppe",
+  "@carplayChooseGroup": {
+    "description": "carplay.chooseGroup"
+  },
+  "carplayCurrentGroup": "Aktuelle Gruppe",
+  "@carplayCurrentGroup": {
+    "description": "carplay.currentGroup"
+  },
+  "carplayGroups": "Gruppen",
+  "@carplayGroups": {
+    "description": "carplay.groups"
+  },
+  "carplayNext": "Nächster Termin",
+  "@carplayNext": {
+    "description": "carplay.next"
+  },
+  "carplayNoNext": "Kein kommender Termin mit Aufnahmen",
+  "@carplayNoNext": {
+    "description": "carplay.noNext"
+  },
+  "carplayNoWorks": "Keine Werke mit Aufnahme",
+  "@carplayNoWorks": {
+    "description": "carplay.noWorks"
+  },
+  "carplaySignIn": "Melde dich in der Attendix-App an",
+  "@carplaySignIn": {
+    "description": "carplay.signIn"
+  },
+  "carplayWorks": "Werke",
+  "@carplayWorks": {
+    "description": "carplay.works"
+  },
   "catalogAddCount": "{kind, select, choir {{count, plural, one {1 Stimme hinzufügen} other {{count} Stimmen hinzufügen}}} other {{count, plural, one {1 Instrument hinzufügen} other {{count} Instrumente hinzufügen}}}}",
   "@catalogAddCount": {
     "description": "catalogAddCount",

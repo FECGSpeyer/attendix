@@ -9,6 +9,11 @@
 	<!-- DB_REVIEW_REST (F1): Universal Links like Ionic AppRelease.entitlements.
 	     attendix.de/.well-known/apple-app-site-association must list
 	     WJ62LFJT38.de.attendix.attendix (see web/.well-known). -->
+	<!-- CARPLAY_AUDIO: CarPlay audio app (practice recordings), granted by
+	     Apple and enabled on the App ID io.stephanus.attendix (1.1.2027).
+	     Without the grant on the App ID, signing fails. -->
+	<key>com.apple.developer.carplay-audio</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:attendix.de</string>

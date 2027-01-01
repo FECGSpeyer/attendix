@@ -1,31 +1,40 @@
 import SwiftUI
 import WidgetKit
 
+// The Ablaufplan activity has the small family (CarPlay, Apple Watch) only from
+// iOS 18, and only one of the two variants may be registered for the same
+// attributes. WidgetBundleBuilder cannot express "below iOS 18": it accepts an
+// `if` only as `#available` without else. So there is one bundle per system,
+// without any condition, and the entry point picks it.
 @main
-struct AttendixLiveActivityBundle: WidgetBundle {
-    var body: some Widget {
-        // Ablaufplan: from iOS 18 with the small family for CarPlay and the Watch.
-        // Only one of the two may be registered for the same attributes.
-        // WidgetBundleBuilder has no buildEither, so two plain ifs instead of one with two branches.
+enum AttendixWidgets {
+    static func main() {
         if #available(iOS 18.0, *) {
-            PlanLiveActivityWithSmall()
-        }
-        if !supportsSmallActivityFamily {
-            PlanLiveActivity()
-        }
-        // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
-        PracticeTunerWidget()
-        PracticeMetronomeWidget()
-        PracticeBothWidget()
-        if #available(iOS 18.0, *) {
-            PracticeTunerControl()
-            PracticeMetronomeControl()
+            AttendixWidgetBundle.main()
+        } else {
+            AttendixWidgetBundleBeforeIOS18.main()
         }
     }
 }
 
-/// True from iOS 18, where the Ablaufplan activity offers the small family.
-private var supportsSmallActivityFamily: Bool {
-    if #available(iOS 18.0, *) { return true }
-    return false
+@available(iOS 18.0, *)
+struct AttendixWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        PlanLiveActivityWithSmall()
+        // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
+        PracticeTunerWidget()
+        PracticeMetronomeWidget()
+        PracticeBothWidget()
+        PracticeTunerControl()
+        PracticeMetronomeControl()
+    }
+}
+
+struct AttendixWidgetBundleBeforeIOS18: WidgetBundle {
+    var body: some Widget {
+        PlanLiveActivity()
+        PracticeTunerWidget()
+        PracticeMetronomeWidget()
+        PracticeBothWidget()
+    }
 }
