@@ -5073,6 +5073,54 @@ abstract class AppLocalizations {
   /// **'z.B. Verbandsname'**
   String get brandingTextPh;
 
+  /// carplay.chooseGroup
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle eine Gruppe'**
+  String get carplayChooseGroup;
+
+  /// carplay.currentGroup
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuelle Gruppe'**
+  String get carplayCurrentGroup;
+
+  /// carplay.groups
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get carplayGroups;
+
+  /// carplay.next
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Termin'**
+  String get carplayNext;
+
+  /// carplay.noNext
+  ///
+  /// In de, this message translates to:
+  /// **'Kein kommender Termin mit Aufnahmen'**
+  String get carplayNoNext;
+
+  /// carplay.noWorks
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Werke mit Aufnahme'**
+  String get carplayNoWorks;
+
+  /// carplay.signIn
+  ///
+  /// In de, this message translates to:
+  /// **'Melde dich in der Attendix-App an'**
+  String get carplaySignIn;
+
+  /// carplay.works
+  ///
+  /// In de, this message translates to:
+  /// **'Werke'**
+  String get carplayWorks;
+
   /// catalogAddCount
   ///
   /// In de, this message translates to:

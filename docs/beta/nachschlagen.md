@@ -148,12 +148,13 @@ Bestehende Termine behalten sie, und „Wiederherstellen“ holt sie zurück.
 | Archivieren (Person) | L-25 |
 | Austritt eintragen | L-25 |
 | Archivieren (Termin) | L-11 |
-| Aufnahme zum Üben | M-19 |
+| Aufnahme zum Üben | M-19, M-42 |
 | Aushilfe | L-08 |
 | Automatische Nachrichten | L-42 |
 | Benachrichtigungen | M-26, M-27 |
 | Beobachter einladen | L-55 |
 | Besprechung | L-61, L-62 |
+| CarPlay, Auto | M-42 |
 | Dateiablage | H-15, A-03 |
 | Dienste | M-15, M-16, L-64 |
 | Drucken auf einem Drucker der Gemeinde | M-36 |

@@ -47,6 +47,7 @@ import 'shared/widgets/layout/tap_outside_dismiss.dart';
 import 'core/services/error_reporter.dart';
 import 'core/constants/app_constants.dart';
 import 'features/public_links/presentation/pages/open_file_page.dart' show PendingFileLink;
+import 'features/carplay/data/carplay_bridge.dart';
 import 'features/practice/data/practice_shortcuts.dart' show initPracticeShortcuts;
 import 'core/utils/global_toast.dart';
 import 'core/services/native/keyboard_focus_bridge.dart';
@@ -137,12 +138,19 @@ void main() async {
   // KEYBOARD_TAB: Tab / Shift-Tab from the native iOS app (Mac, iPad keyboard)
   initKeyboardFocusBridge();
 
+  // CARPLAY_AUDIO: one container for the app and the CarPlay bridge. CarPlay
+  // can start the app without its phone screen, when no widget is built.
+  final container = ProviderContainer(
+    overrides: [
+      initialLanguageProvider.overrideWithValue(initialLanguage),
+      initialRedesignSettingsProvider.overrideWithValue(initialRedesign),
+    ],
+  );
+  CarPlayBridge(container).install();
+
   runApp(
-    ProviderScope(
-      overrides: [
-        initialLanguageProvider.overrideWithValue(initialLanguage),
-        initialRedesignSettingsProvider.overrideWithValue(initialRedesign),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const AttendixApp(),
     ),
   );
