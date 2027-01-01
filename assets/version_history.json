@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "0.211.1",
+      "date": "1.1.2027",
+      "changes": [
+        "🐛 iOS-Build repariert, damit die neue CarPlay-Ansicht der Live-Aktivität in TestFlight ankommt"
+      ]
+    },
+    {
       "version": "0.211.0",
       "date": "31.12.2026",
       "changes": [
