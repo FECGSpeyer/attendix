@@ -259,7 +259,7 @@ class _RdHandoverPageState extends ConsumerState<RdHandoverPage> with HandoverSe
   String _subtitle(Person p, HandoverView view) => [
         p.groupName ?? view.groupNames[p.instrument] ?? '',
         if (p.birthday != null && DateTime.tryParse(p.birthday!) != null)
-          dateFormat.format(DateTime.parse(p.birthday!)),
+          dateFormat.format(DateTime.parse(p.birthday!).toLocal()),
       ].where((s) => s.isNotEmpty).join(' · ');
 
   String _sourceGroupName(BuildContext context) {

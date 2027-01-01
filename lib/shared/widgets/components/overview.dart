@@ -164,7 +164,7 @@ class RdMembersOverviewPanel extends ConsumerWidget {
     }
 
     String birthdayValue(({Person person, int days}) b) {
-      final date = DateTime.tryParse(b.person.birthday ?? '');
+      final date = DateTime.tryParse(b.person.birthday ?? '')?.toLocal();
       final when = switch (b.days) {
         0 => l10n.redesignMembersBirthdayToday,
         1 => l10n.redesignMembersBirthdayTomorrow,

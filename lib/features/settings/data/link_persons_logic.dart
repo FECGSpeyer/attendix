@@ -204,7 +204,7 @@ mixin LinkPersonsLogic<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   String formatBirthday(String? birthday) {
     if (birthday == null || birthday.isEmpty) return '–';
-    final d = DateTime.tryParse(birthday);
+    final d = DateTime.tryParse(birthday)?.toLocal();
     return d == null ? '–' : DateFormat(dateFmt()).format(d);
   }
 

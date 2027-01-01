@@ -156,7 +156,7 @@ List<Person> rdSortMembers(
 
   final today = now ?? DateTime.now();
   DateTime? nextBirthday(String? birthday) {
-    final b = DateTime.tryParse(birthday ?? '');
+    final b = DateTime.tryParse(birthday ?? '')?.toLocal();
     if (b == null) return null;
     var next = DateTime(today.year, b.month, b.day);
     if (next.isBefore(DateTime(today.year, today.month, today.day))) next = DateTime(today.year + 1, b.month, b.day);

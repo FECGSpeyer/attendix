@@ -44,7 +44,7 @@ abstract class _ExportServiceCore {
         return player.lastName;
       case 'Geburtsdatum':
         if (player.birthday != null) {
-          final d = DateTime.tryParse(player.birthday!);
+          final d = DateTime.tryParse(player.birthday!)?.toLocal();
           return d != null ? DateFormat(dateFmt()).format(d) : '';
         }
         return '';

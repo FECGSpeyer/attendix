@@ -269,9 +269,10 @@ const getBirthdays = async (supabase: SupabaseClient): Promise<Stats> => {
   const getAge = (birthday: string): number | null => {
     const d = new Date(birthday);
     if (isNaN(d.getTime())) return null;
-    const birthMonth = d.getUTCMonth() + 1;
-    const birthDay = d.getUTCDate();
-    let age = todayYear - d.getUTCFullYear();
+    // The calendar day in Europe/Berlin, like the RPC and the app ("Heute"):
+    // some birthdays are stored as midnight German time (23:00 UTC the day before).
+    const [birthYear, birthMonth, birthDay] = berlinDay(d).split('-').map(Number);
+    let age = todayYear - birthYear;
     if (todayMonth < birthMonth || (todayMonth === birthMonth && todayDay < birthDay)) age--;
     return age;
   };

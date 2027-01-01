@@ -138,7 +138,9 @@ bool rdPersonMatches(Person p, String query, {String? register}) {
 
 /// Days until the next birthday (0 = today), or null without a birthday.
 int? rdDaysToBirthday(String? birthday, {DateTime? now}) {
-  final b = DateTime.tryParse(birthday ?? '');
+  // Local calendar day, like "Heute" (some birthdays are stored as midnight
+  // German time, 23:00 UTC the day before).
+  final b = DateTime.tryParse(birthday ?? '')?.toLocal();
   if (b == null) return null;
   final today = _day(now ?? DateTime.now());
   var next = DateTime(today.year, b.month, b.day);
