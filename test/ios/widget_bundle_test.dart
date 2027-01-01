@@ -20,8 +20,14 @@ void main() {
 
     test('registers the Ablaufplan activity exactly once per iOS version', () {
       expect(body, contains('PlanLiveActivityWithSmall()'));
-      expect(body, contains('if !supportsSmallActivityFamily {'));
+      expect(body, contains('if #unavailable(iOS 18.0) {'));
       expect(body, contains('PlanLiveActivity()'));
+    });
+
+    test('every if in the body is an availability check (no runtime if)', () {
+      for (final m in RegExp(r'\bif\s+(\S+)').allMatches(body)) {
+        expect(m.group(1), anyOf(startsWith('#available'), startsWith('#unavailable')));
+      }
     });
   });
 }

@@ -6,11 +6,13 @@ struct AttendixLiveActivityBundle: WidgetBundle {
     var body: some Widget {
         // Ablaufplan: from iOS 18 with the small family for CarPlay and the Watch.
         // Only one of the two may be registered for the same attributes.
-        // WidgetBundleBuilder has no buildEither, so two plain ifs instead of one with two branches.
+        // WidgetBundleBuilder has no buildEither and accepts an if only as an
+        // availability check (a plain runtime if does not compile), so one
+        // #available and one #unavailable instead of if/else.
         if #available(iOS 18.0, *) {
             PlanLiveActivityWithSmall()
         }
-        if !supportsSmallActivityFamily {
+        if #unavailable(iOS 18.0) {
             PlanLiveActivity()
         }
         // PRACTICE: Stimmgerät and Metronom (PracticeWidgets.swift).
@@ -22,10 +24,4 @@ struct AttendixLiveActivityBundle: WidgetBundle {
             PracticeMetronomeControl()
         }
     }
-}
-
-/// True from iOS 18, where the Ablaufplan activity offers the small family.
-private var supportsSmallActivityFamily: Bool {
-    if #available(iOS 18.0, *) { return true }
-    return false
 }
