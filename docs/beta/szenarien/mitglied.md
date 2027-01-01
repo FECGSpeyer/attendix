@@ -10,7 +10,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
 
 | Bereich | Szenarien |
 |---------|-----------|
-| [Zusagen und absagen](#zusagen-und-absagen) | M-01 bis M-06, M-42 |
+| [Zusagen und absagen](#zusagen-und-absagen) | M-01 bis M-06, M-43 |
 | [Termine ansehen](#termine-ansehen) | M-07 bis M-11 |
 | [Länger abwesend](#länger-abwesend) | M-12 bis M-14 |
 | [Dienste](#dienste) | M-15, M-16 |
@@ -100,7 +100,7 @@ erlaubt. In allgemeinen Gruppen fehlt „Werke“.
   3. Schreibe die Notiz und speichere.
 - **Ergebnis:** Die Leitung sieht die Notiz bei deinem Namen im Termin.
 
-### M-42 Im Widget oder in CarPlay antworten
+### M-43 Im Widget oder in CarPlay antworten
 
 - **Wo:** außerhalb der App, auf dem iPhone (Home-Bildschirm, Sperrbildschirm)
   und in CarPlay
