@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "0.212.0",
+      "date": "1.1.2027",
+      "changes": [
+        "🚗 CarPlay: Übe-Aufnahmen im Auto anhören, nach nächstem Termin oder Werk, mit Gruppenwechsel",
+        "🎂 Geburtstags-Benachrichtigung geht wieder wie in der alten App an alle Mitglieder mit eingeschaltetem Schalter „Geburtstage“ (nicht an Beobachter und Bewerber) und wird schneller verschickt",
+        "🐛 Geburtstage, die als Mitternacht deutscher Zeit gespeichert sind, erscheinen überall am richtigen Tag (Personenseite, Mitgliederliste, Export) und die Benachrichtigung kommt nicht mehr einen Tag zu früh"
+      ]
+    },
+    {
       "version": "0.211.1",
       "date": "1.1.2027",
       "changes": [
