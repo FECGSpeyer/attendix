@@ -435,10 +435,10 @@ Nicht in allgemeinen Gruppen.
 - **Gut zu wissen:** Der oberste Schalter „Benachrichtigungen“ schaltet alles
   aus, Push und Telegram. Blockiert dein Gerät Mitteilungen von Attendix,
   zeigt die Seite einen Hinweis mit „Einstellungen öffnen“. Mit „Geburtstage“
-  bekommst du an deinem Geburtstag einen Glückwunsch. Wer heute in einer
-  Gruppe Geburtstag hat, erfährst du nur in Gruppen, in denen du Admin oder
-  Verantwortlicher bist. Auch Geburtstage kommen nur aus Gruppen, die du nicht
-  stummgeschaltet hast. Der Link zu Telegram gilt 15 Minuten und nur
+  erfährst du morgens um 8 Uhr, wer heute in der Gruppe Geburtstag hat, und
+  an deinem eigenen Geburtstag bekommst du stattdessen einen Glückwunsch.
+  Beobachter und Bewerber bekommen keine Geburtstage. Auch Geburtstage kommen
+  nur aus Gruppen, die du nicht stummgeschaltet hast. Der Link zu Telegram gilt 15 Minuten und nur
   einmal. Ist er abgelaufen, tippst du noch einmal auf „Verbinden“. Ein schon
   verbundenes Telegram bleibt verbunden. Im Chat mit dem Attendix-Bot trennst
   du Telegram mit /trennen von allen Konten.
