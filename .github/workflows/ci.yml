@@ -333,6 +333,16 @@ jobs:
       - name: Build iOS
         run: flutter build ios --release --no-codesign
 
+      - name: Show Swift errors
+        # flutter only prints "Failed to produce diagnostic"; xcodebuild
+        # shows the real compiler messages.
+        if: failure()
+        run: |
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos CODE_SIGNING_ALLOWED=NO build 2>&1 \
+            | grep -E -B2 -A6 '(error|note):' | head -200
+
   windows-changes:
     # WINDOWS_APP: PRs build the Windows app only when they touch it
     # (runner, installer, packages, these workflows).
