@@ -57,6 +57,12 @@ String _birthdayToday() {
   return '1990-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
+/// Default birthday half a year away, so it is never "today" (1990-01-01 was, on New Year's Day).
+String _birthdayFarAway() {
+  final d = DateTime.now().add(const Duration(days: 180));
+  return '1992-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
 // Score order (sort_order) puts Violine before Flöte.
 final _groups = [
   TestFactories.createGroup(id: 1, name: 'Violine', index: 0).copyWith(sortOrder: 1),
@@ -74,7 +80,7 @@ Person _person(int id, String first, String last, int group,
       isLeader: leader,
       paused: paused,
       pausedUntil: pausedUntil,
-      birthday: birthday ?? '1990-01-01',
+      birthday: birthday ?? _birthdayFarAway(),
       pending: pending,
       email: '${first.toLowerCase()}@example.org',
     ).copyWith(groupName: group == 1 ? 'Violine' : 'Flöte', correctBirthday: true);
